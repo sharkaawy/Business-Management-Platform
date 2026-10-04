@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/Bmp.Infrastructure/Bmp.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

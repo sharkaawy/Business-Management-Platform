@@ -1,0 +1,29 @@
+namespace Bmp.Application.Abstractions;
+
+/// <summary>
+/// Who is acting (GEN-8). Permissions, membership and branch scope are added in Phase 1.6.
+/// Jobs and webhooks act as <see cref="Actors.SystemUserId"/>.
+/// </summary>
+public interface ICurrentUser
+{
+    Guid UserId { get; }
+
+    /// <summary><c>user:{id}</c> or <c>system:{name}</c>, as written to the audit log.</summary>
+    string Actor { get; }
+}
+
+public static class Actors
+{
+    /// <summary>The user id stamped on rows written by jobs and webhooks.</summary>
+    public static readonly Guid SystemUserId = new("00000000-0000-0000-0000-000000000001");
+}
+
+/// <summary>Request metadata copied into audit entries (ERD §9).</summary>
+public interface IRequestContext
+{
+    string? IpAddress { get; }
+
+    string? UserAgent { get; }
+
+    string? CorrelationId { get; }
+}

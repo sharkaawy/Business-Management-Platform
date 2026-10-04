@@ -11,3 +11,12 @@ public interface IBranchScoped
 {
     Guid BranchId { get; }
 }
+
+/// <summary>Changes to this entity are written to the audit log automatically, old and new values (AUD-2, §13.1).</summary>
+#pragma warning disable CA1040 // Marker interface read by the DbContext.
+public interface IAudited;
+#pragma warning restore CA1040
+
+/// <summary>The value is masked in audit entries and logs (R25).</summary>
+[AttributeUsage(AttributeTargets.Property)]
+public sealed class SensitiveAttribute : Attribute;

@@ -1,0 +1,278 @@
+using System.Linq.Expressions;
+using System.Reflection;
+using Bmp.Application.Abstractions;
+using Bmp.Domain.Audit;
+using Bmp.Domain.Common;
+using Bmp.Infrastructure.Auditing;
+using Bmp.Infrastructure.Persistence.Conventions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+
+namespace Bmp.Infrastructure.Persistence;
+
+/// <summary>
+/// The one DbContext (AR-24). Owns three guarantees so no handler can forget them:
+/// tenant filtering and stamping (ISO-1, GEN-1, D4), audit fields (GEN-8), and audit entries written in
+/// the same SaveChanges as the change (AUD-2).
+/// </summary>
+internal class AppDbContext : DbContext, IAppDbContext
+{
+    /// <summary>Arabic-aware sorting and search; accent-insensitive so tashkeel and hamza forms match.</summary>
+    public const string DatabaseCollation = "Arabic_100_CI_AI";
+
+    public const string TenantFilter = "Tenant";
+
+    private static readonly PropertyInfo CurrentActivityIdProperty =
+        typeof(AppDbContext).GetProperty(nameof(CurrentActivityId), BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+    private readonly ITenantContext _tenant;
+    private readonly ICurrentUser _user;
+    private readonly IClock _clock;
+    private readonly AuditBuffer _audit;
+    private readonly IRequestContext _request;
+
+    public AppDbContext(
+        DbContextOptions<AppDbContext> options,
+        ITenantContext tenant,
+        ICurrentUser user,
+        IClock clock,
+        AuditBuffer audit,
+        IRequestContext request)
+        : this((DbContextOptions)options, tenant, user, clock, audit, request)
+    {
+    }
+
+    protected AppDbContext(
+        DbContextOptions options,
+        ITenantContext tenant,
+        ICurrentUser user,
+        IClock clock,
+        AuditBuffer audit,
+        IRequestContext request)
+        : base(options)
+    {
+        _tenant = tenant;
+        _user = user;
+        _clock = clock;
+        _audit = audit;
+        _request = request;
+    }
+
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    /// <summary>Read by the tenant query filter when a query runs; throws without a tenant (fail closed, AR-22).</summary>
+    private Guid CurrentActivityId => _tenant.ActivityId;
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        var prepared = PrepareSave();
+        try
+        {
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+        catch
+        {
+            UndoPrepare(prepared);
+            throw;
+        }
+    }
+
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        var prepared = PrepareSave();
+        try
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            UndoPrepare(prepared);
+            throw;
+        }
+    }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        // D7, CN-001, AR-24
+        configurationBuilder.Properties<decimal>().HavePrecision(18, 3);
+        configurationBuilder.Properties<Money>().HaveConversion<MoneyConverter>().HavePrecision(18, 3);
+        configurationBuilder.Properties<Cost>().HaveConversion<CostConverter>().HavePrecision(18, 6);
+        configurationBuilder.Properties<Quantity>().HaveConversion<QuantityConverter>().HavePrecision(18, 3);
+
+        // D8, GEN-3
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>().HaveColumnType("datetime2(3)");
+
+        configurationBuilder.Properties<string>().HaveMaxLength(256);
+        configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(32);
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.UseCollation(DatabaseCollation);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        ApplyEntityConventions(modelBuilder);
+    }
+
+    private void ApplyEntityConventions(ModelBuilder modelBuilder)
+    {
+        foreach (var clrType in modelBuilder.Model.GetEntityTypes().Select(t => t.ClrType).ToList())
+        {
+            if (!typeof(Entity).IsAssignableFrom(clrType))
+            {
+                continue;
+            }
+
+            var entity = modelBuilder.Entity(clrType);
+            entity.Property(nameof(Entity.Id)).ValueGeneratedOnAdd();
+
+            if (typeof(IHasRowVersion).IsAssignableFrom(clrType))
+            {
+                entity.Property(nameof(IHasRowVersion.RowVersion)).IsRowVersion();
+            }
+
+            if (typeof(TenantEntity).IsAssignableFrom(clrType))
+            {
+                // E-1: tenant rows clustered together; (ActivityId, Id) is the target of composite FKs (E-2).
+                entity.HasKey(nameof(Entity.Id)).IsClustered(false);
+                entity.HasAlternateKey(nameof(TenantEntity.ActivityId), nameof(Entity.Id)).IsClustered();
+                entity.HasQueryFilter(TenantFilter, TenantFilterFor(clrType));
+            }
+        }
+    }
+
+    private LambdaExpression TenantFilterFor(Type clrType)
+    {
+        var e = Expression.Parameter(clrType, "e");
+        var body = Expression.Equal(
+            Expression.Property(e, nameof(TenantEntity.ActivityId)),
+            Expression.Property(Expression.Constant(this), CurrentActivityIdProperty));
+        return Expression.Lambda(body, e);
+    }
+
+    private PreparedSave PrepareSave()
+    {
+        var entries = ChangeTracker.Entries()
+            .Where(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
+            .ToList();
+
+        if (entries.Count == 0 && !_audit.HasPending)
+        {
+            return PreparedSave.Empty;
+        }
+
+        var now = _clock.UtcNow.UtcDateTime;
+
+        foreach (var entry in entries)
+        {
+            if (entry.Entity is TenantEntity)
+            {
+                GuardTenant(entry);
+            }
+
+            if (entry.Entity is Entity)
+            {
+                StampAuditFields(entry, now);
+            }
+        }
+
+        return WriteAuditEntries(entries, now);
+    }
+
+    private void GuardTenant(EntityEntry entry)
+    {
+        var activityId = entry.Property(nameof(TenantEntity.ActivityId));
+        var current = _tenant.ActivityId; // throws without a tenant context
+
+        switch (entry.State)
+        {
+            case EntityState.Added:
+                var given = (Guid)activityId.CurrentValue!;
+                if (given != Guid.Empty && given != current)
+                {
+                    throw new InvalidOperationException($"Cannot add {entry.Metadata.ClrType.Name} for another Activity (GEN-1).");
+                }
+
+                activityId.CurrentValue = current;
+                break;
+
+            case EntityState.Modified or EntityState.Deleted:
+                // Also catches rows attached by hand with another tenant's Id (a stub delete bypasses the filter).
+                if ((Guid)activityId.OriginalValue! != current || activityId.IsModified)
+                {
+                    throw new InvalidOperationException($"Cannot change {entry.Metadata.ClrType.Name} of another Activity or move it (GEN-1).");
+                }
+
+                break;
+        }
+    }
+
+    private void StampAuditFields(EntityEntry entry, DateTime now)
+    {
+        switch (entry.State)
+        {
+            case EntityState.Added:
+                entry.Property(nameof(Entity.CreatedAtUtc)).CurrentValue = now;
+                entry.Property(nameof(Entity.CreatedBy)).CurrentValue = _user.UserId;
+                break;
+
+            case EntityState.Modified:
+                if (entry.Property(nameof(Entity.CreatedAtUtc)).IsModified || entry.Property(nameof(Entity.CreatedBy)).IsModified)
+                {
+                    throw new InvalidOperationException("Creation fields cannot be changed (GEN-8).");
+                }
+
+                entry.Property(nameof(Entity.UpdatedAtUtc)).CurrentValue = now;
+                entry.Property(nameof(Entity.UpdatedBy)).CurrentValue = _user.UserId;
+                break;
+        }
+    }
+
+    private PreparedSave WriteAuditEntries(List<EntityEntry> entries, DateTime now)
+    {
+        var pending = _audit.Drain();
+        var changes = entries.Where(e => e.Entity is IAudited).Select(EntityChange.From).ToList();
+
+        if (pending.Count == 0 && changes.Count == 0)
+        {
+            return PreparedSave.Empty;
+        }
+
+        Guid? activityId = _tenant.HasTenant ? _tenant.ActivityId : null;
+        var userId = _user.UserId;
+        var actor = _user.Actor;
+
+        var added = new List<EntityEntry>();
+
+        foreach (var c in changes)
+        {
+            added.Add(Add(AuditLog.Create(
+                activityId, userId, actor, c.Action, c.EntityType, c.EntityId, c.OldValues, c.NewValues,
+                null, _request.IpAddress, _request.UserAgent, _request.CorrelationId, now)));
+        }
+
+        foreach (var p in pending)
+        {
+            added.Add(Add(AuditLog.Create(
+                activityId, userId, actor, p.Action, p.EntityType, p.EntityId, p.OldValues, p.NewValues,
+                p.Reason, _request.IpAddress, _request.UserAgent, _request.CorrelationId, now)));
+        }
+
+        return new PreparedSave(added, pending);
+    }
+
+    /// <summary>A failed save must not leave audit rows tracked or lose buffered entries, so a retry is clean.</summary>
+    private void UndoPrepare(PreparedSave prepared)
+    {
+        foreach (var entry in prepared.AuditEntries)
+        {
+            entry.State = EntityState.Detached;
+        }
+
+        _audit.Restore(prepared.Pending);
+    }
+
+    private sealed record PreparedSave(IReadOnlyList<EntityEntry> AuditEntries, IReadOnlyList<PendingAudit> Pending)
+    {
+        public static readonly PreparedSave Empty = new([], []);
+    }
+}

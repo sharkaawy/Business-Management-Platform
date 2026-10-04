@@ -1,0 +1,55 @@
+using Bmp.Infrastructure.Auditing;
+using Bmp.Infrastructure.Persistence;
+using Bmp.Infrastructure.Tenancy;
+using Bmp.Integration.Tests.Infrastructure;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+
+namespace Bmp.Integration.Tests.Persistence;
+
+/// <summary>The production migrations build a correct database from nothing (AR-26, R27).</summary>
+public sealed class MigrationTests : IAsyncLifetime
+{
+    private readonly string _connectionString = TestSql.NewDatabase("Mig");
+
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    public async Task DisposeAsync()
+    {
+        await using var db = Create();
+        await db.Database.EnsureDeletedAsync();
+    }
+
+    [Fact]
+    public async Task Migrations_apply_to_an_empty_database_and_match_the_model()
+    {
+        await using (var db = Create())
+        {
+            await db.Database.MigrateAsync();
+            db.Database.HasPendingModelChanges().ShouldBeFalse("Run 'dotnet ef migrations add' for the latest model changes.");
+        }
+
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT d.collation_name, d.is_read_committed_snapshot_on, OBJECT_ID('audit.AuditLog')
+            FROM sys.databases d WHERE d.name = DB_NAME()
+            """;
+        await using var reader = await command.ExecuteReaderAsync();
+        (await reader.ReadAsync()).ShouldBeTrue();
+
+        reader.GetString(0).ShouldBe(AppDbContext.DatabaseCollation);
+        reader.GetBoolean(1).ShouldBeTrue("READ_COMMITTED_SNAPSHOT must be on (AR-26).");
+        reader.IsDBNull(2).ShouldBeFalse();
+    }
+
+    private AppDbContext Create() =>
+        new(
+            new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(_connectionString).Options,
+            new TenantContext(),
+            new FakeUser(),
+            new FakeClock(),
+            new AuditBuffer(),
+            new FakeRequest());
+}
