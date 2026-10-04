@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bmp.Api/Bmp.Api.csproj" />
+    <Project Path="src/Bmp.Application/Bmp.Application.csproj" />
+    <Project Path="src/Bmp.Contracts/Bmp.Contracts.csproj" />
+    <Project Path="src/Bmp.Domain/Bmp.Domain.csproj" />
+    <Project Path="src/Bmp.Infrastructure/Bmp.Infrastructure.csproj" />
+    <Project Path="src/Bmp.Jobs/Bmp.Jobs.csproj" />
+    <Project Path="src/Bmp.Web/Bmp.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Bmp.Api.Tests/Bmp.Api.Tests.csproj" />
+    <Project Path="tests/Bmp.Application.Tests/Bmp.Application.Tests.csproj" />
+    <Project Path="tests/Bmp.Architecture.Tests/Bmp.Architecture.Tests.csproj" />
+    <Project Path="tests/Bmp.Domain.Tests/Bmp.Domain.Tests.csproj" />
+    <Project Path="tests/Bmp.Integration.Tests/Bmp.Integration.Tests.csproj" />
+  </Folder>
+</Solution>

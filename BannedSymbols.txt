@@ -1,0 +1,13 @@
+P:System.DateTime.Now;Use IClock (D8). Only SystemClock may read the system time.
+P:System.DateTime.UtcNow;Use IClock (D8). Only SystemClock may read the system time.
+P:System.DateTime.Today;Use IActivityCalendar (D8).
+P:System.DateTimeOffset.Now;Use IClock (D8). Only SystemClock may read the system time.
+P:System.DateTimeOffset.UtcNow;Use IClock (D8). Only SystemClock may read the system time.
+M:System.Math.Round(System.Decimal);Use Money (D7). Only Money may round amounts.
+M:System.Math.Round(System.Decimal,System.Int32);Use Money (D7). Only Money may round amounts.
+M:System.Math.Round(System.Decimal,System.MidpointRounding);Use Money (D7). Only Money may round amounts.
+M:System.Math.Round(System.Decimal,System.Int32,System.MidpointRounding);Use Money (D7). Only Money may round amounts.
+M:System.Decimal.Round(System.Decimal);Use Money (D7). Only Money may round amounts.
+M:System.Decimal.Round(System.Decimal,System.Int32);Use Money (D7). Only Money may round amounts.
+M:System.Decimal.Round(System.Decimal,System.MidpointRounding);Use Money (D7). Only Money may round amounts.
+M:System.Decimal.Round(System.Decimal,System.Int32,System.MidpointRounding);Use Money (D7). Only Money may round amounts.

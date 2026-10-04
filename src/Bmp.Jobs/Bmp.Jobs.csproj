@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <PropertyGroup>
+    <UserSecretsId>dotnet-Bmp.Jobs-651dbeaf-7950-4762-80ce-d2d2f99bca51</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Bmp.Application/Bmp.Application.csproj" />
+    <ProjectReference Include="../Bmp.Infrastructure/Bmp.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

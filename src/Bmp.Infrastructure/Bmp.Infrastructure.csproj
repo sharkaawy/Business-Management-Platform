@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Bmp.Application/Bmp.Application.csproj" />
+    <ProjectReference Include="../Bmp.Domain/Bmp.Domain.csproj" />
+  </ItemGroup>
+</Project>

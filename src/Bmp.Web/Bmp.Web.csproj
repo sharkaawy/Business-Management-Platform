@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../Bmp.Application/Bmp.Application.csproj" />
+    <ProjectReference Include="../Bmp.Infrastructure/Bmp.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

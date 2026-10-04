@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Mono.Cecil" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Bmp.Domain/Bmp.Domain.csproj" />
+    <ProjectReference Include="../../src/Bmp.Application/Bmp.Application.csproj" />
+    <ProjectReference Include="../../src/Bmp.Infrastructure/Bmp.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Bmp.Contracts/Bmp.Contracts.csproj" />
+    <ProjectReference Include="../../src/Bmp.Web/Bmp.Web.csproj" />
+    <ProjectReference Include="../../src/Bmp.Api/Bmp.Api.csproj" />
+    <ProjectReference Include="../../src/Bmp.Jobs/Bmp.Jobs.csproj" />
+  </ItemGroup>
+</Project>

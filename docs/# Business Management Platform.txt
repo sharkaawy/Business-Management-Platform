@@ -1,0 +1,2181 @@
+# Business Management Platform
+
+## Professional Entity Relationship Design — ERD v1.0
+
+**Version:** 1.0
+**Database:** SQL Server
+**ORM:** Entity Framework Core 10
+**Architecture:** Modular Multi-Tenant
+**Tenant Key:** ActivityId
+
+---
+
+# 1. ERD Architecture
+
+The database is organized into the following logical domains:
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│                    PLATFORM / IDENTITY                     │
+│ Activities • Users • Roles • Permissions • Memberships     │
+│ Plans • Subscriptions • Modules • Module Dependencies      │
+└───────────────────────────┬─────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                       BUSINESS CORE                         │
+│ Customers • Suppliers • Products • Categories • Units      │
+│ Branches • Warehouses • Activity Settings                  │
+└───────────────┬───────────────────────┬─────────────────────┘
+                │                       │
+                ▼                       ▼
+┌────────────────────────┐   ┌───────────────────────────────┐
+│         SALES          │   │          PURCHASES            │
+│ Sales • Invoices       │   │ Purchase Orders              │
+│ Payments • Returns     │   │ Purchase Invoices             │
+│ Credit Notes           │   │ Purchase Returns              │
+└───────────┬────────────┘   └──────────────┬────────────────┘
+            │                               │
+            └───────────────┬───────────────┘
+                            ▼
+                 ┌──────────────────────┐
+                 │      INVENTORY       │
+                 │ Warehouses           │
+                 │ Stock Balance        │
+                 │ Stock Movements      │
+                 │ Transfers            │
+                 │ Adjustments          │
+                 │ Stock Counts         │
+                 └──────────┬───────────┘
+                            │
+             ┌──────────────┼──────────────┐
+             ▼              ▼              ▼
+       ┌───────────┐ ┌──────────────┐ ┌───────────────┐
+       │   TAX     │ │   FINANCE    │ │ ONLINE PAYMENTS│
+       │ Tax Rates │ │ Expenses     │ │ Gateways       │
+       │ Tax Rules │ │ Income       │ │ Transactions   │
+       └───────────┘ │ Cash / Bank  │ │ Webhooks      │
+                     └──────────────┘ └───────────────┘
+```
+
+---
+
+# 2. PLATFORM CORE
+
+## 2.1 Activity
+
+```text
+Activity
+---------
+PK Id
+NameAr
+NameEn
+CommercialName
+RegistrationNumber
+TaxNumber
+ActivityTypeId FK
+CountryId FK
+GovernorateId FK
+CityId FK
+AreaId FK
+Address
+Latitude
+Longitude
+CurrencyId FK
+Language
+TimeZone
+DateFormat
+LogoUrl
+Status
+CreatedAt
+CreatedBy
+UpdatedAt
+UpdatedBy
+```
+
+Relationships:
+
+```text
+Activity
+ ├──< ActivityMembership
+ ├──< Branch
+ ├──< Customer
+ ├──< Supplier
+ ├──< Product
+ ├──< Category
+ ├──< Warehouse
+ ├──< Invoice
+ ├──< PurchaseInvoice
+ ├──< Payment
+ ├──< StockMovement
+ ├──< Expense
+ ├──< Income
+ ├──< AuditLog
+ ├──< ActivityModule
+ └──< ActivitySettings
+```
+
+---
+
+# 3. ACTIVITY TYPES
+
+```text
+ActivityType
+------------
+PK Id
+NameAr
+NameEn
+Code
+Description
+IsActive
+```
+
+Examples:
+
+```text
+Restaurant
+Retail
+Wholesale
+Services
+Clinic
+Salon
+Company
+Consultant
+Other
+```
+
+Activity Type does NOT determine available modules.
+
+---
+
+# 4. BRANCHES
+
+```text
+Branch
+------
+PK Id
+ActivityId FK
+Code
+NameAr
+NameEn
+Phone
+Email
+Address
+Latitude
+Longitude
+IsMain
+Status
+CreatedAt
+CreatedBy
+```
+
+Relationship:
+
+```text
+Activity 1 ────────< Branch
+```
+
+---
+
+# 5. USERS / MEMBERSHIP
+
+ASP.NET Core Identity remains responsible for authentication.
+
+Business membership is represented separately.
+
+```text
+AspNetUsers
+-----------
+PK Id
+UserName
+Email
+PasswordHash
+PhoneNumber
+...
+```
+
+```text
+ActivityMembership
+------------------
+PK Id
+ActivityId FK
+UserId FK
+IsPrimaryOwner
+Status
+JoinedAt
+CreatedAt
+```
+
+Relationship:
+
+```text
+User >──── ActivityMembership ────< Activity
+```
+
+This allows:
+
+```text
+User A
+ ├── Activity 1
+ └── Activity 2
+```
+
+---
+
+# 6. ROLES
+
+```text
+Role
+----
+PK Id
+ActivityId FK nullable
+Name
+Description
+IsSystemRole
+CreatedAt
+```
+
+A system role may be platform-defined.
+
+An Activity role belongs to a specific Activity.
+
+---
+
+# 7. PERMISSIONS
+
+```text
+Permission
+----------
+PK Id
+Code
+Name
+ModuleId FK
+Description
+```
+
+Example:
+
+```text
+Invoices.View
+Invoices.Create
+Invoices.Edit
+Invoices.Cancel
+
+Inventory.View
+Inventory.Adjust
+Inventory.Transfer
+
+Products.View
+Products.Create
+Products.Edit
+```
+
+---
+
+# 8. ROLE PERMISSIONS
+
+```text
+RolePermission
+--------------
+PK Id
+RoleId FK
+PermissionId FK
+```
+
+Relationship:
+
+```text
+Role 1 ─────< RolePermission >───── 1 Permission
+```
+
+---
+
+# 9. MEMBERSHIP ROLES
+
+```text
+ActivityMembershipRole
+----------------------
+PK Id
+ActivityMembershipId FK
+RoleId FK
+```
+
+This provides:
+
+```text
+User
+ ↓
+ActivityMembership
+ ↓
+Role
+ ↓
+Permission
+```
+
+---
+
+# 10. MODULES
+
+```text
+Module
+------
+PK Id
+Code
+NameAr
+NameEn
+Description
+ModuleGroup
+IsCore
+IsActive
+```
+
+Examples:
+
+```text
+CUSTOMERS
+SUPPLIERS
+PRODUCTS
+SALES
+INVOICES
+PURCHASES
+INVENTORY
+PAYMENTS
+EXPENSES
+REPORTS
+ONLINE_PAYMENTS
+POS
+BRANCHES
+```
+
+---
+
+# 11. MODULE DEPENDENCIES
+
+```text
+ModuleDependency
+----------------
+PK Id
+ModuleId FK
+DependsOnModuleId FK
+IsRequired
+```
+
+Example:
+
+```text
+ONLINE_PAYMENTS
+       │
+       ├── INVOICES
+       └── PAYMENTS
+
+INVENTORY
+       │
+       └── PRODUCTS
+
+SALES
+       ├── PRODUCTS
+       └── CUSTOMERS
+```
+
+---
+
+# 12. PLANS
+
+```text
+Plan
+----
+PK Id
+Code
+NameAr
+NameEn
+Description
+Price
+CurrencyId FK
+BillingCycle
+IsActive
+```
+
+---
+
+# 13. PLAN MODULES
+
+```text
+PlanModule
+----------
+PK Id
+PlanId FK
+ModuleId FK
+```
+
+Relationship:
+
+```text
+Plan >──── PlanModule ────< Module
+```
+
+---
+
+# 14. ACTIVITY MODULES
+
+This is the final effective module configuration.
+
+```text
+ActivityModule
+--------------
+PK Id
+ActivityId FK
+ModuleId FK
+Source
+IsEnabled
+OverrideType
+EnabledAt
+DisabledAt
+CreatedBy
+```
+
+Possible Source:
+
+```text
+Plan
+AdminOverride
+System
+```
+
+---
+
+# 15. SUBSCRIPTIONS
+
+```text
+Subscription
+------------
+PK Id
+ActivityId FK
+PlanId FK
+StartDate
+EndDate
+BillingCycle
+Amount
+CurrencyId FK
+Status
+AutoRenew
+CreatedAt
+```
+
+Relationship:
+
+```text
+Activity 1 ───< Subscription >─── 1 Plan
+```
+
+---
+
+# 16. PLAN LIMITS
+
+```text
+PlanLimit
+---------
+PK Id
+PlanId FK
+FeatureCode
+LimitValue
+```
+
+Examples:
+
+```text
+MAX_USERS
+MAX_BRANCHES
+MAX_PRODUCTS
+MAX_INVOICES_MONTH
+MAX_STORAGE
+MAX_WAREHOUSES
+```
+
+---
+
+# 17. ACTIVITY LIMIT OVERRIDES
+
+```text
+ActivityLimitOverride
+---------------------
+PK Id
+ActivityId FK
+FeatureCode
+LimitValue
+```
+
+---
+
+# 18. CUSTOMERS
+
+```text
+Customer
+--------
+PK Id
+ActivityId FK
+Code
+CustomerType
+NameAr
+NameEn
+CompanyName
+TaxNumber
+Email
+Phone
+Address
+CreditLimit
+OpeningBalance
+Status
+CreatedAt
+CreatedBy
+UpdatedAt
+```
+
+Relationship:
+
+```text
+Activity 1 ─────< Customer
+Customer 1 ─────< Invoice
+Customer 1 ─────< Payment
+```
+
+---
+
+# 19. SUPPLIERS
+
+```text
+Supplier
+--------
+PK Id
+ActivityId FK
+Code
+NameAr
+NameEn
+CompanyName
+TaxNumber
+Email
+Phone
+Address
+PaymentTerms
+OpeningBalance
+Status
+CreatedAt
+CreatedBy
+UpdatedAt
+```
+
+---
+
+# 20. PRODUCT CATEGORIES
+
+```text
+ProductCategory
+---------------
+PK Id
+ActivityId FK
+ParentId FK nullable
+Code
+NameAr
+NameEn
+Description
+Status
+```
+
+Supports hierarchical categories:
+
+```text
+Electronics
+ ├── Phones
+ ├── Computers
+ └── Accessories
+```
+
+---
+
+# 21. UNITS
+
+```text
+Unit
+----
+PK Id
+ActivityId FK nullable
+Code
+NameAr
+NameEn
+Symbol
+IsSystem
+```
+
+Examples:
+
+```text
+Piece
+Box
+Kg
+Liter
+Meter
+```
+
+---
+
+# 22. PRODUCTS
+
+```text
+Product
+-------
+PK Id
+ActivityId FK
+CategoryId FK
+BaseUnitId FK
+SKU
+Barcode
+NameAr
+NameEn
+Description
+PurchasePrice
+SellingPrice
+CostMethod
+TrackInventory
+MinStockLevel
+MaxStockLevel
+TaxId FK
+Status
+CreatedAt
+CreatedBy
+UpdatedAt
+```
+
+---
+
+# 23. PRODUCT UNITS
+
+For products sold in different units.
+
+```text
+ProductUnit
+-----------
+PK Id
+ProductId FK
+UnitId FK
+ConversionFactor
+Barcode
+SellingPrice
+PurchasePrice
+IsDefault
+```
+
+Example:
+
+```text
+1 Box = 12 Pieces
+```
+
+---
+
+# 24. PRODUCT PRICES
+
+```text
+ProductPrice
+------------
+PK Id
+ProductId FK
+PriceType
+Price
+CurrencyId FK
+MinQuantity
+StartDate
+EndDate
+```
+
+Allows:
+
+```text
+Retail Price
+Wholesale Price
+Special Price
+Promotional Price
+```
+
+---
+
+# 25. TAX
+
+```text
+Tax
+---
+PK Id
+ActivityId FK
+Code
+NameAr
+NameEn
+Rate
+TaxType
+IsExempt
+Status
+```
+
+The design is intentionally generic so it is not hard-coded only for VAT.
+
+---
+
+# 26. TAX EXEMPTION
+
+```text
+TaxExemptionReason
+------------------
+PK Id
+Code
+NameAr
+NameEn
+IsActive
+```
+
+---
+
+# 27. BRANCH + WAREHOUSE
+
+```text
+Warehouse
+---------
+PK Id
+ActivityId FK
+BranchId FK
+Code
+NameAr
+NameEn
+Address
+IsDefault
+Status
+CreatedAt
+```
+
+Relationship:
+
+```text
+Activity
+   │
+   └──< Branch
+           │
+           └──< Warehouse
+```
+
+---
+
+# 28. WAREHOUSE LOCATIONS
+
+```text
+WarehouseLocation
+-----------------
+PK Id
+WarehouseId FK
+ParentLocationId FK nullable
+Code
+Name
+LocationType
+Status
+```
+
+Example:
+
+```text
+Warehouse
+ ├── A01
+ │    ├── Shelf 01
+ │    └── Shelf 02
+ └── B01
+```
+
+---
+
+# 29. INVENTORY STOCK BALANCE
+
+This table stores the current fast-access stock state.
+
+```text
+StockBalance
+------------
+PK Id
+ActivityId FK
+WarehouseId FK
+LocationId FK nullable
+ProductId FK
+Quantity
+ReservedQuantity
+AvailableQuantity
+AverageCost
+LastMovementAt
+UpdatedAt
+```
+
+Recommended unique key:
+
+```text
+(ActivityId, WarehouseId, LocationId, ProductId)
+```
+
+---
+
+# 30. INVENTORY STOCK MOVEMENT
+
+This is the most important Inventory table.
+
+```text
+StockMovement
+-------------
+PK Id
+ActivityId FK
+WarehouseId FK
+LocationId FK nullable
+ProductId FK
+
+MovementType
+Quantity
+UnitCost
+TotalCost
+
+ReferenceType
+ReferenceId
+
+BalanceBefore
+BalanceAfter
+
+MovementDate
+CreatedAt
+CreatedBy
+```
+
+Movement types:
+
+```text
+PurchaseReceipt
+Sale
+SalesReturn
+PurchaseReturn
+TransferOut
+TransferIn
+AdjustmentIn
+AdjustmentOut
+OpeningBalance
+StockCount
+```
+
+---
+
+# 31. INVENTORY PRINCIPLE
+
+The system maintains:
+
+```text
+StockMovement
+      ↓
+Historical Ledger
+      ↓
+StockBalance
+      ↓
+Current Quantity
+```
+
+`StockMovement` should be treated as historical/append-oriented data.
+
+Corrections should create reversal/adjustment movements rather than editing historical movement records.
+
+---
+
+# 32. STOCK TRANSFERS
+
+```text
+StockTransfer
+-------------
+PK Id
+ActivityId FK
+TransferNumber
+FromWarehouseId FK
+ToWarehouseId FK
+TransferDate
+Status
+Notes
+CreatedBy
+ApprovedBy
+CreatedAt
+```
+
+Details:
+
+```text
+StockTransferItem
+-----------------
+PK Id
+StockTransferId FK
+ProductId FK
+Quantity
+UnitCost
+```
+
+Transaction:
+
+```text
+Warehouse A
+     │
+     │ Transfer Out
+     ▼
+Warehouse B
+     │
+     │ Transfer In
+     ▼
+```
+
+Both movements reference the same StockTransfer.
+
+---
+
+# 33. STOCK ADJUSTMENTS
+
+```text
+StockAdjustment
+---------------
+PK Id
+ActivityId FK
+WarehouseId FK
+AdjustmentNumber
+AdjustmentDate
+Reason
+Status
+CreatedBy
+ApprovedBy
+```
+
+```text
+StockAdjustmentItem
+-------------------
+PK Id
+StockAdjustmentId FK
+ProductId FK
+SystemQuantity
+ActualQuantity
+Difference
+UnitCost
+```
+
+Approval generates the required stock movement.
+
+---
+
+# 34. STOCK COUNTS
+
+```text
+StockCount
+----------
+PK Id
+ActivityId FK
+WarehouseId FK
+CountNumber
+CountDate
+Status
+CreatedBy
+ApprovedBy
+```
+
+```text
+StockCountItem
+--------------
+PK Id
+StockCountId FK
+ProductId FK
+SystemQuantity
+CountedQuantity
+Difference
+```
+
+After approval:
+
+```text
+StockCount
+    ↓
+Difference
+    ↓
+StockAdjustment
+    ↓
+StockMovement
+```
+
+---
+
+# 35. SALES
+
+```text
+SalesOrder
+----------
+PK Id
+ActivityId FK
+BranchId FK
+CustomerId FK
+WarehouseId FK nullable
+OrderNumber
+OrderDate
+Status
+Subtotal
+Discount
+Tax
+Total
+CreatedBy
+```
+
+```text
+SalesOrderItem
+--------------
+PK Id
+SalesOrderId FK
+ProductId FK
+Description
+Quantity
+UnitPrice
+Discount
+TaxRate
+TaxAmount
+LineTotal
+```
+
+---
+
+# 36. INVOICES
+
+```text
+Invoice
+-------
+PK Id
+ActivityId FK
+BranchId FK nullable
+CustomerId FK
+SalesOrderId FK nullable
+
+InvoiceNumber
+InvoiceDate
+DueDate
+
+CurrencyId FK
+
+Subtotal
+Discount
+Tax
+Total
+
+PaidAmount
+Balance
+
+Status
+
+Notes
+
+CreatedAt
+CreatedBy
+UpdatedAt
+```
+
+---
+
+# 37. INVOICE ITEMS
+
+```text
+InvoiceItem
+-----------
+PK Id
+InvoiceId FK
+ProductId FK nullable
+
+Description
+Quantity
+UnitPrice
+Discount
+
+TaxId FK nullable
+TaxRate
+TaxAmount
+
+LineSubtotal
+LineTotal
+```
+
+Important:
+
+`TaxRate`, `TaxAmount`, `UnitPrice`, and relevant descriptions are historical snapshots.
+
+---
+
+# 38. INVOICE STATUS
+
+```text
+Draft
+Issued
+PartiallyPaid
+Paid
+Overdue
+Cancelled
+```
+
+---
+
+# 39. SALES RETURN
+
+```text
+SalesReturn
+-----------
+PK Id
+ActivityId FK
+BranchId FK
+CustomerId FK
+InvoiceId FK
+ReturnNumber
+ReturnDate
+Status
+Subtotal
+Tax
+Total
+```
+
+```text
+SalesReturnItem
+---------------
+PK Id
+SalesReturnId FK
+InvoiceItemId FK
+ProductId FK
+Quantity
+UnitPrice
+TaxAmount
+Total
+```
+
+If Inventory is enabled:
+
+```text
+SalesReturn
+     ↓
+StockMovement
+     ↓
+Stock IN
+```
+
+---
+
+# 40. CREDIT NOTE
+
+```text
+CreditNote
+----------
+PK Id
+ActivityId FK
+CustomerId FK
+InvoiceId FK
+CreditNoteNumber
+Date
+Reason
+Subtotal
+Tax
+Total
+Status
+```
+
+---
+
+# 41. PURCHASE ORDERS
+
+```text
+PurchaseOrder
+-------------
+PK Id
+ActivityId FK
+BranchId FK nullable
+SupplierId FK
+WarehouseId FK nullable
+OrderNumber
+OrderDate
+Status
+Subtotal
+Tax
+Total
+CreatedBy
+```
+
+```text
+PurchaseOrderItem
+-----------------
+PK Id
+PurchaseOrderId FK
+ProductId FK
+Quantity
+UnitCost
+TaxRate
+TaxAmount
+Total
+```
+
+---
+
+# 42. PURCHASE INVOICES
+
+```text
+PurchaseInvoice
+---------------
+PK Id
+ActivityId FK
+BranchId FK nullable
+SupplierId FK
+WarehouseId FK nullable
+
+InvoiceNumber
+InvoiceDate
+DueDate
+
+Subtotal
+Discount
+Tax
+Total
+
+PaidAmount
+Balance
+
+Status
+CreatedAt
+CreatedBy
+```
+
+```text
+PurchaseInvoiceItem
+-------------------
+PK Id
+PurchaseInvoiceId FK
+ProductId FK
+Quantity
+UnitCost
+Discount
+TaxRate
+TaxAmount
+LineTotal
+```
+
+When inventory is enabled:
+
+```text
+Purchase Receipt
+       ↓
+StockMovement
+       ↓
+Stock IN
+```
+
+---
+
+# 43. PURCHASE RETURNS
+
+```text
+PurchaseReturn
+--------------
+PK Id
+ActivityId FK
+SupplierId FK
+PurchaseInvoiceId FK
+WarehouseId FK
+ReturnNumber
+ReturnDate
+Status
+Total
+```
+
+```text
+PurchaseReturnItem
+------------------
+PK Id
+PurchaseReturnId FK
+PurchaseInvoiceItemId FK
+ProductId FK
+Quantity
+UnitCost
+TaxAmount
+Total
+```
+
+Inventory effect:
+
+```text
+Purchase Return
+      ↓
+StockMovement
+      ↓
+Stock OUT
+```
+
+---
+
+# 44. PAYMENTS
+
+A common payment table can support both incoming and outgoing payments.
+
+```text
+Payment
+-------
+PK Id
+ActivityId FK
+BranchId FK nullable
+
+PaymentNumber
+
+PaymentType
+CustomerId FK nullable
+SupplierId FK nullable
+
+InvoiceId FK nullable
+PurchaseInvoiceId FK nullable
+
+PaymentMethodId FK
+
+Amount
+CurrencyId FK
+
+PaymentDate
+ReferenceNumber
+
+Status
+Notes
+
+CreatedBy
+CreatedAt
+```
+
+---
+
+# 45. PAYMENT METHODS
+
+```text
+PaymentMethod
+-------------
+PK Id
+ActivityId FK nullable
+Code
+NameAr
+NameEn
+Type
+IsOnline
+IsActive
+```
+
+Examples:
+
+```text
+Cash
+Bank
+Card
+Online
+Cheque
+Other
+```
+
+---
+
+# 46. PAYMENT ALLOCATION
+
+Instead of forcing one payment to one invoice, support allocation.
+
+```text
+PaymentAllocation
+-----------------
+PK Id
+PaymentId FK
+InvoiceId FK nullable
+PurchaseInvoiceId FK nullable
+AllocatedAmount
+```
+
+This allows:
+
+```text
+Payment = 1,000
+
+Invoice A = 600
+Invoice B = 300
+Unallocated = 100
+```
+
+---
+
+# 47. ONLINE PAYMENT GATEWAYS
+
+```text
+PaymentGateway
+--------------
+PK Id
+Code
+Name
+Provider
+IsActive
+```
+
+Example:
+
+```text
+THAWANI
+```
+
+---
+
+# 48. ACTIVITY PAYMENT GATEWAY
+
+```text
+ActivityPaymentGateway
+----------------------
+PK Id
+ActivityId FK
+PaymentGatewayId FK
+MerchantId
+Configuration
+IsActive
+CreatedAt
+UpdatedAt
+```
+
+Sensitive credentials should be protected/encrypted.
+
+---
+
+# 49. ONLINE PAYMENT TRANSACTION
+
+```text
+OnlinePaymentTransaction
+------------------------
+PK Id
+ActivityId FK
+PaymentGatewayId FK
+ActivityPaymentGatewayId FK
+
+PaymentId FK nullable
+InvoiceId FK nullable
+
+ProviderTransactionId
+ProviderReference
+
+Amount
+CurrencyId FK
+
+Status
+InitiatedAt
+CompletedAt
+
+RawResponse
+CreatedAt
+```
+
+Statuses:
+
+```text
+Initiated
+Pending
+Succeeded
+Failed
+Cancelled
+Refunded
+```
+
+---
+
+# 50. PAYMENT WEBHOOK
+
+```text
+PaymentWebhook
+--------------
+PK Id
+ActivityId FK nullable
+PaymentGatewayId FK
+
+ProviderEventId
+EventType
+Payload
+ReceivedAt
+ProcessedAt
+Status
+ErrorMessage
+```
+
+`ProviderEventId` should support idempotency.
+
+---
+
+# 51. EXPENSES
+
+```text
+ExpenseCategory
+---------------
+PK Id
+ActivityId FK
+NameAr
+NameEn
+Status
+```
+
+```text
+Expense
+-------
+PK Id
+ActivityId FK
+BranchId FK nullable
+CategoryId FK
+PaymentMethodId FK nullable
+ExpenseNumber
+ExpenseDate
+Amount
+TaxAmount
+Total
+Description
+Status
+CreatedBy
+```
+
+---
+
+# 52. INCOME
+
+```text
+IncomeCategory
+--------------
+PK Id
+ActivityId FK
+NameAr
+NameEn
+Status
+```
+
+```text
+Income
+------
+PK Id
+ActivityId FK
+BranchId FK nullable
+CategoryId FK
+PaymentMethodId FK nullable
+IncomeNumber
+IncomeDate
+Amount
+TaxAmount
+Total
+Description
+Status
+CreatedBy
+```
+
+---
+
+# 53. BANK ACCOUNTS
+
+```text
+BankAccount
+-----------
+PK Id
+ActivityId FK
+BranchId FK nullable
+BankName
+AccountName
+AccountNumber
+IBAN
+CurrencyId FK
+OpeningBalance
+CurrentBalance
+Status
+```
+
+---
+
+# 54. CASH ACCOUNTS
+
+```text
+CashAccount
+-----------
+PK Id
+ActivityId FK
+BranchId FK nullable
+Name
+CurrencyId FK
+OpeningBalance
+CurrentBalance
+Status
+```
+
+---
+
+# 55. AUDIT LOG
+
+```text
+AuditLog
+--------
+PK Id
+ActivityId FK nullable
+UserId FK nullable
+
+Action
+EntityName
+EntityId
+
+OldValues
+NewValues
+
+IpAddress
+UserAgent
+CreatedAt
+```
+
+Examples:
+
+```text
+Invoice.Created
+Invoice.Issued
+Invoice.Cancelled
+
+Payment.Created
+
+Stock.Adjusted
+Stock.Transferred
+
+Module.Enabled
+Module.Disabled
+
+Role.PermissionChanged
+```
+
+---
+
+# 56. ATTACHMENTS
+
+A general attachment system is recommended.
+
+```text
+Attachment
+----------
+PK Id
+ActivityId FK
+EntityType
+EntityId
+FileName
+StoredFileName
+ContentType
+FileSize
+StoragePath
+UploadedBy
+UploadedAt
+```
+
+This can support:
+
+```text
+Invoice
+Purchase
+Expense
+Customer
+Supplier
+Product
+Payment
+```
+
+---
+
+# 57. MAIN INVENTORY RELATIONSHIP
+
+The complete Inventory flow is:
+
+```text
+                    ┌─────────────┐
+                    │   Product   │
+                    └──────┬──────┘
+                           │
+                           ▼
+                 ┌──────────────────┐
+                 │  StockBalance    │
+                 └────────┬─────────┘
+                          ▲
+                          │
+                 ┌────────┴─────────┐
+                 │  StockMovement   │
+                 └────────┬─────────┘
+                          │
+       ┌──────────────────┼──────────────────┐
+       │                  │                  │
+       ▼                  ▼                  ▼
+   Purchase             Sales            Adjustment
+       │                  │                  │
+       ▼                  ▼                  ▼
+   Stock IN            Stock OUT       +/- Stock
+       
+       ┌───────────────────────────────┐
+       │        Stock Transfer         │
+       └───────────────┬───────────────┘
+                       │
+             ┌─────────┴─────────┐
+             ▼                   ▼
+        Transfer OUT        Transfer IN
+```
+
+---
+
+# 58. COMPLETE HIGH-LEVEL ERD
+
+```text
+                                    ┌──────────────┐
+                                    │     User     │
+                                    └──────┬───────┘
+                                           │
+                                           ▼
+                              ┌────────────────────────┐
+                              │ ActivityMembership     │
+                              └───────────┬────────────┘
+                                          │
+                                          ▼
+┌──────────────┐                 ┌─────────────────┐
+│ ActivityType │───────────────< │    Activity     │
+└──────────────┘                 └───────┬─────────┘
+                                         │
+              ┌──────────────────────────┼───────────────────────┐
+              │                          │                       │
+              ▼                          ▼                       ▼
+         ┌─────────┐              ┌─────────────┐        ┌──────────────┐
+         │ Branch  │              │  Customer   │        │   Supplier   │
+         └────┬────┘              └──────┬──────┘        └──────┬───────┘
+              │                          │                       │
+              ▼                          │                       │
+         ┌───────────┐                   │                       │
+         │ Warehouse │                   │                       │
+         └─────┬─────┘                   │                       │
+               │                         │                       │
+               ▼                         │                       │
+         ┌─────────────┐                 │                       │
+         │   Location  │                 │                       │
+         └──────┬──────┘                 │                       │
+                │                        │                       │
+                └────────────┐           │                       │
+                             ▼           ▼                       ▼
+                       ┌──────────────────────────────────────────┐
+                       │                  SALES                   │
+                       │ SalesOrder → Invoice → Payment           │
+                       │ SalesReturn → CreditNote                 │
+                       └───────────────────┬──────────────────────┘
+                                           │
+                                           │
+             ┌─────────────────────────────┼──────────────────────────┐
+             │                             │                          │
+             ▼                             ▼                          ▼
+      ┌──────────────┐             ┌──────────────┐           ┌──────────────┐
+      │   Product    │             │   Payment    │           │  CreditNote  │
+      └──────┬───────┘             └──────────────┘           └──────────────┘
+             │
+             ▼
+      ┌──────────────┐
+      │ StockBalance │
+      └──────┬───────┘
+             │
+             ▼
+      ┌────────────────┐
+      │ StockMovement  │
+      └───────┬────────┘
+              │
+       ┌──────┼───────────┐
+       │      │           │
+       ▼      ▼           ▼
+    Purchase  Sales    Adjustment
+       │
+       ▼
+┌────────────────────┐
+│ PurchaseInvoice    │
+└────────────────────┘
+
+
+       PLATFORM CONFIGURATION
+       ──────────────────────
+
+┌─────────────┐
+│    Plan     │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐       ┌─────────────┐
+│ PlanModule  │──────<│   Module    │
+└─────────────┘       └──────┬──────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │ModuleDependency │
+                    └─────────────────┘
+
+Activity
+   │
+   ├──── Subscription ──── Plan
+   │
+   └──── ActivityModule ── Module
+```
+
+---
+
+# 59. Tenant Isolation
+
+The following tables must contain `ActivityId` directly:
+
+```text
+Branch
+Customer
+Supplier
+Product
+ProductCategory
+Warehouse
+StockBalance
+StockMovement
+StockTransfer
+StockAdjustment
+StockCount
+SalesOrder
+Invoice
+SalesReturn
+CreditNote
+PurchaseOrder
+PurchaseInvoice
+PurchaseReturn
+Payment
+Expense
+Income
+BankAccount
+CashAccount
+AuditLog
+Attachment
+ActivityModule
+Subscription
+```
+
+Some child tables inherit tenant ownership through their parent:
+
+```text
+InvoiceItem → Invoice
+PurchaseInvoiceItem → PurchaseInvoice
+StockTransferItem → StockTransfer
+StockAdjustmentItem → StockAdjustment
+StockCountItem → StockCount
+PaymentAllocation → Payment
+ProductUnit → Product
+ProductPrice → Product
+```
+
+For critical security boundaries, keeping `ActivityId` on important transactional tables is recommended even where it is technically derivable.
+
+---
+
+# 60. Critical Unique Constraints
+
+Recommended unique indexes:
+
+```text
+Activity
+---------
+RegistrationNumber
+
+Branch
+------
+(ActivityId, Code)
+
+Customer
+--------
+(ActivityId, Code)
+
+Supplier
+--------
+(ActivityId, Code)
+
+Product
+-------
+(ActivityId, SKU)
+(ActivityId, Barcode)
+
+Warehouse
+---------
+(ActivityId, Code)
+
+Invoice
+-------
+(ActivityId, BranchId, InvoiceNumber)
+
+PurchaseInvoice
+---------------
+(ActivityId, BranchId, InvoiceNumber)
+
+StockBalance
+------------
+(ActivityId, WarehouseId, LocationId, ProductId)
+
+OnlinePaymentTransaction
+------------------------
+(PaymentGatewayId, ProviderTransactionId)
+
+PaymentWebhook
+--------------
+(PaymentGatewayId, ProviderEventId)
+```
+
+Actual nullable-column behavior will be handled through SQL Server filtered indexes where appropriate.
+
+---
+
+# 61. Inventory Integrity Rules
+
+The following constraints are mandatory:
+
+### Rule 1
+
+A StockBalance record cannot reference a Product belonging to another Activity.
+
+### Rule 2
+
+A Warehouse cannot belong to another Activity.
+
+### Rule 3
+
+A Branch cannot belong to another Activity.
+
+### Rule 4
+
+A StockMovement cannot reference a Product outside its Activity.
+
+### Rule 5
+
+Transfer source and destination warehouses must belong to the same Activity.
+
+### Rule 6
+
+Stock adjustment must belong to the same Activity as the Warehouse and Product.
+
+### Rule 7
+
+Historical StockMovement records must not be physically edited after posting.
+
+### Rule 8
+
+Corrections are performed through reversal/adjustment movements.
+
+---
+
+# 62. Inventory Calculation
+
+For a product:
+
+```text
+Opening Stock
++ Purchase Receipts
++ Sales Returns
++ Transfer In
++ Adjustment In
++ Stock Count Increase
+--------------------------------
+-
+Sales
+Purchase Returns
+Transfer Out
+Adjustment Out
+Stock Count Decrease
+--------------------------------
+= Current Stock
+```
+
+`StockBalance.Quantity` represents the current operational balance.
+
+`StockMovement` represents the authoritative movement history.
+
+---
+
+# 63. Inventory Cost
+
+The Product supports a configurable cost method.
+
+Initial supported methods:
+
+```text
+Average Cost
+```
+
+The architecture should allow future:
+
+```text
+FIFO
+Standard Cost
+```
+
+without redesigning the Inventory transaction model.
+
+---
+
+# 64. Recommended Database Schemas
+
+For SQL Server, tables may initially use:
+
+```text
+dbo
+```
+
+However, logical naming/grouping should be maintained through application namespaces.
+
+Future separation may use schemas such as:
+
+```text
+identity
+platform
+business
+sales
+purchases
+inventory
+finance
+payments
+audit
+```
+
+For the first deployment, a single `dbo` schema is acceptable if the application maintains strong domain organization.
+
+---
+
+# 65. Recommended EF Core Aggregate Boundaries
+
+The main aggregate roots should include:
+
+```text
+Activity
+Subscription
+Customer
+Supplier
+Product
+Warehouse
+SalesOrder
+Invoice
+SalesReturn
+PurchaseOrder
+PurchaseInvoice
+PurchaseReturn
+Payment
+StockTransfer
+StockAdjustment
+StockCount
+Expense
+Income
+```
+
+Child records should normally be managed through their aggregate root.
+
+---
+
+# 66. Database Design Principle
+
+The final database should NOT be designed as:
+
+```text
+Invoice System
++
+some inventory tables
+```
+
+It should be designed as:
+
+```text
+                    Business Platform
+                           │
+        ┌──────────────────┼───────────────────┐
+        │                  │                   │
+      Sales            Purchases           Inventory
+        │                  │                   │
+        └──────────────────┼───────────────────┘
+                           │
+                        Finance
+                           │
+                       Payments
+```
+
+Inventory is therefore a first-class module and not an extension added later.
+
+---
+
+# 67. Implementation Sequence After ERD
+
+The ERD should now be converted in this order:
+
+```text
+1. Domain Entities
+        ↓
+2. Entity Configurations
+        ↓
+3. DbContext
+        ↓
+4. Global Tenant Filtering
+        ↓
+5. Repository Layer
+        ↓
+6. Application Services
+        ↓
+7. Business Validation
+        ↓
+8. REST API
+        ↓
+9. Razor Pages
+        ↓
+10. Blazor
+        ↓
+11. Testing
+```
+
+For Inventory specifically:
+
+```text
+Product
+   ↓
+Warehouse
+   ↓
+StockBalance
+   ↓
+StockMovement
+   ↓
+Purchase / Sales / Transfer / Adjustment
+```
+
+---
+
+# 68. Final ERD Status
+
+The ERD now covers:
+
+* Multi-tenancy
+* Activities
+* Branches
+* Users
+* Memberships
+* Roles
+* Permissions
+* Plans
+* Subscriptions
+* Modules
+* Module dependencies
+* Customers
+* Suppliers
+* Products
+* Categories
+* Units
+* Sales
+* Invoices
+* Payments
+* Sales Returns
+* Credit Notes
+* Purchases
+* Purchase Orders
+* Purchase Returns
+* Warehouses
+* Warehouse Locations
+* Stock Balance
+* Stock Movements
+* Stock Transfers
+* Stock Adjustments
+* Stock Counts
+* Taxes
+* Expenses
+* Income
+* Cash
+* Banks
+* Online Payment Gateways
+* Online Payment Transactions
+* Webhooks
+* Audit Logs
+* Attachments
+
+This ERD is the baseline for the next implementation stage: **EF Core Entities + Fluent API**.

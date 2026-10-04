@@ -1,0 +1,104 @@
+using Mono.Cecil;
+
+namespace Bmp.Architecture.Tests;
+
+/// <summary>
+/// Dangerous APIs callable only from named classes (Architecture §14; risks R1, R6, R7, R10, R16).
+/// To allow a new caller, add it here in the same commit and say why in the review.
+/// </summary>
+public sealed class AllowlistTests
+{
+    private static readonly HashSet<string> FilterBypassMethods =
+    [
+        "IgnoreQueryFilters",
+        "FromSql", "FromSqlRaw", "FromSqlInterpolated",
+        "ExecuteSql", "ExecuteSqlRaw", "ExecuteSqlInterpolated", "ExecuteSqlRawAsync", "ExecuteSqlInterpolatedAsync", "ExecuteSqlAsync",
+        "SqlQuery", "SqlQueryRaw",
+    ];
+
+    /// <summary>AR-23: platform-admin services and the SQL hot spots of Architecture §7.</summary>
+    private static readonly HashSet<string> FilterBypassAllowlist = [];
+
+    private static readonly HashSet<string> StockEntities = ["StockBalance", "StockMovement", "StockValuation"];
+
+    /// <summary>D3: the only writer of stock.</summary>
+    private static readonly HashSet<string> StockWriterAllowlist = ["Bmp.Infrastructure.Inventory.StockPostingService"];
+
+    private static readonly HashSet<string> ClockAllowlist = ["Bmp.Infrastructure.Time.SystemClock"];
+
+    private static readonly HashSet<string> RoundingAllowlist = ["Bmp.Domain.Common.Money", "Bmp.Domain.Common.Cost"];
+
+    public static TheoryData<string> Assemblies() => [.. Il.All];
+
+    [Theory]
+    [MemberData(nameof(Assemblies))]
+    public void Query_filter_bypass_and_raw_SQL_only_in_allowlist(string assembly)
+    {
+        // ISO-1, R1
+        Offenders(assembly,
+                c => c.DeclaringType.Namespace.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal)
+                    && FilterBypassMethods.Contains(c.Name),
+                FilterBypassAllowlist)
+            .ShouldBeEmpty();
+    }
+
+    [Theory]
+    [MemberData(nameof(Assemblies))]
+    public void Stock_entities_are_created_and_changed_only_by_StockPostingService(string assembly)
+    {
+        // D3, STK-1, R6, R7
+        Offenders(assembly,
+                c => Il.AssemblyOf(c.DeclaringType) == Il.Domain
+                    && StockEntities.Contains(c.DeclaringType.Name)
+                    && (c.Name == ".ctor" || c.Name.StartsWith("set_", StringComparison.Ordinal)),
+                StockWriterAllowlist,
+                allowSelf: true)
+            .ShouldBeEmpty();
+    }
+
+    [Theory]
+    [MemberData(nameof(Assemblies))]
+    public void System_time_is_read_only_by_SystemClock(string assembly)
+    {
+        // D8, R16. BannedApiAnalyzers catches this at build time; this catches a suppressed warning.
+        Offenders(assembly, IsSystemTimeRead, ClockAllowlist).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [MemberData(nameof(Assemblies))]
+    public void Decimal_rounding_only_in_Money(string assembly)
+    {
+        // D7, R10
+        Offenders(assembly,
+                c => c.Name == "Round"
+                    && c.DeclaringType.FullName is "System.Math" or "System.Decimal"
+                    && c.Parameters.Count > 0
+                    && c.Parameters[0].ParameterType.FullName == "System.Decimal",
+                RoundingAllowlist)
+            .ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Scanner_sees_the_allowed_clock_read()
+    {
+        // Proves the IL scan works: the one legitimate read must be found.
+        Il.Calls(Il.Infrastructure)
+            .Where(x => IsSystemTimeRead(x.Callee))
+            .Select(x => x.Caller.FullName)
+            .ShouldContain("Bmp.Infrastructure.Time.SystemClock");
+    }
+
+    private static bool IsSystemTimeRead(MethodReference c) =>
+        c.DeclaringType.FullName is "System.DateTime" or "System.DateTimeOffset"
+        && c.Name is "get_Now" or "get_UtcNow" or "get_Today";
+
+    private static List<string> Offenders(
+        string assembly, Func<MethodReference, bool> isGuarded, HashSet<string> allowlist, bool allowSelf = false) =>
+        Il.Calls(assembly)
+            .Where(x => isGuarded(x.Callee))
+            .Where(x => !allowlist.Contains(x.Caller.FullName))
+            .Where(x => !(allowSelf && x.Caller.FullName == x.Callee.DeclaringType.FullName))
+            .Select(x => $"{x.Caller.FullName} -> {x.Callee.DeclaringType.Name}.{x.Callee.Name}")
+            .Distinct()
+            .ToList();
+}

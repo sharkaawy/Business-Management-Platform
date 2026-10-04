@@ -1,0 +1,15 @@
+# Backlog (outside v1 scope)
+
+Scope fence per Project Plan §D.4. New ideas land here, not in the current phase. Reviewed at each gate.
+
+| # | Item | Source | Added |
+|---|---|---|---|
+| B-1 | POS hardware (printers, drawers, scanners beyond keyboard wedge) | Plan §D.4 | 2026-10-04 |
+| B-2 | Multi-currency | INV-12 | 2026-10-04 |
+| B-3 | FIFO and Standard costing | STK-16 | 2026-10-04 |
+| B-4 | In-transit transfers (Shipped → Received) | TRF-3 | 2026-10-04 |
+| B-5 | MAUI offline sync | D6 | 2026-10-04 |
+| B-6 | Accounting ledger and period closing | PAY-9 | 2026-10-04 |
+| B-7 | Goods Receipt document (quantities only) for storekeepers | Permissions O-1 | 2026-10-04 |
+| B-8 | Price lists (`ProductPrice.PriceListId`) | ERD §4.4 | 2026-10-04 |
+| B-9 | Debit note as its own document | ERD §6.4 | 2026-10-04 |
