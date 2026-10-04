@@ -7,6 +7,7 @@ using Bmp.Infrastructure.Auditing;
 using Bmp.Infrastructure.Persistence.Conventions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace Bmp.Infrastructure.Persistence;
 
@@ -138,6 +139,48 @@ internal class AppDbContext : DbContext, IAppDbContext
                 entity.HasQueryFilter(TenantFilter, TenantFilterFor(clrType));
             }
         }
+
+        ApplyForeignKeyConventions(modelBuilder.Model);
+    }
+
+    /// <summary>
+    /// E-2 (GEN-2, R2): every FK between two tenant tables becomes <c>(ActivityId, XId) → (ActivityId, Id)</c>,
+    /// so SQL Server itself rejects a cross-tenant reference, even from raw SQL.
+    /// E-6: no cascades unless a configuration asked for one explicitly (document → its own lines).
+    /// </summary>
+    private static void ApplyForeignKeyConventions(IMutableModel model)
+    {
+        foreach (var fk in model.GetEntityTypes().SelectMany(t => t.GetDeclaredForeignKeys()).ToList())
+        {
+            if (((IConventionForeignKey)fk).GetDeleteBehaviorConfigurationSource() != ConfigurationSource.Explicit)
+            {
+                fk.DeleteBehavior = DeleteBehavior.NoAction;
+            }
+
+            if (!IsTenant(fk.DeclaringEntityType) || !IsTenant(fk.PrincipalEntityType)
+                || fk.Properties.Any(p => p.Name == nameof(TenantEntity.ActivityId)))
+            {
+                continue;
+            }
+
+            if (fk.Properties.Count != 1 || !fk.PrincipalKey.IsPrimaryKey())
+            {
+                throw new InvalidOperationException(
+                    $"FK {fk.DeclaringEntityType.DisplayName()} → {fk.PrincipalEntityType.DisplayName()} must reference the principal's Id to be made tenant-safe (E-2).");
+            }
+
+            var principalKey = fk.PrincipalEntityType.FindKey(
+            [
+                fk.PrincipalEntityType.FindProperty(nameof(TenantEntity.ActivityId))!,
+                fk.PrincipalEntityType.FindProperty(nameof(Entity.Id))!,
+            ])!;
+
+            fk.SetProperties(
+                [fk.DeclaringEntityType.FindProperty(nameof(TenantEntity.ActivityId))!, fk.Properties[0]],
+                principalKey);
+        }
+
+        static bool IsTenant(IReadOnlyEntityType type) => typeof(TenantEntity).IsAssignableFrom(type.ClrType);
     }
 
     private LambdaExpression TenantFilterFor(Type clrType)

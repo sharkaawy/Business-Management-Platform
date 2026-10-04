@@ -37,7 +37,7 @@ CNT-2,CNT,4,,Unmapped
 CNT-3,CNT,4,,Unmapped
 CNT-4,CNT,4,,Unmapped
 GEN-1,GEN,1,TenantIsolationTests,Covered
-GEN-2,GEN,1,,Unmapped
+GEN-2,GEN,1,CompositeForeignKeyTests,Covered
 GEN-3,GEN,1,TenantIsolationTests.Values_round_trip_with_their_precision;TenantIsolationTests.Local_times_are_refused,Covered
 GEN-4,GEN,1,Bmp.Domain.Tests.Common.MoneyTests,Covered
 GEN-5,GEN,1,,Unmapped
@@ -61,7 +61,7 @@ INV-12,INV,6,,Unmapped
 ISO-1,ISO,1,TenantIsolationTests;AllowlistTests.Query_filter_bypass_and_raw_SQL_only_in_allowlist,Partial
 ISO-2,ISO,1,ContractTests.Commands_queries_and_contracts_have_no_ActivityId,Partial
 ISO-3,ISO,1,,Unmapped
-ISO-4,ISO,1,,Unmapped
+ISO-4,ISO,1,CompositeForeignKeyTests,Partial
 ISO-5,ISO,1,,Unmapped
 ISO-6,ISO,1,TenantIsolationTests.Query_without_a_tenant_fails_closed;TenantIsolationTests.Write_without_a_tenant_fails_closed,Partial
 MST-1,MST,3,,Unmapped

@@ -6,8 +6,8 @@
 
 | ID | Risk | Phase | Fix | Verifying test(s) | Gate | Status |
 |---|---|---|---|---|---|---|
-| R1 | Tenant leak (missing filter, `IgnoreQueryFilters`, raw SQL) | 1 | Global filter convention, allowlist (AR-23), leak base class | `TenantLeakTests<T>` for every tenant entity; `ArchitectureTests.IgnoreQueryFilters_OnlyInAllowlist` | G1 | Open |
-| R2 | Cross-tenant FK | 1 | Composite FKs (E-2), Application guard | `CompositeForeignKeyTests.RawCrossTenantInsert_FailsInDatabase` | G1 | Open |
+| R1 | Tenant leak (missing filter, `IgnoreQueryFilters`, raw SQL) | 1 | Global filter convention, allowlist (AR-23), leak base class | `TenantLeakTests<T>` for every tenant entity; `ArchitectureTests.IgnoreQueryFilters_OnlyInAllowlist` | G1 | Built (filter + allowlist; per-entity leak suite in 1.10) |
+| R2 | Cross-tenant FK | 1 | Composite FKs (E-2), Application guard | `CompositeForeignKeyTests.Raw_SQL_insert_referencing_another_tenants_row_is_rejected_by_SQL_Server` | G1 | Built (DB layer; Application guard in 1.6+) |
 | R3 | Client-supplied `ActivityId` | 1 | Claims-only tenant (AR-20) | `ArchitectureTests.Commands_HaveNoActivityId` | G1 | Open |
 | R4 | Permissions only in UI | 1–2 | `[RequiresPermission]` pipeline, endpoint policies | `AuthorizationMatrixTests` (every endpoint × role); `ArchitectureTests.EveryHandler_DeclaresPermission` | G2 | Open |
 | R5 | Stale permission cache | 1 | `PermissionVersion` key (AR-21) | `PermissionCacheTests.RoleChange_AppliesOnNextRequest` (across Web and Api hosts) | G1 | Open |
