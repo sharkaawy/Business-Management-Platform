@@ -45,6 +45,30 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 
 ---
 
+## CN-003: Stock value is stored, average cost is derived (refines E-10, CN-001)
+
+| Field | Value |
+|---|---|
+| Date | 2026-10-04 |
+| Status | Approved |
+| Changes | ERD v2.0 §5.1 `StockValuation` (adds `TotalValue`) |
+| Source | Phase 1.2 drift test |
+
+**Change.** `StockValuation` stores `TotalValue money`. Each movement's `TotalCost` (rounded once to 3 dp) is added on In and subtracted on Out. `AverageCost` is recomputed as `TotalValue ÷ Quantity` at 6 dp after each In, and is only used to value the next Out.
+
+**Reason.** A simulation of 1,000 receipts showed that recomputing the average from the previous average (STK-14 as written) accumulates rounding even at 6 dp: the stock value drifted 0.028 OMR from the exact value. Storing the value makes `Σ movement.TotalCost == TotalValue` exact, so the ledger reconciliation (R7) can compare money to the fils, and the STK-14 formula still holds because `OldQty × OldAvg` is `TotalValue`.
+
+**Impact.**
+
+| Area | Impact |
+|---|---|
+| Entities | `StockValuation.TotalValue` |
+| Code | `AverageCostCalculator` (Phase 4.2) works on value, not on the previous average |
+| Tests | Phase 4.2: 1,000 receipts/issues keep `TotalValue == Σ TotalCost` exactly; the drift test moves there |
+| Rules | STK-14 unchanged in meaning; implementation note only |
+
+---
+
 ## Approvals recorded without a change note
 
 These were decided while documents were still drafts, before freezing, so no change note is needed. They are listed for traceability.

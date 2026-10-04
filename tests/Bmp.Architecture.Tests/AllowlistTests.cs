@@ -26,7 +26,8 @@ public sealed class AllowlistTests
 
     private static readonly HashSet<string> ClockAllowlist = ["Bmp.Infrastructure.Time.SystemClock"];
 
-    private static readonly HashSet<string> RoundingAllowlist = ["Bmp.Domain.Common.Money", "Bmp.Domain.Common.Cost"];
+    /// <summary>D7: the shared rounding helper used by Money, Cost and Quantity.</summary>
+    private static readonly HashSet<string> RoundingAllowlist = ["Bmp.Domain.Common.Rounding"];
 
     public static TheoryData<string> Assemblies() => [.. Il.All];
 

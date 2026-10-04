@@ -344,7 +344,8 @@ Unique `(ActivityId, WarehouseId, ProductId, LocationKey)` (Rules §15.12, R12).
 |---|---|---|
 | `WarehouseId`, `ProductId` | `guid` | Unique `(ActivityId, WarehouseId, ProductId)` |
 | `Quantity` | `qty` | = Σ `StockBalance.Quantity` over locations (reconciled, R7) |
-| `AverageCost` | `cost` | STK-14/15 |
+| `TotalValue` | `money` | **Source of truth for stock value (CN-003).** In: `+ movement.TotalCost`; Out: `− movement.TotalCost`. Equals Σ movement `TotalCost` exactly |
+| `AverageCost` | `cost` | Derived: `TotalValue ÷ Quantity` at 6 dp when `Quantity > 0`; otherwise unchanged (STK-12, 14, 15) |
 | `LastInCost` | `cost?` | Used while negative (STK-12) |
 
 **E-10:** quantity is tracked per location, but weighted-average cost is per `(Warehouse, Product)` (STK-15). Putting cost on location rows would duplicate it. The posting service updates the balance row (guarded) and the valuation row in the same transaction.
