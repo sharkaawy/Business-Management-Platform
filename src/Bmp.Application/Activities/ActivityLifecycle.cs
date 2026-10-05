@@ -7,15 +7,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bmp.Application.Activities;
 
-public sealed record ApproveActivityCommand(Guid ActivityId) : ICommand<Result>;
+public sealed record ApproveActivityCommand(Guid Id) : ICommand<Result>;
 
-public sealed record RejectActivityCommand(Guid ActivityId, string? Reason) : ICommand<Result>;
+public sealed record RejectActivityCommand(Guid Id, string? Reason) : ICommand<Result>;
 
-public sealed record SuspendActivityCommand(Guid ActivityId, string? Reason) : ICommand<Result>;
+public sealed record SuspendActivityCommand(Guid Id, string? Reason) : ICommand<Result>;
 
-public sealed record ReactivateActivityCommand(Guid ActivityId) : ICommand<Result>;
+public sealed record ReactivateActivityCommand(Guid Id) : ICommand<Result>;
 
-public sealed record CancelActivityCommand(Guid ActivityId, string? Reason) : ICommand<Result>;
+public sealed record CancelActivityCommand(Guid Id, string? Reason) : ICommand<Result>;
 
 /// <summary>
 /// Platform Admin transitions of an Activity (ACT-3, ACT-5, ACT-7, ACT-8). They run without a tenant (AR-23): the
@@ -59,7 +59,7 @@ public sealed class ApproveActivityHandler(IAppDbContext db, IAuditWriter audit,
     {
         ArgumentNullException.ThrowIfNull(command);
         return ActivityTransition.ApplyAsync(
-            db, audit, command.ActivityId, "Activity.Approved", null,
+            db, audit, command.Id, "Activity.Approved", null,
             a => a.Approve(user.UserId, clock.UtcNow.UtcDateTime), cancellationToken);
     }
 }
@@ -71,7 +71,7 @@ public sealed class RejectActivityHandler(IAppDbContext db, IAuditWriter audit)
     {
         ArgumentNullException.ThrowIfNull(command);
         return ActivityTransition.ApplyAsync(
-            db, audit, command.ActivityId, "Activity.Rejected", command.Reason, a => a.Reject(command.Reason), cancellationToken);
+            db, audit, command.Id, "Activity.Rejected", command.Reason, a => a.Reject(command.Reason), cancellationToken);
     }
 }
 
@@ -82,7 +82,7 @@ public sealed class SuspendActivityHandler(IAppDbContext db, IAuditWriter audit)
     {
         ArgumentNullException.ThrowIfNull(command);
         return ActivityTransition.ApplyAsync(
-            db, audit, command.ActivityId, "Activity.Suspended", command.Reason, a => a.Suspend(command.Reason), cancellationToken);
+            db, audit, command.Id, "Activity.Suspended", command.Reason, a => a.Suspend(command.Reason), cancellationToken);
     }
 }
 
@@ -93,7 +93,7 @@ public sealed class ReactivateActivityHandler(IAppDbContext db, IAuditWriter aud
     {
         ArgumentNullException.ThrowIfNull(command);
         return ActivityTransition.ApplyAsync(
-            db, audit, command.ActivityId, "Activity.Reactivated", null, a => a.Reactivate(), cancellationToken);
+            db, audit, command.Id, "Activity.Reactivated", null, a => a.Reactivate(), cancellationToken);
     }
 }
 
@@ -104,7 +104,7 @@ public sealed class CancelActivityHandler(IAppDbContext db, IAuditWriter audit, 
     {
         ArgumentNullException.ThrowIfNull(command);
         return ActivityTransition.ApplyAsync(
-            db, audit, command.ActivityId, "Activity.Cancelled", command.Reason,
+            db, audit, command.Id, "Activity.Cancelled", command.Reason,
             a => a.Cancel(command.Reason, clock.UtcNow.UtcDateTime), cancellationToken);
     }
 }
