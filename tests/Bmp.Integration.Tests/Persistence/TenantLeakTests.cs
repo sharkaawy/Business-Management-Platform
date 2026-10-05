@@ -1,4 +1,4 @@
-﻿using Bmp.Application.Abstractions;
+using Bmp.Application.Abstractions;
 using Bmp.Application.Authorization;
 using Bmp.Domain.Common;
 using Bmp.Domain.Numbering;
@@ -262,4 +262,26 @@ public sealed class DocumentSequenceLeakTests(DbFixture fixture) : TenantLeakTes
         await using var read = Fixture.Create(tenant).Db;
         return await read.Set<DocumentSequence>().OrderByDescending(s => s.CreatedAtUtc).Select(s => s.Id).FirstAsync();
     }
+}
+
+public sealed class SubscriptionLeakTests(DbFixture fixture) : TenantLeakTests<Subscription>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, async db =>
+    {
+        var plan = await db.Set<Plan>().FirstAsync(p => p.IsTrial);
+        var start = Fixture.Clock.UtcNow.UtcDateTime;
+        var subscription = Subscription.Start(plan.Id, true, start, start.AddDays(14), false);
+        db.Add(subscription);
+        return subscription.Id;
+    });
+}
+
+public sealed class ActivityLimitOverrideLeakTests(DbFixture fixture) : TenantLeakTests<ActivityLimitOverride>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var limit = ActivityLimitOverride.Create(LimitKeys.MaxUsers, 50, "Leak test", null);
+        db.Add(limit);
+        return Task.FromResult(limit.Id);
+    });
 }

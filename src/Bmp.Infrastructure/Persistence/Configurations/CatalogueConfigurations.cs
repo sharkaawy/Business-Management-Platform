@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using Bmp.Application.Authorization;
 using Bmp.Domain.Common;
@@ -166,5 +166,35 @@ internal sealed class SystemRoleTemplatePermissionConfiguration : IEntityTypeCon
         builder.HasOne<Permission>().WithMany().HasForeignKey(x => x.PermissionCode);
 
         builder.HasData(SystemRoles.All.SelectMany(r => r.Permissions.Select(p => new { TemplateKey = r.Key, PermissionCode = p })));
+    }
+}
+
+internal sealed class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
+{
+    public void Configure(EntityTypeBuilder<Subscription> builder)
+    {
+        builder.ToTable("Subscription", Schemas.Platform, t =>
+            t.HasCheckConstraint("CK_Subscription_Period", "[EndAtUtc] > [StartAtUtc]"));
+        builder.HasOne<Plan>().WithMany().HasForeignKey(x => x.PlanId);
+        builder.HasOne<Plan>().WithMany().HasForeignKey(x => x.PendingPlanId);
+        builder.Ignore(x => x.IsCurrent);
+
+        // SUB-1: at most one current subscription per Activity.
+        builder.HasIndex(x => x.ActivityId).IsUnique().HasFilter("[Status] IN ('Trial','Active','GracePeriod')");
+    }
+}
+
+internal sealed class ActivityLimitOverrideConfiguration : IEntityTypeConfiguration<ActivityLimitOverride>
+{
+    public void Configure(EntityTypeBuilder<ActivityLimitOverride> builder)
+    {
+        builder.ToTable("ActivityLimitOverride", Schemas.Platform, t =>
+            t.HasCheckConstraint("CK_ActivityLimitOverride_Value", "[Value] IS NULL OR [Value] >= -1"));
+        builder.Property(x => x.LimitKey).HasMaxLength(30);
+        builder.Property(x => x.Value).HasColumnType("bigint");
+        builder.Property(x => x.Reason).HasMaxLength(500);
+        builder.Ignore(x => x.IsUnlimited);
+        builder.HasOne<LimitDefinition>().WithMany().HasForeignKey(x => x.LimitKey);
+        builder.HasIndex(x => new { x.ActivityId, x.LimitKey }).IsUnique();
     }
 }

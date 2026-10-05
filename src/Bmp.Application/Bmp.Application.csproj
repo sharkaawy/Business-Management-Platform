@@ -7,4 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="../Bmp.Domain/Bmp.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Bmp.Integration.Tests" />
+  </ItemGroup>
 </Project>
