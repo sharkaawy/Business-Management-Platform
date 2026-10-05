@@ -1,8 +1,9 @@
-using Bmp.Application.Abstractions;
+﻿using Bmp.Application.Abstractions;
 using Bmp.Infrastructure.Auditing;
 using Bmp.Infrastructure.Authorization;
 using Microsoft.AspNetCore.Authorization;
 using Bmp.Infrastructure.Identity;
+using Bmp.Infrastructure.Numbering;
 using Bmp.Infrastructure.Persistence;
 using Bmp.Infrastructure.Tenancy;
 using Bmp.Infrastructure.Time;
@@ -34,6 +35,7 @@ public static class DependencyInjection
 
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<IRequestContext, RequestContext>();
+        services.AddScoped<IDocumentNumbers, DocumentNumberService>();
 
         services.AddMemoryCache();
         services.AddScoped<IPermissionService, PermissionService>();
