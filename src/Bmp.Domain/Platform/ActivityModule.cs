@@ -40,4 +40,42 @@ public sealed class ActivityModule : TenantEntity, IAudited
 
         return new ActivityModule { ModuleCode = moduleCode, IsEnabled = true, Source = source, Reason = reason };
     }
+
+    /// <summary>PLN-2, PLN-3. Returns false when nothing changed (already enabled).</summary>
+    public bool Enable(ModuleSource source, string? reason)
+    {
+        RequireReason(source, reason);
+        if (IsEnabled)
+        {
+            return false;
+        }
+
+        IsEnabled = true;
+        Source = source;
+        Reason = reason?.Trim();
+        return true;
+    }
+
+    /// <summary>PLN-3: turning off a module outside the plan is an admin override and needs a reason.</summary>
+    public bool Disable(ModuleSource source, string? reason)
+    {
+        RequireReason(source, reason);
+        if (!IsEnabled)
+        {
+            return false;
+        }
+
+        IsEnabled = false;
+        Source = source;
+        Reason = reason?.Trim();
+        return true;
+    }
+
+    private static void RequireReason(ModuleSource source, string? reason)
+    {
+        if (source == ModuleSource.AdminOverride && string.IsNullOrWhiteSpace(reason))
+        {
+            throw new DomainException("An admin override needs a reason (PLN-3).");
+        }
+    }
 }
