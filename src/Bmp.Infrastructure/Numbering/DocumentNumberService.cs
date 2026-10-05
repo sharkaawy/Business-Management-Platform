@@ -1,4 +1,4 @@
-﻿using Bmp.Application.Abstractions;
+using Bmp.Application.Abstractions;
 using Bmp.Domain.Numbering;
 using Bmp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Bmp.Infrastructure.Numbering;
 
 /// <summary>
-/// Architecture Â§7: <c>UPDATE â€¦ WITH (UPDLOCK, ROWLOCK) â€¦ OUTPUT deleted.NextNumber</c> inside the caller's
+/// Architecture §7: <c>UPDATE … WITH (UPDLOCK, ROWLOCK) … OUTPUT deleted.NextNumber</c> inside the caller's
 /// transaction. Raw SQL is deliberate (and allowlisted): the counter must be read and advanced in one atomic
 /// statement, which the change tracker cannot do. Every statement filters on the tenant explicitly (ISO-1).
 /// </summary>

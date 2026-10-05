@@ -1,9 +1,9 @@
-﻿using Mono.Cecil;
+using Mono.Cecil;
 
 namespace Bmp.Architecture.Tests;
 
 /// <summary>
-/// Dangerous APIs callable only from named classes (Architecture Â§14; risks R1, R6, R7, R10, R16).
+/// Dangerous APIs callable only from named classes (Architecture §14; risks R1, R6, R7, R10, R16).
 /// To allow a new caller, add it here in the same commit and say why in the review.
 /// </summary>
 public sealed class AllowlistTests
@@ -16,7 +16,7 @@ public sealed class AllowlistTests
         "SqlQuery", "SqlQueryRaw",
     ];
 
-    /// <summary>AR-23: platform-admin services and the SQL hot spots of Architecture Â§7.</summary>
+    /// <summary>AR-23: platform-admin services and the SQL hot spots of Architecture §7.</summary>
     private static readonly HashSet<string> FilterBypassAllowlist = ["Bmp.Infrastructure.Numbering.DocumentNumberService"];
 
     private static readonly HashSet<string> StockEntities = ["StockBalance", "StockMovement", "StockValuation"];

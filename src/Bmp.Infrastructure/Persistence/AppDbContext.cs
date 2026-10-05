@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using System.Reflection;
 using Bmp.Application.Abstractions;
 using Bmp.Domain.Audit;
@@ -153,9 +153,9 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
     }
 
     /// <summary>
-    /// E-2 (GEN-2, R2): every FK between two tenant tables becomes <c>(ActivityId, XId) â†’ (ActivityId, Id)</c>,
+    /// E-2 (GEN-2, R2): every FK between two tenant tables becomes <c>(ActivityId, XId) → (ActivityId, Id)</c>,
     /// so SQL Server itself rejects a cross-tenant reference, even from raw SQL.
-    /// E-6: no cascades unless a configuration asked for one explicitly (document â†’ its own lines).
+    /// E-6: no cascades unless a configuration asked for one explicitly (document → its own lines).
     /// </summary>
     private static void ApplyForeignKeyConventions(IMutableModel model)
     {
@@ -175,7 +175,7 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
             if (fk.Properties.Count != 1 || !fk.PrincipalKey.IsPrimaryKey())
             {
                 throw new InvalidOperationException(
-                    $"FK {fk.DeclaringEntityType.DisplayName()} â†’ {fk.PrincipalEntityType.DisplayName()} must reference the principal's Id to be made tenant-safe (E-2).");
+                    $"FK {fk.DeclaringEntityType.DisplayName()} → {fk.PrincipalEntityType.DisplayName()} must reference the principal's Id to be made tenant-safe (E-2).");
             }
 
             var principalKey = fk.PrincipalEntityType.FindKey(
@@ -192,7 +192,7 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
         static bool IsTenant(IReadOnlyEntityType type) => typeof(TenantEntity).IsAssignableFrom(type.ClrType);
     }
 
-    /// <summary>Identity tables in the identity schema without the AspNet prefix (ERD Â§1.4).</summary>
+    /// <summary>Identity tables in the identity schema without the AspNet prefix (ERD §1.4).</summary>
     private static void ConfigureIdentity(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AppUser>(b =>
