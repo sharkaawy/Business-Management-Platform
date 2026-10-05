@@ -12,7 +12,17 @@ public sealed record MemberAccess(
     Guid MembershipId,
     bool IsOwner,
     int PermissionVersion,
-    IReadOnlySet<string> Permissions)
+    IReadOnlySet<string> Permissions,
+    IReadOnlySet<string> EnabledModules)
 {
     public bool Has(string permission) => Permissions.Contains(permission);
+
+    public bool HasModule(string moduleCode) => EnabledModules.Contains(moduleCode);
+
+    /// <summary>
+    /// Navigation: show an entry only when its module is enabled (PLN-6, M-3) and, if it names one, the member holds the
+    /// permission. Hiding is a convenience; the server checks again on every call (ROL-6).
+    /// </summary>
+    public bool IsVisible(string moduleCode, string? permission = null) =>
+        HasModule(moduleCode) && (permission is null || Has(permission));
 }

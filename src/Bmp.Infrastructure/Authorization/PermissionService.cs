@@ -37,13 +37,13 @@ internal sealed class PermissionService(
             return cached;
         }
 
-        var permissions = await LoadPermissionsAsync(membership.Id, cancellationToken);
-        var access = new MemberAccess(membership.Id, membership.IsOwner, membership.PermissionVersion, permissions);
+        var (permissions, modules) = await LoadAsync(membership.Id, cancellationToken);
+        var access = new MemberAccess(membership.Id, membership.IsOwner, membership.PermissionVersion, permissions, modules);
         cache.Set(key, access, Lifetime);
         return access;
     }
 
-    private async Task<HashSet<string>> LoadPermissionsAsync(Guid membershipId, CancellationToken cancellationToken)
+    private async Task<(HashSet<string> Permissions, HashSet<string> Modules)> LoadAsync(Guid membershipId, CancellationToken cancellationToken)
     {
         var granted = await (
                 from assignment in db.Set<ActivityMembershipRole>()
@@ -62,8 +62,9 @@ internal sealed class PermissionService(
             .ToListAsync(cancellationToken);
 
         var moduleOf = Application.Authorization.Permissions.All.ToDictionary(p => p.Code, p => p.ModuleCode);
-        return granted
+        var permissions = granted
             .Where(code => moduleOf.TryGetValue(code, out var module) && enabledModules.Contains(module))
             .ToHashSet(StringComparer.Ordinal);
+        return (permissions, enabledModules.ToHashSet(StringComparer.Ordinal));
     }
 }

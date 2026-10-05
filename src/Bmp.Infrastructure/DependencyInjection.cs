@@ -1,7 +1,8 @@
-﻿using Bmp.Application.Abstractions;
+using Bmp.Application.Abstractions;
 using Bmp.Infrastructure.Auditing;
 using Bmp.Infrastructure.Authorization;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Policy;
 using Bmp.Infrastructure.Identity;
 using Bmp.Infrastructure.Numbering;
 using Bmp.Infrastructure.Persistence;
@@ -41,6 +42,8 @@ public static class DependencyInjection
         services.AddScoped<IPermissionService, PermissionService>();
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
         services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+        services.AddScoped<IAuthorizationHandler, ModuleHandler>();
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, ModuleDisabledResultHandler>();
 
         services.AddScoped<AuditBuffer>();
         services.AddScoped<IAuditWriter>(sp => sp.GetRequiredService<AuditBuffer>());
