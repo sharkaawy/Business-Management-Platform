@@ -8,6 +8,11 @@ public interface ICurrentUser
 {
     Guid UserId { get; }
 
+    bool IsAuthenticated { get; }
+
+    /// <summary>The Identity role <c>PlatformAdmin</c> (P-3). Never part of an Activity role.</summary>
+    bool IsPlatformAdmin { get; }
+
     /// <summary>The signed-in user's email claim; null for jobs and anonymous requests.</summary>
     string? Email { get; }
 

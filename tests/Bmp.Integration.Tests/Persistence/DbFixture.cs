@@ -1,4 +1,4 @@
-﻿using Bmp.Infrastructure.Auditing;
+using Bmp.Infrastructure.Auditing;
 using Bmp.Infrastructure.Tenancy;
 using Bmp.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +10,8 @@ namespace Bmp.Integration.Tests.Persistence;
 public sealed class DbFixture : IAsyncLifetime
 {
     private readonly string _connectionString = TestSql.NewDatabase("Ctx");
+
+    internal string ConnectionString => _connectionString;
 
     internal FakeClock Clock { get; } = new();
 

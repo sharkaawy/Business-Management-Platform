@@ -73,3 +73,26 @@ public sealed class PlatformAdminOnlyAttribute : Attribute;
 /// <summary>The handler is for a user who is signed in but not yet inside an Activity (register, accept invite, switch).</summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
 public sealed class AuthenticatedUserAttribute : Attribute;
+
+/// <summary>The handler runs only while this module is enabled for the Activity; otherwise <c>MODULE_DISABLED</c> (ROL-2, PLN-6, M-3).</summary>
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+public sealed class RequiresModuleAttribute(string module) : Attribute
+{
+    public string Module { get; } = module;
+}
+
+/// <summary>The handler is still allowed while the Activity is suspended: exports and the like (ACT-6).</summary>
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
+public sealed class AllowWhenSuspendedAttribute : Attribute;
+
+/// <summary>The handler is allowed while the Activity is pending approval: profile and settings only (ACT-4).</summary>
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
+public sealed class AllowWhenPendingAttribute : Attribute;
+
+/// <summary>Policy names for host endpoints: <c>.RequireAuthorization(PolicyNames.Permission(...))</c> (defence in depth, R4).</summary>
+public static class PolicyNames
+{
+    public static string Permission(string permission) => "perm:" + permission;
+
+    public static string Module(string module) => "module:" + module;
+}

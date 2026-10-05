@@ -28,6 +28,10 @@ internal sealed class CurrentUser(IHttpContextAccessor httpContextAccessor) : IC
         }
     }
 
+    public bool IsAuthenticated => httpContextAccessor.HttpContext?.User.Identity?.IsAuthenticated == true;
+
+    public bool IsPlatformAdmin => httpContextAccessor.HttpContext?.User.IsInRole(IdentityRoles.PlatformAdmin) == true;
+
     public string? Email => httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.Email);
 
     public string Actor => httpContextAccessor.HttpContext is null ? "system:jobs" : $"user:{UserId}";

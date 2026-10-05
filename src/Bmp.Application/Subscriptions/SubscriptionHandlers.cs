@@ -31,6 +31,7 @@ internal static class SubscriptionTarget
 [PlatformAdminOnly]
 public sealed class RenewSubscriptionHandler(
     IAppDbContext db, ITenantContext tenant, ITenantScope scope, IAuditWriter audit, IClock clock)
+    : IHandler<RenewSubscriptionCommand, Result>
 {
     public async Task<Result> HandleAsync(RenewSubscriptionCommand command, CancellationToken cancellationToken = default)
     {
@@ -86,6 +87,7 @@ public sealed class RenewSubscriptionHandler(
 [PlatformAdminOnly]
 public sealed class ChangePlanHandler(
     IAppDbContext db, ITenantContext tenant, ITenantScope scope, IAuditWriter audit)
+    : IHandler<ChangePlanCommand, Result>
 {
     public async Task<Result> HandleAsync(ChangePlanCommand command, CancellationToken cancellationToken = default)
     {

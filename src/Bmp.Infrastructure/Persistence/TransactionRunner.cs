@@ -7,7 +7,7 @@ namespace Bmp.Infrastructure.Persistence;
 /// <summary>AR-25, AR-27: the retrying execution strategy wraps the transaction and replays the whole delegate.</summary>
 internal sealed class TransactionRunner(AppDbContext db, AuditBuffer audit) : ITransactionRunner
 {
-    public async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken = default)
+    public async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> work, Func<T, bool>? commitWhen = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(work);
 
@@ -28,7 +28,15 @@ internal sealed class TransactionRunner(AppDbContext db, AuditBuffer audit) : IT
 
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
             var result = await work(ct);
-            await transaction.CommitAsync(ct);
+            if (commitWhen is null || commitWhen(result))
+            {
+                await transaction.CommitAsync(ct);
+            }
+            else
+            {
+                await transaction.RollbackAsync(ct);
+            }
+
             return result;
         }, cancellationToken);
     }

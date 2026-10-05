@@ -64,6 +64,7 @@ public sealed class ApproveActivityHandler(
     IAuditWriter audit,
     ICurrentUser user,
     IClock clock)
+    : IHandler<ApproveActivityCommand, Result>
 {
     public async Task<Result> HandleAsync(ApproveActivityCommand command, CancellationToken cancellationToken = default)
     {
@@ -107,6 +108,7 @@ public sealed class ApproveActivityHandler(
 }
 [PlatformAdminOnly]
 public sealed class RejectActivityHandler(IAppDbContext db, IAuditWriter audit)
+    : IHandler<RejectActivityCommand, Result>
 {
     public Task<Result> HandleAsync(RejectActivityCommand command, CancellationToken cancellationToken = default)
     {
@@ -118,6 +120,7 @@ public sealed class RejectActivityHandler(IAppDbContext db, IAuditWriter audit)
 
 [PlatformAdminOnly]
 public sealed class SuspendActivityHandler(IAppDbContext db, IAuditWriter audit)
+    : IHandler<SuspendActivityCommand, Result>
 {
     public Task<Result> HandleAsync(SuspendActivityCommand command, CancellationToken cancellationToken = default)
     {
@@ -129,6 +132,7 @@ public sealed class SuspendActivityHandler(IAppDbContext db, IAuditWriter audit)
 
 [PlatformAdminOnly]
 public sealed class ReactivateActivityHandler(IAppDbContext db, IAuditWriter audit)
+    : IHandler<ReactivateActivityCommand, Result>
 {
     public Task<Result> HandleAsync(ReactivateActivityCommand command, CancellationToken cancellationToken = default)
     {
@@ -140,6 +144,7 @@ public sealed class ReactivateActivityHandler(IAppDbContext db, IAuditWriter aud
 
 [PlatformAdminOnly]
 public sealed class CancelActivityHandler(IAppDbContext db, IAuditWriter audit, IClock clock)
+    : IHandler<CancelActivityCommand, Result>
 {
     public Task<Result> HandleAsync(CancelActivityCommand command, CancellationToken cancellationToken = default)
     {

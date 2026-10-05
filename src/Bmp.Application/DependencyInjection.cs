@@ -1,4 +1,6 @@
 using Bmp.Application.Limits;
+using Bmp.Application.Pipeline;
+using Bmp.Application.Subscriptions;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bmp.Application;
@@ -9,6 +11,8 @@ public static class DependencyInjection
     {
         services.AddScoped<ILimitGuard, LimitGuard>();
         services.AddScoped<ILimitCounter, MemberLimitCounter>();
+        services.AddScoped<SubscriptionJob>();
+        services.AddHandlers(typeof(DependencyInjection).Assembly);
         return services;
     }
 }

@@ -64,6 +64,7 @@ internal static class ModuleChange
 
 [PlatformAdminOnly]
 public sealed class EnableModuleHandler(IAppDbContext db, ITenantContext tenant, ITenantScope scope, IAuditWriter audit)
+    : IHandler<EnableModuleCommand, Result>
 {
     public async Task<Result> HandleAsync(EnableModuleCommand command, CancellationToken cancellationToken = default)
     {
@@ -113,6 +114,7 @@ public sealed class EnableModuleHandler(IAppDbContext db, ITenantContext tenant,
 
 [PlatformAdminOnly]
 public sealed class DisableModuleHandler(IAppDbContext db, ITenantContext tenant, ITenantScope scope, IAuditWriter audit)
+    : IHandler<DisableModuleCommand, Result>
 {
     public async Task<Result> HandleAsync(DisableModuleCommand command, CancellationToken cancellationToken = default)
     {

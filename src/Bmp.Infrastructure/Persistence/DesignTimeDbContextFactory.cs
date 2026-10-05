@@ -28,6 +28,10 @@ internal sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<A
     {
         public Guid UserId => Actors.SystemUserId;
 
+        public bool IsAuthenticated => false;
+
+        public bool IsPlatformAdmin => false;
+
         public string? Email => null;
 
         public string Actor => "system:design-time";

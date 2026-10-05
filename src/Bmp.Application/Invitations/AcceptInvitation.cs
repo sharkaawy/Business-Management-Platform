@@ -19,6 +19,7 @@ public sealed class AcceptInvitationHandler(
     ITenantScope scope,
     ICurrentUser user,
     IClock clock)
+    : IHandler<AcceptInvitationCommand, Result<AcceptedInvitation>>
 {
     public async Task<Result<AcceptedInvitation>> HandleAsync(AcceptInvitationCommand command, CancellationToken cancellationToken = default)
     {

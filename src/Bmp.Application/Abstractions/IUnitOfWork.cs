@@ -13,5 +13,6 @@ public interface IUnitOfWork
 /// </summary>
 public interface ITransactionRunner
 {
-    Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken = default);
+    /// <param name="commitWhen">When it returns false for the result (a failed <c>Result</c>), the transaction rolls back instead of committing.</param>
+    Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> work, Func<T, bool>? commitWhen = null, CancellationToken cancellationToken = default);
 }

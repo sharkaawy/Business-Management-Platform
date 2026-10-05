@@ -34,6 +34,7 @@ public sealed class RegisterActivityHandler(
     IClock clock,
     IAuditWriter audit,
     IEnumerable<IActivitySeeder> seeders)
+    : IHandler<RegisterActivityCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> HandleAsync(RegisterActivityCommand command, CancellationToken cancellationToken = default)
     {

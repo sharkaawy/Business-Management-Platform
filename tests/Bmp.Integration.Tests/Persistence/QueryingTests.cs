@@ -133,7 +133,7 @@ public sealed class QueryingTests(DbFixture fixture) : IClassFixture<DbFixture>
                 db.Probes.Add(new Probe { Name = "inner" });
                 await db.SaveChangesAsync(inner);
                 return 0;
-            }, outer);
+            }, cancellationToken: outer);
 
             throw new InvalidOperationException("outer fails after inner succeeded");
         }));
