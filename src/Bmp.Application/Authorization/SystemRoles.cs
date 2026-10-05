@@ -22,6 +22,18 @@ public static class SystemRoles
     public const string Cashier = "Cashier";
     public const string Storekeeper = "Storekeeper";
 
+    /// <summary>Display names copied onto each Activity's role (editable there). English is the key itself.</summary>
+    public static string ArabicName(string key) => key switch
+    {
+        Owner => "المالك",
+        Manager => "المدير",
+        Accountant => "المحاسب",
+        Sales => "مندوب المبيعات",
+        Cashier => "أمين الصندوق",
+        Storekeeper => "أمين المخزن",
+        _ => throw new ArgumentOutOfRangeException(nameof(key), key, "Unknown system role."),
+    };
+
     /// <summary>Owner holds every permission (Permissions §3); the rest follow the role matrix.</summary>
     public static IReadOnlyList<SystemRoleDefinition> All => _all ??= Build();
 

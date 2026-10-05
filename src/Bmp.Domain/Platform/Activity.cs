@@ -95,6 +95,142 @@ public sealed class Activity : Entity, IHasRowVersion, IAudited
         };
     }
 
+    /// <summary>ACT-9: how long a cancelled Activity can still export its data.</summary>
+    public const int ExportWindowDays = 90;
+
     /// <summary>Statuses in which members may sign in to the Activity (ACT-4, ACT-6).</summary>
     public bool AllowsSignIn => Status is ActivityStatus.PendingApproval or ActivityStatus.Active or ActivityStatus.Suspended;
+
+    /// <summary>ACT-4: a pending Activity may not run transactional modules; only an active one may.</summary>
+    public bool AllowsTransactions => Status == ActivityStatus.Active;
+
+    /// <summary>ACT-6: suspended means read and export only.</summary>
+    public bool IsReadOnly => Status == ActivityStatus.Suspended;
+
+    /// <summary>ACT-6, ACT-9: suspended Activities, and cancelled ones inside the export window, can export.</summary>
+    public bool AllowsExport(DateTime nowUtc) =>
+        Status is ActivityStatus.Active or ActivityStatus.Suspended
+        || (Status == ActivityStatus.Cancelled && ExportWindowEndsAtUtc > nowUtc);
+
+    /// <summary>ACT-3.</summary>
+    public Result Approve(Guid by, DateTime nowUtc)
+    {
+        if (Status != ActivityStatus.PendingApproval)
+        {
+            return Illegal("ACT-3", "Approve");
+        }
+
+        Status = ActivityStatus.Active;
+        StatusReason = null;
+        ApprovedAtUtc = nowUtc;
+        ApprovedBy = by;
+        return Result.Success();
+    }
+
+    /// <summary>ACT-3: rejection needs a reason and is final for this registration.</summary>
+    public Result Reject(string? reason)
+    {
+        if (Status != ActivityStatus.PendingApproval)
+        {
+            return Illegal("ACT-3", "Reject");
+        }
+
+        return NeedsReason("ACT-3", reason) ?? Move(ActivityStatus.Rejected, reason!);
+    }
+
+    /// <summary>ACT-5.</summary>
+    public Result Suspend(string? reason)
+    {
+        if (Status != ActivityStatus.Active)
+        {
+            return Illegal("ACT-5", "Suspend");
+        }
+
+        return NeedsReason("ACT-5", reason) ?? Move(ActivityStatus.Suspended, reason!);
+    }
+
+    /// <summary>ACT-7.</summary>
+    public Result Reactivate()
+    {
+        if (Status != ActivityStatus.Suspended)
+        {
+            return Illegal("ACT-7", "Reactivate");
+        }
+
+        Status = ActivityStatus.Active;
+        StatusReason = null;
+        return Result.Success();
+    }
+
+    /// <summary>ACT-8, ACT-9: access ends except the export window.</summary>
+    public Result Cancel(string? reason, DateTime nowUtc)
+    {
+        if (Status is not (ActivityStatus.Active or ActivityStatus.Suspended))
+        {
+            return Illegal("ACT-8", "Cancel");
+        }
+
+        var missing = NeedsReason("ACT-8", reason);
+        if (missing is not null)
+        {
+            return missing;
+        }
+
+        CancelledAtUtc = nowUtc;
+        ExportWindowEndsAtUtc = nowUtc.AddDays(ExportWindowDays);
+        return Move(ActivityStatus.Cancelled, reason!);
+    }
+
+    /// <summary>ACT-9: after the export window a cancelled Activity is archived. Called by a job; a no-op before the window ends.</summary>
+    public Result Archive(DateTime nowUtc)
+    {
+        if (Status == ActivityStatus.Archived)
+        {
+            return Result.Success();
+        }
+
+        if (Status != ActivityStatus.Cancelled)
+        {
+            return Illegal("ACT-9", "Archive");
+        }
+
+        if (ExportWindowEndsAtUtc > nowUtc)
+        {
+            return Error.BusinessRule("ACT-9", "Errors.Activities.ExportWindowOpen");
+        }
+
+        Status = ActivityStatus.Archived;
+        ArchivedAtUtc = nowUtc;
+        return Result.Success();
+    }
+
+    /// <summary>SUB-3: the trial is granted once per Activity, and only to an active one.</summary>
+    public Result StartTrial(DateTime nowUtc)
+    {
+        if (Status != ActivityStatus.Active)
+        {
+            return Illegal("SUB-3", "StartTrial");
+        }
+
+        if (TrialUsedAtUtc is not null)
+        {
+            return Error.Conflict("SUB-3", "Errors.Subscriptions.TrialAlreadyUsed");
+        }
+
+        TrialUsedAtUtc = nowUtc;
+        return Result.Success();
+    }
+
+    private static Error? NeedsReason(string rule, string? reason) =>
+        string.IsNullOrWhiteSpace(reason) ? Error.Validation(rule, "Errors.Activities.ReasonRequired") : null;
+
+    private static Error Illegal(string rule, string action) =>
+        Error.BusinessRule(rule, $"Errors.Activities.Cannot{action}");
+
+    private Result Move(ActivityStatus status, string reason)
+    {
+        Status = status;
+        StatusReason = reason.Trim();
+        return Result.Success();
+    }
 }
