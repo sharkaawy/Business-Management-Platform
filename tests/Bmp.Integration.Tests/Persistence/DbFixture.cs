@@ -2,6 +2,7 @@
 using Bmp.Infrastructure.Tenancy;
 using Bmp.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Bmp.Integration.Tests.Persistence;
 
@@ -50,10 +51,17 @@ public sealed class DbFixture : IAsyncLifetime
     }
 
     /// <summary>A fresh context bound to a caller-owned tenant holder, for code that opens its own scope.</summary>
-    internal (TestDbContext Db, AuditBuffer Audit) CreateWith(TenantContext tenant)
+    internal (TestDbContext Db, AuditBuffer Audit) CreateWith(TenantContext tenant, IInterceptor? interceptor = null, bool retry = false)
     {
         var audit = new AuditBuffer();
-        var options = new DbContextOptionsBuilder<TestDbContext>().UseSqlServer(_connectionString).Options;
+        var builder = new DbContextOptionsBuilder<TestDbContext>()
+            .UseSqlServer(_connectionString, sql => { if (retry) { sql.EnableRetryOnFailure(); } });
+        if (interceptor is not null)
+        {
+            builder.AddInterceptors(interceptor);
+        }
+
+        var options = builder.Options;
         return (new TestDbContext(options, tenant, User, Clock, audit, new FakeRequest()), audit);
     }
 }

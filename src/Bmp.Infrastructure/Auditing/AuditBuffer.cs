@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Bmp.Application.Abstractions;
 
 namespace Bmp.Infrastructure.Auditing;
@@ -28,6 +28,9 @@ internal sealed class AuditBuffer : IAuditWriter
         _pending.Clear();
         return items;
     }
+
+    /// <summary>A replayed command records its audit entries again, so the failed attempt's are dropped.</summary>
+    public void Clear() => _pending.Clear();
 
     /// <summary>Puts entries back when the save that drained them failed, so a retry still writes them.</summary>
     public void Restore(IEnumerable<PendingAudit> items) => _pending.InsertRange(0, items);
