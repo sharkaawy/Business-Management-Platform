@@ -1,4 +1,5 @@
 using Bmp.Application;
+using Bmp.Application.Authorization;
 using Bmp.Infrastructure;
 using Bmp.Infrastructure.Identity;
 
@@ -7,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AuthorizeFolder("/Activities");
+    options.Conventions.AuthorizeFolder("/Admin", PolicyNames.PlatformAdmin);
     options.Conventions.AuthorizePage("/Invitations/Accept");
     options.Conventions.AuthorizePage("/Account/Logout");
 });

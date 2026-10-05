@@ -46,7 +46,8 @@ public static class AuthenticationRegistration
             options.SlidingExpiration = true;
             options.ExpireTimeSpan = TimeSpan.FromHours(8);
         });
-        services.AddAuthorization();
+        services.AddAuthorization(options =>
+            options.AddPolicy(Bmp.Application.Authorization.PolicyNames.PlatformAdmin, policy => policy.RequireRole(IdentityRoles.PlatformAdmin)));
 
         services.AddScoped<IUserActivities, UserActivities>();
         services.AddScoped<IAccountService, AccountService>();

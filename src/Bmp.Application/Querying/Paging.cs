@@ -48,4 +48,25 @@ public static class PagingExtensions
             : await source.Skip(request.Skip).Take(request.PageSize).ToListAsync(cancellationToken);
         return new PagedResult<T>(items, request.Page, request.PageSize, total);
     }
+
+    /// <summary>
+    /// Orders on the entity, projects after paging. Use this when the DTO is built with a constructor, which EF cannot
+    /// order by: <c>db.Set&lt;A&gt;().OrderBy(a =&gt; a.Name).ToPagedAsync(a =&gt; new Dto(a.Name), request)</c>.
+    /// </summary>
+    public static async Task<PagedResult<TResult>> ToPagedAsync<TSource, TResult>(
+        this IOrderedQueryable<TSource> source,
+        System.Linq.Expressions.Expression<Func<TSource, TResult>> projection,
+        PageRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(projection);
+        ArgumentNullException.ThrowIfNull(request);
+
+        var total = await source.CountAsync(cancellationToken);
+        var items = total == 0
+            ? []
+            : await source.Skip(request.Skip).Take(request.PageSize).Select(projection).ToListAsync(cancellationToken);
+        return new PagedResult<TResult>(items, request.Page, request.PageSize, total);
+    }
 }

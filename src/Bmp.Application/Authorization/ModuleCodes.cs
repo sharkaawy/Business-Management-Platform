@@ -92,6 +92,9 @@ public sealed class AllowWhenPendingAttribute : Attribute;
 /// <summary>Policy names for host endpoints: <c>.RequireAuthorization(PolicyNames.Permission(...))</c> (defence in depth, R4).</summary>
 public static class PolicyNames
 {
+    /// <summary>The Identity role <c>PlatformAdmin</c> (P-3).</summary>
+    public const string PlatformAdmin = "platform-admin";
+
     public static string Permission(string permission) => "perm:" + permission;
 
     public static string Module(string module) => "module:" + module;

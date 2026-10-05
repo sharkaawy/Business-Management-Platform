@@ -1,0 +1,81 @@
+using Bmp.Application.Abstractions.Messaging;
+using Bmp.Application.Activities;
+using Bmp.Application.Admin;
+using Bmp.Application.Authorization;
+using Bmp.Application.Modules;
+using Bmp.Application.Subscriptions;
+using Bmp.Domain.Common;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+
+namespace Bmp.Web.Pages.Admin;
+
+public sealed class ActivityModel(
+    IHandler<GetActivityAdminQuery, Result<ActivityAdminView>> get,
+    IHandler<ListPlansQuery, Result<IReadOnlyList<PlanSummary>>> listPlans,
+    IHandler<ApproveActivityCommand, Result> approve,
+    IHandler<RejectActivityCommand, Result> reject,
+    IHandler<SuspendActivityCommand, Result> suspend,
+    IHandler<ReactivateActivityCommand, Result> reactivate,
+    IHandler<CancelActivityCommand, Result> cancel,
+    IHandler<EnableModuleCommand, Result> enableModule,
+    IHandler<DisableModuleCommand, Result> disableModule,
+    IHandler<RenewSubscriptionCommand, Result> renew,
+    IHandler<ChangePlanCommand, Result> changePlan) : PageModel
+{
+    public ActivityAdminView? View { get; private set; }
+
+    public IReadOnlyList<PlanSummary> Plans { get; private set; } = [];
+
+    public IEnumerable<string> CatalogueModules => ModuleCodes.All.Where(m => !m.IsCore).Select(m => m.Code);
+
+    public string? Message { get; private set; }
+
+    public bool Failed { get; private set; }
+
+    public List<string> Details { get; } = [];
+
+    public Task OnGetAsync(Guid id) => LoadAsync(id);
+
+    public Task<IActionResult> OnPostApproveAsync(Guid id) => Run(id, ct => approve.HandleAsync(new ApproveActivityCommand(id), ct), "Approved. The trial has started.");
+
+    public Task<IActionResult> OnPostRejectAsync(Guid id, string? reason) => Run(id, ct => reject.HandleAsync(new RejectActivityCommand(id, reason), ct), "Rejected.");
+
+    public Task<IActionResult> OnPostSuspendAsync(Guid id, string? reason) => Run(id, ct => suspend.HandleAsync(new SuspendActivityCommand(id, reason), ct), "Suspended.");
+
+    public Task<IActionResult> OnPostReactivateAsync(Guid id) => Run(id, ct => reactivate.HandleAsync(new ReactivateActivityCommand(id), ct), "Reactivated.");
+
+    public Task<IActionResult> OnPostCancelAsync(Guid id, string? reason) => Run(id, ct => cancel.HandleAsync(new CancelActivityCommand(id, reason), ct), "Cancelled. The export window is open.");
+
+    public Task<IActionResult> OnPostRenewAsync(Guid id) => Run(id, ct => renew.HandleAsync(new RenewSubscriptionCommand(id), ct), "Renewal recorded.");
+
+    public Task<IActionResult> OnPostChangePlanAsync(Guid id, string planCode, bool immediate) =>
+        Run(id, ct => changePlan.HandleAsync(new ChangePlanCommand(id, planCode, immediate), ct), immediate ? "Plan changed." : "Downgrade scheduled for the end of the cycle.");
+
+    public Task<IActionResult> OnPostModuleAsync(Guid id, string module, string? reason, bool includeDependencies, string action) =>
+        action == "disable"
+            ? Run(id, ct => disableModule.HandleAsync(new DisableModuleCommand(id, module, reason), ct), $"{module} disabled.")
+            : Run(id, ct => enableModule.HandleAsync(new EnableModuleCommand(id, module, reason, includeDependencies), ct), $"{module} enabled.");
+
+    private async Task<IActionResult> Run(Guid id, Func<CancellationToken, Task<Result>> action, string success)
+    {
+        var result = await action(HttpContext.RequestAborted);
+        Failed = result.IsFailure;
+        Message = result.IsFailure ? result.Error.Message : success;
+        if (result.IsFailure)
+        {
+            Details.AddRange(result.Error.Details?.SelectMany(d => d.Value) ?? []);
+        }
+
+        await LoadAsync(id);
+        return Page();
+    }
+
+    private async Task LoadAsync(Guid id)
+    {
+        var view = await get.HandleAsync(new GetActivityAdminQuery(id), HttpContext.RequestAborted);
+        View = view.IsSuccess ? view.Value : null;
+        var plans = await listPlans.HandleAsync(new ListPlansQuery(), HttpContext.RequestAborted);
+        Plans = plans.IsSuccess ? plans.Value : [];
+    }
+}
