@@ -99,19 +99,31 @@ public sealed class ActivityLifecycleTests(DbFixture fixture) : IClassFixture<Db
     }
 
     [Fact]
-    public async Task Registering_from_inside_an_Activity_context_is_refused()
+    public async Task A_user_who_already_belongs_to_an_Activity_can_register_another()
     {
         var inside = fixture.NewTenant();
+        var owner = await fixture.NewUser();
 
-        var tenant = new TenantContext();
-        tenant.Begin(inside);
+        // the request carries the claim of the Activity they are currently working in
+        var accessor = new Microsoft.AspNetCore.Http.HttpContextAccessor
+        {
+            HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext
+            {
+                User = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(
+                    [new System.Security.Claims.Claim(BmpClaims.ActivityId, inside.ToString())], "test")),
+            },
+        };
+        var tenant = new TenantContext(accessor);
         var (db, audit) = fixture.CreateWith(tenant);
         await using (db)
         {
-            var handler = new RegisterActivityHandler(db, tenant, tenant, new FakeUser(), fixture.Clock, audit, []);
-            var result = await handler.HandleAsync(new RegisterActivityCommand("Shop", null, "R1", null, "OM"));
+            var handler = new RegisterActivityHandler(db, tenant, new FakeUser { UserId = owner }, fixture.Clock, audit, []);
+            var result = await new TransactionRunner(db, audit).RunAsync(ct =>
+                handler.HandleAsync(new RegisterActivityCommand("Second Shop", null, $"REG-{Guid.NewGuid():N}", null, "OM"), ct));
 
-            result.Error!.Code.ShouldBe("ACT-1");
+            result.IsSuccess.ShouldBeTrue();
+            result.Value.ShouldNotBe(inside);
+            tenant.ActivityId.ShouldBe(inside); // back to the claim afterwards
         }
     }
 
@@ -121,13 +133,13 @@ public sealed class ActivityLifecycleTests(DbFixture fixture) : IClassFixture<Db
         var id = (await Register(await fixture.NewUser(), $"REG-{Guid.NewGuid():N}")).Value;
         var admin = fixture.User.UserId;
 
-        (await Run(db => new ApproveActivityHandler(db.Db, db.Tenant, db.Tenant, db.Audit, fixture.User, fixture.Clock)
+        (await Run(db => new ApproveActivityHandler(db.Db, db.Tenant, db.Audit, fixture.User, fixture.Clock)
             .HandleAsync(new ApproveActivityCommand(id)))).IsSuccess.ShouldBeTrue();
-        (await Run(db => new SuspendActivityHandler(db.Db, db.Audit)
+        (await Run(db => new SuspendActivityHandler(db.Db, db.Tenant, db.Tenant, db.Audit)
             .HandleAsync(new SuspendActivityCommand(id, "Unpaid")))).IsSuccess.ShouldBeTrue();
-        (await Run(db => new ReactivateActivityHandler(db.Db, db.Audit)
+        (await Run(db => new ReactivateActivityHandler(db.Db, db.Tenant, db.Tenant, db.Audit)
             .HandleAsync(new ReactivateActivityCommand(id)))).IsSuccess.ShouldBeTrue();
-        (await Run(db => new CancelActivityHandler(db.Db, db.Audit, fixture.Clock)
+        (await Run(db => new CancelActivityHandler(db.Db, db.Tenant, db.Tenant, db.Audit, fixture.Clock)
             .HandleAsync(new CancelActivityCommand(id, "Closing")))).IsSuccess.ShouldBeTrue();
 
         await using var check = fixture.Create(null).Db;
@@ -147,7 +159,7 @@ public sealed class ActivityLifecycleTests(DbFixture fixture) : IClassFixture<Db
     {
         var id = (await Register(await fixture.NewUser(), $"REG-{Guid.NewGuid():N}")).Value;
 
-        var result = await Run(db => new SuspendActivityHandler(db.Db, db.Audit).HandleAsync(new SuspendActivityCommand(id, "x")));
+        var result = await Run(db => new SuspendActivityHandler(db.Db, db.Tenant, db.Tenant, db.Audit).HandleAsync(new SuspendActivityCommand(id, "x")));
 
         result.Error!.Type.ShouldBe(ErrorType.BusinessRule);
         await using var check = fixture.Create(null).Db;
@@ -157,7 +169,7 @@ public sealed class ActivityLifecycleTests(DbFixture fixture) : IClassFixture<Db
     [Fact]
     public async Task An_unknown_Activity_is_not_found()
     {
-        var result = await Run(db => new ApproveActivityHandler(db.Db, db.Tenant, db.Tenant, db.Audit, fixture.User, fixture.Clock)
+        var result = await Run(db => new ApproveActivityHandler(db.Db, db.Tenant, db.Audit, fixture.User, fixture.Clock)
             .HandleAsync(new ApproveActivityCommand(Guid.NewGuid())));
 
         result.Error!.Type.ShouldBe(ErrorType.NotFound);
@@ -170,7 +182,7 @@ public sealed class ActivityLifecycleTests(DbFixture fixture) : IClassFixture<Db
         await using (db)
         {
             var user = new FakeUser { UserId = userId };
-            var handler = new RegisterActivityHandler(db, tenant, tenant, user, fixture.Clock, audit, seeder is null ? [] : [seeder]);
+            var handler = new RegisterActivityHandler(db, tenant, user, fixture.Clock, audit, seeder is null ? [] : [seeder]);
             return await new TransactionRunner(db, audit).RunAsync(ct =>
                 handler.HandleAsync(new RegisterActivityCommand("Test Shop", null, registrationNumber, null, country), ct));
         }

@@ -16,11 +16,11 @@ public sealed record AcceptedInvitation(Guid ActivityId, Guid MembershipId);
 [AuthenticatedUser]
 public sealed class AcceptInvitationHandler(
     IAppDbContext db,
-    ITenantContext tenant,
     ITenantScope scope,
     ICurrentUser user,
     IClock clock,
-    ILimitGuard limits)
+    ILimitGuard limits,
+    IAuditWriter audit)
     : IHandler<AcceptInvitationCommand, Result<AcceptedInvitation>>
 {
     public async Task<Result<AcceptedInvitation>> HandleAsync(AcceptInvitationCommand command, CancellationToken cancellationToken = default)
@@ -29,11 +29,6 @@ public sealed class AcceptInvitationHandler(
 
         // Every failure to find the invitation looks the same: a caller learns nothing about other Activities (ISO-3).
         var notFound = Error.NotFound("USR-4", "Errors.Invitations.NotFound");
-
-        if (tenant.HasTenant)
-        {
-            return Error.BusinessRule("USR-4", "Errors.Invitations.AlreadyInActivityContext");
-        }
 
         if (!user.IsEmailVerified)
         {
@@ -106,6 +101,7 @@ public sealed class AcceptInvitationHandler(
             }
         }
 
+        audit.Record("Invitation.Accepted", nameof(Invitation), invitation.Id.ToString(), newValues: new { MembershipId = membership.Id });
         await db.SaveChangesAsync(cancellationToken);
         return new AcceptedInvitation(activityId, membership.Id);
     }

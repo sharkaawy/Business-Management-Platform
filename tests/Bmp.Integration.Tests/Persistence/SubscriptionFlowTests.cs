@@ -195,7 +195,7 @@ public sealed class SubscriptionFlowTests(DbFixture fixture) : IClassFixture<DbF
     }
 
     private async Task<Result> Approve(Guid id) => await Platform(async (db, tenant, audit) =>
-        await new Bmp.Application.Activities.ApproveActivityHandler(db, tenant, tenant, audit, fixture.User, fixture.Clock)
+        await new Bmp.Application.Activities.ApproveActivityHandler(db, tenant, audit, fixture.User, fixture.Clock)
             .HandleAsync(new Bmp.Application.Activities.ApproveActivityCommand(id)));
 
     private async Task<Result> Renew(Guid id) => await Platform(async (db, tenant, audit) =>

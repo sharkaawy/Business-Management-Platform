@@ -1,4 +1,5 @@
 using Bmp.Application.Abstractions;
+using Bmp.Infrastructure.Persistence;
 using Bmp.Domain.Common;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
@@ -19,7 +20,10 @@ internal sealed class AccountService(
     SignInManager<AppUser> signIn,
     IUserActivities activities,
     ICurrentUser current,
-    IOptions<AccountOptions> options) : IAccountService
+    IOptions<AccountOptions> options,
+    AppDbContext db,
+    IRequestContext request,
+    IClock clock) : IAccountService
 {
     public async Task<Result<Guid>> RegisterAsync(RegisterAccountRequest request, CancellationToken cancellationToken = default)
     {
@@ -81,6 +85,8 @@ internal sealed class AccountService(
         var result = await signIn.PasswordSignInAsync(user, password ?? string.Empty, rememberMe, lockoutOnFailure: true);
         if (result.IsLockedOut)
         {
+            // Rules §13.1, failed-login bursts: the lockout is the burst. Recorded against the account, not an Activity.
+            await WriteAuditAsync(null, user.Id, "Security.LoginLockedOut", user.Id.ToString(), cancellationToken);
             return Error.Forbidden("AUTH-2", "Errors.Auth.LockedOut");
         }
 
@@ -104,6 +110,7 @@ internal sealed class AccountService(
         }
 
         await activities.SetActiveAsync(current.UserId, activityId, cancellationToken);
+        await WriteAuditAsync(activityId, current.UserId, "Activity.Switched", activityId.ToString(), cancellationToken);
         var user = await users.FindByIdAsync(current.UserId.ToString());
         await signIn.RefreshSignInAsync(user!); // re-issues the cookie with the new bmp:activity claim
         return Result.Success();
@@ -111,4 +118,16 @@ internal sealed class AccountService(
 
     public Task<IReadOnlyList<UserActivity>> MyActivitiesAsync(CancellationToken cancellationToken = default) =>
         current.IsAuthenticated ? activities.ListAsync(current.UserId, cancellationToken) : Task.FromResult<IReadOnlyList<UserActivity>>([]);
+
+    /// <summary>
+    /// Security and context events belong to the Activity they concern (or to no Activity), not to whichever tenant the
+    /// request currently carries, so they are written with an explicit Activity id (AUD-3).
+    /// </summary>
+    private async Task WriteAuditAsync(Guid? activityId, Guid userId, string action, string entityId, CancellationToken cancellationToken)
+    {
+        db.Add(Bmp.Domain.Audit.AuditLog.Create(
+            activityId, userId, $"user:{userId}", action, "User", entityId, null, null, null,
+            request.IpAddress, request.UserAgent, request.CorrelationId, clock.UtcNow.UtcDateTime));
+        await db.SaveChangesAsync(cancellationToken);
+    }
 }

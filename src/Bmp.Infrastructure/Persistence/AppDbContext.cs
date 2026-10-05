@@ -348,7 +348,8 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
         }
 
         Guid? activityId = _tenant.HasTenant ? _tenant.ActivityId : null;
-        var userId = _user.UserId;
+        // Anonymous requests (a failed sign-in) may record a security event, but never attributed data (GEN-8).
+        Guid? userId = _user.IsAuthenticated || _user.Actor.StartsWith("system:", StringComparison.Ordinal) ? _user.UserId : null;
         var actor = _user.Actor;
 
         var added = new List<EntityEntry>();

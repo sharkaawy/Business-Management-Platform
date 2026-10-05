@@ -118,6 +118,26 @@ public sealed class Subscription : TenantEntity, IHasRowVersion, IAudited
         return PlanId;
     }
 
+    /// <summary>
+    /// SUB-10: an admin grants extra days to a trial or active subscription (a reason is recorded by the caller). An
+    /// ended subscription is renewed, not extended.
+    /// </summary>
+    public Result Extend(int days)
+    {
+        if (Status is not (SubscriptionStatus.Trial or SubscriptionStatus.Active))
+        {
+            return Error.BusinessRule("SUB-10", "Errors.Subscriptions.CannotExtend");
+        }
+
+        if (days is < 1 or > 365)
+        {
+            return Error.Validation("SUB-10", "Errors.Subscriptions.ExtensionRange");
+        }
+
+        EndAtUtc = EndAtUtc.AddDays(days);
+        return Result.Success();
+    }
+
     /// <summary>SUB-8: auto-renew stops; the subscription stays usable until its end.</summary>
     public Result Cancel(DateTime nowUtc)
     {
@@ -216,6 +236,24 @@ public sealed class ActivityLimitOverride : TenantEntity, IAudited
         }
 
         return new ActivityLimitOverride { LimitKey = limitKey, Value = value, Reason = reason.Trim(), ExpiresAtUtc = expiresAtUtc };
+    }
+
+    /// <summary>Replaces the value, reason and expiry of an existing override (PLN-3).</summary>
+    public void Update(long? value, string reason, DateTime? expiresAtUtc)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new DomainException("A limit override needs a reason (PLN-3).");
+        }
+
+        if (value is < -1)
+        {
+            throw new DomainException("A limit is -1 (unlimited) or zero and above.");
+        }
+
+        Value = value;
+        Reason = reason.Trim();
+        ExpiresAtUtc = expiresAtUtc;
     }
 
     public bool IsEffectiveAt(DateTime nowUtc) => ExpiresAtUtc is null || ExpiresAtUtc > nowUtc;

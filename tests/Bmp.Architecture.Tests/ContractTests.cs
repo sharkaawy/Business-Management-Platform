@@ -1,4 +1,4 @@
-﻿using Mono.Cecil;
+using Mono.Cecil;
 
 namespace Bmp.Architecture.Tests;
 
@@ -47,6 +47,32 @@ public sealed class ContractTests
         handlers.ShouldNotBeEmpty();
         handlers
             .Where(t => t.CustomAttributes.Count(a => markers.Contains(a.AttributeType.Name)) != 1)
+            .Select(t => t.FullName)
+            .ShouldBeEmpty();
+    }
+
+    /// <summary>Command handlers that may skip an explicit audit entry, each with the reason.</summary>
+    private static readonly Dictionary<string, string> AuditExcused = [];
+
+    [Fact]
+    public void Every_command_handler_can_write_an_audit_entry()
+    {
+        // AUD-2, Rules §13.1: a handler that changes state takes IAuditWriter, so an explicit entry cannot be forgotten
+        // by construction. Field-level entries of IAudited entities are automatic and do not replace the business action.
+        var commandHandlers = Il.Types(Il.Application)
+            .Where(t => t.IsClass && !t.IsAbstract && !t.HasGenericParameters)
+            .Where(t => t.Interfaces
+                .Select(i => i.InterfaceType)
+                .OfType<GenericInstanceType>()
+                .Any(g => g.ElementType.FullName == "Bmp.Application.Abstractions.Messaging.IHandler`2"
+                    && g.GenericArguments[0].Resolve() is { } request
+                    && request.Interfaces.Any(i => i.InterfaceType.GetElementType().FullName == CommandInterface)))
+            .ToList();
+
+        commandHandlers.ShouldNotBeEmpty();
+        commandHandlers
+            .Where(t => !AuditExcused.ContainsKey(t.FullName))
+            .Where(t => !t.Methods.Where(m => m.IsConstructor).Any(m => m.Parameters.Any(p => p.ParameterType.FullName == "Bmp.Application.Abstractions.IAuditWriter")))
             .Select(t => t.FullName)
             .ShouldBeEmpty();
     }

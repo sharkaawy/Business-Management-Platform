@@ -28,7 +28,6 @@ public interface IActivitySeeder
 [AuthenticatedUser]
 public sealed class RegisterActivityHandler(
     IAppDbContext db,
-    ITenantContext tenant,
     ITenantScope scope,
     ICurrentUser user,
     IClock clock,
@@ -39,11 +38,6 @@ public sealed class RegisterActivityHandler(
     public async Task<Result<Guid>> HandleAsync(RegisterActivityCommand command, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
-
-        if (tenant.HasTenant)
-        {
-            return Error.BusinessRule("ACT-1", "Errors.Activities.RegisterOutsideActivity");
-        }
 
         var invalid = Validate(command);
         if (invalid is not null)

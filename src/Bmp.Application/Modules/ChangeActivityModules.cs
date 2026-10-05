@@ -25,11 +25,6 @@ internal static class ModuleChange
     public static async Task<(Activity? Activity, Error? Error)> LoadAsync(
         IAppDbContext db, ITenantContext tenant, Guid id, string moduleCode, string? reason, CancellationToken cancellationToken)
     {
-        if (tenant.HasTenant)
-        {
-            return (null, Error.BusinessRule("PLN-3", "Errors.Modules.PlatformAdminOutsideActivity"));
-        }
-
         if (!ModuleGraph.Exists(moduleCode))
         {
             return (null, Error.Validation("PLN-4", "Errors.Modules.Unknown"));

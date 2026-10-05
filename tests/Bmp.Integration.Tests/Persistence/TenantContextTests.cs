@@ -41,7 +41,7 @@ public sealed class TenantContextTests
     }
 
     [Fact]
-    public void Jobs_open_a_scope_and_cannot_override_a_claim()
+    public void An_explicit_scope_takes_precedence_over_the_claim_and_scopes_never_nest()
     {
         var jobs = new TenantContext();
         var id = Guid.NewGuid();
@@ -52,8 +52,20 @@ public sealed class TenantContextTests
 
         jobs.HasTenant.ShouldBeFalse();
 
-        var request = new TenantContext(Accessor(new Claim(BmpClaims.ActivityId, Guid.NewGuid().ToString())));
-        Should.Throw<InvalidOperationException>(() => request.Begin(Guid.NewGuid()));
+        // A signed-in member can still act on another Activity through server-chosen scopes (register another Activity,
+        // accept an invitation, Platform Admin work), and the claim is back when the scope ends.
+        var claimed = Guid.NewGuid();
+        var other = Guid.NewGuid();
+        var request = new TenantContext(Accessor(new Claim(BmpClaims.ActivityId, claimed.ToString())));
+        using (request.BeginPlatform(other))
+        {
+            request.ActivityId.ShouldBe(other);
+            request.IsPlatformOperation.ShouldBeTrue();
+            Should.Throw<InvalidOperationException>(() => request.Begin(Guid.NewGuid()));
+        }
+
+        request.ActivityId.ShouldBe(claimed);
+        request.IsPlatformOperation.ShouldBeFalse();
     }
 
     private static IHttpContextAccessor Accessor(Claim claim) => new HttpContextAccessor

@@ -21,13 +21,18 @@ public sealed class ActivityModel(
     IHandler<EnableModuleCommand, Result> enableModule,
     IHandler<DisableModuleCommand, Result> disableModule,
     IHandler<RenewSubscriptionCommand, Result> renew,
-    IHandler<ChangePlanCommand, Result> changePlan) : PageModel
+    IHandler<ChangePlanCommand, Result> changePlan,
+    IHandler<ExtendSubscriptionCommand, Result> extend,
+    IHandler<SetLimitOverrideCommand, Result> setLimit,
+    IHandler<RemoveLimitOverrideCommand, Result> removeLimit) : PageModel
 {
     public ActivityAdminView? View { get; private set; }
 
     public IReadOnlyList<PlanSummary> Plans { get; private set; } = [];
 
     public IEnumerable<string> CatalogueModules => ModuleCodes.All.Where(m => !m.IsCore).Select(m => m.Code);
+
+    public string? LoadError { get; private set; }
 
     public string? Message { get; private set; }
 
@@ -52,6 +57,22 @@ public sealed class ActivityModel(
     public Task<IActionResult> OnPostChangePlanAsync(Guid id, string planCode, bool immediate) =>
         Run(id, ct => changePlan.HandleAsync(new ChangePlanCommand(id, planCode, immediate), ct), immediate ? "Plan changed." : "Downgrade scheduled for the end of the cycle.");
 
+    public Task<IActionResult> OnPostExtendAsync(Guid id, int days, string? reason) =>
+        Run(id, ct => extend.HandleAsync(new ExtendSubscriptionCommand(id, days, reason), ct), $"Extended by {days} days.");
+
+    public Task<IActionResult> OnPostLimitAsync(Guid id, string limitKey, string? value, string? reason, string action)
+    {
+        if (action == "remove")
+        {
+            return Run(id, ct => removeLimit.HandleAsync(new RemoveLimitOverrideCommand(id, limitKey), ct), $"{limitKey} override removed.");
+        }
+
+        long? parsed = string.IsNullOrWhiteSpace(value) ? null : long.TryParse(value, out var number) ? number : -2;
+        return Run(id, ct => setLimit.HandleAsync(new SetLimitOverrideCommand(id, limitKey, parsed, reason, null), ct), $"{limitKey} override set.");
+    }
+
+    public IEnumerable<string> LimitKeys => Bmp.Application.Authorization.LimitKeys.All.Select(l => l.Key);
+
     public Task<IActionResult> OnPostModuleAsync(Guid id, string module, string? reason, bool includeDependencies, string action) =>
         action == "disable"
             ? Run(id, ct => disableModule.HandleAsync(new DisableModuleCommand(id, module, reason), ct), $"{module} disabled.")
@@ -75,6 +96,7 @@ public sealed class ActivityModel(
     {
         var view = await get.HandleAsync(new GetActivityAdminQuery(id), HttpContext.RequestAborted);
         View = view.IsSuccess ? view.Value : null;
+        LoadError = view.IsFailure ? $"{view.Error.Code}: {view.Error.Message}" : null;
         var plans = await listPlans.HandleAsync(new ListPlansQuery(), HttpContext.RequestAborted);
         Plans = plans.IsSuccess ? plans.Value : [];
     }

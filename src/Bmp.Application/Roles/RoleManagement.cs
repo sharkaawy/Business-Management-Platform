@@ -166,7 +166,8 @@ public sealed class CreateRoleHandler(IAppDbContext db, IAuditWriter audit) : IH
         }
 
         db.Set<Role>().Add(role);
-        audit.Record("Role.Created", nameof(Role), role.Id.ToString(), newValues: new { role.Code, Permissions = request.Permissions.Distinct().Order() });
+        // The entity entry "Role.Created" is written automatically; this one records what it was granted.
+        audit.Record("Role.PermissionsChanged", nameof(Role), role.Id.ToString(), newValues: new { role.Code, Permissions = request.Permissions.Distinct().Order() });
         await db.SaveChangesAsync(cancellationToken);
         return role.Id;
     }
@@ -222,7 +223,7 @@ public sealed class UpdateRoleHandler(IAppDbContext db, IAuditWriter audit) : IH
 
         await RoleRules.BumpHoldersAsync(db, role.Id, cancellationToken);
         audit.Record(
-            "Role.Updated", nameof(Role), role.Id.ToString(),
+            "Role.PermissionsChanged", nameof(Role), role.Id.ToString(),
             new { Permissions = before }, new { Permissions = wanted.Order() });
         await db.SaveChangesAsync(cancellationToken);
         return Result.Success();

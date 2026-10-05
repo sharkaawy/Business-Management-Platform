@@ -152,7 +152,13 @@ internal sealed class ModuleGateDecorator<TRequest, TResult>(
 
 /// <summary>ROL-6, R4: who may call the handler, from the attribute it declares (decorator 4).</summary>
 internal sealed class AuthorizationDecorator<TRequest, TResult>(
-    IHandler<TRequest, TResult> inner, HandlerMetadata meta, IPermissionService permissions, ITenantContext tenant, ICurrentUser user)
+    IHandler<TRequest, TResult> inner,
+    HandlerMetadata meta,
+    IPermissionService permissions,
+    ITenantContext tenant,
+    ICurrentUser user,
+    IAuditWriter audit,
+    IUnitOfWork unitOfWork)
     : IHandler<TRequest, TResult>
     where TResult : Result
 {
@@ -160,10 +166,24 @@ internal sealed class AuthorizationDecorator<TRequest, TResult>(
     {
         if (!await IsAllowedAsync(cancellationToken))
         {
+            await AuditDeniedAsync(cancellationToken);
             return FailureFactory<TResult>.From(Error.Forbidden("ROL-6", "Errors.Forbidden"));
         }
 
         return await inner.HandleAsync(request, cancellationToken);
+    }
+
+    /// <summary>Rules §13.1 (Security): a signed-in member refused on a sensitive permission leaves a trace (ROL-4).</summary>
+    private async Task AuditDeniedAsync(CancellationToken cancellationToken)
+    {
+        if (meta.Permission is null || !user.IsAuthenticated || !tenant.HasTenant
+            || !Permissions.All.Any(p => p.Code == meta.Permission && p.IsSensitive))
+        {
+            return;
+        }
+
+        audit.Record("Security.PermissionDenied", meta.HandlerType.Name, reason: meta.Permission);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     private async Task<bool> IsAllowedAsync(CancellationToken cancellationToken)

@@ -60,17 +60,12 @@ public sealed class ListActivitiesHandler(IAppDbContext db)
 }
 
 [PlatformAdminOnly]
-public sealed class GetActivityAdminHandler(IAppDbContext db, ITenantContext tenant, ITenantScope scope)
+public sealed class GetActivityAdminHandler(IAppDbContext db, ITenantScope scope)
     : IHandler<GetActivityAdminQuery, Result<ActivityAdminView>>
 {
     public async Task<Result<ActivityAdminView>> HandleAsync(GetActivityAdminQuery request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-
-        if (tenant.HasTenant)
-        {
-            return Error.BusinessRule("ACT-3", "Errors.Activities.PlatformAdminOutsideActivity");
-        }
 
         var activity = await db.Set<Activity>().AsNoTracking().SingleOrDefaultAsync(a => a.Id == request.Id, cancellationToken);
         if (activity is null)

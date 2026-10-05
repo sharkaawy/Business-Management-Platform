@@ -143,10 +143,10 @@ public sealed class ReadOnlyEnforcementTests(DbFixture fixture) : IClassFixture<
         var userId = await fixture.NewUser();
 
         var tenant = new TenantContext();
-        var (accept, _) = fixture.CreateWith(tenant);
+        var (accept, audit) = fixture.CreateWith(tenant);
         await using (accept)
         {
-            var handler = new AcceptInvitationHandler(accept, tenant, tenant, new FakeUser { UserId = userId, Email = "joiner@test.local" }, fixture.Clock, fixture.GuardFor(accept));
+            var handler = new AcceptInvitationHandler(accept, tenant, new FakeUser { UserId = userId, Email = "joiner@test.local" }, fixture.Clock, fixture.GuardFor(accept), audit);
             await Should.ThrowAsync<ActivityReadOnlyException>(() => handler.HandleAsync(new AcceptInvitationCommand(token)));
         }
 

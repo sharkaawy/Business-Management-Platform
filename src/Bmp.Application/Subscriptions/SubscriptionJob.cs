@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bmp.Application.Subscriptions;
 
-public sealed record SubscriptionJobResult(int EnteredGrace, int Expired, int Skipped)
+public sealed record SubscriptionJobResult(int EnteredGrace, int Expired, int Skipped, int Archived = 0)
 {
-    public bool ChangedNothing => EnteredGrace == 0 && Expired == 0;
+    public bool ChangedNothing => EnteredGrace == 0 && Expired == 0 && Archived == 0;
 }
 
 /// <summary>
@@ -40,6 +40,13 @@ public sealed class SubscriptionJob(
             .Distinct()
             .ToListAsync(cancellationToken);
 
+        if (due.Count > 0)
+        {
+            // AR-23, Rules §13.1 (Security): every use of the filter bypass is recorded, once per run.
+            audit.Record("Security.FilterBypass", nameof(SubscriptionJob), reason: $"{due.Count} Activities with a due subscription");
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
         int graced = 0, expired = 0, skipped = 0;
         foreach (var activityId in due)
         {
@@ -61,7 +68,43 @@ public sealed class SubscriptionJob(
             }
         }
 
-        return new SubscriptionJobResult(graced, expired, skipped);
+        var archived = await ArchiveAsync(now, cancellationToken);
+        return new SubscriptionJobResult(graced, expired, skipped, archived);
+    }
+
+    /// <summary>ACT-9: a cancelled Activity moves to Archived once its export window has closed. Nothing is deleted (ACT-10).</summary>
+    private async Task<int> ArchiveAsync(DateTime now, CancellationToken cancellationToken)
+    {
+        var ids = await db.Set<Activity>()
+            .Where(a => a.Status == ActivityStatus.Cancelled && a.ExportWindowEndsAtUtc <= now)
+            .Select(a => a.Id)
+            .ToListAsync(cancellationToken);
+
+        var archived = 0;
+        foreach (var id in ids)
+        {
+            try
+            {
+                using var _ = scope.BeginPlatform(id);
+                var activity = await db.Set<Activity>().SingleAsync(a => a.Id == id, cancellationToken);
+                if (activity.Archive(now).IsSuccess && activity.Status == ActivityStatus.Archived)
+                {
+                    audit.Record("Activity.Archived", nameof(Activity), id.ToString());
+                    await db.SaveChangesAsync(cancellationToken);
+                    archived++;
+                }
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // Another run archived it first.
+            }
+            finally
+            {
+                db.DiscardChanges();
+            }
+        }
+
+        return archived;
     }
 
     private async Task<(int Graced, int Expired)> ProcessAsync(Guid activityId, DateTime now, CancellationToken cancellationToken)

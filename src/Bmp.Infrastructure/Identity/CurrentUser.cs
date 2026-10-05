@@ -36,7 +36,8 @@ internal sealed class CurrentUser(IHttpContextAccessor httpContextAccessor) : IC
 
     public string? Email => httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.Email);
 
-    public string Actor => httpContextAccessor.HttpContext is null ? "system:jobs" : $"user:{UserId}";
+    public string Actor =>
+        httpContextAccessor.HttpContext is null ? "system:jobs" : IsAuthenticated ? $"user:{UserId}" : "anonymous";
 }
 
 internal sealed class RequestContext(IHttpContextAccessor httpContextAccessor) : IRequestContext

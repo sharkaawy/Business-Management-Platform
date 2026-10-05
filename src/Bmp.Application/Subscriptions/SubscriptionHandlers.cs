@@ -18,11 +18,6 @@ internal static class SubscriptionTarget
     public static async Task<(Activity? Activity, Error? Error)> OpenAsync(
         IAppDbContext db, ITenantContext tenant, ITenantScope scope, Guid id, CancellationToken cancellationToken)
     {
-        if (tenant.HasTenant)
-        {
-            return (null, Error.BusinessRule("SUB-9", "Errors.Subscriptions.PlatformAdminOutsideActivity"));
-        }
-
         var activity = await db.Set<Activity>().SingleOrDefaultAsync(a => a.Id == id, cancellationToken);
         return activity is null ? (null, Error.NotFound("SUB-9", "Errors.Activities.NotFound")) : (activity, null);
     }

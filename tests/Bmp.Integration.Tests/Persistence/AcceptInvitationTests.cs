@@ -83,11 +83,11 @@ public sealed class AcceptInvitationTests(DbFixture fixture) : IClassFixture<DbF
         var (userId, email) = await NewUser("unverified@test.local");
 
         var tenant = new TenantContext();
-        var (db, _) = fixture.CreateWith(tenant);
+        var (db, audit) = fixture.CreateWith(tenant);
         await using (db)
         {
             var user = new FakeUser { UserId = userId, Email = email, IsEmailVerified = false };
-            var result = await new AcceptInvitationHandler(db, tenant, tenant, user, fixture.Clock, fixture.GuardFor(db)).HandleAsync(new AcceptInvitationCommand(token));
+            var result = await new AcceptInvitationHandler(db, tenant, user, fixture.Clock, fixture.GuardFor(db), audit).HandleAsync(new AcceptInvitationCommand(token));
 
             result.Error!.Type.ShouldBe(ErrorType.Forbidden);
             result.Error.Message.ShouldBe("Errors.Invitations.EmailNotVerified");
@@ -122,11 +122,11 @@ public sealed class AcceptInvitationTests(DbFixture fixture) : IClassFixture<DbF
     private async Task<Result<AcceptedInvitation>> Accept(string token, Guid userId, string email)
     {
         var tenant = new TenantContext();
-        var (db, _) = fixture.CreateWith(tenant);
+        var (db, audit) = fixture.CreateWith(tenant);
         await using (db)
         {
             var user = new FakeUser { UserId = userId, Email = email };
-            return await new AcceptInvitationHandler(db, tenant, tenant, user, fixture.Clock, fixture.GuardFor(db))
+            return await new AcceptInvitationHandler(db, tenant, user, fixture.Clock, fixture.GuardFor(db), audit)
                 .HandleAsync(new AcceptInvitationCommand(token));
         }
     }

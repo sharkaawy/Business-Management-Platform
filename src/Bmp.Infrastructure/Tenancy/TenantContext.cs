@@ -30,7 +30,10 @@ internal sealed class TenantContext(IHttpContextAccessor? httpContextAccessor = 
             throw new ArgumentException("ActivityId cannot be empty.", nameof(activityId));
         }
 
-        if (Resolve().HasValue)
+        // An explicit scope is server code choosing the Activity (a Platform Admin operation, an invitation token, a job),
+        // so it takes precedence over the signed-in user's Activity claim: a user who belongs to an Activity can still
+        // register another, accept an invitation, or, as a Platform Admin, manage any Activity. Scopes never nest.
+        if (_scoped.HasValue)
         {
             throw new InvalidOperationException("A tenant context is already open in this scope.");
         }

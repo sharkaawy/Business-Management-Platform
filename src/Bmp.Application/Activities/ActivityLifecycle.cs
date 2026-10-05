@@ -26,6 +26,8 @@ internal static class ActivityTransition
 {
     public static async Task<Result> ApplyAsync(
         IAppDbContext db,
+        ITenantContext tenant,
+        ITenantScope scope,
         IAuditWriter audit,
         Guid activityId,
         string action,
@@ -39,6 +41,8 @@ internal static class ActivityTransition
             return Error.NotFound("ACT-3", "Errors.Activities.NotFound");
         }
 
+        // The entry belongs to the Activity it concerns, so its owners can read it (AUD-3).
+        using var _ = scope.BeginPlatform(activityId);
         var before = activity.Status;
         var result = transition(activity);
         if (result.IsFailure)
@@ -59,7 +63,6 @@ internal static class ActivityTransition
 [PlatformAdminOnly]
 public sealed class ApproveActivityHandler(
     IAppDbContext db,
-    ITenantContext tenant,
     ITenantScope scope,
     IAuditWriter audit,
     ICurrentUser user,
@@ -69,11 +72,6 @@ public sealed class ApproveActivityHandler(
     public async Task<Result> HandleAsync(ApproveActivityCommand command, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
-
-        if (tenant.HasTenant)
-        {
-            return Error.BusinessRule("ACT-3", "Errors.Activities.PlatformAdminOutsideActivity");
-        }
 
         var activity = await db.Set<Activity>().SingleOrDefaultAsync(a => a.Id == command.Id, cancellationToken);
         if (activity is null)
@@ -107,50 +105,50 @@ public sealed class ApproveActivityHandler(
     }
 }
 [PlatformAdminOnly]
-public sealed class RejectActivityHandler(IAppDbContext db, IAuditWriter audit)
+public sealed class RejectActivityHandler(IAppDbContext db, ITenantContext tenant, ITenantScope scope, IAuditWriter audit)
     : IHandler<RejectActivityCommand, Result>
 {
     public Task<Result> HandleAsync(RejectActivityCommand command, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
         return ActivityTransition.ApplyAsync(
-            db, audit, command.Id, "Activity.Rejected", command.Reason, a => a.Reject(command.Reason), cancellationToken);
+            db, tenant, scope, audit, command.Id, "Activity.Rejected", command.Reason, a => a.Reject(command.Reason), cancellationToken);
     }
 }
 
 [PlatformAdminOnly]
-public sealed class SuspendActivityHandler(IAppDbContext db, IAuditWriter audit)
+public sealed class SuspendActivityHandler(IAppDbContext db, ITenantContext tenant, ITenantScope scope, IAuditWriter audit)
     : IHandler<SuspendActivityCommand, Result>
 {
     public Task<Result> HandleAsync(SuspendActivityCommand command, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
         return ActivityTransition.ApplyAsync(
-            db, audit, command.Id, "Activity.Suspended", command.Reason, a => a.Suspend(command.Reason), cancellationToken);
+            db, tenant, scope, audit, command.Id, "Activity.Suspended", command.Reason, a => a.Suspend(command.Reason), cancellationToken);
     }
 }
 
 [PlatformAdminOnly]
-public sealed class ReactivateActivityHandler(IAppDbContext db, IAuditWriter audit)
+public sealed class ReactivateActivityHandler(IAppDbContext db, ITenantContext tenant, ITenantScope scope, IAuditWriter audit)
     : IHandler<ReactivateActivityCommand, Result>
 {
     public Task<Result> HandleAsync(ReactivateActivityCommand command, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
         return ActivityTransition.ApplyAsync(
-            db, audit, command.Id, "Activity.Reactivated", null, a => a.Reactivate(), cancellationToken);
+            db, tenant, scope, audit, command.Id, "Activity.Reactivated", null, a => a.Reactivate(), cancellationToken);
     }
 }
 
 [PlatformAdminOnly]
-public sealed class CancelActivityHandler(IAppDbContext db, IAuditWriter audit, IClock clock)
+public sealed class CancelActivityHandler(IAppDbContext db, ITenantContext tenant, ITenantScope scope, IAuditWriter audit, IClock clock)
     : IHandler<CancelActivityCommand, Result>
 {
     public Task<Result> HandleAsync(CancelActivityCommand command, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
         return ActivityTransition.ApplyAsync(
-            db, audit, command.Id, "Activity.Cancelled", command.Reason,
+            db, tenant, scope, audit, command.Id, "Activity.Cancelled", command.Reason,
             a => a.Cancel(command.Reason, clock.UtcNow.UtcDateTime), cancellationToken);
     }
 }

@@ -47,6 +47,10 @@
                             {
                                 <li class="nav-item"><a class="nav-link text-dark" asp-page="/Roles/Index">Roles</a></li>
                             }
+                            @if (access?.IsVisible(ModuleCodes.Audit, Permissions.Audit.View) == true)
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Audit/Index">Audit</a></li>
+                            }
                             @if (User.IsInRole("PlatformAdmin"))
                             {
                                 <li class="nav-item"><a class="nav-link text-dark" asp-page="/Admin/Index">Platform Admin</a></li>

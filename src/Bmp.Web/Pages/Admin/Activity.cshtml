@@ -18,7 +18,7 @@
 }
 @if (Model.View is null)
 {
-    <p>Activity not found.</p>
+    <div class="alert alert-danger" role="alert">@(Model.LoadError ?? "Activity not found.")</div>
     return;
 }
 @{
@@ -110,6 +110,30 @@ else
                 <option value="false">Downgrade at cycle end</option>
             </select>
             <button class="btn btn-outline-primary">Change plan</button>
+        </form>
+    </div>
+}
+
+@if (status is ActivityStatus.Active or ActivityStatus.Suspended)
+{
+    <h2>Extension and limits</h2>
+    <div class="d-flex flex-wrap gap-3 mb-4">
+        <form method="post" asp-page-handler="Extend" class="d-flex gap-2">
+            <input name="days" type="number" min="1" max="365" class="form-control" placeholder="Days" />
+            <input name="reason" class="form-control" placeholder="Reason (required)" />
+            <button class="btn btn-outline-primary">Extend subscription</button>
+        </form>
+        <form method="post" asp-page-handler="Limit" class="d-flex gap-2">
+            <select name="limitKey" class="form-select">
+                @foreach (var key in Model.LimitKeys)
+                {
+                    <option value="@key">@key</option>
+                }
+            </select>
+            <input name="value" class="form-control" placeholder="Value (-1 or empty = unlimited)" />
+            <input name="reason" class="form-control" placeholder="Reason (required)" />
+            <button name="action" value="set" class="btn btn-outline-primary">Override</button>
+            <button name="action" value="remove" class="btn btn-outline-danger">Remove</button>
         </form>
     </div>
 }
