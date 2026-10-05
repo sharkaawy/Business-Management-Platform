@@ -30,7 +30,7 @@
             <td>@member.FullName @(member.IsPrimaryOwner ? "(primary owner)" : member.IsOwner ? "(owner)" : "")</td>
             <td>@member.Email</td>
             <td>@string.Join(", ", member.Roles)</td>
-            <td>@member.BranchScope</td>
+            <td>@(member.BranchScope == BranchScope.All ? "All" : string.Join(", ", member.Branches))</td>
             <td>@member.Status</td>
             <td>
                 @if (Model.CanManage)
@@ -56,6 +56,20 @@
                             </select>
                             <button class="btn btn-sm btn-outline-primary">Set</button>
                         </form>
+                        @if (Model.Branches.Count > 0 && !member.IsOwner)
+                        {
+                            <form method="post" asp-page-handler="Branches" class="mb-2">
+                                <input type="hidden" name="membershipId" value="@member.MembershipId" />
+                                @foreach (var branch in Model.Branches)
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="branchIds" value="@branch.Id" id="b-@member.MembershipId-@branch.Id" checked="@member.Branches.Contains(branch.Name)" />
+                                        <label class="form-check-label" for="b-@member.MembershipId-@branch.Id">@branch.Name</label>
+                                    </div>
+                                }
+                                <button class="btn btn-sm btn-outline-primary mt-1">Save assigned branches</button>
+                            </form>
+                        }
                         <form method="post" asp-page-handler="@(member.Status == MembershipStatus.Active ? "Deactivate" : "Reactivate")">
                             <input type="hidden" name="membershipId" value="@member.MembershipId" />
                             <button class="btn btn-sm @(member.Status == MembershipStatus.Active ? "btn-outline-danger" : "btn-outline-success")">

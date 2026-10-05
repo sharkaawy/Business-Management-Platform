@@ -99,6 +99,212 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Bmp.Domain.Core.Branch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AddressLine")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsMain")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId")
+                        .IsUnique()
+                        .HasFilter("[IsMain] = 1");
+
+                    b.HasIndex("ActivityId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("Branch", "core", t =>
+                        {
+                            t.HasCheckConstraint("CK_Branch_MainIsActive", "[IsMain] = 0 OR [Status] = 'Active'");
+                        });
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Core.Warehouse", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool?>("AllowNegativeStock")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsFrozen")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "BranchId");
+
+                    b.HasIndex("ActivityId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("Warehouse", "core");
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Core.WarehouseLocation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "WarehouseId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("WarehouseLocation", "core");
+                });
+
             modelBuilder.Entity("Bmp.Domain.Numbering.DocumentSequence", b =>
                 {
                     b.Property<Guid>("Id")
@@ -411,6 +617,49 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("CK_ActivityMembership_PrimaryIsOwner", "[IsPrimaryOwner] = 0 OR [IsOwner] = 1");
                         });
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Platform.ActivityMembershipBranch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MembershipId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "BranchId");
+
+                    b.HasIndex("ActivityId", "MembershipId", "BranchId")
+                        .IsUnique();
+
+                    b.ToTable("ActivityMembershipBranch", "platform");
                 });
 
             modelBuilder.Entity("Bmp.Domain.Platform.ActivityMembershipRole", b =>
@@ -4546,6 +4795,47 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                     b.ToTable("UserToken", "identity");
                 });
 
+            modelBuilder.Entity("Bmp.Domain.Core.Branch", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Core.Warehouse", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Core.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "BranchId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Core.WarehouseLocation", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Core.Warehouse", null)
+                        .WithMany("Locations")
+                        .HasForeignKey("ActivityId", "WarehouseId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Bmp.Domain.Numbering.DocumentSequence", b =>
                 {
                     b.HasOne("Bmp.Domain.Platform.Activity", null)
@@ -4596,6 +4886,29 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                     b.HasOne("Bmp.Infrastructure.Identity.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Platform.ActivityMembershipBranch", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Core.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "BranchId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Platform.ActivityMembership", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "MembershipId")
+                        .HasPrincipalKey("ActivityId", "Id")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
@@ -4875,6 +5188,11 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Core.Warehouse", b =>
+                {
+                    b.Navigation("Locations");
                 });
 
             modelBuilder.Entity("Bmp.Domain.Platform.ActivityMembership", b =>

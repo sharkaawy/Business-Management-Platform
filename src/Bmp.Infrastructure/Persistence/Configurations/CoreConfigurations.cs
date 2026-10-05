@@ -1,0 +1,66 @@
+using Bmp.Domain.Core;
+using Bmp.Domain.Platform;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Bmp.Infrastructure.Persistence.Configurations;
+
+internal sealed class BranchConfiguration : IEntityTypeConfiguration<Branch>
+{
+    public void Configure(EntityTypeBuilder<Branch> builder)
+    {
+        builder.ToTable("Branch", Schemas.Core, t =>
+            t.HasCheckConstraint("CK_Branch_MainIsActive", "[IsMain] = 0 OR [Status] = 'Active'"));
+        builder.Property(x => x.Code).HasMaxLength(30);
+        builder.Property(x => x.Name).HasMaxLength(200);
+        builder.Property(x => x.NameAr).HasMaxLength(200);
+        builder.Property(x => x.Phone).HasMaxLength(30);
+        builder.Property(x => x.AddressLine).HasMaxLength(300);
+        builder.Property(x => x.City).HasMaxLength(100);
+        builder.Ignore(x => x.IsActive);
+
+        builder.HasIndex(x => new { x.ActivityId, x.Code }).IsUnique(); // BRN-2
+        builder.HasIndex(x => x.ActivityId).IsUnique().HasFilter("[IsMain] = 1"); // BRN-1
+    }
+}
+
+internal sealed class WarehouseConfiguration : IEntityTypeConfiguration<Warehouse>
+{
+    public void Configure(EntityTypeBuilder<Warehouse> builder)
+    {
+        builder.ToTable("Warehouse", Schemas.Core);
+        builder.Property(x => x.Code).HasMaxLength(30);
+        builder.Property(x => x.Name).HasMaxLength(200);
+        builder.Property(x => x.NameAr).HasMaxLength(200);
+        builder.Ignore(x => x.IsActive);
+
+        builder.HasIndex(x => new { x.ActivityId, x.Code }).IsUnique();
+        builder.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId); // BRN-6
+        builder.HasMany(x => x.Locations).WithOne().HasForeignKey(x => x.WarehouseId);
+        builder.Navigation(x => x.Locations).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+internal sealed class WarehouseLocationConfiguration : IEntityTypeConfiguration<WarehouseLocation>
+{
+    public void Configure(EntityTypeBuilder<WarehouseLocation> builder)
+    {
+        builder.ToTable("WarehouseLocation", Schemas.Core);
+        builder.Property(x => x.Code).HasMaxLength(30);
+        builder.Property(x => x.Name).HasMaxLength(100);
+
+        builder.HasIndex(x => new { x.ActivityId, x.WarehouseId, x.Code }).IsUnique();
+    }
+}
+
+internal sealed class ActivityMembershipBranchConfiguration : IEntityTypeConfiguration<ActivityMembershipBranch>
+{
+    public void Configure(EntityTypeBuilder<ActivityMembershipBranch> builder)
+    {
+        builder.ToTable("ActivityMembershipBranch", Schemas.Platform);
+
+        builder.HasIndex(x => new { x.ActivityId, x.MembershipId, x.BranchId }).IsUnique();
+        builder.HasOne<ActivityMembership>().WithMany().HasForeignKey(x => x.MembershipId);
+        builder.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId);
+    }
+}

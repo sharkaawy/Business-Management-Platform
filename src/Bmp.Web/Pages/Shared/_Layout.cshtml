@@ -39,6 +39,14 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item"><a class="nav-link text-dark" asp-page="/Activities/Index">Activities</a></li>
+                            @if (access?.IsVisible(ModuleCodes.Branches, Permissions.Branches.View) == true)
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Branches/Index">Branches</a></li>
+                            }
+                            @if (access?.IsVisible(ModuleCodes.Branches, Permissions.Warehouses.View) == true)
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Warehouses/Index">Warehouses</a></li>
+                            }
                             @if (access?.IsVisible(ModuleCodes.Users, Permissions.Users.View) == true)
                             {
                                 <li class="nav-item"><a class="nav-link text-dark" asp-page="/Users/Index">Members</a></li>

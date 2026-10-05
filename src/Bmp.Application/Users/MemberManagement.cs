@@ -22,7 +22,8 @@ public sealed record MemberView(
     bool IsOwner,
     bool IsPrimaryOwner,
     BranchScope BranchScope,
-    IReadOnlyList<string> Roles);
+    IReadOnlyList<string> Roles,
+    IReadOnlyList<string> Branches);
 
 public sealed record ListInvitationsQuery : IQuery<Result<IReadOnlyList<InvitationView>>>;
 
@@ -103,6 +104,12 @@ public sealed class ListMembersHandler(IAppDbContext db, IUserDirectory director
                                 orderby role.Name
                                 select new { assignment.MembershipId, role.Name }).ToListAsync(cancellationToken))
             .ToLookup(x => x.MembershipId, x => x.Name);
+        var branchNames = (await (from assigned in db.Set<ActivityMembershipBranch>().AsNoTracking()
+                                  where ids.Contains(assigned.MembershipId)
+                                  join branch in db.Set<Bmp.Domain.Core.Branch>().AsNoTracking() on assigned.BranchId equals branch.Id
+                                  orderby branch.Name
+                                  select new { assigned.MembershipId, branch.Name }).ToListAsync(cancellationToken))
+            .ToLookup(x => x.MembershipId, x => x.Name);
         var users = await directory.GetAsync(page.Items.Select(m => m.UserId), cancellationToken);
 
         var items = page.Items.Select(m => new MemberView(
@@ -114,7 +121,8 @@ public sealed class ListMembersHandler(IAppDbContext db, IUserDirectory director
             m.IsOwner,
             m.IsPrimaryOwner,
             m.BranchScope,
-            [.. roleNames[m.Id]])).ToList();
+            [.. roleNames[m.Id]],
+            [.. branchNames[m.Id]])).ToList();
         return new PagedResult<MemberView>(items, page.Page, page.PageSize, page.TotalCount);
     }
 }
@@ -304,6 +312,17 @@ public sealed class SetMemberBranchScopeHandler(IAppDbContext db, IPermissionSer
         if (result.IsFailure)
         {
             return result;
+        }
+
+        if (request.BranchScope == BranchScope.All)
+        {
+            // BRN-3: "All branches" has no assignment list; keeping the old rows would revive them if the scope changed back.
+            foreach (var old in await db.Set<ActivityMembershipBranch>().Where(a => a.MembershipId == membership.Id).ToListAsync(cancellationToken))
+            {
+                db.Set<ActivityMembershipBranch>().Remove(old);
+            }
+
+            membership.SetDefaultBranch(null);
         }
 
         audit.Record("Member.BranchScopeChanged", nameof(ActivityMembership), membership.Id.ToString(), new { BranchScope = before }, new { request.BranchScope });

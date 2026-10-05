@@ -19,6 +19,8 @@ public sealed class IndexModel(
     IHandler<RevokeInvitationCommand, Result> revoke,
     IHandler<ChangeMemberRolesCommand, Result> changeRoles,
     IHandler<SetMemberBranchScopeCommand, Result> setScope,
+    IHandler<AssignMemberBranchesCommand, Result> assignBranches,
+    IHandler<Bmp.Application.Branches.ListBranchesQuery, Result<IReadOnlyList<Bmp.Application.Branches.BranchView>>> listBranches,
     IHandler<DeactivateMemberCommand, Result> deactivate,
     IHandler<ReactivateMemberCommand, Result> reactivate) : PageModel
 {
@@ -27,6 +29,8 @@ public sealed class IndexModel(
     public IReadOnlyList<InvitationView> Invitations { get; private set; } = [];
 
     public IReadOnlyList<Bmp.Application.Roles.RoleView> Roles { get; private set; } = [];
+
+    public IReadOnlyList<Bmp.Application.Branches.BranchView> Branches { get; private set; } = [];
 
     public bool CanManage { get; private set; }
 
@@ -55,6 +59,9 @@ public sealed class IndexModel(
 
     public Task<IActionResult> OnPostRolesAsync(Guid membershipId, Guid[]? roleIds) =>
         Run(ct => changeRoles.HandleAsync(new ChangeMemberRolesCommand(membershipId, roleIds ?? []), ct), "Roles saved.");
+
+    public Task<IActionResult> OnPostBranchesAsync(Guid membershipId, Guid[]? branchIds) =>
+        Run(ct => assignBranches.HandleAsync(new AssignMemberBranchesCommand(membershipId, branchIds ?? []), ct), "Assigned branches saved.");
 
     public Task<IActionResult> OnPostScopeAsync(Guid membershipId, BranchScope scope) =>
         Run(ct => setScope.HandleAsync(new SetMemberBranchScopeCommand(membershipId, scope), ct), "Branch scope saved.");
@@ -90,6 +97,12 @@ public sealed class IndexModel(
         Members = members.IsSuccess ? members.Value.Items : [];
         var invitations = await listInvitations.HandleAsync(new ListInvitationsQuery(), HttpContext.RequestAborted);
         Invitations = invitations.IsSuccess ? invitations.Value : [];
+
+        if (access?.Has(Permissions.Branches.View) == true)
+        {
+            var branches = await listBranches.HandleAsync(new Bmp.Application.Branches.ListBranchesQuery(), HttpContext.RequestAborted);
+            Branches = branches.IsSuccess ? branches.Value.Where(b => b.Status == Bmp.Domain.Core.RecordStatus.Active).ToList() : [];
+        }
 
         if (access?.Has(Permissions.Roles.View) == true)
         {

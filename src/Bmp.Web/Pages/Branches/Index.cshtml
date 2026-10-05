@@ -1,0 +1,55 @@
+@page
+@model Bmp.Web.Pages.Branches.IndexModel
+@using Bmp.Domain.Core
+@{
+    ViewData["Title"] = "Branches";
+}
+
+<h1>Branches</h1>
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message @foreach (var d in Model.Details) { <div>@d</div> }</div>
+}
+<table class="table table-sm">
+    <thead><tr><th>Code</th><th>Name</th><th>City</th><th>Active warehouses</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var branch in Model.Branches)
+    {
+        <tr>
+            <td>@branch.Code @(branch.IsMain ? "(main)" : "")</td>
+            <td>@branch.Name @if (branch.NameAr is not null) { <span dir="rtl" class="text-muted">@branch.NameAr</span> }</td>
+            <td>@branch.City</td>
+            <td>@branch.ActiveWarehouses</td>
+            <td>@branch.Status</td>
+            <td class="d-flex gap-1">
+                @if (Model.CanManage)
+                {
+                    @if (branch.Status == RecordStatus.Active && !branch.IsMain)
+                    {
+                        <form method="post" asp-page-handler="Main"><input type="hidden" name="id" value="@branch.Id" /><button class="btn btn-sm btn-outline-primary">Make main</button></form>
+                    }
+                    @if (branch.Status == RecordStatus.Active)
+                    {
+                        <form method="post" asp-page-handler="Deactivate"><input type="hidden" name="id" value="@branch.Id" /><button class="btn btn-sm btn-outline-danger">Deactivate</button></form>
+                    }
+                    else
+                    {
+                        <form method="post" asp-page-handler="Activate"><input type="hidden" name="id" value="@branch.Id" /><button class="btn btn-sm btn-outline-success">Activate</button></form>
+                    }
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (Model.CanManage)
+{
+    <h2>New branch</h2>
+    <form method="post" asp-page-handler="Create" class="row g-2 col-md-9">
+        <div class="col-md-2"><input name="code" class="form-control" placeholder="Code" /></div>
+        <div class="col-md-3"><input name="name" class="form-control" placeholder="Name" /></div>
+        <div class="col-md-3"><input name="nameAr" class="form-control" dir="rtl" placeholder="Name (Arabic)" /></div>
+        <div class="col-md-2"><input name="city" class="form-control" placeholder="City" /></div>
+        <div class="col-auto"><button class="btn btn-primary">Create</button></div>
+    </form>
+}

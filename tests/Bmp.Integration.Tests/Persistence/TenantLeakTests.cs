@@ -285,3 +285,61 @@ public sealed class ActivityLimitOverrideLeakTests(DbFixture fixture) : TenantLe
         return Task.FromResult(limit.Id);
     });
 }
+
+public sealed class BranchLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.Branch>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var branch = Bmp.Domain.Core.Branch.Create($"LK-{Guid.NewGuid().ToString("N")[..8]}", "Leak", null, null, null, null);
+        db.Add(branch);
+        return Task.FromResult(branch.Id);
+    });
+}
+
+public sealed class WarehouseLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.Warehouse>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var branch = Bmp.Domain.Core.Branch.Create($"LK-{Guid.NewGuid().ToString("N")[..8]}", "Leak", null, null, null, null);
+        db.Add(branch); // the key is assigned when the entity is tracked
+        var warehouse = Bmp.Domain.Core.Warehouse.Create(branch.Id, $"WH-{Guid.NewGuid().ToString("N")[..8]}", "Leak", null);
+        db.Add(warehouse);
+        return Task.FromResult(warehouse.Id);
+    });
+}
+
+public sealed class WarehouseLocationLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.WarehouseLocation>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var warehouseId = await SaveAsync(tenant, db =>
+        {
+            var branch = Bmp.Domain.Core.Branch.Create($"LK-{Guid.NewGuid().ToString("N")[..8]}", "Leak", null, null, null, null);
+            db.Add(branch);
+            var warehouse = Bmp.Domain.Core.Warehouse.Create(branch.Id, $"WH-{Guid.NewGuid().ToString("N")[..8]}", "Leak", null);
+            db.Add(warehouse);
+            warehouse.AddLocation("A1", "Shelf A1");
+            return Task.FromResult(warehouse.Id);
+        });
+
+        await using var read = Fixture.Create(tenant).Db;
+        return await read.Set<Bmp.Domain.Core.WarehouseLocation>().Where(l => l.WarehouseId == warehouseId).Select(l => l.Id).SingleAsync();
+    }
+}
+
+public sealed class ActivityMembershipBranchLeakTests(DbFixture fixture) : TenantLeakTests<ActivityMembershipBranch>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var userId = await Fixture.NewUser();
+        return await SaveAsync(tenant, db =>
+        {
+            var branch = Bmp.Domain.Core.Branch.Create($"LK-{Guid.NewGuid().ToString("N")[..8]}", "Leak", null, null, null, null);
+            var membership = ActivityMembership.Member(userId, BranchScope.Assigned);
+            db.AddRange(branch, membership);
+            var link = ActivityMembershipBranch.Create(membership.Id, branch.Id);
+            db.Add(link);
+            return Task.FromResult(link.Id);
+        });
+    }
+}

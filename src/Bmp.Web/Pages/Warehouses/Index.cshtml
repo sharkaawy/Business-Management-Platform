@@ -1,0 +1,68 @@
+@page
+@model Bmp.Web.Pages.Warehouses.IndexModel
+@using Bmp.Domain.Core
+@{
+    ViewData["Title"] = "Warehouses";
+}
+
+<h1>Warehouses</h1>
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message @foreach (var d in Model.Details) { <div>@d</div> }</div>
+}
+@foreach (var warehouse in Model.Warehouses)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">@warehouse.Code, @warehouse.Name <small class="text-muted">@warehouse.BranchName, @warehouse.Status</small></h5>
+            <p class="mb-2">Negative stock: @(warehouse.AllowNegativeStock is null ? "inherits the Activity setting" : warehouse.AllowNegativeStock.Value ? "allowed" : "not allowed")</p>
+            <ul>
+                @foreach (var location in warehouse.Locations)
+                {
+                    <li>
+                        @location.Code, @location.Name (@location.Status)
+                        @if (Model.CanManage)
+                        {
+                            <form method="post" asp-page-handler="Location" class="d-inline">
+                                <input type="hidden" name="warehouseId" value="@warehouse.Id" />
+                                <input type="hidden" name="locationId" value="@location.Id" />
+                                <input type="hidden" name="active" value="@((location.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
+                                <button class="btn btn-sm btn-link">@(location.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                            </form>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (Model.CanManage)
+            {
+                <form method="post" asp-page-handler="AddLocation" class="d-flex gap-2 mb-2">
+                    <input type="hidden" name="warehouseId" value="@warehouse.Id" />
+                    <input name="code" class="form-control form-control-sm" placeholder="Location code" />
+                    <input name="name" class="form-control form-control-sm" placeholder="Name" />
+                    <button class="btn btn-sm btn-outline-primary">Add location</button>
+                </form>
+                <form method="post" asp-page-handler="@(warehouse.Status == RecordStatus.Active ? "Deactivate" : "Activate")">
+                    <input type="hidden" name="id" value="@warehouse.Id" />
+                    <button class="btn btn-sm @(warehouse.Status == RecordStatus.Active ? "btn-outline-danger" : "btn-outline-success")">@(warehouse.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                </form>
+            }
+        </div>
+    </div>
+}
+@if (Model.CanManage)
+{
+    <h2>New warehouse</h2>
+    <form method="post" asp-page-handler="Create" class="row g-2 col-md-9">
+        <div class="col-md-3">
+            <select name="branchId" class="form-select">
+                @foreach (var branch in Model.Branches.Where(b => b.Status == RecordStatus.Active))
+                {
+                    <option value="@branch.Id">@branch.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2"><input name="code" class="form-control" placeholder="Code" /></div>
+        <div class="col-md-3"><input name="name" class="form-control" placeholder="Name" /></div>
+        <div class="col-auto"><button class="btn btn-primary">Create</button></div>
+    </form>
+}

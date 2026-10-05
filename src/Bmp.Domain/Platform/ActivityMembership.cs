@@ -138,6 +138,9 @@ public sealed class ActivityMembership : TenantEntity, IHasRowVersion, IAudited
         return Result.Success();
     }
 
+    /// <summary>BRN-9: a member with exactly one assigned branch has it as their default and cannot change it.</summary>
+    public void SetDefaultBranch(Guid? branchId) => DefaultBranchId = branchId;
+
     /// <summary>Called when a role this member holds changes its permissions, or its module set changes (ROL-7).</summary>
     public void BumpPermissionVersion() => PermissionVersion++;
 
@@ -193,5 +196,27 @@ public sealed class ActivityMembershipRole : TenantEntity
     {
         RemovedAtUtc = nowUtc;
         RemovedBy = by;
+    }
+}
+
+/// <summary>ERD §3.5 (platform.ActivityMembershipBranch): which branches an <c>Assigned</c> member can reach (BRN-3).</summary>
+public sealed class ActivityMembershipBranch : TenantEntity
+{
+    private ActivityMembershipBranch()
+    {
+    }
+
+    public Guid MembershipId { get; private set; }
+
+    public Guid BranchId { get; private set; }
+
+    public static ActivityMembershipBranch Create(Guid membershipId, Guid branchId)
+    {
+        if (membershipId == Guid.Empty || branchId == Guid.Empty)
+        {
+            throw new DomainException("A branch assignment needs a membership and a branch.");
+        }
+
+        return new ActivityMembershipBranch { MembershipId = membershipId, BranchId = branchId };
     }
 }
