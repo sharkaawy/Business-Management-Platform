@@ -8,6 +8,12 @@ public interface ITenantContext
 {
     bool HasTenant { get; }
 
+    /// <summary>
+    /// True inside a Platform Admin operation or a job that was opened with <see cref="ITenantScope.BeginPlatform"/>:
+    /// those may write to a suspended Activity (ACT-6), because they are how it gets reactivated or renewed.
+    /// </summary>
+    bool IsPlatformOperation { get; }
+
     /// <summary>Throws <see cref="TenantContextMissingException"/> when <see cref="HasTenant"/> is false.</summary>
     Guid ActivityId { get; }
 }
@@ -16,6 +22,31 @@ public interface ITenantContext
 public interface ITenantScope
 {
     IDisposable Begin(Guid activityId);
+
+    /// <summary>Opens the scope for a Platform Admin operation or a job; see <see cref="ITenantContext.IsPlatformOperation"/>.</summary>
+    IDisposable BeginPlatform(Guid activityId);
+}
+
+/// <summary>
+/// A write was attempted on an Activity that is not writable: suspended, cancelled, archived or rejected (ACT-6).
+/// The single enforcement point is <c>AppDbContext.SaveChanges</c>; hosts map this to 403 <c>ACTIVITY_READ_ONLY</c>.
+/// </summary>
+public sealed class ActivityReadOnlyException : InvalidOperationException
+{
+    public ActivityReadOnlyException()
+        : base("The Activity is read-only. Create, update and post operations are blocked (ACT-6).")
+    {
+    }
+
+    public ActivityReadOnlyException(string message)
+        : base(message)
+    {
+    }
+
+    public ActivityReadOnlyException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
 }
 
 /// <summary>Tenant data was touched without a tenant context: fail closed (ISO-1, R1).</summary>

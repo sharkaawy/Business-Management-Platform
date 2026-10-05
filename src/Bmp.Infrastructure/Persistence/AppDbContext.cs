@@ -70,6 +70,15 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
+        if (WritesTenantData())
+        {
+            var activityId = _tenant.ActivityId;
+            EnsureWritable(Set<Activity>().AsNoTracking()
+                .Where(a => a.Id == activityId)
+                .Select(a => (ActivityStatus?)a.Status)
+                .FirstOrDefault());
+        }
+
         var prepared = PrepareSave();
         try
         {
@@ -84,6 +93,17 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
 
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
+        if (WritesTenantData())
+        {
+            var activityId = _tenant.ActivityId; // throws without a tenant context, before any query is built
+            var status = await Set<Activity>().AsNoTracking()
+                .Where(a => a.Id == activityId)
+                .Select(a => (ActivityStatus?)a.Status)
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
+            EnsureWritable(status);
+        }
+
         var prepared = PrepareSave();
         try
         {
@@ -97,6 +117,22 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
     }
 
     public void DiscardChanges() => ChangeTracker.Clear();
+
+    /// <summary>
+    /// ACT-6, the single enforcement point: tenant data is written only while the Activity is writable. Platform
+    /// operations and jobs are exempt (they renew, reactivate and bootstrap Activities). Reads are never blocked.
+    /// </summary>
+    private bool WritesTenantData() =>
+        !_tenant.IsPlatformOperation
+        && ChangeTracker.Entries().Any(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted && e.Entity is TenantEntity);
+
+    private static void EnsureWritable(ActivityStatus? status)
+    {
+        if (status is { } s && !Activity.AllowsWrites(s))
+        {
+            throw new ActivityReadOnlyException();
+        }
+    }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

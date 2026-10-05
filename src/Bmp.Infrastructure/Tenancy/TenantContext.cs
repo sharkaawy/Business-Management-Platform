@@ -11,12 +11,19 @@ namespace Bmp.Infrastructure.Tenancy;
 internal sealed class TenantContext(IHttpContextAccessor? httpContextAccessor = null) : ITenantContext, ITenantScope
 {
     private Guid? _scoped;
+    private bool _platform;
 
     public bool HasTenant => Resolve().HasValue;
 
     public Guid ActivityId => Resolve() ?? throw new TenantContextMissingException();
 
-    public IDisposable Begin(Guid activityId)
+    public bool IsPlatformOperation => _platform;
+
+    public IDisposable Begin(Guid activityId) => Open(activityId, platform: false);
+
+    public IDisposable BeginPlatform(Guid activityId) => Open(activityId, platform: true);
+
+    private Closer Open(Guid activityId, bool platform)
     {
         if (activityId == Guid.Empty)
         {
@@ -29,6 +36,7 @@ internal sealed class TenantContext(IHttpContextAccessor? httpContextAccessor = 
         }
 
         _scoped = activityId;
+        _platform = platform;
         return new Closer(this);
     }
 
@@ -52,6 +60,7 @@ internal sealed class TenantContext(IHttpContextAccessor? httpContextAccessor = 
             if (!_disposed)
             {
                 owner._scoped = null;
+                owner._platform = false;
                 _disposed = true;
             }
         }

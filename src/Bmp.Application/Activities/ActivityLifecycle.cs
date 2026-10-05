@@ -96,7 +96,7 @@ public sealed class ApproveActivityHandler(
         var plan = await db.Set<Plan>().FirstOrDefaultAsync(p => p.IsTrial && p.Status == CatalogStatus.Active, cancellationToken)
             ?? throw new InvalidOperationException("No active trial plan is configured.");
 
-        using var _ = scope.Begin(activity.Id);
+        using var _ = scope.BeginPlatform(activity.Id);
         db.Set<Subscription>().Add(Subscription.Start(plan.Id, isTrial: true, now, now.AddDays(plan.TrialDays!.Value), autoRenew: false));
         await Subscriptions.PlanModuleSync.ApplyAsync(db, plan.Id, cancellationToken);
 

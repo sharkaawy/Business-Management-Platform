@@ -110,6 +110,12 @@ public sealed class Activity : Entity, IHasRowVersion, IAudited
     /// <summary>True when the job (not an admin) suspended this Activity because its subscription expired.</summary>
     public bool IsSuspendedForExpiry => Status == ActivityStatus.Suspended && StatusReason == SubscriptionExpiredReason;
 
+    /// <summary>
+    /// ACT-4, ACT-6, ACT-9: whether tenant data may be written. A pending Activity may (profile, settings, members);
+    /// suspended, cancelled, archived and rejected ones may not.
+    /// </summary>
+    public static bool AllowsWrites(ActivityStatus status) => status is ActivityStatus.Draft or ActivityStatus.PendingApproval or ActivityStatus.Active;
+
     /// <summary>ACT-6: suspended means read and export only.</summary>
     public bool IsReadOnly => Status == ActivityStatus.Suspended;
 

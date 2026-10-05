@@ -67,7 +67,7 @@ public sealed class RegisterActivityHandler(
             country.Code, country.DefaultCurrencyCode, country.DefaultTimeZone, defaultCulture: "ar-OM");
         db.Set<Activity>().Add(activity);
 
-        using var _ = scope.Begin(activity.Id);
+        using var _ = scope.BeginPlatform(activity.Id);
 
         var roles = CreateSystemRoles();
         foreach (var role in roles.Values)

@@ -42,7 +42,7 @@ public sealed class RenewSubscriptionHandler(
             return error;
         }
 
-        using var _ = scope.Begin(activity!.Id);
+        using var _ = scope.BeginPlatform(activity!.Id);
 
         var subscription = await db.Set<Subscription>()
             .Where(s => s.Status != SubscriptionStatus.Trial && s.Status != SubscriptionStatus.Cancelled)
@@ -103,7 +103,7 @@ public sealed class ChangePlanHandler(
             return Error.NotFound("SUB-7", "Errors.Subscriptions.UnknownPlan");
         }
 
-        using var _ = scope.Begin(activity!.Id);
+        using var _ = scope.BeginPlatform(activity!.Id);
 
         var subscription = await db.Set<Subscription>()
             .SingleOrDefaultAsync(

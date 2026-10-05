@@ -75,7 +75,7 @@ public sealed class EnableModuleHandler(IAppDbContext db, ITenantContext tenant,
             return error;
         }
 
-        using var _ = scope.Begin(activity!.Id);
+        using var _ = scope.BeginPlatform(activity!.Id);
 
         var rows = await db.Set<ActivityModule>().ToListAsync(cancellationToken);
         var enabled = rows.Where(r => r.IsEnabled).Select(r => r.ModuleCode).ToHashSet();
@@ -129,7 +129,7 @@ public sealed class DisableModuleHandler(IAppDbContext db, ITenantContext tenant
             return Error.BusinessRule("PLN-5", "Errors.Modules.CoreCannotBeDisabled");
         }
 
-        using var _ = scope.Begin(activity!.Id);
+        using var _ = scope.BeginPlatform(activity!.Id);
 
         var rows = await db.Set<ActivityModule>().ToListAsync(cancellationToken);
         var enabled = rows.Where(r => r.IsEnabled).Select(r => r.ModuleCode).ToHashSet();

@@ -66,7 +66,7 @@ public sealed class SubscriptionJob(
 
     private async Task<(int Graced, int Expired)> ProcessAsync(Guid activityId, DateTime now, CancellationToken cancellationToken)
     {
-        using var _ = scope.Begin(activityId);
+        using var _ = scope.BeginPlatform(activityId);
         var graced = 0;
         var expired = 0;
 
