@@ -11,6 +11,8 @@ internal sealed class FakeUser : ICurrentUser
 {
     public Guid UserId { get; set; } = Guid.NewGuid();
 
+    public string? Email { get; set; }
+
     public string Actor => $"user:{UserId}";
 }
 

@@ -1,4 +1,4 @@
-using Bmp.Infrastructure.Auditing;
+﻿using Bmp.Infrastructure.Auditing;
 using Bmp.Infrastructure.Tenancy;
 using Bmp.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -46,6 +46,12 @@ public sealed class DbFixture : IAsyncLifetime
             tenant.Begin(activityId.Value);
         }
 
+        return CreateWith(tenant);
+    }
+
+    /// <summary>A fresh context bound to a caller-owned tenant holder, for code that opens its own scope.</summary>
+    internal (TestDbContext Db, AuditBuffer Audit) CreateWith(TenantContext tenant)
+    {
         var audit = new AuditBuffer();
         var options = new DbContextOptionsBuilder<TestDbContext>().UseSqlServer(_connectionString).Options;
         return (new TestDbContext(options, tenant, User, Clock, audit, new FakeRequest()), audit);

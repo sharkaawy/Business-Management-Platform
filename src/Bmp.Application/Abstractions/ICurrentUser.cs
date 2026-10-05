@@ -8,6 +8,9 @@ public interface ICurrentUser
 {
     Guid UserId { get; }
 
+    /// <summary>The signed-in user's email claim; null for jobs and anonymous requests.</summary>
+    string? Email { get; }
+
     /// <summary><c>user:{id}</c> or <c>system:{name}</c>, as written to the audit log.</summary>
     string Actor { get; }
 }
