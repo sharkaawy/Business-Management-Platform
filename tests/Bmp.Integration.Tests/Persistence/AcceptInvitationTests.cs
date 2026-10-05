@@ -11,7 +11,14 @@ namespace Bmp.Integration.Tests.Persistence;
 /// <summary>USR-4: single-use, expiring, email-bound invitations that carry no tenant id in the request.</summary>
 public sealed class AcceptInvitationTests(DbFixture fixture) : IClassFixture<DbFixture>
 {
-    private readonly Guid _tenant = fixture.NewTenant();
+    private readonly Guid _tenant = NewTenantWithTrial(fixture);
+
+    private static Guid NewTenantWithTrial(DbFixture fixture)
+    {
+        var id = fixture.NewTenant();
+        fixture.AddTrial(id);
+        return id;
+    }
 
     [Fact]
     public async Task Accepting_creates_a_membership_with_the_invited_roles()
@@ -80,7 +87,7 @@ public sealed class AcceptInvitationTests(DbFixture fixture) : IClassFixture<DbF
         await using (db)
         {
             var user = new FakeUser { UserId = userId, Email = email, IsEmailVerified = false };
-            var result = await new AcceptInvitationHandler(db, tenant, tenant, user, fixture.Clock).HandleAsync(new AcceptInvitationCommand(token));
+            var result = await new AcceptInvitationHandler(db, tenant, tenant, user, fixture.Clock, fixture.GuardFor(db)).HandleAsync(new AcceptInvitationCommand(token));
 
             result.Error!.Type.ShouldBe(ErrorType.Forbidden);
             result.Error.Message.ShouldBe("Errors.Invitations.EmailNotVerified");
@@ -119,7 +126,7 @@ public sealed class AcceptInvitationTests(DbFixture fixture) : IClassFixture<DbF
         await using (db)
         {
             var user = new FakeUser { UserId = userId, Email = email };
-            return await new AcceptInvitationHandler(db, tenant, tenant, user, fixture.Clock)
+            return await new AcceptInvitationHandler(db, tenant, tenant, user, fixture.Clock, fixture.GuardFor(db))
                 .HandleAsync(new AcceptInvitationCommand(token));
         }
     }

@@ -37,6 +37,7 @@ public static class DependencyInjection
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<IRequestContext, RequestContext>();
         services.AddScoped<IDocumentNumbers, DocumentNumberService>();
+        services.AddScoped<IUserDirectory, UserDirectory>();
 
         services.AddMemoryCache();
         services.AddScoped<IPermissionService, PermissionService>();

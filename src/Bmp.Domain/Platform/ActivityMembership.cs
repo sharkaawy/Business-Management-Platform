@@ -121,6 +121,23 @@ public sealed class ActivityMembership : TenantEntity, IHasRowVersion, IAudited
         BumpPermissionVersion();
     }
 
+    /// <summary>BRN-3: Owners always see every branch, so their scope cannot be narrowed.</summary>
+    public Result ChangeBranchScope(BranchScope scope)
+    {
+        if (IsOwner && scope != BranchScope.All)
+        {
+            return Error.BusinessRule("BRN-3", "Errors.Branches.OwnersSeeAllBranches");
+        }
+
+        if (BranchScope != scope)
+        {
+            BranchScope = scope;
+            BumpPermissionVersion();
+        }
+
+        return Result.Success();
+    }
+
     /// <summary>Called when a role this member holds changes its permissions, or its module set changes (ROL-7).</summary>
     public void BumpPermissionVersion() => PermissionVersion++;
 

@@ -129,6 +129,7 @@ public sealed class ReadOnlyEnforcementTests(DbFixture fixture) : IClassFixture<
     public async Task A_member_cannot_join_a_suspended_Activity_by_accepting_an_invitation()
     {
         var id = await ActivityIn(ActivityStatus.Active);
+        fixture.AddTrial(id);
         var (token, hash) = InvitationTokens.Generate(id);
         await using (var db = fixture.Create(id).Db)
         {
@@ -145,7 +146,7 @@ public sealed class ReadOnlyEnforcementTests(DbFixture fixture) : IClassFixture<
         var (accept, _) = fixture.CreateWith(tenant);
         await using (accept)
         {
-            var handler = new AcceptInvitationHandler(accept, tenant, tenant, new FakeUser { UserId = userId, Email = "joiner@test.local" }, fixture.Clock);
+            var handler = new AcceptInvitationHandler(accept, tenant, tenant, new FakeUser { UserId = userId, Email = "joiner@test.local" }, fixture.Clock, fixture.GuardFor(accept));
             await Should.ThrowAsync<ActivityReadOnlyException>(() => handler.HandleAsync(new AcceptInvitationCommand(token)));
         }
 

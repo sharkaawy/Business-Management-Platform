@@ -70,6 +70,22 @@ public sealed class Role : TenantEntity, IHasRowVersion, IAudited
         return existing is not null && _permissions.Remove(existing);
     }
 
+    /// <summary>Renames and re-limits the role. Returns true when something changed.</summary>
+    public bool Update(string name, string? nameAr, decimal? maxDiscountPercent)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        if (maxDiscountPercent is < 0m or > 100m)
+        {
+            throw new DomainException($"Discount limit must be between 0 and 100 ({maxDiscountPercent}).");
+        }
+
+        var changed = Name != name.Trim() || NameAr != nameAr?.Trim() || MaxDiscountPercent != maxDiscountPercent;
+        Name = name.Trim();
+        NameAr = nameAr?.Trim();
+        MaxDiscountPercent = maxDiscountPercent;
+        return changed;
+    }
+
     /// <summary>ROL-8: a role in use is deactivated, not deleted.</summary>
     public void Deactivate() => Status = RoleStatus.Inactive;
 

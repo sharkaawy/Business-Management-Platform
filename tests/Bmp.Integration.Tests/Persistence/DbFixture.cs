@@ -40,16 +40,33 @@ public sealed class DbFixture : IAsyncLifetime
         return activity.Id;
     }
 
+    /// <summary>Gives an Activity a current trial subscription, so plan limits resolve (PLN-7).</summary>
+    internal void AddTrial(Guid activityId)
+    {
+        using var db = Create(activityId).Db;
+        var plan = db.Set<Bmp.Domain.Platform.Plan>().First(p => p.IsTrial);
+        var start = Clock.UtcNow.UtcDateTime;
+        db.Add(Bmp.Domain.Platform.Subscription.Start(plan.Id, true, start, start.AddDays(14), false));
+        db.SaveChanges();
+    }
+
+    /// <summary>A limit guard over the member counter, as the host composes it.</summary>
+    internal Bmp.Application.Limits.ILimitGuard GuardFor(TestDbContext db) =>
+        new Bmp.Application.Limits.LimitGuard(db, Clock, [new Bmp.Application.Limits.MemberLimitCounter(db)]);
+
     /// <summary>An Identity user, for rows that reference one (memberships). Users belong to no tenant.</summary>
-    internal async Task<Guid> NewUser()
+    internal async Task<Guid> NewUser() => (await NewUser(null)).Id;
+
+    /// <summary>The same user with a chosen email address (default: a unique test address).</summary>
+    internal async Task<(Guid Id, string Email)> NewUser(string? email)
     {
         await using var db = Create(null).Db;
         var user = new Bmp.Infrastructure.Identity.AppUser { Id = Guid.NewGuid(), FullName = "Test User" };
-        user.UserName = user.Email = $"{user.Id:N}@test.local";
+        user.UserName = user.Email = email ?? $"{user.Id:N}@test.local";
         user.NormalizedUserName = user.NormalizedEmail = user.UserName.ToUpperInvariant();
         db.Users.Add(user);
         await db.SaveChangesAsync();
-        return user.Id;
+        return (user.Id, user.Email!);
     }
 
     /// <summary>A fresh context, optionally inside a tenant scope, sharing the fixture's clock and user.</summary>
