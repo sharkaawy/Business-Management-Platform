@@ -1,4 +1,4 @@
-using Mono.Cecil;
+﻿using Mono.Cecil;
 
 namespace Bmp.Architecture.Tests;
 
@@ -33,4 +33,21 @@ public sealed class ContractTests
     private static bool HasActivityId(TypeDefinition type) =>
         type.Properties.Any(p => p.Name.Equals("ActivityId", StringComparison.OrdinalIgnoreCase))
         || type.Fields.Any(f => f.Name.Contains("ActivityId", StringComparison.OrdinalIgnoreCase));
+
+    [Fact]
+    public void Every_handler_declares_exactly_one_authorization_attribute()
+    {
+        // ROL-6, Architecture §5.2: no handler is reachable without saying who may call it.
+        string[] markers = ["RequiresPermissionAttribute", "AnyAuthenticatedMemberAttribute", "PlatformAdminOnlyAttribute", "AuthenticatedUserAttribute"];
+
+        var handlers = Il.Types(Il.Application)
+            .Where(t => t.IsClass && !t.IsAbstract && t.Name.EndsWith("Handler", StringComparison.Ordinal) && !t.IsNested)
+            .ToList();
+
+        handlers.ShouldNotBeEmpty();
+        handlers
+            .Where(t => t.CustomAttributes.Count(a => markers.Contains(a.AttributeType.Name)) != 1)
+            .Select(t => t.FullName)
+            .ShouldBeEmpty();
+    }
 }

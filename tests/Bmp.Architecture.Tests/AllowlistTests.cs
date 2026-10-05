@@ -89,6 +89,42 @@ public sealed class AllowlistTests
             .ShouldContain("Bmp.Infrastructure.Time.SystemClock");
     }
 
+    [Fact]
+    public void Scanner_sees_the_allowed_raw_SQL_and_rounding()
+    {
+        // Proves the other scans are not vacuous: the legitimate callers must be found.
+        Il.Calls(Il.Infrastructure)
+            .Where(x => IsFilterBypass(x.Callee))
+            .Select(x => x.Caller.FullName)
+            .ShouldContain("Bmp.Infrastructure.Numbering.DocumentNumberService");
+
+        Il.Calls(Il.Domain)
+            .Where(x => IsDecimalRound(x.Callee))
+            .Select(x => x.Caller.FullName)
+            .ShouldContain("Bmp.Domain.Common.Rounding");
+    }
+
+    [Fact]
+    public void Allowlists_hold_no_stale_entries()
+    {
+        // An entry that no longer calls the guarded API is a hole waiting for a future caller.
+        var bypassCallers = Il.All.SelectMany(Il.Calls).Where(x => IsFilterBypass(x.Callee)).Select(x => x.Caller.FullName).ToHashSet();
+        var clockCallers = Il.All.SelectMany(Il.Calls).Where(x => IsSystemTimeRead(x.Callee)).Select(x => x.Caller.FullName).ToHashSet();
+
+        FilterBypassAllowlist.Except(bypassCallers).ShouldBeEmpty();
+        ClockAllowlist.Except(clockCallers).ShouldBeEmpty();
+    }
+
+    private static bool IsFilterBypass(MethodReference c) =>
+        c.DeclaringType.Namespace.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal)
+        && FilterBypassMethods.Contains(c.Name);
+
+    private static bool IsDecimalRound(MethodReference c) =>
+        c.Name == "Round"
+        && c.DeclaringType.FullName is "System.Math" or "System.Decimal"
+        && c.Parameters.Count > 0
+        && c.Parameters[0].ParameterType.FullName == "System.Decimal";
+
     private static bool IsSystemTimeRead(MethodReference c) =>
         c.DeclaringType.FullName is "System.DateTime" or "System.DateTimeOffset"
         && c.Name is "get_Now" or "get_UtcNow" or "get_Today";
