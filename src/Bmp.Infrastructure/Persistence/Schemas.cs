@@ -3,6 +3,7 @@ namespace Bmp.Infrastructure.Persistence;
 /// <summary>ERD §1.4.</summary>
 internal static class Schemas
 {
+    public const string Identity = "identity";
     public const string Platform = "platform";
     public const string Core = "core";
     public const string Inventory = "inventory";

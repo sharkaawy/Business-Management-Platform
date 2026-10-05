@@ -7,8 +7,8 @@ namespace Bmp.Integration.Tests.Persistence;
 /// <summary>ISO-1, GEN-1, GEN-3, GEN-8, D4, D8, R1 (DbContext layer; composite FKs follow in 1.4).</summary>
 public sealed class TenantIsolationTests(DbFixture fixture) : IClassFixture<DbFixture>
 {
-    private readonly Guid _tenantA = Guid.NewGuid();
-    private readonly Guid _tenantB = Guid.NewGuid();
+    private readonly Guid _tenantA = fixture.NewTenant();
+    private readonly Guid _tenantB = fixture.NewTenant();
 
     [Fact]
     public async Task Query_returns_only_the_current_tenants_rows()

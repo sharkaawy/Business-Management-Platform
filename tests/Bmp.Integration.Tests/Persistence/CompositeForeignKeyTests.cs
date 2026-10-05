@@ -14,8 +14,8 @@ public sealed class CompositeForeignKeyTests(DbFixture fixture) : IClassFixture<
 {
     private const int ForeignKeyViolation = 547;
 
-    private readonly Guid _tenantA = Guid.NewGuid();
-    private readonly Guid _tenantB = Guid.NewGuid();
+    private readonly Guid _tenantA = fixture.NewTenant();
+    private readonly Guid _tenantB = fixture.NewTenant();
 
     [Fact]
     public void Every_FK_between_tenant_tables_is_composite_on_ActivityId_in_the_test_model()
@@ -40,9 +40,10 @@ public sealed class CompositeForeignKeyTests(DbFixture fixture) : IClassFixture<
     {
         using var db = fixture.Create(null).Db;
 
-        ForeignKey<ProbeItem>(db).DeleteBehavior.ShouldBe(DeleteBehavior.NoAction);
-        db.Model.FindEntityType(typeof(ProbeOwner))!.GetForeignKeys().Single().DeleteBehavior.ShouldBe(DeleteBehavior.NoAction);
-        ForeignKey<ProbeLine>(db).DeleteBehavior.ShouldBe(DeleteBehavior.Cascade);
+        ForeignKey<ProbeItem, ProbeOwner>(db).DeleteBehavior.ShouldBe(DeleteBehavior.NoAction);
+        ForeignKey<ProbeOwner, ProbeOwner>(db).DeleteBehavior.ShouldBe(DeleteBehavior.NoAction);
+        ForeignKey<ProbeItem, Bmp.Domain.Platform.Activity>(db).DeleteBehavior.ShouldBe(DeleteBehavior.NoAction);
+        ForeignKey<ProbeLine, ProbeOwner>(db).DeleteBehavior.ShouldBe(DeleteBehavior.Cascade);
     }
 
     [Fact]
@@ -163,8 +164,8 @@ public sealed class CompositeForeignKeyTests(DbFixture fixture) : IClassFixture<
         static bool IsTenant(IReadOnlyEntityType type) => typeof(TenantEntity).IsAssignableFrom(type.ClrType);
     }
 
-    private static IForeignKey ForeignKey<T>(TestDbContext db) =>
-        db.Model.FindEntityType(typeof(T))!.GetForeignKeys().Single();
+    private static IForeignKey ForeignKey<TDependent, TPrincipal>(TestDbContext db) =>
+        db.Model.FindEntityType(typeof(TDependent))!.GetForeignKeys().Single(fk => fk.PrincipalEntityType.ClrType == typeof(TPrincipal));
 
     private static Task<int> InsertItemRaw(TestDbContext db, Guid activityId, Guid ownerId) =>
         db.Database.ExecuteSqlInterpolatedAsync($"""

@@ -3,8 +3,12 @@ using System.Reflection;
 using Bmp.Application.Abstractions;
 using Bmp.Domain.Audit;
 using Bmp.Domain.Common;
+using Bmp.Domain.Platform;
 using Bmp.Infrastructure.Auditing;
+using Bmp.Infrastructure.Identity;
 using Bmp.Infrastructure.Persistence.Conventions;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -16,7 +20,7 @@ namespace Bmp.Infrastructure.Persistence;
 /// tenant filtering and stamping (ISO-1, GEN-1, D4), audit fields (GEN-8), and audit entries written in
 /// the same SaveChanges as the change (AUD-2).
 /// </summary>
-internal class AppDbContext : DbContext, IAppDbContext
+internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>, IAppDbContext
 {
     /// <summary>Arabic-aware sorting and search; accent-insensitive so tashkeel and hamza forms match.</summary>
     public const string DatabaseCollation = "Arabic_100_CI_AI";
@@ -109,7 +113,9 @@ internal class AppDbContext : DbContext, IAppDbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
         modelBuilder.UseCollation(DatabaseCollation);
+        ConfigureIdentity(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         ApplyEntityConventions(modelBuilder);
     }
@@ -137,6 +143,9 @@ internal class AppDbContext : DbContext, IAppDbContext
                 entity.HasKey(nameof(Entity.Id)).IsClustered(false);
                 entity.HasAlternateKey(nameof(TenantEntity.ActivityId), nameof(Entity.Id)).IsClustered();
                 entity.HasQueryFilter(TenantFilter, TenantFilterFor(clrType));
+
+                // No orphan tenant data: every tenant row belongs to an existing Activity.
+                entity.HasOne(typeof(Activity)).WithMany().HasForeignKey(nameof(TenantEntity.ActivityId));
             }
         }
 
@@ -181,6 +190,23 @@ internal class AppDbContext : DbContext, IAppDbContext
         }
 
         static bool IsTenant(IReadOnlyEntityType type) => typeof(TenantEntity).IsAssignableFrom(type.ClrType);
+    }
+
+    /// <summary>Identity tables in the identity schema without the AspNet prefix (ERD §1.4).</summary>
+    private static void ConfigureIdentity(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<AppUser>(b =>
+        {
+            b.ToTable("User", Schemas.Identity);
+            b.Property(x => x.FullName).HasMaxLength(200);
+            b.Property(x => x.PreferredCulture).HasMaxLength(10);
+        });
+        modelBuilder.Entity<IdentityRole<Guid>>().ToTable("Role", Schemas.Identity);
+        modelBuilder.Entity<IdentityUserRole<Guid>>().ToTable("UserRole", Schemas.Identity);
+        modelBuilder.Entity<IdentityUserClaim<Guid>>().ToTable("UserClaim", Schemas.Identity);
+        modelBuilder.Entity<IdentityUserLogin<Guid>>().ToTable("UserLogin", Schemas.Identity);
+        modelBuilder.Entity<IdentityUserToken<Guid>>().ToTable("UserToken", Schemas.Identity);
+        modelBuilder.Entity<IdentityRoleClaim<Guid>>().ToTable("RoleClaim", Schemas.Identity);
     }
 
     private LambdaExpression TenantFilterFor(Type clrType)
@@ -229,13 +255,16 @@ internal class AppDbContext : DbContext, IAppDbContext
         switch (entry.State)
         {
             case EntityState.Added:
+                // ActivityId is both a key part and an FK to Activity, so EF gives new rows a temporary value
+                // until it is stamped. Only a real, different value is an attempt to write into another tenant.
                 var given = (Guid)activityId.CurrentValue!;
-                if (given != Guid.Empty && given != current)
+                if (!activityId.IsTemporary && given != Guid.Empty && given != current)
                 {
                     throw new InvalidOperationException($"Cannot add {entry.Metadata.ClrType.Name} for another Activity (GEN-1).");
                 }
 
                 activityId.CurrentValue = current;
+                activityId.IsTemporary = false;
                 break;
 
             case EntityState.Modified or EntityState.Deleted:

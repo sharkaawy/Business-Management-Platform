@@ -26,6 +26,17 @@ public sealed class DbFixture : IAsyncLifetime
         await db.Database.EnsureDeletedAsync();
     }
 
+    /// <summary>Creates an Activity row: every tenant row needs one (FK to platform.Activity).</summary>
+    internal Guid NewTenant()
+    {
+        using var db = Create(null).Db;
+        var activity = Bmp.Domain.Platform.Activity.Register(
+            "Test", null, $"REG-{Guid.NewGuid():N}", null, "OM", "OMR", "Asia/Muscat", "ar-OM");
+        db.Add(activity);
+        db.SaveChanges();
+        return activity.Id;
+    }
+
     /// <summary>A fresh context, optionally inside a tenant scope, sharing the fixture's clock and user.</summary>
     internal (TestDbContext Db, AuditBuffer Audit) Create(Guid? activityId)
     {

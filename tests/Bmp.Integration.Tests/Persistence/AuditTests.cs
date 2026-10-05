@@ -6,7 +6,7 @@ namespace Bmp.Integration.Tests.Persistence;
 /// <summary>AUD-2, GEN-8, R25.</summary>
 public sealed class AuditTests(DbFixture fixture) : IClassFixture<DbFixture>
 {
-    private readonly Guid _tenant = Guid.NewGuid();
+    private readonly Guid _tenant = fixture.NewTenant();
 
     [Fact]
     public async Task Changes_to_audited_entities_record_old_and_new_values_with_secrets_masked()
