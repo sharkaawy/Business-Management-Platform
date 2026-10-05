@@ -38,6 +38,18 @@ public sealed class DbFixture : IAsyncLifetime
         return activity.Id;
     }
 
+    /// <summary>An Identity user, for rows that reference one (memberships). Users belong to no tenant.</summary>
+    internal async Task<Guid> NewUser()
+    {
+        await using var db = Create(null).Db;
+        var user = new Bmp.Infrastructure.Identity.AppUser { Id = Guid.NewGuid(), FullName = "Test User" };
+        user.UserName = user.Email = $"{user.Id:N}@test.local";
+        user.NormalizedUserName = user.NormalizedEmail = user.UserName.ToUpperInvariant();
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+        return user.Id;
+    }
+
     /// <summary>A fresh context, optionally inside a tenant scope, sharing the fixture's clock and user.</summary>
     internal (TestDbContext Db, AuditBuffer Audit) Create(Guid? activityId)
     {

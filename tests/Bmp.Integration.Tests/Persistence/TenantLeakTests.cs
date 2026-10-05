@@ -1,0 +1,265 @@
+﻿using Bmp.Application.Abstractions;
+using Bmp.Application.Authorization;
+using Bmp.Domain.Common;
+using Bmp.Domain.Numbering;
+using Bmp.Domain.Platform;
+using Bmp.Infrastructure.Numbering;
+using Bmp.Infrastructure.Tenancy;
+using Microsoft.EntityFrameworkCore;
+
+namespace Bmp.Integration.Tests.Persistence;
+
+/// <summary>
+/// The tenant-leak harness (ISO-1..4, R1, R2). Derive one class per tenant entity: supply a valid row for a
+/// tenant and the base class proves tenant B can neither read, list, update nor delete it, and that no tenant means
+/// no data. <see cref="TenantLeakCoverageTests"/> fails when a tenant entity has no derived class, so a new
+/// entity cannot ship without its leak tests.
+/// </summary>
+public abstract class TenantLeakTests<TEntity>(DbFixture fixture) : IClassFixture<DbFixture>
+    where TEntity : TenantEntity
+{
+    private readonly Guid _tenantA = fixture.NewTenant();
+    private readonly Guid _tenantB = fixture.NewTenant();
+
+    protected DbFixture Fixture { get; } = fixture;
+
+    /// <summary>Creates a valid row (and whatever it needs) in <paramref name="tenant"/> and returns its Id.</summary>
+    protected abstract Task<Guid> SeedAsync(Guid tenant);
+
+    [Fact]
+    public async Task The_owner_tenant_sees_its_row_stamped_with_its_own_tenant()
+    {
+        var id = await SeedAsync(_tenantA);
+
+        await using var db = Fixture.Create(_tenantA).Db;
+        var row = await db.Set<TEntity>().AsNoTracking().SingleAsync(e => e.Id == id);
+        row.ActivityId.ShouldBe(_tenantA);
+    }
+
+    [Fact]
+    public async Task Another_tenant_cannot_read_the_row_by_id_or_in_a_list()
+    {
+        var id = await SeedAsync(_tenantA);
+
+        await using var db = Fixture.Create(_tenantB).Db;
+        (await db.Set<TEntity>().AsNoTracking().AnyAsync(e => e.Id == id)).ShouldBeFalse();
+        (await db.Set<TEntity>().AsNoTracking().Select(e => e.Id).ToListAsync()).ShouldNotContain(id);
+        (await db.Set<TEntity>().FindAsync(id)).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Another_tenant_cannot_update_the_row_through_an_attached_stub()
+    {
+        var id = await SeedAsync(_tenantA);
+
+        await using var db = Fixture.Create(_tenantB).Db;
+        var stub = Stub(db, id);
+        db.Entry(stub).State = EntityState.Modified;
+
+        await Should.ThrowAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task Another_tenant_cannot_delete_the_row_through_an_attached_stub()
+    {
+        var id = await SeedAsync(_tenantA);
+
+        await using (var db = Fixture.Create(_tenantB).Db)
+        {
+            db.Remove(Stub(db, id));
+            await Should.ThrowAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+        }
+
+        await using var check = Fixture.Create(_tenantA).Db;
+        (await check.Set<TEntity>().AnyAsync(e => e.Id == id)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Without_a_tenant_nothing_is_readable()
+    {
+        await SeedAsync(_tenantA);
+
+        await using var db = Fixture.Create(null).Db;
+        await Should.ThrowAsync<TenantContextMissingException>(() => db.Set<TEntity>().ToListAsync());
+    }
+
+    [Fact]
+    public void Every_foreign_key_to_another_tenant_table_includes_the_tenant()
+    {
+        using var db = Fixture.Create(null).Db;
+        var entity = db.Model.FindEntityType(typeof(TEntity))!;
+
+        foreach (var fk in entity.GetForeignKeys().Where(f => typeof(TenantEntity).IsAssignableFrom(f.PrincipalEntityType.ClrType)))
+        {
+            fk.Properties.Select(p => p.Name).ShouldContain(nameof(TenantEntity.ActivityId), $"FK to {fk.PrincipalEntityType.ClrType.Name}");
+        }
+    }
+
+    private static TEntity Stub(DbContext db, Guid id)
+    {
+        var stub = (TEntity)Activator.CreateInstance(typeof(TEntity), nonPublic: true)!;
+        db.Entry(stub).Property(nameof(Entity.Id)).CurrentValue = id;
+        db.Attach(stub);
+        return stub;
+    }
+
+    private protected async Task<Guid> SaveAsync(Guid tenant, Func<TestDbContext, Task<Guid>> build)
+    {
+        await using var db = Fixture.Create(tenant).Db;
+        var id = await build(db);
+        await db.SaveChangesAsync();
+        return id;
+    }
+}
+
+/// <summary>Every tenant entity in the production model has a leak-test class (or is excused here, with a reason).</summary>
+public sealed class TenantLeakCoverageTests(DbFixture fixture) : IClassFixture<DbFixture>
+{
+    private static readonly Dictionary<Type, string> Excused = [];
+
+    [Fact]
+    public void Every_tenant_entity_has_a_leak_test_class()
+    {
+        using var db = fixture.Create(null).Db;
+        var tenantEntities = db.Model.GetEntityTypes()
+            .Select(t => t.ClrType)
+            .Where(t => typeof(TenantEntity).IsAssignableFrom(t) && t.Namespace?.StartsWith("Bmp.Domain", StringComparison.Ordinal) == true)
+            .ToList();
+
+        var covered = typeof(TenantLeakCoverageTests).Assembly.GetTypes()
+            .Where(t => !t.IsAbstract && t.BaseType is { IsGenericType: true } b && b.GetGenericTypeDefinition() == typeof(TenantLeakTests<>))
+            .Select(t => t.BaseType!.GetGenericArguments()[0])
+            .ToHashSet();
+
+        tenantEntities.Where(t => !covered.Contains(t) && !Excused.ContainsKey(t)).Select(t => t.FullName).ShouldBeEmpty();
+        tenantEntities.ShouldNotBeEmpty();
+    }
+}
+
+public sealed class RoleLeakTests(DbFixture fixture) : TenantLeakTests<Role>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var role = NewRole();
+        db.Add(role);
+        return Task.FromResult(role.Id);
+    });
+
+    internal static Role NewRole() => Role.CreateCustom($"L-{Guid.NewGuid().ToString("N")[..12]}", "Leak", null, null);
+}
+
+public sealed class RolePermissionLeakTests(DbFixture fixture) : TenantLeakTests<RolePermission>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var role = RoleLeakTests.NewRole();
+        role.Grant(Permissions.Invoices.View);
+        await SaveAsync(tenant, db =>
+        {
+            db.Add(role);
+            return Task.FromResult(role.Id);
+        });
+
+        await using var db = Fixture.Create(tenant).Db;
+        return await db.Set<RolePermission>().Where(p => p.RoleId == role.Id).Select(p => p.Id).SingleAsync();
+    }
+}
+
+public sealed class ActivityMembershipLeakTests(DbFixture fixture) : TenantLeakTests<ActivityMembership>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var userId = await Fixture.NewUser();
+        return await SaveAsync(tenant, db =>
+        {
+            var membership = ActivityMembership.Member(userId, BranchScope.All);
+            db.Add(membership);
+            return Task.FromResult(membership.Id);
+        });
+    }
+}
+
+public sealed class ActivityMembershipRoleLeakTests(DbFixture fixture) : TenantLeakTests<ActivityMembershipRole>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var userId = await Fixture.NewUser();
+        var membershipId = await SaveAsync(tenant, db =>
+        {
+            var role = RoleLeakTests.NewRole();
+            var membership = ActivityMembership.Member(userId, BranchScope.All);
+            db.AddRange(role, membership);
+            membership.AssignRole(role.Id, Fixture.Clock.UtcNow.UtcDateTime, Fixture.User.UserId);
+            return Task.FromResult(membership.Id);
+        });
+
+        await using var db = Fixture.Create(tenant).Db;
+        return await db.Set<ActivityMembershipRole>().Where(r => r.MembershipId == membershipId).Select(r => r.Id).SingleAsync();
+    }
+}
+
+public sealed class ActivityModuleLeakTests(DbFixture fixture) : TenantLeakTests<ActivityModule>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var module = ActivityModule.Enabled(ModuleCodes.Sales, ModuleSource.System);
+        db.Add(module);
+        return Task.FromResult(module.Id);
+    });
+}
+
+public sealed class InvitationLeakTests(DbFixture fixture) : TenantLeakTests<Invitation>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant) => (await SeedInvitationAsync(tenant)).InvitationId;
+
+    internal async Task<(Guid InvitationId, Guid RoleId)> SeedInvitationAsync(Guid tenant)
+    {
+        Guid roleId = Guid.Empty;
+        var invitationId = await SaveAsync(tenant, db =>
+        {
+            var role = RoleLeakTests.NewRole();
+            db.Add(role);
+            roleId = role.Id;
+            var invitation = Invitation.Create(
+                $"{Guid.NewGuid():N}@test.local",
+                InvitationTokens(),
+                Fixture.Clock.UtcNow.UtcDateTime.AddDays(7),
+                BranchScope.All,
+                [role.Id]);
+            db.Add(invitation);
+            return Task.FromResult(invitation.Id);
+        });
+        return (invitationId, roleId);
+    }
+
+    private static byte[] InvitationTokens() => Application.Invitations.InvitationTokens.Generate(Guid.NewGuid()).Hash;
+}
+
+public sealed class InvitationRoleLeakTests(DbFixture fixture) : TenantLeakTests<InvitationRole>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var (invitationId, _) = await new InvitationLeakTests(Fixture).SeedInvitationAsync(tenant);
+        await using var db = Fixture.Create(tenant).Db;
+        return await db.Set<InvitationRole>().Where(r => r.InvitationId == invitationId).Select(r => r.Id).SingleAsync();
+    }
+}
+
+public sealed class DocumentSequenceLeakTests(DbFixture fixture) : TenantLeakTests<DocumentSequence>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var scope = new TenantContext();
+        scope.Begin(tenant);
+        var (db, _) = Fixture.CreateWith(scope);
+        await using (db)
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync();
+            await new DocumentNumberService(db, scope, Fixture.User, Fixture.Clock).NextAsync(DocumentType.Invoice, series: Guid.NewGuid().ToString("N")[..8]);
+            await transaction.CommitAsync();
+        }
+
+        await using var read = Fixture.Create(tenant).Db;
+        return await read.Set<DocumentSequence>().OrderByDescending(s => s.CreatedAtUtc).Select(s => s.Id).FirstAsync();
+    }
+}
