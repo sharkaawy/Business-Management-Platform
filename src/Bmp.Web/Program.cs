@@ -1,10 +1,16 @@
 using Bmp.Application;
 using Bmp.Infrastructure;
+using Bmp.Infrastructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddRazorPages();
-builder.Services.AddApplication().AddInfrastructure(builder.Configuration);
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeFolder("/Activities");
+    options.Conventions.AuthorizePage("/Invitations/Accept");
+    options.Conventions.AuthorizePage("/Account/Logout");
+});
+builder.Services.AddApplication().AddInfrastructure(builder.Configuration).AddBmpAuthentication(builder.Configuration);
 
 var app = builder.Build();
 
@@ -18,10 +24,13 @@ app.UseHttpsRedirection();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
+
+await app.Services.SeedPlatformAdminAsync(app.Configuration);
 
 app.Run();

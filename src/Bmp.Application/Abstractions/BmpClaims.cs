@@ -4,4 +4,9 @@ namespace Bmp.Application.Abstractions;
 public static class BmpClaims
 {
     public const string ActivityId = "bmp:activity";
+
+    /// <summary>"true" when the user's email address is confirmed.</summary>
+    public const string EmailVerified = "bmp:email_verified";
+
+    public const string Culture = "bmp:culture";
 }

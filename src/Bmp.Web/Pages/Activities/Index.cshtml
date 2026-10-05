@@ -1,0 +1,45 @@
+@page
+@model Bmp.Web.Pages.Activities.IndexModel
+@{
+    ViewData["Title"] = "Your Activities";
+}
+
+<h1>Your Activities</h1>
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+@if (Model.Activities.Count == 0)
+{
+    <p>You do not belong to any Activity yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead><tr><th>Name</th><th>Status</th><th>Role</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var activity in Model.Activities)
+        {
+            <tr>
+                <td>@activity.Name</td>
+                <td>@activity.Status</td>
+                <td>@(activity.IsOwner ? "Owner" : "Member")</td>
+                <td>
+                    @if (activity.ActivityId == Model.CurrentActivityId)
+                    {
+                        <span class="badge bg-success">Current</span>
+                    }
+                    else if (activity.CanEnter)
+                    {
+                        <form method="post" asp-page-handler="Switch">
+                            <input type="hidden" name="id" value="@activity.ActivityId" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Switch</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+<a class="btn btn-primary" asp-page="Create">Register a new Activity</a>

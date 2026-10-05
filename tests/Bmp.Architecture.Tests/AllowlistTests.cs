@@ -21,6 +21,7 @@ public sealed class AllowlistTests
     [
         "Bmp.Infrastructure.Numbering.DocumentNumberService",
         "Bmp.Application.Subscriptions.SubscriptionJob", // the one cross-tenant read: which Activities have a due subscription
+        "Bmp.Infrastructure.Identity.UserActivities", // which Activities one user belongs to, before any tenant is chosen
     ];
 
     private static readonly HashSet<string> StockEntities = ["StockBalance", "StockMovement", "StockValuation"];

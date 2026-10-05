@@ -1,0 +1,42 @@
+@page
+@model Bmp.Web.Pages.Activities.CreateModel
+@{
+    ViewData["Title"] = "Register an Activity";
+}
+
+<h1>Register an Activity</h1>
+<p>A Platform Admin approves each registration before it can be used.</p>
+<form method="post" class="col-md-6">
+    @if (Model.Error is not null)
+    {
+        <div class="alert alert-danger" role="alert">@Model.Error</div>
+    }
+    <div class="mb-3">
+        <label asp-for="Input.Name" class="form-label"></label>
+        <input asp-for="Input.Name" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.NameAr" class="form-label"></label>
+        <input asp-for="Input.NameAr" class="form-control" dir="rtl" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.RegistrationNumber" class="form-label"></label>
+        <input asp-for="Input.RegistrationNumber" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.TaxNumber" class="form-label"></label>
+        <input asp-for="Input.TaxNumber" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.CountryCode" class="form-label"></label>
+        <select asp-for="Input.CountryCode" class="form-select">
+            <option value="OM">Oman</option>
+            <option value="AE">United Arab Emirates</option>
+            <option value="SA">Saudi Arabia</option>
+            <option value="KW">Kuwait</option>
+            <option value="BH">Bahrain</option>
+            <option value="QA">Qatar</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Register</button>
+</form>

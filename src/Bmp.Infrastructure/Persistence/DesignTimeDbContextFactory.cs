@@ -30,6 +30,8 @@ internal sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<A
 
         public bool IsAuthenticated => false;
 
+        public bool IsEmailVerified => false;
+
         public bool IsPlatformAdmin => false;
 
         public string? Email => null;

@@ -1,0 +1,34 @@
+@page
+@model Bmp.Web.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Create an account";
+}
+
+<h1>Create an account</h1>
+<form method="post" class="col-md-5">
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="alert alert-danger" role="alert">
+            <ul class="mb-0">
+                @foreach (var error in Model.Errors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        </div>
+    }
+    <div class="mb-3">
+        <label asp-for="Input.FullName" class="form-label"></label>
+        <input asp-for="Input.FullName" class="form-control" autocomplete="name" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Email" class="form-label"></label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Password" class="form-label"></label>
+        <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+        <div class="form-text">At least 10 characters, with a digit, a lowercase and an uppercase letter.</div>
+    </div>
+    <button type="submit" class="btn btn-primary">Create account</button>
+</form>

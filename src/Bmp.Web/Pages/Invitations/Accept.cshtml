@@ -1,0 +1,15 @@
+@page
+@model Bmp.Web.Pages.Invitations.AcceptModel
+@{
+    ViewData["Title"] = "Accept invitation";
+}
+
+<h1>Accept invitation</h1>
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+<form method="post">
+    <input type="hidden" name="token" value="@Model.Token" />
+    <button type="submit" class="btn btn-primary">Join the Activity</button>
+</form>

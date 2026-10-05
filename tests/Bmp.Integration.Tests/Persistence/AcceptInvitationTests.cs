@@ -1,4 +1,4 @@
-﻿using Bmp.Application.Invitations;
+using Bmp.Application.Invitations;
 using Bmp.Domain.Common;
 using Bmp.Domain.Platform;
 using Bmp.Infrastructure.Identity;
@@ -67,6 +67,24 @@ public sealed class AcceptInvitationTests(DbFixture fixture) : IClassFixture<DbF
 
         result.IsFailure.ShouldBeTrue();
         result.Error.Code.ShouldBe("USR-4");
+    }
+
+    [Fact]
+    public async Task An_unverified_email_cannot_accept_an_invitation()
+    {
+        var (token, _) = await SeedInvitation("unverified@test.local");
+        var (userId, email) = await NewUser("unverified@test.local");
+
+        var tenant = new TenantContext();
+        var (db, _) = fixture.CreateWith(tenant);
+        await using (db)
+        {
+            var user = new FakeUser { UserId = userId, Email = email, IsEmailVerified = false };
+            var result = await new AcceptInvitationHandler(db, tenant, tenant, user, fixture.Clock).HandleAsync(new AcceptInvitationCommand(token));
+
+            result.Error!.Type.ShouldBe(ErrorType.Forbidden);
+            result.Error.Message.ShouldBe("Errors.Invitations.EmailNotVerified");
+        }
     }
 
     [Theory]

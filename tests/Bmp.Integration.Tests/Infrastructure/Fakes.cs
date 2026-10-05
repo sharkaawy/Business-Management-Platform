@@ -15,6 +15,8 @@ internal sealed class FakeUser : ICurrentUser
 
     public bool IsAuthenticated { get; set; } = true;
 
+    public bool IsEmailVerified { get; set; } = true;
+
     public bool IsPlatformAdmin { get; set; }
 
     public string Actor => $"user:{UserId}";

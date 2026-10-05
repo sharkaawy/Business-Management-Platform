@@ -10,6 +10,9 @@ public interface ICurrentUser
 
     bool IsAuthenticated { get; }
 
+    /// <summary>The email was confirmed. Only a confirmed address may accept an invitation (USR-4).</summary>
+    bool IsEmailVerified { get; }
+
     /// <summary>The Identity role <c>PlatformAdmin</c> (P-3). Never part of an Activity role.</summary>
     bool IsPlatformAdmin { get; }
 

@@ -33,6 +33,12 @@ public sealed class AcceptInvitationHandler(
             return Error.BusinessRule("USR-4", "Errors.Invitations.AlreadyInActivityContext");
         }
 
+        if (!user.IsEmailVerified)
+        {
+            // Without this, anyone could register with someone else's address and accept their invitation.
+            return Error.Forbidden("USR-4", "Errors.Invitations.EmailNotVerified");
+        }
+
         if (!InvitationTokens.TryParse(command.Token, out var activityId) || string.IsNullOrWhiteSpace(user.Email))
         {
             return notFound;
