@@ -95,6 +95,9 @@ public sealed class Activity : Entity, IHasRowVersion, IAudited
         };
     }
 
+    /// <summary>SUB-6: the reason stamped by the subscription job, so a valid renewal can lift exactly that suspension (ACT-7).</summary>
+    public const string SubscriptionExpiredReason = "Subscription expired";
+
     /// <summary>ACT-9: how long a cancelled Activity can still export its data.</summary>
     public const int ExportWindowDays = 90;
 
@@ -103,6 +106,9 @@ public sealed class Activity : Entity, IHasRowVersion, IAudited
 
     /// <summary>ACT-4: a pending Activity may not run transactional modules; only an active one may.</summary>
     public bool AllowsTransactions => Status == ActivityStatus.Active;
+
+    /// <summary>True when the job (not an admin) suspended this Activity because its subscription expired.</summary>
+    public bool IsSuspendedForExpiry => Status == ActivityStatus.Suspended && StatusReason == SubscriptionExpiredReason;
 
     /// <summary>ACT-6: suspended means read and export only.</summary>
     public bool IsReadOnly => Status == ActivityStatus.Suspended;

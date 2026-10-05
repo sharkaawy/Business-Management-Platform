@@ -45,6 +45,121 @@ public sealed class Subscription : TenantEntity, IHasRowVersion, IAudited
     /// <summary>Trial, Active and GracePeriod: the statuses that keep the plan's modules and limits in force (SUB-1).</summary>
     public bool IsCurrent => Status is SubscriptionStatus.Trial or SubscriptionStatus.Active or SubscriptionStatus.GracePeriod;
 
+    /// <summary>SUB-5.</summary>
+    public const int GraceDays = 7;
+
+    /// <summary>SUB-5: after <c>EndAtUtc</c> the subscription is in grace for 7 days and everything keeps working.</summary>
+    public Result EnterGrace(DateTime nowUtc)
+    {
+        if (Status is not (SubscriptionStatus.Trial or SubscriptionStatus.Active))
+        {
+            return Error.BusinessRule("SUB-5", "Errors.Subscriptions.CannotEnterGrace");
+        }
+
+        if (nowUtc < EndAtUtc)
+        {
+            return Error.BusinessRule("SUB-5", "Errors.Subscriptions.NotDue");
+        }
+
+        Status = SubscriptionStatus.GracePeriod;
+        GraceEndsAtUtc = EndAtUtc.AddDays(GraceDays);
+        return Result.Success();
+    }
+
+    /// <summary>SUB-6: the end of the grace period expires the subscription; the caller suspends the Activity.</summary>
+    public Result Expire(DateTime nowUtc)
+    {
+        if (Status != SubscriptionStatus.GracePeriod)
+        {
+            return Error.BusinessRule("SUB-6", "Errors.Subscriptions.CannotExpire");
+        }
+
+        if (nowUtc < GraceEndsAtUtc)
+        {
+            return Error.BusinessRule("SUB-6", "Errors.Subscriptions.NotDue");
+        }
+
+        Status = SubscriptionStatus.Expired;
+        ExpiredAtUtc = nowUtc;
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// SUB-4: a renewal before expiry extends from the current end; one after expiry (grace or expired) starts from
+    /// the payment date. A pending downgrade takes effect here (SUB-7). Returns the plan now in force.
+    /// </summary>
+    public Result<Guid> Renew(DateTime nowUtc, BillingCycle cycle)
+    {
+        if (Status is SubscriptionStatus.Trial or SubscriptionStatus.Cancelled)
+        {
+            return Error.BusinessRule("SUB-4", "Errors.Subscriptions.CannotRenew");
+        }
+
+        if (Status == SubscriptionStatus.Active && nowUtc < EndAtUtc)
+        {
+            EndAtUtc = AddCycle(EndAtUtc, cycle);
+        }
+        else
+        {
+            StartAtUtc = nowUtc;
+            EndAtUtc = AddCycle(nowUtc, cycle);
+        }
+
+        Status = SubscriptionStatus.Active;
+        GraceEndsAtUtc = null;
+        ExpiredAtUtc = null;
+
+        if (PendingPlanId is { } pending)
+        {
+            PlanId = pending;
+            PendingPlanId = null;
+        }
+
+        return PlanId;
+    }
+
+    /// <summary>SUB-8: auto-renew stops; the subscription stays usable until its end.</summary>
+    public Result Cancel(DateTime nowUtc)
+    {
+        if (!IsCurrent)
+        {
+            return Error.BusinessRule("SUB-8", "Errors.Subscriptions.CannotCancel");
+        }
+
+        AutoRenew = false;
+        CancelledAtUtc ??= nowUtc;
+        return Result.Success();
+    }
+
+    /// <summary>SUB-7: an upgrade applies at once, a downgrade waits for the end of the cycle (no proration).</summary>
+    public Result ChangePlan(Guid newPlanId, bool immediate)
+    {
+        if (!IsCurrent)
+        {
+            return Error.BusinessRule("SUB-7", "Errors.Subscriptions.CannotChangePlan");
+        }
+
+        if (newPlanId == Guid.Empty || (newPlanId == PlanId && PendingPlanId is null))
+        {
+            return Error.Validation("SUB-7", "Errors.Subscriptions.SamePlan");
+        }
+
+        if (immediate)
+        {
+            PlanId = newPlanId;
+            PendingPlanId = null;
+        }
+        else
+        {
+            PendingPlanId = newPlanId;
+        }
+
+        return Result.Success();
+    }
+
+    private static DateTime AddCycle(DateTime from, BillingCycle cycle) =>
+        cycle == BillingCycle.Yearly ? from.AddYears(1) : from.AddMonths(1);
+
     /// <summary>SUB-2: starts as a Trial at approval, or Active when payment is confirmed.</summary>
     public static Subscription Start(Guid planId, bool isTrial, DateTime startAtUtc, DateTime endAtUtc, bool autoRenew)
     {

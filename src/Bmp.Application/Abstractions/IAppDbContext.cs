@@ -9,4 +9,7 @@ public interface IAppDbContext
         where TEntity : class;
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Forgets every tracked entity and pending change. For jobs that move from one tenant to the next.</summary>
+    void DiscardChanges();
 }

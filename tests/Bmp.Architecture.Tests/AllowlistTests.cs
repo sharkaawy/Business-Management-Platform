@@ -17,7 +17,11 @@ public sealed class AllowlistTests
     ];
 
     /// <summary>AR-23: platform-admin services and the SQL hot spots of Architecture §7.</summary>
-    private static readonly HashSet<string> FilterBypassAllowlist = ["Bmp.Infrastructure.Numbering.DocumentNumberService"];
+    private static readonly HashSet<string> FilterBypassAllowlist =
+    [
+        "Bmp.Infrastructure.Numbering.DocumentNumberService",
+        "Bmp.Application.Subscriptions.SubscriptionJob", // the one cross-tenant read: which Activities have a due subscription
+    ];
 
     private static readonly HashSet<string> StockEntities = ["StockBalance", "StockMovement", "StockValuation"];
 

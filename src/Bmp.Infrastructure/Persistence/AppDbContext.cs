@@ -96,6 +96,8 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
         }
     }
 
+    public void DiscardChanges() => ChangeTracker.Clear();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // D7, CN-001, AR-24

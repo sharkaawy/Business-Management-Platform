@@ -121,7 +121,7 @@ public sealed class ActivityLifecycleTests(DbFixture fixture) : IClassFixture<Db
         var id = (await Register(await fixture.NewUser(), $"REG-{Guid.NewGuid():N}")).Value;
         var admin = fixture.User.UserId;
 
-        (await Run(db => new ApproveActivityHandler(db.Db, db.Audit, fixture.User, fixture.Clock)
+        (await Run(db => new ApproveActivityHandler(db.Db, db.Tenant, db.Tenant, db.Audit, fixture.User, fixture.Clock)
             .HandleAsync(new ApproveActivityCommand(id)))).IsSuccess.ShouldBeTrue();
         (await Run(db => new SuspendActivityHandler(db.Db, db.Audit)
             .HandleAsync(new SuspendActivityCommand(id, "Unpaid")))).IsSuccess.ShouldBeTrue();
@@ -157,7 +157,7 @@ public sealed class ActivityLifecycleTests(DbFixture fixture) : IClassFixture<Db
     [Fact]
     public async Task An_unknown_Activity_is_not_found()
     {
-        var result = await Run(db => new ApproveActivityHandler(db.Db, db.Audit, fixture.User, fixture.Clock)
+        var result = await Run(db => new ApproveActivityHandler(db.Db, db.Tenant, db.Tenant, db.Audit, fixture.User, fixture.Clock)
             .HandleAsync(new ApproveActivityCommand(Guid.NewGuid())));
 
         result.Error!.Type.ShouldBe(ErrorType.NotFound);
@@ -177,12 +177,13 @@ public sealed class ActivityLifecycleTests(DbFixture fixture) : IClassFixture<Db
     }
 
     /// <summary>Platform Admin handlers run without a tenant.</summary>
-    private async Task<Result> Run(Func<(TestDbContext Db, IAuditWriter Audit), Task<Result>> action)
+    private async Task<Result> Run(Func<(TestDbContext Db, IAuditWriter Audit, TenantContext Tenant), Task<Result>> action)
     {
-        var (db, audit) = fixture.Create(null);
+        var tenant = new TenantContext();
+        var (db, audit) = fixture.CreateWith(tenant);
         await using (db)
         {
-            return await action((db, audit));
+            return await action((db, audit, tenant));
         }
     }
 
