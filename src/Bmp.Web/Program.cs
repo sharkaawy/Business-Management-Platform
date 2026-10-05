@@ -9,6 +9,8 @@ builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AuthorizeFolder("/Activities");
     options.Conventions.AuthorizeFolder("/Admin", PolicyNames.PlatformAdmin);
+    options.Conventions.AuthorizeFolder("/Users", PolicyNames.Permission(Permissions.Users.View));
+    options.Conventions.AuthorizeFolder("/Roles", PolicyNames.Permission(Permissions.Roles.View));
     options.Conventions.AuthorizePage("/Invitations/Accept");
     options.Conventions.AuthorizePage("/Account/Logout");
 });

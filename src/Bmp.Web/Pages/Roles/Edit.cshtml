@@ -1,0 +1,45 @@
+@page "{id:guid?}"
+@model Bmp.Web.Pages.Roles.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "New role" : "Edit role";
+}
+
+<p><a asp-page="Index">&larr; Roles</a></p>
+<h1>@ViewData["Title"]</h1>
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">
+        @Model.Error
+        @foreach (var detail in Model.Details) { <div>@detail</div> }
+    </div>
+}
+@if (Model.Locked)
+{
+    <div class="alert alert-info">The Owner role always holds every permission and cannot be edited.</div>
+}
+<form method="post" class="mb-4">
+    <div class="row g-2 mb-3">
+        <div class="col-md-3"><label class="form-label">Code</label><input name="code" value="@Model.Code" class="form-control" readonly="@(!Model.IsNew)" /></div>
+        <div class="col-md-3"><label class="form-label">Name</label><input name="name" value="@Model.Name" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">Name (Arabic)</label><input name="nameAr" value="@Model.NameAr" class="form-control" dir="rtl" /></div>
+        <div class="col-md-3"><label class="form-label">Max discount % (empty = unlimited)</label><input name="maxDiscount" value="@Model.MaxDiscount" class="form-control" /></div>
+    </div>
+    @foreach (var group in Model.Catalogue)
+    {
+        <fieldset class="mb-3">
+            <legend class="fs-6">@group.Module @(group.Enabled ? "" : "(module disabled)")</legend>
+            @foreach (var permission in group.Permissions)
+            {
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="permissions" value="@permission.Code" id="p-@permission.Code" checked="@Model.Granted.Contains(permission.Code)" disabled="@Model.Locked" />
+                    <label class="form-check-label" for="p-@permission.Code">@permission.Code @(permission.IsSensitive ? "*" : "")</label>
+                </div>
+            }
+        </fieldset>
+    }
+    <p class="text-muted">* sensitive: never implied by another permission (ROL-4).</p>
+    @if (Model.CanManage && !Model.Locked)
+    {
+        <button type="submit" class="btn btn-primary">Save</button>
+    }
+</form>

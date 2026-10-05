@@ -1,0 +1,120 @@
+@page
+@model Bmp.Web.Pages.Users.IndexModel
+@using Bmp.Domain.Platform
+@{
+    ViewData["Title"] = "Members";
+}
+
+<h1>Members</h1>
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">
+        @Model.Message
+        @foreach (var detail in Model.Details) { <div>@detail</div> }
+    </div>
+}
+@if (Model.InviteLink is not null)
+{
+    <div class="alert alert-info" role="alert">
+        Share this link with the invitee. It is shown only once and expires on @Model.InviteLink.ExpiresAtUtc.ToString("yyyy-MM-dd").
+        <div class="mt-2"><code>@(Request.Scheme)://@(Request.Host)/Invitations/Accept?token=@Model.InviteLink.Token</code></div>
+    </div>
+}
+
+<table class="table table-sm">
+    <thead><tr><th>Name</th><th>Email</th><th>Roles</th><th>Branches</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var member in Model.Members)
+    {
+        <tr>
+            <td>@member.FullName @(member.IsPrimaryOwner ? "(primary owner)" : member.IsOwner ? "(owner)" : "")</td>
+            <td>@member.Email</td>
+            <td>@string.Join(", ", member.Roles)</td>
+            <td>@member.BranchScope</td>
+            <td>@member.Status</td>
+            <td>
+                @if (Model.CanManage)
+                {
+                    <details>
+                        <summary>Manage</summary>
+                        <form method="post" asp-page-handler="Roles" class="mb-2">
+                            <input type="hidden" name="membershipId" value="@member.MembershipId" />
+                            @foreach (var role in Model.Roles)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="roleIds" value="@role.Id" id="r-@member.MembershipId-@role.Id" checked="@member.Roles.Contains(role.Name)" />
+                                    <label class="form-check-label" for="r-@member.MembershipId-@role.Id">@role.Name</label>
+                                </div>
+                            }
+                            <button class="btn btn-sm btn-outline-primary mt-1">Save roles</button>
+                        </form>
+                        <form method="post" asp-page-handler="Scope" class="d-flex gap-2 mb-2">
+                            <input type="hidden" name="membershipId" value="@member.MembershipId" />
+                            <select name="scope" class="form-select form-select-sm">
+                                <option value="All" selected="@(member.BranchScope == BranchScope.All)">All branches</option>
+                                <option value="Assigned" selected="@(member.BranchScope == BranchScope.Assigned)">Assigned branches</option>
+                            </select>
+                            <button class="btn btn-sm btn-outline-primary">Set</button>
+                        </form>
+                        <form method="post" asp-page-handler="@(member.Status == MembershipStatus.Active ? "Deactivate" : "Reactivate")">
+                            <input type="hidden" name="membershipId" value="@member.MembershipId" />
+                            <button class="btn btn-sm @(member.Status == MembershipStatus.Active ? "btn-outline-danger" : "btn-outline-success")">
+                                @(member.Status == MembershipStatus.Active ? "Deactivate" : "Reactivate")
+                            </button>
+                        </form>
+                    </details>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@if (Model.CanManage)
+{
+    <h2>Invite a member</h2>
+    <form method="post" asp-page-handler="Invite" class="col-md-6 mb-4">
+        <div class="mb-2"><input name="email" type="email" class="form-control" placeholder="Email" /></div>
+        <div class="mb-2">
+            @foreach (var role in Model.Roles.Where(r => r.SystemRoleKey != "Owner"))
+            {
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="roleIds" value="@role.Id" id="inv-@role.Id" />
+                    <label class="form-check-label" for="inv-@role.Id">@role.Name</label>
+                </div>
+            }
+        </div>
+        <div class="mb-2">
+            <select name="scope" class="form-select">
+                <option value="All">All branches</option>
+                <option value="Assigned">Assigned branches</option>
+            </select>
+        </div>
+        <button class="btn btn-primary">Create invitation</button>
+    </form>
+}
+
+<h2>Invitations</h2>
+<table class="table table-sm">
+    <thead><tr><th>Email</th><th>Roles</th><th>Status</th><th>Expires</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var invitation in Model.Invitations)
+    {
+        <tr>
+            <td>@invitation.Email</td>
+            <td>@string.Join(", ", invitation.Roles)</td>
+            <td>@invitation.Status</td>
+            <td>@invitation.ExpiresAtUtc.ToString("yyyy-MM-dd")</td>
+            <td>
+                @if (Model.CanManage && invitation.Status == InvitationStatus.Pending)
+                {
+                    <form method="post" asp-page-handler="Revoke">
+                        <input type="hidden" name="id" value="@invitation.Id" />
+                        <button class="btn btn-sm btn-outline-danger">Revoke</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
