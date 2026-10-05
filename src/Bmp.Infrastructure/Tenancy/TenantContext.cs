@@ -1,18 +1,20 @@
 using Bmp.Application.Abstractions;
+using Microsoft.AspNetCore.Http;
 
 namespace Bmp.Infrastructure.Tenancy;
 
 /// <summary>
-/// Scoped tenant holder. Set from claims by the hosts (Phase 1.5) or opened explicitly by jobs and
-/// webhooks through <see cref="Begin"/> (AR-22). Scopes do not nest: one request, one Activity (ISO-2).
+/// Scoped tenant holder. Inside an HTTP request the Activity comes from the signed-in user's claims only,
+/// never from the route, query, headers or body (ISO-2, AR-20). Jobs and webhooks open it explicitly through
+/// <see cref="Begin"/> (AR-22). Scopes do not nest: one request, one Activity.
 /// </summary>
-internal sealed class TenantContext : ITenantContext, ITenantScope
+internal sealed class TenantContext(IHttpContextAccessor? httpContextAccessor = null) : ITenantContext, ITenantScope
 {
-    private Guid? _activityId;
+    private Guid? _scoped;
 
-    public bool HasTenant => _activityId.HasValue;
+    public bool HasTenant => Resolve().HasValue;
 
-    public Guid ActivityId => _activityId ?? throw new TenantContextMissingException();
+    public Guid ActivityId => Resolve() ?? throw new TenantContextMissingException();
 
     public IDisposable Begin(Guid activityId)
     {
@@ -21,13 +23,24 @@ internal sealed class TenantContext : ITenantContext, ITenantScope
             throw new ArgumentException("ActivityId cannot be empty.", nameof(activityId));
         }
 
-        if (_activityId.HasValue)
+        if (Resolve().HasValue)
         {
             throw new InvalidOperationException("A tenant context is already open in this scope.");
         }
 
-        _activityId = activityId;
+        _scoped = activityId;
         return new Closer(this);
+    }
+
+    private Guid? Resolve()
+    {
+        if (_scoped.HasValue)
+        {
+            return _scoped;
+        }
+
+        var value = httpContextAccessor?.HttpContext?.User.FindFirst(BmpClaims.ActivityId)?.Value;
+        return Guid.TryParse(value, out var id) && id != Guid.Empty ? id : null;
     }
 
     private sealed class Closer(TenantContext owner) : IDisposable
@@ -38,7 +51,7 @@ internal sealed class TenantContext : ITenantContext, ITenantScope
         {
             if (!_disposed)
             {
-                owner._activityId = null;
+                owner._scoped = null;
                 _disposed = true;
             }
         }
