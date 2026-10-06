@@ -176,6 +176,73 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Bmp.Domain.Core.Attachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("OwnerType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<byte[]>("Sha256")
+                        .IsRequired()
+                        .HasColumnType("binary(32)");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StoragePath")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "OwnerType", "OwnerId");
+
+                    b.ToTable("Attachment", "core", t =>
+                        {
+                            t.HasCheckConstraint("CK_Attachment_Size", "[SizeBytes] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Bmp.Domain.Core.Branch", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5582,6 +5649,15 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Bmp.Domain.Core.ActivitySettings", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Core.Attachment", b =>
                 {
                     b.HasOne("Bmp.Domain.Platform.Activity", null)
                         .WithMany()

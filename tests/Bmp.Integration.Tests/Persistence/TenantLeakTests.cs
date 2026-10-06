@@ -470,3 +470,14 @@ public sealed class ActivitySettingsLeakTests(DbFixture fixture) : TenantLeakTes
         return Task.FromResult(settings.Id);
     });
 }
+
+public sealed class AttachmentLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.Attachment>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var attachment = Bmp.Domain.Core.Attachment.Create(
+            Bmp.Domain.Core.AttachmentOwnerType.Product, Guid.NewGuid(), "leak.pdf", "application/pdf", 1, "x/y", new byte[32]);
+        db.Add(attachment);
+        return Task.FromResult(attachment.Id);
+    });
+}

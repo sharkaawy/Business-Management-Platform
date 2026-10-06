@@ -255,3 +255,19 @@ internal sealed class ActivitySettingsConfiguration : IEntityTypeConfiguration<A
         builder.HasIndex(x => x.ActivityId).IsUnique(); // one row per Activity
     }
 }
+
+internal sealed class AttachmentConfiguration : IEntityTypeConfiguration<Attachment>
+{
+    public void Configure(EntityTypeBuilder<Attachment> builder)
+    {
+        builder.ToTable("Attachment", Schemas.Core, t =>
+            t.HasCheckConstraint("CK_Attachment_Size", "[SizeBytes] >= 0"));
+        builder.Property(x => x.FileName).HasMaxLength(260);
+        builder.Property(x => x.ContentType).HasMaxLength(100);
+        builder.Property(x => x.StoragePath).HasMaxLength(400);
+        builder.Property(x => x.Sha256).HasColumnType("binary(32)");
+
+        // Polymorphic owner: no foreign key, ownership is checked by the handler (ISO-5).
+        builder.HasIndex(x => new { x.ActivityId, x.OwnerType, x.OwnerId });
+    }
+}

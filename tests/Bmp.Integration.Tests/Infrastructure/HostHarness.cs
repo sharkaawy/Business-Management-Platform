@@ -15,12 +15,14 @@ namespace Bmp.Integration.Tests.Infrastructure;
 /// </summary>
 internal sealed class HostHarness : IDisposable
 {
+    public static readonly string StorageRoot = Path.Combine(Path.GetTempPath(), "bmp-tests-attachments");
+
     private readonly ServiceProvider _provider;
 
     public HostHarness(string connectionString, Action<IServiceCollection>? configure = null)
     {
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:DefaultConnection"] = connectionString })
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:DefaultConnection"] = connectionString, ["Storage:AttachmentsRoot"] = StorageRoot })
             .Build();
         var services = new ServiceCollection();
         services.AddLogging();

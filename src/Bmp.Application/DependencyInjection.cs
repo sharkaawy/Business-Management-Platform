@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<ILimitCounter, BranchLimitCounter>();
         services.AddScoped<ILimitCounter, WarehouseLimitCounter>();
         services.AddScoped<ILimitCounter, ProductLimitCounter>();
+        services.AddScoped<ILimitCounter, AttachmentStorageCounter>();
         services.AddScoped<IActivitySeeder, DefaultBranchSeeder>();
         services.AddScoped<IActivitySeeder, DefaultUnitSeeder>();
         services.AddScoped<IActivitySeeder, DefaultTaxSeeder>();
