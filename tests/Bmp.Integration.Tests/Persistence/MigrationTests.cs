@@ -44,6 +44,20 @@ public sealed class MigrationTests : IAsyncLifetime
         reader.IsDBNull(2).ShouldBeFalse();
     }
 
+    [Fact]
+    public async Task The_stock_ledger_is_append_only_in_a_database_built_from_the_migrations()
+    {
+        // STK-3. The trigger comes from raw SQL in a migration, so only a migrated database has it (EnsureCreated does not).
+        await using var db = Create();
+        await db.Database.MigrateAsync();
+
+        // A trigger fires even when no row matches, so no test data is needed.
+        var update = await Should.ThrowAsync<Exception>(() => db.Database.ExecuteSqlRawAsync("UPDATE [inventory].[StockMovement] SET [Quantity] = 1 WHERE 1 = 0"));
+        update.Message.ShouldContain("append-only");
+        var delete = await Should.ThrowAsync<Exception>(() => db.Database.ExecuteSqlRawAsync("DELETE FROM [inventory].[StockMovement] WHERE 1 = 0"));
+        delete.Message.ShouldContain("append-only");
+    }
+
     private AppDbContext Create() =>
         new(
             new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(_connectionString).Options,

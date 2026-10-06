@@ -481,3 +481,65 @@ public sealed class AttachmentLeakTests(DbFixture fixture) : TenantLeakTests<Bmp
         return Task.FromResult(attachment.Id);
     });
 }
+
+/// <summary>Stock rows are written only by StockPostingService; the leak tests seed them with SQL, as the service does.</summary>
+internal static class StockLeakSeed
+{
+    public static async Task<(Guid Branch, Guid Warehouse, Guid Product)> ParentsAsync(DbFixture fixture, Guid tenant)
+    {
+        await using var db = fixture.Create(tenant).Db;
+        var branch = Bmp.Domain.Core.Branch.Create($"LK-{Guid.NewGuid().ToString("N")[..8]}", "Leak", null, null, null, null);
+        db.Add(branch);
+        var warehouse = Bmp.Domain.Core.Warehouse.Create(branch.Id, $"WH-{Guid.NewGuid().ToString("N")[..8]}", "Leak", null);
+        db.Add(warehouse);
+        var product = ProductLeakTests.Seed(db);
+        await db.SaveChangesAsync();
+        return (branch.Id, warehouse.Id, product.Id);
+    }
+
+    public static async Task<Guid> BalanceAsync(DbFixture fixture, Guid tenant)
+    {
+        var (_, warehouse, product) = await ParentsAsync(fixture, tenant);
+        var id = Guid.NewGuid();
+        await using var db = fixture.Create(tenant).Db;
+        await db.Database.ExecuteSqlRawAsync(
+            "INSERT INTO [inventory].[StockBalance] ([Id],[ActivityId],[WarehouseId],[ProductId],[LocationId],[Quantity],[ReservedQuantity],[LastMovementAtUtc],[CreatedAtUtc],[CreatedBy]) " +
+            "VALUES ({0},{1},{2},{3},NULL,1,0,SYSUTCDATETIME(),SYSUTCDATETIME(),{4})", id, tenant, warehouse, product, Guid.NewGuid());
+        return id;
+    }
+}
+
+public sealed class StockBalanceLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Inventory.StockBalance>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => StockLeakSeed.BalanceAsync(Fixture, tenant);
+}
+
+public sealed class StockValuationLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Inventory.StockValuation>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var (_, warehouse, product) = await StockLeakSeed.ParentsAsync(Fixture, tenant);
+        var id = Guid.NewGuid();
+        await using var db = Fixture.Create(tenant).Db;
+        await db.Database.ExecuteSqlRawAsync(
+            "INSERT INTO [inventory].[StockValuation] ([Id],[ActivityId],[WarehouseId],[ProductId],[Quantity],[TotalValue],[AverageCost],[CreatedAtUtc],[CreatedBy]) " +
+            "VALUES ({0},{1},{2},{3},1,1,1,SYSUTCDATETIME(),{4})", id, tenant, warehouse, product, Guid.NewGuid());
+        return id;
+    }
+}
+
+public sealed class StockMovementLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Inventory.StockMovement>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var (branch, warehouse, product) = await StockLeakSeed.ParentsAsync(Fixture, tenant);
+        var id = Guid.NewGuid();
+        await using var db = Fixture.Create(tenant).Db;
+        await db.Database.ExecuteSqlRawAsync(
+            "INSERT INTO [inventory].[StockMovement] ([Id],[ActivityId],[BranchId],[WarehouseId],[LocationId],[ProductId],[MovementType],[Direction],[Quantity],[UnitCost],[TotalCost]," +
+            "[BalanceBefore],[BalanceAfter],[AverageCostBefore],[AverageCostAfter],[ReferenceType],[ReferenceId],[DocumentDate],[OccurredAtUtc],[CreatedAtUtc],[CreatedBy]) " +
+            "VALUES ({0},{1},{2},{3},NULL,{4},'PurchaseReceipt',1,1,1,1,0,1,0,1,'PurchaseInvoice',{5},'2026-10-06',SYSUTCDATETIME(),SYSUTCDATETIME(),{6})",
+            id, tenant, branch, warehouse, product, Guid.NewGuid(), Guid.NewGuid());
+        return id;
+    }
+}

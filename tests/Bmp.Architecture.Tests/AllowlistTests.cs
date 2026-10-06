@@ -20,6 +20,7 @@ public sealed class AllowlistTests
     private static readonly HashSet<string> FilterBypassAllowlist =
     [
         "Bmp.Infrastructure.Numbering.DocumentNumberService",
+        "Bmp.Infrastructure.Inventory.StockPostingService", // D3: the guarded balance and valuation statements
         "Bmp.Application.Subscriptions.SubscriptionJob", // the one cross-tenant read: which Activities have a due subscription
         "Bmp.Infrastructure.Identity.UserActivities", // which Activities one user belongs to, before any tenant is chosen
     ];
