@@ -139,3 +139,49 @@ internal sealed class TaxExemptionReasonConfiguration : IEntityTypeConfiguration
         builder.HasIndex(x => new { x.ActivityId, x.Code }).IsUnique(); // TAX-3
     }
 }
+
+internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
+{
+    public void Configure(EntityTypeBuilder<Customer> builder)
+    {
+        builder.ToTable("Customer", Schemas.Core, t =>
+        {
+            t.HasCheckConstraint("CK_Customer_CreditLimit", "[CreditLimit] IS NULL OR [CreditLimit] >= 0");
+            t.HasCheckConstraint("CK_Customer_PaymentTerm", "[PaymentTermDays] IS NULL OR [PaymentTermDays] >= 0");
+        });
+        builder.Property(x => x.Code).HasMaxLength(30);
+        builder.Property(x => x.Name).HasMaxLength(200);
+        builder.Property(x => x.NameAr).HasMaxLength(200);
+        builder.Property(x => x.TaxNumber).HasMaxLength(50);
+        builder.Property(x => x.Phone).HasMaxLength(30);
+        builder.Property(x => x.Email).HasMaxLength(256);
+        builder.Property(x => x.AddressLine).HasMaxLength(300);
+        builder.Property(x => x.City).HasMaxLength(100);
+        builder.Property(x => x.Notes).HasMaxLength(1000);
+        builder.Ignore(x => x.IsActive);
+
+        builder.HasIndex(x => new { x.ActivityId, x.Code }).IsUnique(); // MST-1
+    }
+}
+
+internal sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
+{
+    public void Configure(EntityTypeBuilder<Supplier> builder)
+    {
+        builder.ToTable("Supplier", Schemas.Core, t =>
+            t.HasCheckConstraint("CK_Supplier_PaymentTerm", "[PaymentTermDays] IS NULL OR [PaymentTermDays] >= 0"));
+        builder.Property(x => x.Code).HasMaxLength(30);
+        builder.Property(x => x.Name).HasMaxLength(200);
+        builder.Property(x => x.NameAr).HasMaxLength(200);
+        builder.Property(x => x.TaxNumber).HasMaxLength(50);
+        builder.Property(x => x.Phone).HasMaxLength(30);
+        builder.Property(x => x.Email).HasMaxLength(256);
+        builder.Property(x => x.AddressLine).HasMaxLength(300);
+        builder.Property(x => x.City).HasMaxLength(100);
+        builder.Property(x => x.BankDetails).HasMaxLength(500);
+        builder.Property(x => x.Notes).HasMaxLength(1000);
+        builder.Ignore(x => x.IsActive);
+
+        builder.HasIndex(x => new { x.ActivityId, x.Code }).IsUnique(); // MST-1
+    }
+}

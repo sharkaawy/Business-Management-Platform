@@ -1,0 +1,58 @@
+@page
+@model Bmp.Web.Pages.Suppliers.IndexModel
+@using Bmp.Domain.Core
+@{
+    ViewData["Title"] = "Suppliers";
+}
+
+<h1>Suppliers</h1>
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message @foreach (var d in Model.Details) { <div>@d</div> }</div>
+}
+<form method="get" class="d-flex gap-2 mb-3 col-md-5">
+    <input name="search" value="@Model.Search" class="form-control" placeholder="Name, code or phone" />
+    <button class="btn btn-outline-secondary">Search</button>
+</form>
+<table class="table table-sm">
+    <thead><tr><th>Code</th><th>Name</th><th>Phone</th><th>Tax number</th><th>Terms</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var supplier in Model.Suppliers)
+    {
+        <tr>
+            <td>@supplier.Code</td>
+            <td>@supplier.Name</td>
+            <td>@supplier.Phone</td>
+            <td>@supplier.TaxNumber</td>
+            <td>@(supplier.PaymentTermDays is null ? "Default" : $"{supplier.PaymentTermDays} days")</td>
+            <td>@supplier.Status</td>
+            <td>
+                @if (Model.CanManage)
+                {
+                    <form method="post" asp-page-handler="Status">
+                        <input type="hidden" name="id" value="@supplier.Id" />
+                        <input type="hidden" name="active" value="@((supplier.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
+                        <button class="btn btn-sm btn-link">@(supplier.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (Model.CanManage)
+{
+    <h2>New supplier</h2>
+    <form method="post" asp-page-handler="Create" class="row g-2 col-md-11">
+        <div class="col-md-2"><input name="code" class="form-control" placeholder="Code" /></div>
+        <div class="col-md-3"><input name="name" class="form-control" placeholder="Name" /></div>
+        <div class="col-md-3"><input name="nameAr" class="form-control" placeholder="Arabic name" /></div>
+        <div class="col-md-2"><input name="taxNumber" class="form-control" placeholder="Tax number" /></div>
+        <div class="col-md-2"><input name="phone" class="form-control" placeholder="Phone" /></div>
+        <div class="col-md-3"><input name="email" class="form-control" placeholder="Email" /></div>
+        <div class="col-md-2"><input name="city" class="form-control" placeholder="City" /></div>
+        <div class="col-md-2"><input name="paymentTermDays" type="number" min="0" class="form-control" placeholder="Terms (days)" /></div>
+        <div class="col-md-4"><input name="bankDetails" class="form-control" placeholder="Bank details" /></div>
+        <div class="col-auto"><button class="btn btn-primary">Create</button></div>
+    </form>
+}

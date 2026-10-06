@@ -398,3 +398,25 @@ public sealed class TaxRateVersionLeakTests(DbFixture fixture) : TenantLeakTests
         return await read.Set<Bmp.Domain.Core.TaxRateVersion>().Where(r => r.TaxId == taxId).Select(r => r.Id).SingleAsync();
     }
 }
+
+public sealed class CustomerLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.Customer>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var customer = Bmp.Domain.Core.Customer.Create($"LK-{Guid.NewGuid().ToString("N")[..8]}", Bmp.Domain.Core.CustomerType.Business,
+            new Bmp.Domain.Core.PartyDetails("Leak", null, null, null, null, null, null, null), null, null);
+        db.Add(customer);
+        return Task.FromResult(customer.Id);
+    });
+}
+
+public sealed class SupplierLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.Supplier>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var supplier = Bmp.Domain.Core.Supplier.Create($"LK-{Guid.NewGuid().ToString("N")[..8]}",
+            new Bmp.Domain.Core.PartyDetails("Leak", null, null, null, null, null, null, null), null, null);
+        db.Add(supplier);
+        return Task.FromResult(supplier.Id);
+    });
+}

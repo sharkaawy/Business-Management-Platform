@@ -56,6 +56,14 @@
                             {
                                 <li class="nav-item"><a class="nav-link text-dark" asp-page="/Catalog/Taxes">Taxes</a></li>
                             }
+                            @if (access?.IsVisible(ModuleCodes.Customers, Permissions.Customers.View) == true)
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Customers/Index">Customers</a></li>
+                            }
+                            @if (access?.IsVisible(ModuleCodes.Suppliers, Permissions.Suppliers.View) == true)
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Suppliers/Index">Suppliers</a></li>
+                            }
                             @if (access?.IsVisible(ModuleCodes.Users, Permissions.Users.View) == true)
                             {
                                 <li class="nav-item"><a class="nav-link text-dark" asp-page="/Users/Index">Members</a></li>
