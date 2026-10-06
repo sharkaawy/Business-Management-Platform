@@ -685,3 +685,38 @@ public sealed class PurchaseOrderItemLeakTests(DbFixture fixture) : TenantLeakTe
         return await db.Set<Bmp.Domain.Purchasing.PurchaseOrderItem>().Where(i => i.OrderId == order).Select(i => i.Id).SingleAsync();
     }
 }
+
+internal static class PurchaseInvoiceLeakSeed
+{
+    public static async Task<Guid> InvoiceAsync(DbFixture fixture, Guid tenant)
+    {
+        var (branch, _, product) = await StockLeakSeed.ParentsAsync(fixture, tenant);
+        await using var db = fixture.Create(tenant).Db;
+        var supplier = Bmp.Domain.Core.Supplier.Create(
+            $"LK-{Guid.NewGuid().ToString("N")[..8]}", new Bmp.Domain.Core.PartyDetails("Leak", null, null, null, null, null, null, null), null, null);
+        db.Add(supplier);
+        var unit = await db.Set<Bmp.Domain.Core.ProductUnit>().Where(u => u.ProductId == product).Select(u => u.UnitId).SingleAsync();
+        var day = new DateOnly(2026, 10, 6);
+        var invoice = Bmp.Domain.Purchasing.PurchaseInvoice.Create(
+            branch, supplier.Id, $"SI-{Guid.NewGuid().ToString("N")[..8]}", day, day, day.AddDays(30), null, null, null,
+            [new Bmp.Domain.Purchasing.PurchaseInvoiceLineInput(product, null, unit, 1m, 1m, 1m, 0m, null, null, null)]).Value;
+        db.Add(invoice);
+        await db.SaveChangesAsync();
+        return invoice.Id;
+    }
+}
+
+public sealed class PurchaseInvoiceLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Purchasing.PurchaseInvoice>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => PurchaseInvoiceLeakSeed.InvoiceAsync(Fixture, tenant);
+}
+
+public sealed class PurchaseInvoiceItemLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Purchasing.PurchaseInvoiceItem>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var invoice = await PurchaseInvoiceLeakSeed.InvoiceAsync(Fixture, tenant);
+        await using var db = Fixture.Create(tenant).Db;
+        return await db.Set<Bmp.Domain.Purchasing.PurchaseInvoiceItem>().Where(i => i.PurchaseInvoiceId == invoice).Select(i => i.Id).SingleAsync();
+    }
+}

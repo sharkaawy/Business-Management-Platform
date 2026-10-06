@@ -74,6 +74,10 @@
     {
         <form method="post" asp-page-handler="Cancel" asp-route-id="@Model.Id"><button class="btn btn-outline-danger">Cancel order</button></form>
     }
+    @if (o.Status is PurchaseOrderStatus.Approved or PurchaseOrderStatus.PartiallyReceived && Model.Can(Permissions.PurchaseInvoices.Manage))
+    {
+        <a class="btn btn-primary" asp-page="/Purchasing/Invoices/Index" asp-route-fromOrder="@o.Id"><i class="bi bi-box-arrow-in-down"></i> Receive: enter the supplier invoice</a>
+    }
     @if (o.Status is PurchaseOrderStatus.PartiallyReceived or PurchaseOrderStatus.Received && Model.Can(Permissions.PurchaseOrders.Manage))
     {
         <form method="post" asp-page-handler="Close" asp-route-id="@Model.Id"><button class="btn btn-outline-secondary">Close order</button></form>

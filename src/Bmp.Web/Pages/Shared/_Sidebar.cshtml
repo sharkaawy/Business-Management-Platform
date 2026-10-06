@@ -79,10 +79,17 @@
             }
         }
 
-        @if (orders)
+        @if (orders || Show(ModuleCodes.Purchases, Permissions.PurchaseInvoices.View))
         {
             <li class="side-heading">Purchasing</li>
-            <li><a class="@Cls(Active("/Purchasing/Orders/Index"))" asp-page="/Purchasing/Orders/Index"><i class="bi bi-cart-check"></i> Purchase orders</a></li>
+            @if (orders)
+            {
+                <li><a class="@Cls(Active("/Purchasing/Orders/Index"))" asp-page="/Purchasing/Orders/Index"><i class="bi bi-cart-check"></i> Purchase orders</a></li>
+            }
+            @if (Show(ModuleCodes.Purchases, Permissions.PurchaseInvoices.View))
+            {
+                <li><a class="@Cls(Active("/Purchasing/Invoices/Index"))" asp-page="/Purchasing/Invoices/Index"><i class="bi bi-receipt"></i> Purchase invoices</a></li>
+            }
         }
 
         @if (branches || warehouses || members || roles || settings || audit)

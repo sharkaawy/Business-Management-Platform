@@ -88,3 +88,63 @@ public static class LineMapping
     public static Bmp.Domain.Common.Result<IReadOnlyList<Bmp.Application.Purchasing.PurchaseLine>> ToPurchaseLines(IEnumerable<LineForm>? rows) =>
         Map(rows, (p, u, r) => new Bmp.Application.Purchasing.PurchaseLine(p, u, r.Quantity!.Value, r.Cost!.Value), costRequired: true);
 }
+
+/// <summary>One row of a purchase invoice form: a product (with its unit) or a free-text line, with discount, tax and an optional order line.</summary>
+public sealed class InvoiceLineForm
+{
+    public string? Option { get; set; }
+
+    public string? Description { get; set; }
+
+    public decimal? Quantity { get; set; }
+
+    public decimal? Cost { get; set; }
+
+    public decimal? Discount { get; set; }
+
+    public Guid? TaxId { get; set; }
+
+    public Guid? OrderItemId { get; set; }
+
+    public bool IsBlank => string.IsNullOrWhiteSpace(Option) && string.IsNullOrWhiteSpace(Description) && Quantity is null && Cost is null;
+
+    public static List<InvoiceLineForm> Pad(IEnumerable<InvoiceLineForm>? rows, int total)
+    {
+        var list = rows?.Where(r => !r.IsBlank).ToList() ?? [];
+        while (list.Count < total)
+        {
+            list.Add(new InvoiceLineForm());
+        }
+
+        return list;
+    }
+
+    public static Bmp.Domain.Common.Result<IReadOnlyList<Bmp.Application.Purchasing.PurchaseInvoiceLine>> ToLines(IEnumerable<InvoiceLineForm>? rows)
+    {
+        var lines = new List<Bmp.Application.Purchasing.PurchaseInvoiceLine>();
+        var n = 0;
+        foreach (var row in (rows ?? []).Where(r => !r.IsBlank))
+        {
+            n++;
+            var product = new LineForm { Option = row.Option };
+            var hasProduct = product.TryParse(out var productId, out var unitId);
+            if ((!hasProduct && string.IsNullOrWhiteSpace(row.Description)) || row.Quantity is null || row.Cost is null)
+            {
+                return Bmp.Domain.Common.Error.Validation(
+                    "UI-1", "Errors.Validation", new Dictionary<string, string[]> { [$"Line {n}"] = ["Choose a product (or type a description) and enter the quantity and cost."] });
+            }
+
+            lines.Add(new Bmp.Application.Purchasing.PurchaseInvoiceLine(
+                hasProduct ? productId : null, row.Description, hasProduct ? unitId : null, row.Quantity.Value, row.Cost.Value, row.Discount ?? 0m, row.TaxId, null, row.OrderItemId));
+        }
+
+        return lines.Count == 0
+            ? Bmp.Domain.Common.Error.Validation("UI-1", "Errors.Validation", new Dictionary<string, string[]> { ["Lines"] = ["Add at least one line."] })
+            : Bmp.Domain.Common.Result.Success<IReadOnlyList<Bmp.Application.Purchasing.PurchaseInvoiceLine>>(lines);
+    }
+}
+
+public sealed record TaxOption(Guid Id, string Label);
+
+/// <summary>What the invoice line partial needs.</summary>
+public sealed record InvoiceRows(IReadOnlyList<LineOption> Options, IReadOnlyList<TaxOption> Taxes, IReadOnlyList<InvoiceLineForm> Rows);

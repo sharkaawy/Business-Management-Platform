@@ -39,3 +39,58 @@ internal sealed class PurchaseOrderItemConfiguration : IEntityTypeConfiguration<
         builder.HasOne<Unit>().WithMany().HasForeignKey(x => x.UnitId);
     }
 }
+
+internal sealed class PurchaseInvoiceConfiguration : IEntityTypeConfiguration<PurchaseInvoice>
+{
+    public void Configure(EntityTypeBuilder<PurchaseInvoice> builder)
+    {
+        builder.ToTable("PurchaseInvoice", Schemas.Purchasing, t =>
+        {
+            t.HasCheckConstraint("CK_PurchaseInvoice_Due", "[DueDate] >= [InvoiceDate]"); // INV-11
+            t.HasCheckConstraint("CK_PurchaseInvoice_PostedHasNumber", "[Status] <> 'Posted' OR ([Number] IS NOT NULL AND [DisplayNumber] IS NOT NULL)");
+            t.HasCheckConstraint("CK_PurchaseInvoice_Settled", "[PaidAmount] >= 0 AND [CreditedAmount] >= 0 AND [PaidAmount] + [CreditedAmount] <= [Total]");
+        });
+        builder.Property(x => x.Series).HasMaxLength(20);
+        builder.Property(x => x.DisplayNumber).HasMaxLength(40);
+        builder.Property(x => x.SupplierInvoiceNumber).HasMaxLength(50);
+        builder.Property(x => x.Notes).HasMaxLength(1000);
+        builder.Property(x => x.SupplierName).HasMaxLength(200);
+        builder.Property(x => x.SupplierTaxNumber).HasMaxLength(50);
+        builder.Property(x => x.SupplierAddress).HasMaxLength(400);
+        builder.Ignore(x => x.Balance);
+
+        builder.HasIndex(x => new { x.ActivityId, x.SupplierId, x.SupplierInvoiceNumber }).IsUnique(); // PUR-5
+        builder.HasIndex(x => new { x.ActivityId, x.BranchId, x.Series, x.Number }).IsUnique().HasFilter("[Number] IS NOT NULL"); // NUM-2
+        builder.HasIndex(x => new { x.ActivityId, x.Status, x.InvoiceDate });
+        builder.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId);
+        builder.HasOne<Supplier>().WithMany().HasForeignKey(x => x.SupplierId);
+        builder.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId);
+        builder.HasOne<PurchaseOrder>().WithMany().HasForeignKey(x => x.PurchaseOrderId);
+        builder.HasMany(x => x.Items).WithOne().HasForeignKey(x => x.PurchaseInvoiceId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+internal sealed class PurchaseInvoiceItemConfiguration : IEntityTypeConfiguration<PurchaseInvoiceItem>
+{
+    public void Configure(EntityTypeBuilder<PurchaseInvoiceItem> builder)
+    {
+        builder.ToTable("PurchaseInvoiceItem", Schemas.Purchasing, t =>
+        {
+            t.HasCheckConstraint("CK_PurchaseInvoiceItem_Quantity", "[Quantity] > 0 AND [BaseQuantity] > 0");
+            t.HasCheckConstraint("CK_PurchaseInvoiceItem_Returned", "[ReturnedQuantity] >= 0 AND [ReturnedQuantity] <= [BaseQuantity]"); // PUR-4
+            t.HasCheckConstraint("CK_PurchaseInvoiceItem_Discount", "[DiscountAmount] >= 0 AND [DiscountAmount] <= [GrossAmount]"); // INV-8
+        });
+        builder.Property(x => x.Description).HasMaxLength(300);
+        builder.Property(x => x.ConversionFactor).HasColumnType("decimal(18,6)");
+        builder.Property(x => x.TaxRate).HasColumnType("decimal(9,4)");
+
+        builder.HasIndex(x => new { x.ActivityId, x.PurchaseInvoiceId, x.LineNo }).IsUnique();
+        builder.HasIndex(x => new { x.ActivityId, x.PurchaseOrderItemId }).HasFilter("[PurchaseOrderItemId] IS NOT NULL");
+        builder.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId);
+        builder.HasOne<Unit>().WithMany().HasForeignKey(x => x.UnitId);
+        builder.HasOne<Tax>().WithMany().HasForeignKey(x => x.TaxId);
+        builder.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<PurchaseOrderItem>().WithMany().HasForeignKey(x => x.PurchaseOrderItemId).OnDelete(DeleteBehavior.NoAction);
+    }
+}
