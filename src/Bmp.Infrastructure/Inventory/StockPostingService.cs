@@ -267,6 +267,104 @@ internal sealed class StockPostingService(
              new SqlParameter("@activity", activityId), new SqlParameter("@warehouse", line.WarehouseId), new SqlParameter("@product", line.ProductId)],
             cancellationToken);
 
+    public async Task<Result<IReadOnlyList<Guid>>> ReserveAsync(IReadOnlyList<ReservationRequest> requests, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(requests);
+        RequireTransaction();
+
+        var context = new PostingContext();
+        var activityId = tenant.ActivityId;
+        var created = new Dictionary<ReservationRequest, StockReservation>();
+
+        foreach (var request in requests.OrderBy(r => r.WarehouseId).ThenBy(r => r.ProductId).ThenBy(r => r.LocationId))
+        {
+            if (!request.Quantity.IsPositive)
+            {
+                return Error.Validation("RSV-1", "Errors.Validation", new Dictionary<string, string[]> { ["Quantity"] = ["Errors.Stock.QuantityPositive"] });
+            }
+
+            var probe = new StockPostingLine(
+                request.WarehouseId, request.ProductId, request.LocationId, StockMovementType.Sale, request.Quantity, null,
+                StockReferenceType.Invoice, request.SalesOrderItemId, null, DateOnly.FromDateTime(clock.UtcNow.UtcDateTime), IgnoreFreeze: true);
+            var valid = await ValidateAsync(probe, context, cancellationToken);
+            if (valid.IsFailure)
+            {
+                return valid.Error;
+            }
+
+            await EnsureBalanceRowAsync(activityId, request.WarehouseId, request.ProductId, request.LocationId, cancellationToken);
+            var allowNegative = await AllowNegativeAsync(valid.Value.Warehouse, context, cancellationToken);
+
+            var rows = await db.Database.SqlQueryRaw<BalanceRow>(
+                    $"""
+                    UPDATE [inventory].[StockBalance] WITH (UPDLOCK, ROWLOCK)
+                    SET [ReservedQuantity] = [ReservedQuantity] + @qty, [UpdatedAtUtc] = @now, [UpdatedBy] = @actor
+                    OUTPUT inserted.[ReservedQuantity] AS [Value]
+                    WHERE [ActivityId] = @activity AND [WarehouseId] = @warehouse AND [ProductId] = @product
+                      AND [LocationKey] = ISNULL(@location, '{EmptyGuid}')
+                      AND ([ReservedQuantity] + @qty <= [Quantity] OR @allowNegative = 1)
+                    """,
+                    Decimal("@qty", request.Quantity.Value, 3), new SqlParameter("@now", clock.UtcNow.UtcDateTime), new SqlParameter("@actor", user.UserId),
+                    new SqlParameter("@activity", activityId), new SqlParameter("@warehouse", request.WarehouseId), new SqlParameter("@product", request.ProductId),
+                    NullableGuid("@location", request.LocationId), new SqlParameter("@allowNegative", allowNegative))
+                .ToListAsync(cancellationToken);
+            if (rows.Count == 0)
+            {
+                return Error.BusinessRule("RSV-1", "Errors.Stock.ReservationExceedsStock");
+            }
+
+            var reservation = new StockReservation(request.SalesOrderItemId, request.WarehouseId, request.LocationId, request.ProductId, request.Quantity);
+            db.Set<StockReservation>().Add(reservation);
+            created[request] = reservation;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return Result.Success<IReadOnlyList<Guid>>([.. requests.Select(r => created[r].Id)]);
+    }
+
+    public async Task<Result> CloseReservationsAsync(IReadOnlyList<Guid> reservationIds, ReservationStatus outcome, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(reservationIds);
+        RequireTransaction();
+        if (outcome == ReservationStatus.Active)
+        {
+            throw new ArgumentException("A reservation is closed as Fulfilled or Released.", nameof(outcome));
+        }
+
+        var activityId = tenant.ActivityId;
+        var open = await db.Set<StockReservation>()
+            .Where(r => reservationIds.Contains(r.Id) && r.Status == ReservationStatus.Active)
+            .OrderBy(r => r.WarehouseId).ThenBy(r => r.ProductId).ThenBy(r => r.LocationId)
+            .ToListAsync(cancellationToken);
+        var now = clock.UtcNow.UtcDateTime;
+
+        foreach (var reservation in open)
+        {
+            var rows = await db.Database.SqlQueryRaw<BalanceRow>(
+                    $"""
+                    UPDATE [inventory].[StockBalance] WITH (UPDLOCK, ROWLOCK)
+                    SET [ReservedQuantity] = [ReservedQuantity] - @qty, [UpdatedAtUtc] = @now, [UpdatedBy] = @actor
+                    OUTPUT inserted.[ReservedQuantity] AS [Value]
+                    WHERE [ActivityId] = @activity AND [WarehouseId] = @warehouse AND [ProductId] = @product
+                      AND [LocationKey] = ISNULL(@location, '{EmptyGuid}') AND [ReservedQuantity] - @qty >= 0
+                    """,
+                    Decimal("@qty", reservation.Quantity.Value, 3), new SqlParameter("@now", now), new SqlParameter("@actor", user.UserId),
+                    new SqlParameter("@activity", activityId), new SqlParameter("@warehouse", reservation.WarehouseId), new SqlParameter("@product", reservation.ProductId),
+                    NullableGuid("@location", reservation.LocationId))
+                .ToListAsync(cancellationToken);
+            if (rows.Count == 0)
+            {
+                // The hold and the balance disagree: that is drift (R7), not a user error, so it must not pass silently.
+                throw new InvalidOperationException($"Reservation {reservation.Id} holds more than the balance's reserved quantity.");
+            }
+
+            reservation.Close(outcome, now);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return Result.Success();
+    }
+
     /// <summary>Creates the balance row on first use. A first-ever race loses on the unique index and carries on to the locking statement.</summary>
     private async Task EnsureBalanceRowAsync(Guid activityId, Guid warehouseId, Guid productId, Guid? locationId, CancellationToken cancellationToken)
     {

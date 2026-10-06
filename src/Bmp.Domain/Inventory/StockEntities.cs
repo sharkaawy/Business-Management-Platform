@@ -192,3 +192,59 @@ public sealed class StockMovement : TenantEntity
 
     public DateTime OccurredAtUtc { get; private set; }
 }
+
+public enum ReservationStatus
+{
+    Active,
+    Fulfilled,
+    Released,
+}
+
+/// <summary>
+/// ERD §5.3 (inventory.StockReservation), RSV-1. A confirmed sales order holds stock back from other sales; fulfilment or
+/// cancellation gives the hold up. <see cref="StockBalance.ReservedQuantity"/> is the sum of the active reservations
+/// (reconciled, R7). Created and closed only by the stock posting service, which keeps the two in step.
+/// </summary>
+public sealed class StockReservation : TenantEntity
+{
+    private StockReservation()
+    {
+    }
+
+    internal StockReservation(Guid salesOrderItemId, Guid warehouseId, Guid? locationId, Guid productId, Quantity quantity)
+    {
+        if (!quantity.IsPositive)
+        {
+            throw new DomainException("A reservation quantity is positive.");
+        }
+
+        SalesOrderItemId = salesOrderItemId;
+        WarehouseId = warehouseId;
+        LocationId = locationId;
+        ProductId = productId;
+        Quantity = quantity;
+        Status = ReservationStatus.Active;
+    }
+
+    /// <summary>The order line holding the stock. Sales orders arrive in Phase 7, so this has no foreign key yet.</summary>
+    public Guid SalesOrderItemId { get; private set; }
+
+    public Guid WarehouseId { get; private set; }
+
+    public Guid? LocationId { get; private set; }
+
+    public Guid ProductId { get; private set; }
+
+    /// <summary>Base unit.</summary>
+    public Quantity Quantity { get; private set; }
+
+    public ReservationStatus Status { get; private set; }
+
+    public DateTime? ReleasedAtUtc { get; private set; }
+
+    internal void Close(ReservationStatus status, DateTime utcNow)
+    {
+        Status = status;
+        ReleasedAtUtc = utcNow;
+    }
+}

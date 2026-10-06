@@ -21,6 +21,7 @@ public sealed class AllowlistTests
     [
         "Bmp.Infrastructure.Numbering.DocumentNumberService",
         "Bmp.Infrastructure.Inventory.StockPostingService", // D3: the guarded balance and valuation statements
+        "Bmp.Infrastructure.Inventory.StockReconciliationService", // R7: read-only ledger sums, tenant named in every subquery
         "Bmp.Application.Subscriptions.SubscriptionJob", // the one cross-tenant read: which Activities have a due subscription
         "Bmp.Infrastructure.Identity.UserActivities", // which Activities one user belongs to, before any tenant is chosen
     ];

@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<ITaxRateResolver, TaxRateResolver>();
         services.AddScoped<IBranchAccess, BranchAccess>();
         services.AddScoped<SubscriptionJob>();
+        services.AddScoped<StockReconciliationJob>();
         services.AddHandlers(typeof(DependencyInjection).Assembly);
         return services;
     }

@@ -637,3 +637,17 @@ public sealed class StockCountItemLeakTests(DbFixture fixture) : TenantLeakTests
         return await db.Set<Bmp.Domain.Inventory.StockCountItem>().Where(i => i.CountId == count).Select(i => i.Id).SingleAsync();
     }
 }
+
+public sealed class StockReservationLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Inventory.StockReservation>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var (_, warehouse, product) = await StockLeakSeed.ParentsAsync(Fixture, tenant);
+        var id = Guid.NewGuid();
+        await using var db = Fixture.Create(tenant).Db;
+        await db.Database.ExecuteSqlRawAsync(
+            "INSERT INTO [inventory].[StockReservation] ([Id],[ActivityId],[SalesOrderItemId],[WarehouseId],[LocationId],[ProductId],[Quantity],[Status],[CreatedAtUtc],[CreatedBy]) " +
+            "VALUES ({0},{1},{2},{3},NULL,{4},1,'Active',SYSUTCDATETIME(),{5})", id, tenant, Guid.NewGuid(), warehouse, product, Guid.NewGuid());
+        return id;
+    }
+}

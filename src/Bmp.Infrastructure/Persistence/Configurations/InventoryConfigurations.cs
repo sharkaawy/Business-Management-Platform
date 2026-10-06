@@ -173,3 +173,18 @@ internal sealed class StockCountItemConfiguration : IEntityTypeConfiguration<Sto
         builder.HasOne<WarehouseLocation>().WithMany().HasForeignKey(x => x.LocationId);
     }
 }
+
+internal sealed class StockReservationConfiguration : IEntityTypeConfiguration<StockReservation>
+{
+    public void Configure(EntityTypeBuilder<StockReservation> builder)
+    {
+        builder.ToTable("StockReservation", Schemas.Inventory, t =>
+            t.HasCheckConstraint("CK_StockReservation_Quantity", "[Quantity] > 0"));
+
+        builder.HasIndex(x => new { x.ActivityId, x.WarehouseId, x.ProductId, x.Status });
+        builder.HasIndex(x => new { x.ActivityId, x.SalesOrderItemId });
+        builder.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId);
+        builder.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId);
+        builder.HasOne<WarehouseLocation>().WithMany().HasForeignKey(x => x.LocationId);
+    }
+}

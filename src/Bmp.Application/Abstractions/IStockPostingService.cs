@@ -61,6 +61,15 @@ public interface IStockPostingService
     /// average yet). Posts into a frozen warehouse, as that is what a count is for.
     /// </summary>
     Task<Result<IReadOnlyList<CountOutcome>>> PostCountAsync(IReadOnlyList<StockCountTarget> targets, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// RSV-1: holds stock for an order line. A hold cannot exceed what is on hand unless negative stock is allowed (and the
+    /// caller may use it). All holds are made or none. Returns the reservation ids in request order.
+    /// </summary>
+    Task<Result<IReadOnlyList<Guid>>> ReserveAsync(IReadOnlyList<ReservationRequest> requests, CancellationToken cancellationToken = default);
+
+    /// <summary>RSV-1: gives holds up on fulfilment (<see cref="ReservationStatus.Fulfilled"/>) or cancellation (<see cref="ReservationStatus.Released"/>). Already closed holds are skipped.</summary>
+    Task<Result> CloseReservationsAsync(IReadOnlyList<Guid> reservationIds, ReservationStatus outcome, CancellationToken cancellationToken = default);
 }
 
 /// <summary>What a count found for one product, location and warehouse (CNT-2): the quantity on the shelf.</summary>
@@ -73,3 +82,6 @@ public sealed record StockCountTarget(
 /// <see cref="Movement"/> is null when nothing differed.
 /// </summary>
 public sealed record CountOutcome(StockCountTarget Target, Quantity SystemQuantity, Quantity Difference, PostedMovement? Movement);
+
+/// <summary>A hold on stock for one order line (RSV-1). The quantity is in the base unit.</summary>
+public sealed record ReservationRequest(Guid SalesOrderItemId, Guid WarehouseId, Guid? LocationId, Guid ProductId, Quantity Quantity);

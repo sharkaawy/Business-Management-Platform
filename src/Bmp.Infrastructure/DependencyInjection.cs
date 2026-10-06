@@ -1,3 +1,4 @@
+using Bmp.Application.Inventory;
 using Bmp.Infrastructure.Inventory;
 using Bmp.Application.Catalog;
 using Bmp.Infrastructure.Storage;
@@ -41,6 +42,7 @@ public static class DependencyInjection
         services.AddScoped<IRequestContext, RequestContext>();
         services.AddScoped<IDocumentNumbers, DocumentNumberService>();
         services.AddScoped<IStockPostingService, StockPostingService>();
+        services.AddScoped<IStockReconciliation, StockReconciliationService>();
         services.AddScoped<IUserDirectory, UserDirectory>();
         services.AddSingleton<IAttachmentStore>(new FileAttachmentStore(configuration["Storage:AttachmentsRoot"]));
 
