@@ -18,7 +18,7 @@
 | R9b | Count overlap / drift | 4 | Filtered unique index (CNT-4), recompute at approval | `StockCountTests.SecondOpenCount_Rejected`; `StockCountTests.MovementsDuringCount_Recomputed` | G3 | Open |
 | R10 | Tax from current price; rounding drift | 1, 6 | `Money`, line snapshots, returns from snapshot | `TaxGoldenFileTests`; `ReturnTests.UsesOriginalSnapshot` | G4 | Open |
 | R11 | Exempt/zero mixed; `PricesIncludeTax` changed late | 6 | Separate tax types, lock trigger | `TaxGoldenFileTests.ExemptVsZeroRated`; `SettingsTests.PricesIncludeTax_LockedAfterFirstIssue` | G4 | Open |
-| R12 | Soft-delete vs unique index; nullable key | 3 | E-4 standard, `LocationKey` (E-5) | `UniquenessTests.DeactivateThenReuseCode_Rejected`; `StockBalanceTests.NullLocation_Unique` | — | Open |
+| R12 | Soft-delete vs unique index; nullable key | 3 | E-4 standard, `LocationKey` (E-5) | `UniquenessTests.DeactivateThenReuseCode_Rejected`; `StockBalanceTests.NullLocation_Unique` | — | Partly closed: master-data uniqueness tested in Phase 3 (`UniquenessTests`); `StockBalanceTests.NullLocation_Unique` waits for Phase 4.1 |
 | R13 | Oman VAT correctness | 6 | Golden files reviewed by an accountant | Written accountant sign-off stored in `docs/signoff/` | Before Beta | Open |
 | R14 | Non-idempotent jobs | 2, 8 | Guarded transitions, `sp_getapplock` | `SubscriptionJobTests.RunTwice_NoChange`; `PendingPaymentJobTests.RunTwice_NoChange` | G2, G5 | Open |
 | R15 | Downgrade deleting data | 2 | PLN-10 block-only | `DowngradeTests.OverLimit_BlocksCreate_KeepsData` | G2 | Open |
