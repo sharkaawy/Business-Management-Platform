@@ -64,3 +64,38 @@ internal sealed class StockMovementConfiguration : IEntityTypeConfiguration<Stoc
         builder.HasOne<StockMovement>().WithMany().HasForeignKey(x => x.ReversalOfMovementId).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class StockAdjustmentConfiguration : IEntityTypeConfiguration<StockAdjustment>
+{
+    public void Configure(EntityTypeBuilder<StockAdjustment> builder)
+    {
+        builder.ToTable("StockAdjustment", Schemas.Inventory);
+        builder.Property(x => x.Number).HasMaxLength(40);
+        builder.Property(x => x.ReasonNote).HasMaxLength(500);
+        builder.Property(x => x.RejectedReason).HasMaxLength(500);
+
+        // The approver may equal the creator when the Activity allows it (ROL-5), so this is a service rule, not a CHECK.
+        builder.HasIndex(x => new { x.ActivityId, x.Number }).IsUnique();
+        builder.HasIndex(x => new { x.ActivityId, x.WarehouseId, x.Status });
+        builder.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId);
+        builder.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId);
+        builder.HasMany(x => x.Items).WithOne().HasForeignKey(x => x.AdjustmentId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+internal sealed class StockAdjustmentItemConfiguration : IEntityTypeConfiguration<StockAdjustmentItem>
+{
+    public void Configure(EntityTypeBuilder<StockAdjustmentItem> builder)
+    {
+        builder.ToTable("StockAdjustmentItem", Schemas.Inventory, t =>
+            t.HasCheckConstraint("CK_StockAdjustmentItem_Difference", "[QuantityDifference] <> 0 AND [BaseQuantityDifference] <> 0"));
+        builder.Property(x => x.ConversionFactor).HasColumnType("decimal(18,6)");
+        builder.Property(x => x.Notes).HasMaxLength(300);
+
+        builder.HasIndex(x => new { x.ActivityId, x.AdjustmentId, x.LineNo }).IsUnique();
+        builder.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId);
+        builder.HasOne<Unit>().WithMany().HasForeignKey(x => x.UnitId);
+        builder.HasOne<WarehouseLocation>().WithMany().HasForeignKey(x => x.LocationId);
+    }
+}

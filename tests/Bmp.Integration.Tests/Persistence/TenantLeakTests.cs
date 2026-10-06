@@ -543,3 +543,35 @@ public sealed class StockMovementLeakTests(DbFixture fixture) : TenantLeakTests<
         return id;
     }
 }
+
+internal static class AdjustmentLeakSeed
+{
+    public static async Task<Guid> AdjustmentAsync(DbFixture fixture, Guid tenant)
+    {
+        var (branch, warehouse, product) = await StockLeakSeed.ParentsAsync(fixture, tenant);
+        await using var db = fixture.Create(tenant).Db;
+        var unit = await db.Set<Bmp.Domain.Core.ProductUnit>().Where(u => u.ProductId == product).Select(u => u.UnitId).SingleAsync();
+        var line = new Bmp.Domain.Inventory.AdjustmentLineInput(product, null, unit, 1m, -1m, null, null);
+        var adjustment = Bmp.Domain.Inventory.StockAdjustment.Create(
+            $"ADJ-{Guid.NewGuid().ToString("N")[..8]}", branch, warehouse, Bmp.Domain.Inventory.AdjustmentKind.Adjustment,
+            Bmp.Domain.Inventory.AdjustmentReason.Loss, null, [line]).Value;
+        db.Add(adjustment);
+        await db.SaveChangesAsync();
+        return adjustment.Id;
+    }
+}
+
+public sealed class StockAdjustmentLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Inventory.StockAdjustment>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => AdjustmentLeakSeed.AdjustmentAsync(Fixture, tenant);
+}
+
+public sealed class StockAdjustmentItemLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Inventory.StockAdjustmentItem>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var adjustment = await AdjustmentLeakSeed.AdjustmentAsync(Fixture, tenant);
+        await using var db = Fixture.Create(tenant).Db;
+        return await db.Set<Bmp.Domain.Inventory.StockAdjustmentItem>().Where(i => i.AdjustmentId == adjustment).Select(i => i.Id).SingleAsync();
+    }
+}
