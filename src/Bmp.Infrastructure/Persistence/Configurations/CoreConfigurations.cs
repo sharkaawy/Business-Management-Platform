@@ -185,3 +185,56 @@ internal sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
         builder.HasIndex(x => new { x.ActivityId, x.Code }).IsUnique(); // MST-1
     }
 }
+
+internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
+{
+    public void Configure(EntityTypeBuilder<Product> builder)
+    {
+        builder.ToTable("Product", Schemas.Core, t =>
+        {
+            t.HasCheckConstraint("CK_Product_ServiceNotTracked", "[ProductType] <> 'Service' OR [TrackInventory] = 0"); // MST-3
+            t.HasCheckConstraint("CK_Product_ReorderLevel", "[ReorderLevel] IS NULL OR [ReorderLevel] >= 0");
+        });
+        builder.Property(x => x.Sku).HasMaxLength(50);
+        builder.Property(x => x.Name).HasMaxLength(200);
+        builder.Property(x => x.NameAr).HasMaxLength(200);
+        builder.Property(x => x.ReorderLevel).HasColumnType("decimal(18,3)");
+        builder.Ignore(x => x.IsActive);
+
+        builder.HasIndex(x => new { x.ActivityId, x.Sku }).IsUnique().HasFilter("[Sku] IS NOT NULL"); // MST-1
+        builder.HasOne<Category>().WithMany().HasForeignKey(x => x.CategoryId);
+        builder.HasOne<Unit>().WithMany().HasForeignKey(x => x.BaseUnitId);
+        builder.HasOne<Tax>().WithMany().HasForeignKey(x => x.TaxId);
+        builder.HasMany(x => x.Units).WithOne().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(x => x.Prices).WithOne().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Units).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.Navigation(x => x.Prices).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+internal sealed class ProductUnitConfiguration : IEntityTypeConfiguration<ProductUnit>
+{
+    public void Configure(EntityTypeBuilder<ProductUnit> builder)
+    {
+        builder.ToTable("ProductUnit", Schemas.Core, t =>
+            t.HasCheckConstraint("CK_ProductUnit_Factor", "[ConversionFactor] > 0"));
+        builder.Property(x => x.ConversionFactor).HasColumnType("decimal(18,6)");
+        builder.Property(x => x.Barcode).HasMaxLength(50);
+
+        builder.HasIndex(x => new { x.ActivityId, x.ProductId, x.UnitId }).IsUnique();
+        builder.HasIndex(x => new { x.ActivityId, x.Barcode }).IsUnique().HasFilter("[Barcode] IS NOT NULL"); // MST-1
+        builder.HasOne<Unit>().WithMany().HasForeignKey(x => x.UnitId);
+    }
+}
+
+internal sealed class ProductPriceConfiguration : IEntityTypeConfiguration<ProductPrice>
+{
+    public void Configure(EntityTypeBuilder<ProductPrice> builder)
+    {
+        builder.ToTable("ProductPrice", Schemas.Core, t =>
+            t.HasCheckConstraint("CK_ProductPrice_Amounts", "[Price] >= 0 AND ([MinPrice] IS NULL OR ([MinPrice] >= 0 AND [MinPrice] <= [Price]))"));
+
+        builder.HasIndex(x => new { x.ActivityId, x.ProductId, x.UnitId }).IsUnique();
+        builder.HasOne<Unit>().WithMany().HasForeignKey(x => x.UnitId);
+    }
+}

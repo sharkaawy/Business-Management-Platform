@@ -17,7 +17,7 @@ internal sealed class HostHarness : IDisposable
 {
     private readonly ServiceProvider _provider;
 
-    public HostHarness(string connectionString)
+    public HostHarness(string connectionString, Action<IServiceCollection>? configure = null)
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:DefaultConnection"] = connectionString })
@@ -26,6 +26,7 @@ internal sealed class HostHarness : IDisposable
         services.AddLogging();
         services.AddAuthorization();
         services.AddApplication().AddInfrastructure(configuration);
+        configure?.Invoke(services);
         _provider = services.BuildServiceProvider();
     }
 

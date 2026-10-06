@@ -420,3 +420,43 @@ public sealed class SupplierLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.D
         return Task.FromResult(supplier.Id);
     });
 }
+
+public sealed class ProductLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.Product>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var product = Seed(db);
+        return Task.FromResult(product.Id);
+    });
+
+    internal static Bmp.Domain.Core.Product Seed(DbContext db)
+    {
+        var unit = Bmp.Domain.Core.Unit.Create($"LK-{Guid.NewGuid().ToString("N")[..8]}", "Leak", null, false);
+        db.Set<Bmp.Domain.Core.Unit>().Add(unit);
+        var product = Bmp.Domain.Core.Product.Create(
+            new Bmp.Domain.Core.ProductDetails(null, "Leak", null, Bmp.Domain.Core.ProductType.Goods, null, null, false, null), unit.Id, null).Value;
+        product.SetPrice(unit.Id, Money.Of(1m), null);
+        db.Set<Bmp.Domain.Core.Product>().Add(product);
+        return product;
+    }
+}
+
+public sealed class ProductUnitLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.ProductUnit>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var productId = await SaveAsync(tenant, db => Task.FromResult(ProductLeakTests.Seed(db).Id));
+        await using var read = Fixture.Create(tenant).Db;
+        return await read.Set<Bmp.Domain.Core.ProductUnit>().Where(u => u.ProductId == productId).Select(u => u.Id).SingleAsync();
+    }
+}
+
+public sealed class ProductPriceLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.ProductPrice>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var productId = await SaveAsync(tenant, db => Task.FromResult(ProductLeakTests.Seed(db).Id));
+        await using var read = Fixture.Create(tenant).Db;
+        return await read.Set<Bmp.Domain.Core.ProductPrice>().Where(p => p.ProductId == productId).Select(p => p.Id).SingleAsync();
+    }
+}

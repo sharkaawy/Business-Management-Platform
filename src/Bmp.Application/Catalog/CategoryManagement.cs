@@ -163,10 +163,15 @@ public sealed class SetCategoryStatusHandler(IAppDbContext db, IAuditWriter audi
         }
         else
         {
-            // MST-7: not while active children remain. The "active products" check joins when Products arrive (Phase 3.5).
+            // MST-7: not while active children or active products remain.
             if (await db.Set<Category>().AnyAsync(c => c.ParentId == category.Id && c.Status == RecordStatus.Active, cancellationToken))
             {
                 return Error.BusinessRule("MST-7", "Errors.Categories.HasActiveChildren");
+            }
+
+            if (await db.Set<Product>().AnyAsync(p => p.CategoryId == category.Id && p.Status == RecordStatus.Active, cancellationToken))
+            {
+                return Error.BusinessRule("MST-7", "Errors.Categories.HasActiveProducts");
             }
 
             category.Deactivate();

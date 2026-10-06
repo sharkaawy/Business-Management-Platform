@@ -49,6 +49,7 @@
                             }
                             @if (access?.IsVisible(ModuleCodes.Products, Permissions.Products.View) == true)
                             {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Products/Index">Products</a></li>
                                 <li class="nav-item"><a class="nav-link text-dark" asp-page="/Catalog/Units">Units</a></li>
                                 <li class="nav-item"><a class="nav-link text-dark" asp-page="/Catalog/Categories">Categories</a></li>
                             }
