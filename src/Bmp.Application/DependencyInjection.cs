@@ -18,6 +18,8 @@ public static class DependencyInjection
         services.AddScoped<ILimitCounter, WarehouseLimitCounter>();
         services.AddScoped<IActivitySeeder, DefaultBranchSeeder>();
         services.AddScoped<IActivitySeeder, DefaultUnitSeeder>();
+        services.AddScoped<IActivitySeeder, DefaultTaxSeeder>();
+        services.AddScoped<ITaxRateResolver, TaxRateResolver>();
         services.AddScoped<SubscriptionJob>();
         services.AddHandlers(typeof(DependencyInjection).Assembly);
         return services;

@@ -14,7 +14,9 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizeFolder("/Audit", PolicyNames.Permission(Permissions.Audit.View));
     options.Conventions.AuthorizeFolder("/Branches", PolicyNames.Permission(Permissions.Branches.View));
     options.Conventions.AuthorizeFolder("/Warehouses", PolicyNames.Permission(Permissions.Warehouses.View));
-    options.Conventions.AuthorizeFolder("/Catalog", PolicyNames.Permission(Permissions.Products.View));
+    options.Conventions.AuthorizePage("/Catalog/Units", PolicyNames.Permission(Permissions.Products.View));
+    options.Conventions.AuthorizePage("/Catalog/Categories", PolicyNames.Permission(Permissions.Products.View));
+    options.Conventions.AuthorizePage("/Catalog/Taxes", PolicyNames.Permission(Permissions.Taxes.View));
     options.Conventions.AuthorizePage("/Invitations/Accept");
     options.Conventions.AuthorizePage("/Account/Logout");
 });

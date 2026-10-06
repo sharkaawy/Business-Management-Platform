@@ -362,3 +362,39 @@ public sealed class CategoryLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.D
         return Task.FromResult(category.Id);
     });
 }
+
+public sealed class TaxLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.Tax>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var tax = Bmp.Domain.Core.Tax.CreateCustom($"LK-{Guid.NewGuid().ToString("N")[..8]}", "Leak", null, Bmp.Domain.Platform.TaxType.Standard, 5m, new DateOnly(2025, 1, 1)).Value;
+        db.Add(tax);
+        return Task.FromResult(tax.Id);
+    });
+}
+
+public sealed class TaxExemptionReasonLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.TaxExemptionReason>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var reason = Bmp.Domain.Core.TaxExemptionReason.Create($"LK-{Guid.NewGuid().ToString("N")[..8]}", "Leak", null);
+        db.Add(reason);
+        return Task.FromResult(reason.Id);
+    });
+}
+
+public sealed class TaxRateVersionLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.TaxRateVersion>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var taxId = await SaveAsync(tenant, db =>
+        {
+            var tax = Bmp.Domain.Core.Tax.CreateCustom($"LK-{Guid.NewGuid().ToString("N")[..8]}", "Leak", null, Bmp.Domain.Platform.TaxType.Standard, 5m, new DateOnly(2025, 1, 1)).Value;
+            db.Add(tax);
+            return Task.FromResult(tax.Id);
+        });
+
+        await using var read = Fixture.Create(tenant).Db;
+        return await read.Set<Bmp.Domain.Core.TaxRateVersion>().Where(r => r.TaxId == taxId).Select(r => r.Id).SingleAsync();
+    }
+}

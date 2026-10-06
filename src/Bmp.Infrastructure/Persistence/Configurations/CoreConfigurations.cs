@@ -93,3 +93,49 @@ internal sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
         builder.HasOne<Category>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class TaxConfiguration : IEntityTypeConfiguration<Tax>
+{
+    public void Configure(EntityTypeBuilder<Tax> builder)
+    {
+        builder.ToTable("Tax", Schemas.Core);
+        builder.Property(x => x.Code).HasMaxLength(30);
+        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.NameAr).HasMaxLength(100);
+        builder.Ignore(x => x.IsActive);
+        builder.Ignore(x => x.IsLinked);
+
+        builder.HasIndex(x => new { x.ActivityId, x.Code }).IsUnique();
+        builder.HasOne<TaxTemplate>().WithMany().HasForeignKey(x => x.TaxTemplateId);
+        builder.HasMany(x => x.Rates).WithOne().HasForeignKey(x => x.TaxId);
+        builder.Navigation(x => x.Rates).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+internal sealed class TaxRateVersionConfiguration : IEntityTypeConfiguration<TaxRateVersion>
+{
+    public void Configure(EntityTypeBuilder<TaxRateVersion> builder)
+    {
+        builder.ToTable("TaxRateVersion", Schemas.Core, t =>
+        {
+            t.HasCheckConstraint("CK_TaxRateVersion_Period", "[EffectiveTo] IS NULL OR [EffectiveTo] > [EffectiveFrom]");
+            t.HasCheckConstraint("CK_TaxRateVersion_Rate", "[Rate] BETWEEN 0 AND 100");
+        });
+        builder.Property(x => x.Rate).HasColumnType("decimal(9,4)");
+
+        builder.HasIndex(x => new { x.ActivityId, x.TaxId, x.EffectiveFrom }).IsUnique(); // TAX-7
+    }
+}
+
+internal sealed class TaxExemptionReasonConfiguration : IEntityTypeConfiguration<TaxExemptionReason>
+{
+    public void Configure(EntityTypeBuilder<TaxExemptionReason> builder)
+    {
+        builder.ToTable("TaxExemptionReason", Schemas.Core);
+        builder.Property(x => x.Code).HasMaxLength(30);
+        builder.Property(x => x.Text).HasMaxLength(300);
+        builder.Property(x => x.TextAr).HasMaxLength(300);
+
+        builder.HasIndex(x => new { x.ActivityId, x.Code }).IsUnique(); // TAX-3
+    }
+}
