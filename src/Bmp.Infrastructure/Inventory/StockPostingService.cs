@@ -111,6 +111,13 @@ internal sealed class StockPostingService(
         // 1. Valuation row, locked until commit: it serialises every posting for this warehouse and product.
         var before = await LockValuationAsync(activityId, line.WarehouseId, line.ProductId, cancellationToken);
 
+        // STK-9, checked under the valuation lock: two opening balances posted together would both pass a check made before it.
+        if (line.Type == StockMovementType.OpeningBalance
+            && await db.Set<StockMovement>().AnyAsync(m => m.WarehouseId == line.WarehouseId && m.ProductId == line.ProductId, cancellationToken))
+        {
+            return Error.BusinessRule("STK-9", "Errors.Stock.OpeningBalanceTooLate");
+        }
+
         // 2. The balance, in one guarded statement.
         var allowNegative = !isIn && await AllowNegativeAsync(warehouse, context, cancellationToken);
         var delta = isIn ? line.Quantity.Value : -line.Quantity.Value;
@@ -190,12 +197,6 @@ internal sealed class StockPostingService(
             && !await db.Set<WarehouseLocation>().AnyAsync(l => l.Id == locationId && l.WarehouseId == line.WarehouseId && l.Status == RecordStatus.Active, cancellationToken))
         {
             return Error.NotFound("WRH-2", "Errors.Warehouses.LocationNotFound");
-        }
-
-        if (line.Type == StockMovementType.OpeningBalance
-            && await db.Set<StockMovement>().AnyAsync(m => m.WarehouseId == line.WarehouseId && m.ProductId == line.ProductId, cancellationToken))
-        {
-            return Error.BusinessRule("STK-9", "Errors.Stock.OpeningBalanceTooLate");
         }
 
         return (warehouse, product);

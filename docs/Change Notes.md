@@ -69,6 +69,28 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 
 ---
 
+---
+
+## CN-004: Inventory implementation decisions (interprets STK-12, STK-9, CNT-3, ADJ-2)
+
+| Field | Value |
+|---|---|
+| Date | 2026-10-06 |
+| Status | Proposed (built in Phase 4, awaiting owner approval) |
+| Changes | Interpretation of STK-12, STK-9, CNT-3, ADJ-2; no rule text changed |
+| Source | Phase 4.1 to 4.8 |
+
+**1. STK-12, receipt after a deficit.** When a balance is negative and a receipt turns it positive, the average restarts at that receipt's cost (the positive portion carries it). `StockValuation.TotalValue` still equals Σ movement costs exactly (CN-003), so the cost difference on the units already issued stays visible in the value instead of being hidden in the average.
+
+**2. STK-9, opening balance.** It posts straight away, with no Submitted/Approved steps, and needs only `Inventory.OpeningBalance`. The permission is Owner-only (Permissions.md), so an approval step would be unreachable unless self-approval were on. The "no other movement" check runs under the valuation lock, so two opening balances posted together cannot both succeed.
+
+**3. CNT-3, count movements.** Count corrections are `StockCountIn/Out` movements that reference the **StockCount**. The differences are only known after posting (CNT-2 reads the live balance under the row lock), so the Count adjustment is written afterwards as the record of the result and links back with `StockCountId`.
+
+**4. Approval of transfers.** A transfer is Draft → Approved → Posted. The ERD lists the Approved state but the rules do not say who approves; the same `Inventory.Approve` and separation of duties (ROL-5) as adjustments apply.
+
+**Impact.** No schema or rule-text change. If any item is rejected, the code in `AverageCostCalculator`, `PostOpeningBalanceHandler`, `ApproveCountHandler` or `StockTransfer` changes and its tests move with it.
+
+---
 ## Approvals recorded without a change note
 
 These were decided while documents were still drafts, before freezing, so no change note is needed. They are listed for traceability.
