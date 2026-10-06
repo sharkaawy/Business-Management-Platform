@@ -53,4 +53,23 @@ public interface IStockPostingService
     /// </summary>
     Task<Result<PostedMovement>> ReverseAsync(
         Guid movementId, StockReferenceType referenceType, Guid referenceId, DateOnly documentDate, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// CNT-2 / CNT-3: brings each balance to the counted quantity. The live balance is read under the same row lock that
+    /// the correcting <c>StockCount</c> movement is posted under, so a sale that lands between reading and posting cannot
+    /// make the result wrong. An increase is valued at the warehouse's average cost (the last receipt's cost if there is no
+    /// average yet). Posts into a frozen warehouse, as that is what a count is for.
+    /// </summary>
+    Task<Result<IReadOnlyList<CountOutcome>>> PostCountAsync(IReadOnlyList<StockCountTarget> targets, CancellationToken cancellationToken = default);
 }
+
+/// <summary>What a count found for one product, location and warehouse (CNT-2): the quantity on the shelf.</summary>
+public sealed record StockCountTarget(
+    Guid WarehouseId, Guid ProductId, Guid? LocationId, Quantity Counted, StockReferenceType ReferenceType, Guid ReferenceId, DateOnly DocumentDate);
+
+/// <summary>
+/// The result for one target. <see cref="SystemQuantity"/> is the live balance read under the row lock at the moment of
+/// posting, so <see cref="Difference"/> (counted − system) is exact even while the warehouse keeps trading (CNT-2).
+/// <see cref="Movement"/> is null when nothing differed.
+/// </summary>
+public sealed record CountOutcome(StockCountTarget Target, Quantity SystemQuantity, Quantity Difference, PostedMovement? Movement);

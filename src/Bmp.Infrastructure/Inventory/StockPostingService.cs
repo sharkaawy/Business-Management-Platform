@@ -267,9 +267,8 @@ internal sealed class StockPostingService(
              new SqlParameter("@activity", activityId), new SqlParameter("@warehouse", line.WarehouseId), new SqlParameter("@product", line.ProductId)],
             cancellationToken);
 
-    /// <summary>STK-10: the UPDATE itself refuses to go below zero, so two concurrent sales of the last unit cannot both succeed.</summary>
-    private async Task<(decimal Before, decimal After)?> ApplyToBalanceAsync(
-        Guid activityId, StockPostingLine line, decimal delta, bool allowNegative, CancellationToken cancellationToken)
+    /// <summary>Creates the balance row on first use. A first-ever race loses on the unique index and carries on to the locking statement.</summary>
+    private async Task EnsureBalanceRowAsync(Guid activityId, Guid warehouseId, Guid productId, Guid? locationId, CancellationToken cancellationToken)
     {
         var now = clock.UtcNow.UtcDateTime;
         try
@@ -284,13 +283,94 @@ internal sealed class StockPostingService(
                     WHERE [ActivityId] = @activity AND [WarehouseId] = @warehouse AND [ProductId] = @product
                       AND [LocationKey] = ISNULL(@location, '{EmptyGuid}'))
                 """,
-                [new SqlParameter("@activity", activityId), new SqlParameter("@warehouse", line.WarehouseId), new SqlParameter("@product", line.ProductId),
-                 NullableGuid("@location", line.LocationId), new SqlParameter("@now", now), new SqlParameter("@actor", user.UserId)],
+                [new SqlParameter("@activity", activityId), new SqlParameter("@warehouse", warehouseId), new SqlParameter("@product", productId),
+                 NullableGuid("@location", locationId), new SqlParameter("@now", now), new SqlParameter("@actor", user.UserId)],
                 cancellationToken);
         }
         catch (SqlException ex) when (ex.Number is 2601 or 2627)
         {
         }
+    }
+
+    /// <summary>The balance row, locked until commit, so nothing can change it between this read and the correcting movement.</summary>
+    private async Task<decimal> ReadBalanceLockedAsync(Guid activityId, Guid warehouseId, Guid productId, Guid? locationId, CancellationToken cancellationToken)
+    {
+        var rows = await db.Database.SqlQueryRaw<BalanceRow>(
+                $"""
+                SELECT [Quantity] AS [Value]
+                FROM [inventory].[StockBalance] WITH (UPDLOCK, ROWLOCK)
+                WHERE [ActivityId] = @activity AND [WarehouseId] = @warehouse AND [ProductId] = @product
+                  AND [LocationKey] = ISNULL(@location, '{EmptyGuid}')
+                """,
+                new SqlParameter("@activity", activityId), new SqlParameter("@warehouse", warehouseId), new SqlParameter("@product", productId),
+                NullableGuid("@location", locationId))
+            .ToListAsync(cancellationToken);
+        return rows.Single().Value;
+    }
+
+    public async Task<Result<IReadOnlyList<CountOutcome>>> PostCountAsync(IReadOnlyList<StockCountTarget> targets, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        RequireTransaction();
+
+        var context = new PostingContext();
+        var outcomes = new Dictionary<StockCountTarget, CountOutcome>();
+        var activityId = tenant.ActivityId;
+
+        foreach (var target in targets.OrderBy(t => t.WarehouseId).ThenBy(t => t.ProductId).ThenBy(t => t.LocationId))
+        {
+            if (target.Counted.IsNegative)
+            {
+                return Error.Validation("CNT-1", "Errors.Validation", new Dictionary<string, string[]> { ["Counted"] = ["Errors.Stock.CountedNegative"] });
+            }
+
+            var probe = new StockPostingLine(
+                target.WarehouseId, target.ProductId, target.LocationId, StockMovementType.StockCountIn, Quantity.Of(1m), Cost.Zero,
+                target.ReferenceType, target.ReferenceId, null, target.DocumentDate, IgnoreFreeze: true);
+            var valid = await ValidateAsync(probe, context, cancellationToken);
+            if (valid.IsFailure)
+            {
+                return valid.Error;
+            }
+
+            var valuation = await LockValuationAsync(activityId, target.WarehouseId, target.ProductId, cancellationToken);
+            await EnsureBalanceRowAsync(activityId, target.WarehouseId, target.ProductId, target.LocationId, cancellationToken);
+            var system = Quantity.Of(await ReadBalanceLockedAsync(activityId, target.WarehouseId, target.ProductId, target.LocationId, cancellationToken));
+            var difference = target.Counted - system;
+
+            if (difference == Quantity.Zero)
+            {
+                outcomes[target] = new CountOutcome(target, system, difference, null);
+                continue;
+            }
+
+            var increase = difference.IsPositive;
+            var cost = increase ? (valuation.AverageCost > Cost.Zero ? valuation.AverageCost : valuation.LastInCost ?? Cost.Zero) : (Cost?)null;
+            var line = probe with
+            {
+                Type = increase ? StockMovementType.StockCountIn : StockMovementType.StockCountOut,
+                Quantity = increase ? difference : -difference,
+                UnitCost = cost,
+            };
+            var posted = await PostLineAsync(line, reversalOf: null, costOverride: cost, context, cancellationToken);
+            if (posted.IsFailure)
+            {
+                return posted.Error;
+            }
+
+            outcomes[target] = new CountOutcome(target, system, difference, posted.Value);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return Result.Success<IReadOnlyList<CountOutcome>>([.. targets.Select(t => outcomes[t])]);
+    }
+
+    /// <summary>STK-10: the UPDATE itself refuses to go below zero, so two concurrent sales of the last unit cannot both succeed.</summary>
+    private async Task<(decimal Before, decimal After)?> ApplyToBalanceAsync(
+        Guid activityId, StockPostingLine line, decimal delta, bool allowNegative, CancellationToken cancellationToken)
+    {
+        var now = clock.UtcNow.UtcDateTime;
+        await EnsureBalanceRowAsync(activityId, line.WarehouseId, line.ProductId, line.LocationId, cancellationToken);
 
         var rows = await db.Database.SqlQueryRaw<BalanceChange>(
                 $"""
@@ -339,4 +419,6 @@ internal sealed class StockPostingService(
     private sealed record ValuationRow(decimal Quantity, decimal TotalValue, decimal AverageCost, decimal? LastInCost);
 
     private sealed record BalanceChange(decimal Before, decimal After);
+
+    private sealed record BalanceRow(decimal Value);
 }

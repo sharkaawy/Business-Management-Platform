@@ -608,3 +608,32 @@ public sealed class StockTransferItemLeakTests(DbFixture fixture) : TenantLeakTe
         return await db.Set<Bmp.Domain.Inventory.StockTransferItem>().Where(i => i.TransferId == transfer).Select(i => i.Id).SingleAsync();
     }
 }
+
+internal static class CountLeakSeed
+{
+    public static async Task<Guid> CountAsync(DbFixture fixture, Guid tenant)
+    {
+        var (branch, warehouse, product) = await StockLeakSeed.ParentsAsync(fixture, tenant);
+        await using var db = fixture.Create(tenant).Db;
+        var count = Bmp.Domain.Inventory.StockCount.Create($"CNT-{Guid.NewGuid().ToString("N")[..8]}", branch, warehouse, Bmp.Domain.Core.StockCountMode.Recompute);
+        db.Add(count);
+        count.Start([new Bmp.Domain.Inventory.CountSnapshotLine(product, null, Bmp.Domain.Common.Quantity.Of(1m))], DateTime.UtcNow);
+        await db.SaveChangesAsync();
+        return count.Id;
+    }
+}
+
+public sealed class StockCountLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Inventory.StockCount>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => CountLeakSeed.CountAsync(Fixture, tenant);
+}
+
+public sealed class StockCountItemLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Inventory.StockCountItem>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var count = await CountLeakSeed.CountAsync(Fixture, tenant);
+        await using var db = Fixture.Create(tenant).Db;
+        return await db.Set<Bmp.Domain.Inventory.StockCountItem>().Where(i => i.CountId == count).Select(i => i.Id).SingleAsync();
+    }
+}

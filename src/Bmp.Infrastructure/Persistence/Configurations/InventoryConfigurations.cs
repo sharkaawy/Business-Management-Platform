@@ -137,3 +137,39 @@ internal sealed class StockTransferItemConfiguration : IEntityTypeConfiguration<
         builder.HasOne<WarehouseLocation>().WithMany().HasForeignKey(x => x.DestinationLocationId).OnDelete(DeleteBehavior.NoAction);
     }
 }
+
+internal sealed class StockCountConfiguration : IEntityTypeConfiguration<StockCount>
+{
+    public void Configure(EntityTypeBuilder<StockCount> builder)
+    {
+        builder.ToTable("StockCount", Schemas.Inventory);
+        builder.Property(x => x.Number).HasMaxLength(40);
+        builder.Ignore(x => x.IsOpen);
+
+        builder.HasIndex(x => new { x.ActivityId, x.Number }).IsUnique();
+        // CNT-4, R9b: one open count per warehouse, enforced by the database as well as the handler.
+        builder.HasIndex(x => new { x.ActivityId, x.WarehouseId }).IsUnique()
+            .HasFilter("[Status] IN ('Draft', 'InProgress', 'Submitted')");
+        builder.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId);
+        builder.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId);
+        builder.HasMany(x => x.Items).WithOne().HasForeignKey(x => x.CountId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+internal sealed class StockCountItemConfiguration : IEntityTypeConfiguration<StockCountItem>
+{
+    public const string LocationKeyColumn = "LocationKey";
+
+    public void Configure(EntityTypeBuilder<StockCountItem> builder)
+    {
+        builder.ToTable("StockCountItem", Schemas.Inventory, t =>
+            t.HasCheckConstraint("CK_StockCountItem_Counted", "[CountedQuantity] IS NULL OR [CountedQuantity] >= 0"));
+
+        builder.Property<Guid>(LocationKeyColumn)
+            .HasComputedColumnSql("ISNULL([LocationId], '00000000-0000-0000-0000-000000000000')", stored: true);
+        builder.HasIndex(nameof(StockCountItem.ActivityId), nameof(StockCountItem.CountId), nameof(StockCountItem.ProductId), LocationKeyColumn).IsUnique();
+        builder.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId);
+        builder.HasOne<WarehouseLocation>().WithMany().HasForeignKey(x => x.LocationId);
+    }
+}

@@ -146,6 +146,11 @@ public sealed class Warehouse : TenantEntity, IHasRowVersion, IAudited
 
     public void Activate() => Status = RecordStatus.Active;
 
+    /// <summary>CNT-2: a count in Freeze mode blocks movements until it ends.</summary>
+    public void Freeze() => IsFrozen = true;
+
+    public void Unfreeze() => IsFrozen = false;
+
     public Result AddLocation(string code, string name)
     {
         var normalized = Branch.NormalizeCode(code);

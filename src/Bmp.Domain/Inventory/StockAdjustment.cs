@@ -150,7 +150,9 @@ public sealed class StockAdjustment : TenantEntity, IHasRowVersion, IAudited
     /// <summary>The movements for an approved adjustment are in the ledger (ADJ-3).</summary>
     public Result MarkPosted(DateTime utcNow)
     {
-        if (Status is not (AdjustmentStatus.Approved or AdjustmentStatus.Draft) || (Status == AdjustmentStatus.Draft && Kind != AdjustmentKind.OpeningBalance))
+        // An opening balance and a count result are posted straight from Draft: their authority is the permission or the count's approval.
+        var postedDirectly = Status == AdjustmentStatus.Draft && Kind is AdjustmentKind.OpeningBalance or AdjustmentKind.Count;
+        if (Status != AdjustmentStatus.Approved && !postedDirectly)
         {
             return Error.BusinessRule("ADJ-1", "Errors.Adjustments.NotApproved");
         }
