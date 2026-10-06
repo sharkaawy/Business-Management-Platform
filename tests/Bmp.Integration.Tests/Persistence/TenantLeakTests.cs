@@ -575,3 +575,36 @@ public sealed class StockAdjustmentItemLeakTests(DbFixture fixture) : TenantLeak
         return await db.Set<Bmp.Domain.Inventory.StockAdjustmentItem>().Where(i => i.AdjustmentId == adjustment).Select(i => i.Id).SingleAsync();
     }
 }
+
+internal static class TransferLeakSeed
+{
+    public static async Task<Guid> TransferAsync(DbFixture fixture, Guid tenant)
+    {
+        var (branch, warehouse, product) = await StockLeakSeed.ParentsAsync(fixture, tenant);
+        await using var db = fixture.Create(tenant).Db;
+        var other = Bmp.Domain.Core.Warehouse.Create(branch, $"WH-{Guid.NewGuid().ToString("N")[..8]}", "Leak 2", null);
+        db.Add(other);
+        var unit = await db.Set<Bmp.Domain.Core.ProductUnit>().Where(u => u.ProductId == product).Select(u => u.UnitId).SingleAsync();
+        var transfer = Bmp.Domain.Inventory.StockTransfer.Create(
+            $"TRF-{Guid.NewGuid().ToString("N")[..8]}", branch, warehouse, other.Id, new DateOnly(2026, 10, 6), null,
+            [new Bmp.Domain.Inventory.TransferLineInput(product, unit, 1m, 1m, null, null)]).Value;
+        db.Add(transfer);
+        await db.SaveChangesAsync();
+        return transfer.Id;
+    }
+}
+
+public sealed class StockTransferLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Inventory.StockTransfer>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => TransferLeakSeed.TransferAsync(Fixture, tenant);
+}
+
+public sealed class StockTransferItemLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Inventory.StockTransferItem>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var transfer = await TransferLeakSeed.TransferAsync(Fixture, tenant);
+        await using var db = Fixture.Create(tenant).Db;
+        return await db.Set<Bmp.Domain.Inventory.StockTransferItem>().Where(i => i.TransferId == transfer).Select(i => i.Id).SingleAsync();
+    }
+}

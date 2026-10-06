@@ -99,3 +99,41 @@ internal sealed class StockAdjustmentItemConfiguration : IEntityTypeConfiguratio
         builder.HasOne<WarehouseLocation>().WithMany().HasForeignKey(x => x.LocationId);
     }
 }
+
+internal sealed class StockTransferConfiguration : IEntityTypeConfiguration<StockTransfer>
+{
+    public void Configure(EntityTypeBuilder<StockTransfer> builder)
+    {
+        builder.ToTable("StockTransfer", Schemas.Inventory, t =>
+            t.HasCheckConstraint("CK_StockTransfer_Warehouses", "[SourceWarehouseId] <> [DestinationWarehouseId]")); // TRF-1
+        builder.Property(x => x.Number).HasMaxLength(40);
+        builder.Property(x => x.Notes).HasMaxLength(1000);
+
+        builder.HasIndex(x => new { x.ActivityId, x.Number }).IsUnique();
+        builder.HasIndex(x => new { x.ActivityId, x.Status });
+        // TRF-4: a transfer is reversed once (a cancelled reverse transfer can be replaced, so the cancelled ones are exempt).
+        builder.HasIndex(x => x.ReversalOfTransferId).IsUnique().HasFilter("[ReversalOfTransferId] IS NOT NULL AND [Status] <> 'Cancelled'");
+        builder.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId);
+        builder.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.SourceWarehouseId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.DestinationWarehouseId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<StockTransfer>().WithMany().HasForeignKey(x => x.ReversalOfTransferId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasMany(x => x.Items).WithOne().HasForeignKey(x => x.TransferId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+internal sealed class StockTransferItemConfiguration : IEntityTypeConfiguration<StockTransferItem>
+{
+    public void Configure(EntityTypeBuilder<StockTransferItem> builder)
+    {
+        builder.ToTable("StockTransferItem", Schemas.Inventory, t =>
+            t.HasCheckConstraint("CK_StockTransferItem_Quantity", "[Quantity] > 0 AND [BaseQuantity] > 0"));
+        builder.Property(x => x.ConversionFactor).HasColumnType("decimal(18,6)");
+
+        builder.HasIndex(x => new { x.ActivityId, x.TransferId, x.LineNo }).IsUnique();
+        builder.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId);
+        builder.HasOne<Unit>().WithMany().HasForeignKey(x => x.UnitId);
+        builder.HasOne<WarehouseLocation>().WithMany().HasForeignKey(x => x.SourceLocationId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<WarehouseLocation>().WithMany().HasForeignKey(x => x.DestinationLocationId).OnDelete(DeleteBehavior.NoAction);
+    }
+}
