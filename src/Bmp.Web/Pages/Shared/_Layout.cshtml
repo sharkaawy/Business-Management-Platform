@@ -65,6 +65,10 @@
                             {
                                 <li class="nav-item"><a class="nav-link text-dark" asp-page="/Suppliers/Index">Suppliers</a></li>
                             }
+                            @if (access?.IsVisible(ModuleCodes.Settings, Permissions.Settings.View) == true)
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Settings/Index">Settings</a></li>
+                            }
                             @if (access?.IsVisible(ModuleCodes.Users, Permissions.Users.View) == true)
                             {
                                 <li class="nav-item"><a class="nav-link text-dark" asp-page="/Users/Index">Members</a></li>

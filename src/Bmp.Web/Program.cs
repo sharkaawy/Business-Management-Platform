@@ -2,6 +2,7 @@ using Bmp.Application;
 using Bmp.Application.Authorization;
 using Bmp.Infrastructure;
 using Bmp.Infrastructure.Identity;
+using Bmp.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,7 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizePage("/Catalog/Categories", PolicyNames.Permission(Permissions.Products.View));
     options.Conventions.AuthorizePage("/Catalog/Taxes", PolicyNames.Permission(Permissions.Taxes.View));
     options.Conventions.AuthorizeFolder("/Products", PolicyNames.Permission(Permissions.Products.View));
+    options.Conventions.AuthorizeFolder("/Settings", PolicyNames.Permission(Permissions.Settings.View));
     options.Conventions.AuthorizeFolder("/Customers", PolicyNames.Permission(Permissions.Customers.View));
     options.Conventions.AuthorizeFolder("/Suppliers", PolicyNames.Permission(Permissions.Suppliers.View));
     options.Conventions.AuthorizePage("/Invitations/Accept");
@@ -43,6 +45,11 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
+
+if (app.Environment.IsDevelopment())
+{
+    await app.Services.MigrateAsync();
+}
 
 await app.Services.SeedPlatformAdminAsync(app.Configuration);
 

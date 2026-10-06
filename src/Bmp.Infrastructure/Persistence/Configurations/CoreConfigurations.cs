@@ -238,3 +238,20 @@ internal sealed class ProductPriceConfiguration : IEntityTypeConfiguration<Produ
         builder.HasOne<Unit>().WithMany().HasForeignKey(x => x.UnitId);
     }
 }
+
+internal sealed class ActivitySettingsConfiguration : IEntityTypeConfiguration<ActivitySettings>
+{
+    public void Configure(EntityTypeBuilder<ActivitySettings> builder)
+    {
+        builder.ToTable("ActivitySettings", Schemas.Core, t =>
+        {
+            t.HasCheckConstraint("CK_ActivitySettings_ReturnWindow", "[ReturnWindowDays] IS NULL OR [ReturnWindowDays] >= 0");
+            t.HasCheckConstraint("CK_ActivitySettings_PaymentTerm", "[DefaultPaymentTermDays] >= 0");
+        });
+        builder.Property(x => x.InvoiceFooterText).HasMaxLength(1000);
+        builder.Property(x => x.InvoiceFooterTextAr).HasMaxLength(1000);
+        builder.Ignore(x => x.Values);
+
+        builder.HasIndex(x => x.ActivityId).IsUnique(); // one row per Activity
+    }
+}

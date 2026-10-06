@@ -1,0 +1,67 @@
+@page
+@model Bmp.Web.Pages.Settings.IndexModel
+@using Bmp.Domain.Core
+@{
+    ViewData["Title"] = "Settings";
+    var s = Model.Current?.Values;
+}
+
+<h1>Settings</h1>
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message @foreach (var d in Model.Details) { <div>@d</div> }</div>
+}
+@if (s is null)
+{
+    <p>No settings found for this Activity.</p>
+}
+else
+{
+    <form method="post" class="col-md-7">
+        <div class="form-check mb-2">
+            <input type="checkbox" class="form-check-input" id="pit" name="pricesIncludeTax" value="true" checked="@s.PricesIncludeTax" disabled="@(Model.Current!.PricesIncludeTaxLocked || !Model.CanManage)" />
+            @if (Model.Current!.PricesIncludeTaxLocked)
+            {
+                <input type="hidden" name="pricesIncludeTax" value="@s.PricesIncludeTax.ToString().ToLowerInvariant()" />
+            }
+            <label class="form-check-label" for="pit">Prices include tax @(Model.Current.PricesIncludeTaxLocked ? "(fixed: an invoice has been issued)" : "")</label>
+        </div>
+        <div class="form-check mb-2">
+            <input type="checkbox" class="form-check-input" id="neg" name="allowNegativeStock" value="true" checked="@s.AllowNegativeStock" disabled="@(!Model.CanManage)" />
+            <label class="form-check-label" for="neg">Allow negative stock</label>
+        </div>
+        <div class="form-check mb-3">
+            <input type="checkbox" class="form-check-input" id="self" name="allowSelfApproval" value="true" checked="@s.AllowSelfApproval" disabled="@(!Model.CanManage)" />
+            <label class="form-check-label" for="self">Allow approving your own adjustments</label>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="mode">Stock count mode</label>
+            <select id="mode" name="stockCountMode" class="form-select" disabled="@(!Model.CanManage)">
+                @foreach (var mode in Enum.GetValues<StockCountMode>())
+                {
+                    <option value="@mode" selected="@(mode == s.StockCountMode)">@mode</option>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="ret">Return window (days, empty = unlimited)</label>
+            <input id="ret" name="returnWindowDays" type="number" min="0" class="form-control" value="@s.ReturnWindowDays" disabled="@(!Model.CanManage)" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="terms">Default payment terms (days)</label>
+            <input id="terms" name="defaultPaymentTermDays" type="number" min="0" class="form-control" value="@s.DefaultPaymentTermDays" disabled="@(!Model.CanManage)" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="foot">Invoice footer</label>
+            <textarea id="foot" name="invoiceFooterText" class="form-control" rows="2" disabled="@(!Model.CanManage)">@s.InvoiceFooterText</textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="footAr">Invoice footer (Arabic)</label>
+            <textarea id="footAr" name="invoiceFooterTextAr" class="form-control" rows="2" dir="rtl" disabled="@(!Model.CanManage)">@s.InvoiceFooterTextAr</textarea>
+        </div>
+        @if (Model.CanManage)
+        {
+            <button class="btn btn-primary">Save</button>
+        }
+    </form>
+}

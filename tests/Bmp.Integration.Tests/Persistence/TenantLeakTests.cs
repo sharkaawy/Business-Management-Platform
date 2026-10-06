@@ -460,3 +460,13 @@ public sealed class ProductPriceLeakTests(DbFixture fixture) : TenantLeakTests<B
         return await read.Set<Bmp.Domain.Core.ProductPrice>().Where(p => p.ProductId == productId).Select(p => p.Id).SingleAsync();
     }
 }
+
+public sealed class ActivitySettingsLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.ActivitySettings>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var settings = Bmp.Domain.Core.ActivitySettings.CreateDefault();
+        db.Add(settings);
+        return Task.FromResult(settings.Id);
+    });
+}
