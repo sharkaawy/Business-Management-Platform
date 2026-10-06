@@ -1,0 +1,24 @@
+@page
+@model Bmp.Web.Pages.Inventory.OpeningBalanceModel
+@using Bmp.Web.Pages.Shared
+@{
+    ViewData["Title"] = "Opening balance";
+}
+
+<h1>Opening balance</h1>
+<p class="text-muted">The stock you already hold when you start using the system. It posts at once and is possible only for a product that has no other stock movement in that warehouse. After that, use adjustments.</p>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="post">
+    <div class="col-md-4 mb-2">
+        <label class="form-label">Warehouse</label>
+        <select asp-for="WarehouseId" class="form-select">
+            @foreach (var warehouse in Model.Warehouses)
+            {
+                <option value="@warehouse.Id" selected="@(warehouse.Id == Model.WarehouseId)">@warehouse.Name</option>
+            }
+        </select>
+    </div>
+    @await Html.PartialAsync("_LineRows", new LineRows(Model.Options, Model.Lines, "Quantity", ShowCost: true, CostLabel: "Unit cost (per unit shown)"))
+    <button class="btn btn-primary">Post opening balance</button>
+</form>

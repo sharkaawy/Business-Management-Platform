@@ -651,3 +651,37 @@ public sealed class StockReservationLeakTests(DbFixture fixture) : TenantLeakTes
         return id;
     }
 }
+
+internal static class PurchaseOrderLeakSeed
+{
+    public static async Task<Guid> OrderAsync(DbFixture fixture, Guid tenant)
+    {
+        var (branch, _, product) = await StockLeakSeed.ParentsAsync(fixture, tenant);
+        await using var db = fixture.Create(tenant).Db;
+        var supplier = Bmp.Domain.Core.Supplier.Create(
+            $"LK-{Guid.NewGuid().ToString("N")[..8]}", new Bmp.Domain.Core.PartyDetails("Leak", null, null, null, null, null, null, null), null, null);
+        db.Add(supplier);
+        var unit = await db.Set<Bmp.Domain.Core.ProductUnit>().Where(u => u.ProductId == product).Select(u => u.UnitId).SingleAsync();
+        var order = Bmp.Domain.Purchasing.PurchaseOrder.Create(
+            $"PO-{Guid.NewGuid().ToString("N")[..8]}", branch, supplier.Id, null, new DateOnly(2026, 10, 6), null, null,
+            [new Bmp.Domain.Purchasing.PurchaseOrderLineInput(product, unit, 1m, 1m, 1m)]).Value;
+        db.Add(order);
+        await db.SaveChangesAsync();
+        return order.Id;
+    }
+}
+
+public sealed class PurchaseOrderLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Purchasing.PurchaseOrder>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => PurchaseOrderLeakSeed.OrderAsync(Fixture, tenant);
+}
+
+public sealed class PurchaseOrderItemLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Purchasing.PurchaseOrderItem>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var order = await PurchaseOrderLeakSeed.OrderAsync(Fixture, tenant);
+        await using var db = Fixture.Create(tenant).Db;
+        return await db.Set<Bmp.Domain.Purchasing.PurchaseOrderItem>().Where(i => i.OrderId == order).Select(i => i.Id).SingleAsync();
+    }
+}

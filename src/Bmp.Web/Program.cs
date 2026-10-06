@@ -21,6 +21,11 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizeFolder("/Products", PolicyNames.Permission(Permissions.Products.View));
     options.Conventions.AuthorizeFolder("/Attachments");
     options.Conventions.AuthorizeFolder("/Settings", PolicyNames.Permission(Permissions.Settings.View));
+    options.Conventions.AuthorizeFolder("/Inventory", PolicyNames.Permission(Permissions.Inventory.View));
+    options.Conventions.AuthorizePage("/Inventory/Valuation", PolicyNames.Permission(Permissions.Inventory.ViewValuation));
+    options.Conventions.AuthorizePage("/Inventory/Reconcile", PolicyNames.Permission(Permissions.Inventory.ViewValuation));
+    options.Conventions.AuthorizePage("/Inventory/OpeningBalance", PolicyNames.Permission(Permissions.Inventory.OpeningBalance));
+    options.Conventions.AuthorizeFolder("/Purchasing", PolicyNames.Permission(Permissions.PurchaseOrders.View));
     options.Conventions.AuthorizeFolder("/Customers", PolicyNames.Permission(Permissions.Customers.View));
     options.Conventions.AuthorizeFolder("/Suppliers", PolicyNames.Permission(Permissions.Suppliers.View));
     options.Conventions.AuthorizePage("/Invitations/Accept");

@@ -38,48 +38,81 @@
                     <ul class="navbar-nav">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
+                            bool Show(string module, string permission) => access?.IsVisible(module, permission) == true;
+                            var catalog = Show(ModuleCodes.Products, Permissions.Products.View);
+                            var taxes = Show(ModuleCodes.Taxes, Permissions.Taxes.View);
+                            var customers = Show(ModuleCodes.Customers, Permissions.Customers.View);
+                            var suppliers = Show(ModuleCodes.Suppliers, Permissions.Suppliers.View);
+                            var stock = Show(ModuleCodes.Inventory, Permissions.Inventory.View);
+                            var valuation = Show(ModuleCodes.Inventory, Permissions.Inventory.ViewValuation);
+                            var openingBalance = Show(ModuleCodes.Inventory, Permissions.Inventory.OpeningBalance);
+                            var orders = Show(ModuleCodes.Purchases, Permissions.PurchaseOrders.View);
+                            var branches = Show(ModuleCodes.Branches, Permissions.Branches.View);
+                            var warehouses = Show(ModuleCodes.Branches, Permissions.Warehouses.View);
+                            var settings = Show(ModuleCodes.Settings, Permissions.Settings.View);
+                            var members = Show(ModuleCodes.Users, Permissions.Users.View);
+                            var roles = Show(ModuleCodes.Users, Permissions.Roles.View);
+                            var audit = Show(ModuleCodes.Audit, Permissions.Audit.View);
+
                             <li class="nav-item"><a class="nav-link text-dark" asp-page="/Activities/Index">Activities</a></li>
-                            @if (access?.IsVisible(ModuleCodes.Branches, Permissions.Branches.View) == true)
+                            @if (catalog || taxes || customers || suppliers)
                             {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Branches/Index">Branches</a></li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Catalog</a>
+                                    <ul class="dropdown-menu">
+                                        @if (catalog)
+                                        {
+                                            <li><a class="dropdown-item" asp-page="/Products/Index">Products</a></li>
+                                            <li><a class="dropdown-item" asp-page="/Catalog/Categories">Categories</a></li>
+                                            <li><a class="dropdown-item" asp-page="/Catalog/Units">Units</a></li>
+                                        }
+                                        @if (taxes) { <li><a class="dropdown-item" asp-page="/Catalog/Taxes">Taxes</a></li> }
+                                        @if (customers) { <li><a class="dropdown-item" asp-page="/Customers/Index">Customers</a></li> }
+                                        @if (suppliers) { <li><a class="dropdown-item" asp-page="/Suppliers/Index">Suppliers</a></li> }
+                                    </ul>
+                                </li>
                             }
-                            @if (access?.IsVisible(ModuleCodes.Branches, Permissions.Warehouses.View) == true)
+                            @if (stock)
                             {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Warehouses/Index">Warehouses</a></li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Inventory</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-page="/Inventory/OnHand">Stock on hand</a></li>
+                                        <li><a class="dropdown-item" asp-page="/Inventory/Adjustments/Index">Adjustments</a></li>
+                                        <li><a class="dropdown-item" asp-page="/Inventory/Transfers/Index">Transfers</a></li>
+                                        <li><a class="dropdown-item" asp-page="/Inventory/Counts/Index">Counts</a></li>
+                                        @if (openingBalance) { <li><a class="dropdown-item" asp-page="/Inventory/OpeningBalance">Opening balance</a></li> }
+                                        @if (valuation)
+                                        {
+                                            <li><hr class="dropdown-divider" /></li>
+                                            <li><a class="dropdown-item" asp-page="/Inventory/Valuation">Valuation</a></li>
+                                            <li><a class="dropdown-item" asp-page="/Inventory/Reconcile">Reconciliation</a></li>
+                                        }
+                                    </ul>
+                                </li>
                             }
-                            @if (access?.IsVisible(ModuleCodes.Products, Permissions.Products.View) == true)
+                            @if (orders)
                             {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Products/Index">Products</a></li>
-                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Catalog/Units">Units</a></li>
-                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Catalog/Categories">Categories</a></li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Purchasing</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-page="/Purchasing/Orders/Index">Purchase orders</a></li>
+                                    </ul>
+                                </li>
                             }
-                            @if (access?.IsVisible(ModuleCodes.Taxes, Permissions.Taxes.View) == true)
+                            @if (branches || warehouses || settings || members || roles || audit)
                             {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Catalog/Taxes">Taxes</a></li>
-                            }
-                            @if (access?.IsVisible(ModuleCodes.Customers, Permissions.Customers.View) == true)
-                            {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Customers/Index">Customers</a></li>
-                            }
-                            @if (access?.IsVisible(ModuleCodes.Suppliers, Permissions.Suppliers.View) == true)
-                            {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Suppliers/Index">Suppliers</a></li>
-                            }
-                            @if (access?.IsVisible(ModuleCodes.Settings, Permissions.Settings.View) == true)
-                            {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Settings/Index">Settings</a></li>
-                            }
-                            @if (access?.IsVisible(ModuleCodes.Users, Permissions.Users.View) == true)
-                            {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Users/Index">Members</a></li>
-                            }
-                            @if (access?.IsVisible(ModuleCodes.Users, Permissions.Roles.View) == true)
-                            {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Roles/Index">Roles</a></li>
-                            }
-                            @if (access?.IsVisible(ModuleCodes.Audit, Permissions.Audit.View) == true)
-                            {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Audit/Index">Audit</a></li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Administration</a>
+                                    <ul class="dropdown-menu">
+                                        @if (branches) { <li><a class="dropdown-item" asp-page="/Branches/Index">Branches</a></li> }
+                                        @if (warehouses) { <li><a class="dropdown-item" asp-page="/Warehouses/Index">Warehouses</a></li> }
+                                        @if (members) { <li><a class="dropdown-item" asp-page="/Users/Index">Members</a></li> }
+                                        @if (roles) { <li><a class="dropdown-item" asp-page="/Roles/Index">Roles</a></li> }
+                                        @if (settings) { <li><a class="dropdown-item" asp-page="/Settings/Index">Settings</a></li> }
+                                        @if (audit) { <li><a class="dropdown-item" asp-page="/Audit/Index">Audit</a></li> }
+                                    </ul>
+                                </li>
                             }
                             @if (User.IsInRole("PlatformAdmin"))
                             {

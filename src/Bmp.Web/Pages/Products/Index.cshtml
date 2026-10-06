@@ -18,7 +18,7 @@
 {
     <div class="card mb-3">
         <div class="card-body">
-            <h5 class="card-title">@product.Name <small class="text-muted">@product.Sku @product.ProductType, @product.Status@(product.TrackInventory ? ", tracked" : "")@(product.CategoryName is null ? "" : $", {product.CategoryName}")</small> <a class="btn btn-sm btn-link" asp-page="/Attachments/Index" asp-route-ownerType="Product" asp-route-ownerId="@product.Id">Files</a></h5>
+            <h5 class="card-title">@product.Name <small class="text-muted">@product.Sku @product.ProductType, @product.Status@(product.TrackInventory ? ", tracked" : "")@(product.CategoryName is null ? "" : $", {product.CategoryName}")</small> <a class="btn btn-sm btn-link" asp-page="Edit" asp-route-id="@product.Id">Edit</a> <a class="btn btn-sm btn-link" asp-page="/Attachments/Index" asp-route-ownerType="Product" asp-route-ownerId="@product.Id">Files</a></h5>
             <table class="table table-sm mb-2">
                 <thead><tr><th>Unit</th><th>Factor</th><th>Barcode</th><th>Price</th><th>Min price</th><th></th></tr></thead>
                 <tbody>

@@ -21,7 +21,7 @@
     {
         <tr>
             <td>@supplier.Code</td>
-            <td>@supplier.Name <a asp-page="/Attachments/Index" asp-route-ownerType="Supplier" asp-route-ownerId="@supplier.Id">Files</a></td>
+            <td>@supplier.Name <a asp-page="Edit" asp-route-id="@supplier.Id">Edit</a> <a asp-page="/Attachments/Index" asp-route-ownerType="Supplier" asp-route-ownerId="@supplier.Id">Files</a></td>
             <td>@supplier.Phone</td>
             <td>@supplier.TaxNumber</td>
             <td>@(supplier.PaymentTermDays is null ? "Default" : $"{supplier.PaymentTermDays} days")</td>

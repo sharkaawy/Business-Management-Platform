@@ -1,0 +1,81 @@
+@page "{id:guid}"
+@model Bmp.Web.Pages.Purchasing.Orders.DetailsModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Purchasing
+@using Bmp.Web.Pages.Shared
+@{
+    ViewData["Title"] = Model.Order?.Number ?? "Purchase order";
+    var o = Model.Order!;
+}
+
+<p><a asp-page="Index">&larr; Purchase orders</a></p>
+<h1>@o.Number <small class="text-muted">@o.Status</small></h1>
+@await Html.PartialAsync("_Message", Model)
+
+<dl class="row">
+    <dt class="col-sm-2">Supplier</dt><dd class="col-sm-10">@o.SupplierName</dd>
+    <dt class="col-sm-2">Order date</dt><dd class="col-sm-10">@o.OrderDate.ToString("yyyy-MM-dd")</dd>
+    @if (o.ExpectedDate is not null) { <dt class="col-sm-2">Expected</dt><dd class="col-sm-10">@o.ExpectedDate.Value.ToString("yyyy-MM-dd")</dd> }
+    @if (o.Notes is not null) { <dt class="col-sm-2">Notes</dt><dd class="col-sm-10">@o.Notes</dd> }
+    <dt class="col-sm-2">Estimated total</dt><dd class="col-sm-10">@o.Subtotal.ToString("0.000") <small class="text-muted">before tax</small></dd>
+</dl>
+
+@if (o.Status != PurchaseOrderStatus.Draft)
+{
+    <table class="table table-sm">
+        <thead><tr><th>#</th><th>Product</th><th class="text-end">Quantity</th><th class="text-end">Unit cost</th><th class="text-end">Amount</th><th class="text-end">Received (base units)</th><th class="text-end">Ordered (base units)</th></tr></thead>
+        <tbody>
+        @foreach (var line in o.Lines)
+        {
+            <tr class="@(line.ReceivedBaseQuantity >= line.BaseQuantity ? "table-success" : "")">
+                <td>@line.LineNo</td>
+                <td>@line.ProductName</td>
+                <td class="text-end">@line.Quantity.ToString("0.###") @line.UnitCode</td>
+                <td class="text-end">@line.UnitCost.ToString("0.000")</td>
+                <td class="text-end">@line.LineAmount.ToString("0.000")</td>
+                <td class="text-end">@line.ReceivedBaseQuantity.ToString("0.###")</td>
+                <td class="text-end">@line.BaseQuantity.ToString("0.###")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@if (o.Status == PurchaseOrderStatus.Draft && Model.Can(Permissions.PurchaseOrders.Manage))
+{
+    <h2>Edit draft</h2>
+    <form method="post" asp-page-handler="Revise" asp-route-id="@Model.Id">
+        <div class="row g-2 mb-2 col-md-10">
+            <div class="col-md-4">
+                <label class="form-label">Deliver to</label>
+                <select asp-for="WarehouseId" class="form-select">
+                    <option value="">(not decided)</option>
+                    @foreach (var warehouse in Model.Warehouses)
+                    {
+                        <option value="@warehouse.Id" selected="@(warehouse.Id == Model.WarehouseId)">@warehouse.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2"><label class="form-label">Order date</label><input asp-for="OrderDate" type="date" class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label">Expected</label><input asp-for="ExpectedDate" type="date" class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label">Notes</label><input asp-for="Notes" class="form-control" /></div>
+        </div>
+        @await Html.PartialAsync("_LineRows", new LineRows(Model.Options, Model.Lines, "Quantity", ShowCost: true, CostLabel: "Unit cost"))
+        <button class="btn btn-primary">Save draft</button>
+    </form>
+}
+
+<div class="d-flex gap-2 mt-3">
+    @if (o.Status == PurchaseOrderStatus.Draft && Model.Can(Permissions.PurchaseOrders.Approve))
+    {
+        <form method="post" asp-page-handler="Approve" asp-route-id="@Model.Id"><button class="btn btn-success">Approve</button></form>
+    }
+    @if (o.Status is PurchaseOrderStatus.Draft or PurchaseOrderStatus.Approved && Model.Can(Permissions.PurchaseOrders.Manage))
+    {
+        <form method="post" asp-page-handler="Cancel" asp-route-id="@Model.Id"><button class="btn btn-outline-danger">Cancel order</button></form>
+    }
+    @if (o.Status is PurchaseOrderStatus.PartiallyReceived or PurchaseOrderStatus.Received && Model.Can(Permissions.PurchaseOrders.Manage))
+    {
+        <form method="post" asp-page-handler="Close" asp-route-id="@Model.Id"><button class="btn btn-outline-secondary">Close order</button></form>
+    }
+</div>

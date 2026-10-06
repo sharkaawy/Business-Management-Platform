@@ -21,7 +21,7 @@
     {
         <tr>
             <td>@customer.Code</td>
-            <td>@customer.Name <a asp-page="/Attachments/Index" asp-route-ownerType="Customer" asp-route-ownerId="@customer.Id">Files</a></td>
+            <td>@customer.Name <a asp-page="Edit" asp-route-id="@customer.Id">Edit</a> <a asp-page="/Attachments/Index" asp-route-ownerType="Customer" asp-route-ownerId="@customer.Id">Files</a></td>
             <td>@customer.CustomerType</td>
             <td>@customer.Phone</td>
             <td>@(customer.CreditLimit is null ? "No limit" : $"{customer.CreditLimit:0.000}")</td>

@@ -44,10 +44,10 @@ internal static class InventorySupport
 {
     /// <summary>
     /// The factor of each line's unit from the product's own unit table (MST-5), and a check that the product exists, is
-    /// active and tracks stock (MST-3). Returns the first problem.
+    /// active and, unless <c>requireTracked</c> is off (purchase orders may list services), tracks stock (MST-3). Returns the first problem.
     /// </summary>
     public static async Task<Result<IReadOnlyDictionary<(Guid Product, Guid Unit), decimal>>> ResolveFactorsAsync(
-        IAppDbContext db, IEnumerable<StockLineInput> lines, CancellationToken cancellationToken)
+        IAppDbContext db, IEnumerable<StockLineInput> lines, CancellationToken cancellationToken, bool requireTracked = true)
     {
         var productIds = lines.Select(l => l.ProductId).Distinct().ToList();
         var products = await db.Set<Product>().AsNoTracking().Where(p => productIds.Contains(p.Id))
@@ -62,7 +62,7 @@ internal static class InventorySupport
                 return Error.NotFound("MST-3", "Errors.Products.NotFound");
             }
 
-            if (!product.TrackInventory)
+            if (requireTracked && !product.TrackInventory)
             {
                 return Error.BusinessRule("MST-3", "Errors.Stock.ProductNotTracked");
             }

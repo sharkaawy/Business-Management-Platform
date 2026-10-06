@@ -1,0 +1,91 @@
+@page "{id:guid}"
+@model Bmp.Web.Pages.Inventory.Counts.DetailsModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Inventory
+@{
+    ViewData["Title"] = Model.Count?.Number ?? "Count";
+    var c = Model.Count!;
+    string Where(Guid? id) => id is { } l && Model.Locations.TryGetValue(l, out var code) ? code : "-";
+}
+
+<p><a asp-page="Index">&larr; Counts</a></p>
+<h1>@c.Number <small class="text-muted">@c.Status</small></h1>
+@await Html.PartialAsync("_Message", Model)
+
+<dl class="row">
+    <dt class="col-sm-2">Warehouse</dt><dd class="col-sm-10">@c.WarehouseName</dd>
+    <dt class="col-sm-2">Mode</dt><dd class="col-sm-10">@c.Mode@(c.Mode == Bmp.Domain.Core.StockCountMode.Freeze ? ": the warehouse takes no stock movements until this count ends" : ": movements may continue; differences are recomputed at approval")</dd>
+    @if (c.AdjustmentId is not null)
+    {
+        <dt class="col-sm-2">Result</dt><dd class="col-sm-10"><a asp-page="/Inventory/Adjustments/Details" asp-route-id="@c.AdjustmentId">posted as an adjustment</a></dd>
+    }
+</dl>
+
+@if (c.Status == StockCountStatus.Draft && Model.Can(Permissions.Inventory.Count))
+{
+    <p>Starting the count records what the system holds now for every product here.</p>
+    <form method="post" asp-page-handler="Start" asp-route-id="@Model.Id"><button class="btn btn-primary">Start count</button></form>
+}
+
+@if (c.Status == StockCountStatus.InProgress && Model.Can(Permissions.Inventory.Count))
+{
+    <p class="text-muted">Enter what you counted, in the base unit. Leave a line empty to leave it out of the result.</p>
+    <form method="post" asp-route-id="@Model.Id">
+        <table class="table table-sm align-middle">
+            <thead><tr><th>Product</th><th>Location</th><th>System at start</th><th style="width:15%">Counted</th></tr></thead>
+            <tbody>
+            @for (var i = 0; i < c.Lines.Count; i++)
+            {
+                var line = c.Lines[i];
+                <tr>
+                    <td>@line.ProductName @line.Sku</td>
+                    <td>@Where(line.LocationId)</td>
+                    <td>@line.SystemAtStart.ToString("0.###")</td>
+                    <td>
+                        <input type="hidden" name="Counted[@i].ProductId" value="@line.ProductId" />
+                        <input type="hidden" name="Counted[@i].LocationId" value="@line.LocationId" />
+                        <input name="Counted[@i].Counted" type="number" step="0.001" min="0" class="form-control form-control-sm" value="@Model.Counted[i].Counted" />
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <h2 class="h5">Found, not on the list</h2>
+        @await Html.PartialAsync("_LineRows", new Bmp.Web.Pages.Shared.LineRows(Model.Options, Model.Found, "Quantity found", ShowCost: false, Prefix: "Found"))
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" asp-page-handler="Save">Save counts</button>
+            <button class="btn btn-success" asp-page-handler="Submit">Save and submit</button>
+            <button class="btn btn-outline-danger" asp-page-handler="Cancel">Cancel count</button>
+        </div>
+    </form>
+}
+else if (c.Status != StockCountStatus.Draft)
+{
+    <table class="table table-sm">
+        <thead><tr><th>Product</th><th>Location</th><th>System at start</th><th>Counted</th><th>System at approval</th><th>Difference</th></tr></thead>
+        <tbody>
+        @foreach (var line in c.Lines)
+        {
+            <tr class="@(line.FinalDifference is { } d && d != 0 ? "table-warning" : "")">
+                <td>@line.ProductName @line.Sku</td>
+                <td>@Where(line.LocationId)</td>
+                <td>@line.SystemAtStart.ToString("0.###")</td>
+                <td>@(line.Counted?.ToString("0.###"))</td>
+                <td>@(line.SystemAtApproval?.ToString("0.###"))</td>
+                <td>@(line.FinalDifference?.ToString("+0.###;-0.###;0"))</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<div class="d-flex gap-2 mt-3">
+    @if (c.Status == StockCountStatus.Submitted && Model.Can(Permissions.Inventory.Approve))
+    {
+        <form method="post" asp-page-handler="Approve" asp-route-id="@Model.Id"><button class="btn btn-success">Approve and post the differences</button></form>
+    }
+    @if (c.Status is StockCountStatus.Draft or StockCountStatus.Submitted && Model.Can(Permissions.Inventory.Count))
+    {
+        <form method="post" asp-page-handler="Cancel" asp-route-id="@Model.Id"><button class="btn btn-outline-danger">Cancel count</button></form>
+    }
+</div>

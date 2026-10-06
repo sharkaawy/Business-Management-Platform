@@ -1,0 +1,52 @@
+@page
+@model Bmp.Web.Pages.Inventory.Counts.IndexModel
+@using Bmp.Domain.Inventory
+@{
+    ViewData["Title"] = "Stock counts";
+}
+
+<h1>Stock counts</h1>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="get" class="d-flex gap-2 mb-3 col-md-4">
+    <select name="status" class="form-select form-select-sm">
+        <option value="">All</option>
+        @foreach (var status in Enum.GetValues<StockCountStatus>())
+        {
+            <option value="@status" selected="@(Model.Status == status)">@status</option>
+        }
+    </select>
+    <button class="btn btn-sm btn-outline-secondary">Filter</button>
+</form>
+
+<table class="table table-sm">
+    <thead><tr><th>Number</th><th>Warehouse</th><th>Mode</th><th>Status</th><th>Started</th><th>Counted / lines</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td><a asp-page="Details" asp-route-id="@item.Id">@item.Number</a></td>
+            <td>@item.WarehouseName</td>
+            <td>@item.Mode</td>
+            <td>@item.Status</td>
+            <td>@(item.StartedAtUtc?.ToString("yyyy-MM-dd HH:mm"))</td>
+            <td>@item.Counted / @item.Lines</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@if (Model.Can(Bmp.Application.Authorization.Permissions.Inventory.Count))
+{
+    <h2>New count</h2>
+    <p class="text-muted">One open count per warehouse. The count mode (recompute or freeze) comes from Settings.</p>
+    <form method="post" asp-page-handler="Create" class="d-flex gap-2 col-md-6">
+        <select asp-for="WarehouseId" class="form-select">
+            @foreach (var warehouse in Model.Warehouses)
+            {
+                <option value="@warehouse.Id" selected="@(warehouse.Id == Model.WarehouseId)">@warehouse.Name</option>
+            }
+        </select>
+        <button class="btn btn-primary">Create</button>
+    </form>
+}

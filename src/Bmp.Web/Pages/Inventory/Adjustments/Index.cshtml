@@ -1,0 +1,70 @@
+@page
+@model Bmp.Web.Pages.Inventory.Adjustments.IndexModel
+@using Bmp.Domain.Inventory
+@using Bmp.Web.Pages.Shared
+@{
+    ViewData["Title"] = "Stock adjustments";
+}
+
+<h1>Stock adjustments</h1>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="get" class="d-flex gap-2 mb-3 col-md-4">
+    <select name="status" class="form-select form-select-sm">
+        <option value="">All</option>
+        @foreach (var status in Enum.GetValues<AdjustmentStatus>())
+        {
+            <option value="@status" selected="@(Model.Status == status)">@status</option>
+        }
+    </select>
+    <button class="btn btn-sm btn-outline-secondary">Filter</button>
+</form>
+
+<table class="table table-sm">
+    <thead><tr><th>Number</th><th>Warehouse</th><th>Kind</th><th>Reason</th><th>Status</th><th>Lines</th><th>Created</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td><a asp-page="Details" asp-route-id="@item.Id">@item.Number</a></td>
+            <td>@item.WarehouseName</td>
+            <td>@item.Kind</td>
+            <td>@item.Reason</td>
+            <td>@item.Status</td>
+            <td>@item.Lines</td>
+            <td>@item.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@if (Model.Can(Bmp.Application.Authorization.Permissions.Inventory.Adjust))
+{
+    <h2>New adjustment</h2>
+    <p class="text-muted">A positive quantity adds stock (and needs a unit cost); a negative one removes it. It is applied once approved.</p>
+    <form method="post" asp-page-handler="Create">
+        <div class="row g-2 mb-2 col-md-9">
+            <div class="col-md-4">
+                <label class="form-label">Warehouse</label>
+                <select asp-for="WarehouseId" class="form-select">
+                    @foreach (var warehouse in Model.Warehouses)
+                    {
+                        <option value="@warehouse.Id" selected="@(warehouse.Id == Model.WarehouseId)">@warehouse.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Reason</label>
+                <select asp-for="Reason" class="form-select">
+                    @foreach (var reason in Bmp.Web.Pages.Inventory.Adjustments.IndexModel.ManualReasons)
+                    {
+                        <option value="@reason" selected="@(reason == Model.Reason)">@reason</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-5"><label class="form-label">Note</label><input asp-for="ReasonNote" class="form-control" /></div>
+        </div>
+        @await Html.PartialAsync("_LineRows", new LineRows(Model.Options, Model.Lines, "Quantity (+/−)", ShowCost: true))
+        <button class="btn btn-primary">Create draft</button>
+    </form>
+}

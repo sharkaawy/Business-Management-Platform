@@ -308,3 +308,37 @@ public sealed class SetSupplierStatusHandler(IAppDbContext db, IAuditWriter audi
         return Result.Success();
     }
 }
+
+public sealed record GetCustomerQuery(Guid Id) : IQuery<Result<CustomerView>>;
+
+public sealed record GetSupplierQuery(Guid Id) : IQuery<Result<SupplierView>>;
+
+[RequiresPermission(Permissions.Customers.View)]
+[RequiresModule(ModuleCodes.Customers)]
+public sealed class GetCustomerHandler(IAppDbContext db) : IHandler<GetCustomerQuery, Result<CustomerView>>
+{
+    public async Task<Result<CustomerView>> HandleAsync(GetCustomerQuery request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var c = await db.Set<Customer>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
+        return c is null
+            ? Error.NotFound("MST-1", "Errors.Customers.NotFound")
+            : new CustomerView(c.Id, c.Code, c.Name, c.NameAr, c.CustomerType, c.TaxNumber, c.Phone, c.Email, c.AddressLine, c.City, c.CreditLimit?.Amount, c.PaymentTermDays, c.Status, c.Notes);
+    }
+}
+
+[RequiresPermission(Permissions.Suppliers.View)]
+[RequiresModule(ModuleCodes.Suppliers)]
+public sealed class GetSupplierHandler(IAppDbContext db) : IHandler<GetSupplierQuery, Result<SupplierView>>
+{
+    public async Task<Result<SupplierView>> HandleAsync(GetSupplierQuery request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var s = await db.Set<Supplier>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
+        return s is null
+            ? Error.NotFound("MST-1", "Errors.Suppliers.NotFound")
+            : new SupplierView(s.Id, s.Code, s.Name, s.NameAr, s.TaxNumber, s.Phone, s.Email, s.AddressLine, s.City, s.PaymentTermDays, s.BankDetails, s.Status, s.Notes);
+    }
+}
