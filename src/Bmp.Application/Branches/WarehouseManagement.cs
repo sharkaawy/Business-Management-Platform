@@ -104,7 +104,7 @@ public sealed class CreateWarehouseHandler(IAppDbContext db, ILimitGuard limits,
 
 [RequiresPermission(Permissions.Warehouses.Manage)]
 [RequiresModule(ModuleCodes.Branches)]
-public sealed class UpdateWarehouseHandler(IAppDbContext db) : IHandler<UpdateWarehouseCommand, Result>
+public sealed class UpdateWarehouseHandler(IAppDbContext db, IAuditWriter audit) : IHandler<UpdateWarehouseCommand, Result>
 {
     public async Task<Result> HandleAsync(UpdateWarehouseCommand request, CancellationToken cancellationToken = default)
     {
@@ -122,6 +122,7 @@ public sealed class UpdateWarehouseHandler(IAppDbContext db) : IHandler<UpdateWa
         }
 
         warehouse.Update(request.Name, request.NameAr, request.AllowNegativeStock);
+        audit.Record("Warehouse.Updated", nameof(Warehouse), warehouse.Id.ToString(), newValues: new { warehouse.Name, warehouse.AllowNegativeStock });
         await db.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }
@@ -227,7 +228,7 @@ public sealed class AddLocationHandler(IAppDbContext db, IAuditWriter audit) : I
 
 [RequiresPermission(Permissions.Warehouses.Manage)]
 [RequiresModule(ModuleCodes.Branches)]
-public sealed class SetLocationStatusHandler(IAppDbContext db) : IHandler<SetLocationStatusCommand, Result>
+public sealed class SetLocationStatusHandler(IAppDbContext db, IAuditWriter audit) : IHandler<SetLocationStatusCommand, Result>
 {
     public async Task<Result> HandleAsync(SetLocationStatusCommand request, CancellationToken cancellationToken = default)
     {
@@ -249,6 +250,7 @@ public sealed class SetLocationStatusHandler(IAppDbContext db) : IHandler<SetLoc
             location.Deactivate();
         }
 
+        audit.Record(request.Active ? "WarehouseLocation.Activated" : "WarehouseLocation.Deactivated", nameof(WarehouseLocation), location.Id.ToString());
         await db.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }

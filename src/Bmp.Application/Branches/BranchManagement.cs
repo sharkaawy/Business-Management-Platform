@@ -119,7 +119,7 @@ public sealed class CreateBranchHandler(IAppDbContext db, ILimitGuard limits, IA
 
 [RequiresPermission(Permissions.Branches.Manage)]
 [RequiresModule(ModuleCodes.Branches)]
-public sealed class UpdateBranchHandler(IAppDbContext db) : IHandler<UpdateBranchCommand, Result>
+public sealed class UpdateBranchHandler(IAppDbContext db, IAuditWriter audit) : IHandler<UpdateBranchCommand, Result>
 {
     public async Task<Result> HandleAsync(UpdateBranchCommand request, CancellationToken cancellationToken = default)
     {
@@ -137,6 +137,7 @@ public sealed class UpdateBranchHandler(IAppDbContext db) : IHandler<UpdateBranc
         }
 
         branch.Update(request.Name, request.NameAr, request.Phone, request.AddressLine, request.City);
+        audit.Record("Branch.Updated", nameof(Branch), branch.Id.ToString(), newValues: new { branch.Name });
         await db.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }

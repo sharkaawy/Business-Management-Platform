@@ -1,0 +1,67 @@
+@page
+@model Bmp.Web.Pages.Catalog.CategoriesModel
+@using Bmp.Domain.Core
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<h1>Categories</h1>
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message @foreach (var d in Model.Details) { <div>@d</div> }</div>
+}
+<table class="table table-sm">
+    <thead><tr><th>Category</th><th>Code</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var category in Model.Categories)
+    {
+        <tr>
+            <td style="padding-inline-start: @(category.Depth * 1.5 + 0.5)rem">@category.Name @if (category.NameAr is not null) { <small class="text-muted">@category.NameAr</small> }</td>
+            <td>@category.Code</td>
+            <td>@category.Status</td>
+            <td>
+                @if (Model.CanManage)
+                {
+                    <form method="post" asp-page-handler="Status" class="d-inline">
+                        <input type="hidden" name="id" value="@category.Id" />
+                        <input type="hidden" name="active" value="@((category.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
+                        <button class="btn btn-sm btn-link">@(category.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                    </form>
+                    <form method="post" asp-page-handler="Move" class="d-inline-flex gap-1">
+                        <input type="hidden" name="id" value="@category.Id" />
+                        <input type="hidden" name="name" value="@category.Name" />
+                        <input type="hidden" name="nameAr" value="@category.NameAr" />
+                        <select name="parentId" class="form-select form-select-sm">
+                            <option value="">(top level)</option>
+                            @foreach (var other in Model.Categories.Where(c => c.Id != category.Id))
+                            {
+                                <option value="@other.Id" selected="@(other.Id == category.ParentId)">@other.Path</option>
+                            }
+                        </select>
+                        <button class="btn btn-sm btn-outline-secondary">Move</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (Model.CanManage)
+{
+    <h2>New category</h2>
+    <form method="post" asp-page-handler="Create" class="row g-2 col-md-10">
+        <div class="col-md-3">
+            <select name="parentId" class="form-select">
+                <option value="">(top level)</option>
+                @foreach (var category in Model.Categories.Where(c => c.Status == RecordStatus.Active))
+                {
+                    <option value="@category.Id">@category.Path</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2"><input name="code" class="form-control" placeholder="Code (optional)" /></div>
+        <div class="col-md-3"><input name="name" class="form-control" placeholder="Name" /></div>
+        <div class="col-md-3"><input name="nameAr" class="form-control" placeholder="Arabic name" /></div>
+        <div class="col-auto"><button class="btn btn-primary">Create</button></div>
+    </form>
+}

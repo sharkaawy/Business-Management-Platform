@@ -1,5 +1,6 @@
 using Bmp.Application.Activities;
 using Bmp.Application.Branches;
+using Bmp.Application.Catalog;
 using Bmp.Application.Limits;
 using Bmp.Application.Pipeline;
 using Bmp.Application.Subscriptions;
@@ -16,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<ILimitCounter, BranchLimitCounter>();
         services.AddScoped<ILimitCounter, WarehouseLimitCounter>();
         services.AddScoped<IActivitySeeder, DefaultBranchSeeder>();
+        services.AddScoped<IActivitySeeder, DefaultUnitSeeder>();
         services.AddScoped<SubscriptionJob>();
         services.AddHandlers(typeof(DependencyInjection).Assembly);
         return services;

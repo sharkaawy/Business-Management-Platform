@@ -1,0 +1,48 @@
+@page
+@model Bmp.Web.Pages.Catalog.UnitsModel
+@using Bmp.Domain.Core
+@{
+    ViewData["Title"] = "Units";
+}
+
+<h1>Units</h1>
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message @foreach (var d in Model.Details) { <div>@d</div> }</div>
+}
+<table class="table table-sm">
+    <thead><tr><th>Code</th><th>Name</th><th>Arabic</th><th>Fractions</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var unit in Model.Units)
+    {
+        <tr>
+            <td>@unit.Code</td>
+            <td>@unit.Name</td>
+            <td>@unit.NameAr</td>
+            <td>@(unit.AllowsFraction ? "Yes" : "No")</td>
+            <td>@unit.Status</td>
+            <td>
+                @if (Model.CanManage)
+                {
+                    <form method="post" asp-page-handler="Status">
+                        <input type="hidden" name="id" value="@unit.Id" />
+                        <input type="hidden" name="active" value="@((unit.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
+                        <button class="btn btn-sm btn-link">@(unit.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (Model.CanManage)
+{
+    <h2>New unit</h2>
+    <form method="post" asp-page-handler="Create" class="row g-2 col-md-9">
+        <div class="col-md-2"><input name="code" class="form-control" placeholder="Code" /></div>
+        <div class="col-md-3"><input name="name" class="form-control" placeholder="Name" /></div>
+        <div class="col-md-3"><input name="nameAr" class="form-control" placeholder="Arabic name" /></div>
+        <div class="col-auto form-check pt-2"><input type="checkbox" name="allowsFraction" value="true" class="form-check-input" id="frac" /><label for="frac" class="form-check-label">Allows fractions</label></div>
+        <div class="col-auto"><button class="btn btn-primary">Create</button></div>
+    </form>
+}

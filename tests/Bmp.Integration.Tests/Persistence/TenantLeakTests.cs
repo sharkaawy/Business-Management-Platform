@@ -343,3 +343,22 @@ public sealed class ActivityMembershipBranchLeakTests(DbFixture fixture) : Tenan
         });
     }
 }
+public sealed class UnitLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.Unit>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var unit = Bmp.Domain.Core.Unit.Create($"LK-{Guid.NewGuid().ToString("N")[..8]}", "Leak", null, false);
+        db.Add(unit);
+        return Task.FromResult(unit.Id);
+    });
+}
+
+public sealed class CategoryLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Core.Category>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var category = Bmp.Domain.Core.Category.Create(null, null, "Leak", null);
+        db.Add(category);
+        return Task.FromResult(category.Id);
+    });
+}

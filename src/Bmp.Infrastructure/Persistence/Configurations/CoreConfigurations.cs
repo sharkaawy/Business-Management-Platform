@@ -64,3 +64,32 @@ internal sealed class ActivityMembershipBranchConfiguration : IEntityTypeConfigu
         builder.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId);
     }
 }
+
+internal sealed class UnitConfiguration : IEntityTypeConfiguration<Unit>
+{
+    public void Configure(EntityTypeBuilder<Unit> builder)
+    {
+        builder.ToTable("Unit", Schemas.Core);
+        builder.Property(x => x.Code).HasMaxLength(30);
+        builder.Property(x => x.Name).HasMaxLength(50);
+        builder.Property(x => x.NameAr).HasMaxLength(50);
+        builder.Ignore(x => x.IsActive);
+
+        builder.HasIndex(x => new { x.ActivityId, x.Code }).IsUnique();
+    }
+}
+
+internal sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
+{
+    public void Configure(EntityTypeBuilder<Category> builder)
+    {
+        builder.ToTable("Category", Schemas.Core);
+        builder.Property(x => x.Code).HasMaxLength(30);
+        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.NameAr).HasMaxLength(100);
+        builder.Ignore(x => x.IsActive);
+
+        builder.HasIndex(x => new { x.ActivityId, x.Code }).IsUnique().HasFilter("[Code] IS NOT NULL");
+        builder.HasOne<Category>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
