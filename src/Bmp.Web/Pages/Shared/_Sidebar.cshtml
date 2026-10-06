@@ -89,6 +89,7 @@
             @if (Show(ModuleCodes.Purchases, Permissions.PurchaseInvoices.View))
             {
                 <li><a class="@Cls(Active("/Purchasing/Invoices/Index"))" asp-page="/Purchasing/Invoices/Index"><i class="bi bi-receipt"></i> Purchase invoices</a></li>
+                <li><a class="@Cls(Active("/Purchasing/Returns/Index"))" asp-page="/Purchasing/Returns/Index"><i class="bi bi-arrow-return-left"></i> Purchase returns</a></li>
             }
         }
 

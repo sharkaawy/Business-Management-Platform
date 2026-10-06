@@ -106,6 +106,11 @@ public sealed class PurchaseInvoice : TenantEntity, IHasRowVersion, IAudited
 
     public Money CreditedAmount { get; private set; }
 
+    /// <summary>Σ of the posted purchase returns against this invoice (PUR-4). Also changes on every return, which makes the invoice row the lock two returns meet at.</summary>
+    public Money ReturnedTotal { get; private set; }
+
+    public int ReturnCount { get; private set; }
+
     public Money Balance => Total - PaidAmount - CreditedAmount;
 
     public DateTime? PostedAtUtc { get; private set; }
@@ -194,6 +199,42 @@ public sealed class PurchaseInvoice : TenantEntity, IHasRowVersion, IAudited
         PostedAtUtc = utcNow;
         PostedBy = userId;
         return Result.Success();
+    }
+
+    /// <summary>
+    /// PUR-4: books a return against the invoice. No line may go past purchased minus returned. The amount first reduces what
+    /// is still owed on the invoice; whatever is left over (the invoice was already paid) is returned to the caller as
+    /// unapplied supplier credit. Changing the invoice row is what makes two returns of the same goods meet at the row version.
+    /// </summary>
+    public Result<Money> RegisterReturn(IReadOnlyList<(Guid ItemId, Quantity BaseQuantity)> lines, Money total)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        if (Status != PurchaseInvoiceStatus.Posted)
+        {
+            return Error.BusinessRule("PUR-4", "Errors.PurchaseReturns.InvoiceNotPosted");
+        }
+
+        foreach (var (itemId, quantity) in lines)
+        {
+            var item = _items.SingleOrDefault(i => i.Id == itemId);
+            if (item is null)
+            {
+                return Error.NotFound("PUR-4", "Errors.PurchaseReturns.LineNotOnInvoice");
+            }
+
+            var returned = item.ReturnBase(quantity);
+            if (returned.IsFailure)
+            {
+                return returned.Error;
+            }
+        }
+
+        var owed = Money.Max(Balance, Money.Zero);
+        var applied = Money.Min(total, owed);
+        CreditedAmount += applied;
+        ReturnedTotal += total;
+        ReturnCount++;
+        return total - applied;
     }
 
     private Result SetContent(
@@ -377,6 +418,40 @@ public sealed class PurchaseInvoiceItem : TenantEntity, IAudited
 
     /// <summary>The product line's description is its product name at the time (set by the handler on a product line).</summary>
     public void DescribeAs(string description) => Description = description;
+
+    /// <summary>PUR-4: the quantity that can still go back.</summary>
+    public Quantity Returnable => BaseQuantity - ReturnedQuantity;
+
+    internal Result ReturnBase(Quantity baseQuantity)
+    {
+        if (!baseQuantity.IsPositive)
+        {
+            return Error.Validation("PUR-4", "Errors.Validation", new Dictionary<string, string[]> { ["Quantity"] = ["Errors.PurchaseReturns.QuantityInvalid"] });
+        }
+
+        if (baseQuantity > Returnable)
+        {
+            return Error.BusinessRule("PUR-4", "Errors.PurchaseReturns.ExceedsPurchased");
+        }
+
+        ReturnedQuantity += baseQuantity;
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// TAX-9, RET-2: a return takes back the original line's own net and tax in proportion, never a fresh calculation. The
+    /// final unit takes whatever is left, so rounding can never leave a fils behind or give one back twice.
+    /// </summary>
+    public (Money Net, Money Tax) ProportionOf(Quantity baseQuantity, Money alreadyReturnedNet, Money alreadyReturnedTax)
+    {
+        if (baseQuantity == Returnable)
+        {
+            return (NetAmount - alreadyReturnedNet, TaxAmount - alreadyReturnedTax);
+        }
+
+        var ratio = baseQuantity.Value / BaseQuantity.Value;
+        return (NetAmount.Multiply(ratio), TaxAmount.Multiply(ratio));
+    }
 
     /// <summary>Works out this line's tax and copies the rate onto it (TAX-5, TAX-6).</summary>
     internal Result<TaxedLine> Freeze(ResolvedTaxRate tax, bool pricesIncludeTax)

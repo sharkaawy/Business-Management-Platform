@@ -88,6 +88,11 @@ else if (Model.Can(Permissions.PurchaseInvoices.Manage))
     </form>
 }
 
+@if (posted && Model.Can(Permissions.PurchaseReturns.Manage))
+{
+    <a class="btn btn-outline-secondary mt-3" asp-page="/Purchasing/Returns/Index" asp-route-invoiceId="@i.Id"><i class="bi bi-arrow-return-left"></i> Return goods</a>
+}
+
 <div class="d-flex gap-2 mt-3">
     @if (!posted && Model.Can(Permissions.PurchaseInvoices.Post))
     {
