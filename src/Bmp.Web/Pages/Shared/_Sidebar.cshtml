@@ -1,0 +1,123 @@
+@using Bmp.Application.Abstractions
+@using Bmp.Application.Authorization
+@model MemberAccess?
+@{
+    // The page that is open, e.g. "/Inventory/Adjustments/Details", so its menu entry can be marked.
+    var current = ViewContext.RouteData.Values["page"] as string ?? string.Empty;
+
+    bool Active(string page, params string[] also)
+    {
+        var directory = page.EndsWith("/Index", StringComparison.Ordinal) ? page[..^5] : null;
+        return current == page || (directory is not null && current.StartsWith(directory, StringComparison.Ordinal)) || also.Contains(current);
+    }
+
+    bool Show(string module, string permission) => Model?.IsVisible(module, permission) == true;
+
+    var catalog = Show(ModuleCodes.Products, Permissions.Products.View);
+    var taxes = Show(ModuleCodes.Taxes, Permissions.Taxes.View);
+    var customers = Show(ModuleCodes.Customers, Permissions.Customers.View);
+    var suppliers = Show(ModuleCodes.Suppliers, Permissions.Suppliers.View);
+    var stock = Show(ModuleCodes.Inventory, Permissions.Inventory.View);
+    var valuation = Show(ModuleCodes.Inventory, Permissions.Inventory.ViewValuation);
+    var openingBalance = Show(ModuleCodes.Inventory, Permissions.Inventory.OpeningBalance);
+    var orders = Show(ModuleCodes.Purchases, Permissions.PurchaseOrders.View);
+    var branches = Show(ModuleCodes.Branches, Permissions.Branches.View);
+    var warehouses = Show(ModuleCodes.Branches, Permissions.Warehouses.View);
+    var settings = Show(ModuleCodes.Settings, Permissions.Settings.View);
+    var members = Show(ModuleCodes.Users, Permissions.Users.View);
+    var roles = Show(ModuleCodes.Users, Permissions.Roles.View);
+    var audit = Show(ModuleCodes.Audit, Permissions.Audit.View);
+}
+
+@functions {
+    private static string Cls(bool active) => active ? "side-link active" : "side-link";
+}
+
+<nav aria-label="Sections">
+    <ul class="side-nav">
+        <li><a class="@Cls(current == "/Index")" asp-page="/Index" aria-current="@(current == "/Index" ? "page" : null)"><i class="bi bi-grid-1x2"></i> Dashboard</a></li>
+        <li><a class="@Cls(Active("/Activities/Index"))" asp-page="/Activities/Index"><i class="bi bi-buildings"></i> Activities</a></li>
+
+        @if (catalog || taxes || customers || suppliers)
+        {
+            <li class="side-heading">Catalog</li>
+            @if (catalog)
+            {
+                <li><a class="@Cls(Active("/Products/Index"))" asp-page="/Products/Index"><i class="bi bi-box-seam"></i> Products</a></li>
+                <li><a class="@Cls(Active("/Catalog/Categories"))" asp-page="/Catalog/Categories"><i class="bi bi-diagram-3"></i> Categories</a></li>
+                <li><a class="@Cls(Active("/Catalog/Units"))" asp-page="/Catalog/Units"><i class="bi bi-rulers"></i> Units</a></li>
+            }
+            @if (taxes)
+            {
+                <li><a class="@Cls(Active("/Catalog/Taxes"))" asp-page="/Catalog/Taxes"><i class="bi bi-percent"></i> Taxes</a></li>
+            }
+            @if (customers)
+            {
+                <li><a class="@Cls(Active("/Customers/Index"))" asp-page="/Customers/Index"><i class="bi bi-people"></i> Customers</a></li>
+            }
+            @if (suppliers)
+            {
+                <li><a class="@Cls(Active("/Suppliers/Index"))" asp-page="/Suppliers/Index"><i class="bi bi-truck"></i> Suppliers</a></li>
+            }
+        }
+
+        @if (stock)
+        {
+            <li class="side-heading">Inventory</li>
+            <li><a class="@Cls(Active("/Inventory/OnHand", "/Inventory/Ledger"))" asp-page="/Inventory/OnHand"><i class="bi bi-boxes"></i> Stock on hand</a></li>
+            <li><a class="@Cls(Active("/Inventory/Adjustments/Index"))" asp-page="/Inventory/Adjustments/Index"><i class="bi bi-sliders"></i> Adjustments</a></li>
+            <li><a class="@Cls(Active("/Inventory/Transfers/Index"))" asp-page="/Inventory/Transfers/Index"><i class="bi bi-arrow-left-right"></i> Transfers</a></li>
+            <li><a class="@Cls(Active("/Inventory/Counts/Index"))" asp-page="/Inventory/Counts/Index"><i class="bi bi-ui-checks"></i> Counts</a></li>
+            @if (openingBalance)
+            {
+                <li><a class="@Cls(Active("/Inventory/OpeningBalance"))" asp-page="/Inventory/OpeningBalance"><i class="bi bi-flag"></i> Opening balance</a></li>
+            }
+            @if (valuation)
+            {
+                <li><a class="@Cls(Active("/Inventory/Valuation"))" asp-page="/Inventory/Valuation"><i class="bi bi-cash-stack"></i> Valuation</a></li>
+                <li><a class="@Cls(Active("/Inventory/Reconcile"))" asp-page="/Inventory/Reconcile"><i class="bi bi-shield-check"></i> Reconciliation</a></li>
+            }
+        }
+
+        @if (orders)
+        {
+            <li class="side-heading">Purchasing</li>
+            <li><a class="@Cls(Active("/Purchasing/Orders/Index"))" asp-page="/Purchasing/Orders/Index"><i class="bi bi-cart-check"></i> Purchase orders</a></li>
+        }
+
+        @if (branches || warehouses || members || roles || settings || audit)
+        {
+            <li class="side-heading">Administration</li>
+            @if (branches)
+            {
+                <li><a class="@Cls(Active("/Branches/Index"))" asp-page="/Branches/Index"><i class="bi bi-shop"></i> Branches</a></li>
+            }
+            @if (warehouses)
+            {
+                <li><a class="@Cls(Active("/Warehouses/Index"))" asp-page="/Warehouses/Index"><i class="bi bi-building-gear"></i> Warehouses</a></li>
+            }
+            @if (members)
+            {
+                <li><a class="@Cls(Active("/Users/Index"))" asp-page="/Users/Index"><i class="bi bi-person-badge"></i> Members</a></li>
+            }
+            @if (roles)
+            {
+                <li><a class="@Cls(Active("/Roles/Index"))" asp-page="/Roles/Index"><i class="bi bi-key"></i> Roles</a></li>
+            }
+            @if (settings)
+            {
+                <li><a class="@Cls(Active("/Settings/Index"))" asp-page="/Settings/Index"><i class="bi bi-gear"></i> Settings</a></li>
+            }
+            @if (audit)
+            {
+                <li><a class="@Cls(Active("/Audit/Index"))" asp-page="/Audit/Index"><i class="bi bi-journal-text"></i> Audit</a></li>
+            }
+        }
+
+        @if (User.IsInRole("PlatformAdmin"))
+        {
+            <li class="side-heading">Platform</li>
+            <li><a class="@Cls(Active("/Admin/Index"))" asp-page="/Admin/Index"><i class="bi bi-shield-lock"></i> Platform Admin</a></li>
+        }
+    </ul>
+</nav>

@@ -1,146 +1,134 @@
 @using Bmp.Application.Abstractions
-@using Bmp.Application.Authorization
+@using Bmp.Domain.Platform
+@using Microsoft.EntityFrameworkCore
 @inject IPermissionService PermissionService
+@inject IAppDbContext Db
 @{
-    var access = User.Identity?.IsAuthenticated == true && User.HasClaim(claim => claim.Type == BmpClaims.ActivityId)
-        ? await PermissionService.GetAccessAsync()
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var activityClaim = signedIn ? User.FindFirst(BmpClaims.ActivityId)?.Value : null;
+    var inActivity = Guid.TryParse(activityClaim, out var activityId);
+    var access = inActivity ? await PermissionService.GetAccessAsync() : null;
+    var activityName = inActivity
+        ? await Db.Set<Activity>().AsNoTracking().Where(a => a.Id == activityId).Select(a => a.Name).FirstOrDefaultAsync()
         : null;
+    var pageTitle = ViewData["Title"] as string;
+    var displayName = User.Identity?.Name ?? string.Empty;
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    // The section of the open page, for the breadcrumb: "/Inventory/Adjustments/Details" is in Inventory.
+    var currentPage = ViewContext.RouteData.Values["page"] as string ?? string.Empty;
+    var section = currentPage.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() switch
+    {
+        "Products" or "Catalog" or "Customers" or "Suppliers" => "Catalog",
+        "Inventory" => "Inventory",
+        "Purchasing" => "Purchasing",
+        "Branches" or "Warehouses" or "Users" or "Roles" or "Settings" or "Audit" => "Administration",
+        "Admin" => "Platform",
+        _ => null,
+    };
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Bmp.Web</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <meta name="color-scheme" content="light dark" />
+    <title>@(string.IsNullOrWhiteSpace(pageTitle) ? "BMP" : pageTitle + " · BMP")</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link id="bs-ltr" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link id="bs-rtl" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" media="not all" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Bmp.Web.styles.css" asp-append-version="true" />
+    <script>
+        // Applied before first paint, so there is no flash of the wrong theme or direction.
+        (function () {
+            try {
+                var root = document.documentElement;
+                var theme = localStorage.getItem("bmp-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+                var dir = localStorage.getItem("bmp-dir") || "ltr";
+                root.setAttribute("data-bs-theme", theme);
+                root.setAttribute("dir", dir);
+                root.setAttribute("lang", dir === "rtl" ? "ar" : "en");
+                document.getElementById("bs-ltr").media = dir === "rtl" ? "not all" : "all";
+                document.getElementById("bs-rtl").media = dir === "rtl" ? "all" : "not all";
+            } catch (e) { }
+        })();
+    </script>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">Bmp.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                    <ul class="navbar-nav">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            bool Show(string module, string permission) => access?.IsVisible(module, permission) == true;
-                            var catalog = Show(ModuleCodes.Products, Permissions.Products.View);
-                            var taxes = Show(ModuleCodes.Taxes, Permissions.Taxes.View);
-                            var customers = Show(ModuleCodes.Customers, Permissions.Customers.View);
-                            var suppliers = Show(ModuleCodes.Suppliers, Permissions.Suppliers.View);
-                            var stock = Show(ModuleCodes.Inventory, Permissions.Inventory.View);
-                            var valuation = Show(ModuleCodes.Inventory, Permissions.Inventory.ViewValuation);
-                            var openingBalance = Show(ModuleCodes.Inventory, Permissions.Inventory.OpeningBalance);
-                            var orders = Show(ModuleCodes.Purchases, Permissions.PurchaseOrders.View);
-                            var branches = Show(ModuleCodes.Branches, Permissions.Branches.View);
-                            var warehouses = Show(ModuleCodes.Branches, Permissions.Warehouses.View);
-                            var settings = Show(ModuleCodes.Settings, Permissions.Settings.View);
-                            var members = Show(ModuleCodes.Users, Permissions.Users.View);
-                            var roles = Show(ModuleCodes.Users, Permissions.Roles.View);
-                            var audit = Show(ModuleCodes.Audit, Permissions.Audit.View);
+    <a class="skip-link" href="#content">Skip to content</a>
 
-                            <li class="nav-item"><a class="nav-link text-dark" asp-page="/Activities/Index">Activities</a></li>
-                            @if (catalog || taxes || customers || suppliers)
-                            {
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Catalog</a>
-                                    <ul class="dropdown-menu">
-                                        @if (catalog)
-                                        {
-                                            <li><a class="dropdown-item" asp-page="/Products/Index">Products</a></li>
-                                            <li><a class="dropdown-item" asp-page="/Catalog/Categories">Categories</a></li>
-                                            <li><a class="dropdown-item" asp-page="/Catalog/Units">Units</a></li>
-                                        }
-                                        @if (taxes) { <li><a class="dropdown-item" asp-page="/Catalog/Taxes">Taxes</a></li> }
-                                        @if (customers) { <li><a class="dropdown-item" asp-page="/Customers/Index">Customers</a></li> }
-                                        @if (suppliers) { <li><a class="dropdown-item" asp-page="/Suppliers/Index">Suppliers</a></li> }
-                                    </ul>
-                                </li>
-                            }
-                            @if (stock)
-                            {
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Inventory</a>
-                                    <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" asp-page="/Inventory/OnHand">Stock on hand</a></li>
-                                        <li><a class="dropdown-item" asp-page="/Inventory/Adjustments/Index">Adjustments</a></li>
-                                        <li><a class="dropdown-item" asp-page="/Inventory/Transfers/Index">Transfers</a></li>
-                                        <li><a class="dropdown-item" asp-page="/Inventory/Counts/Index">Counts</a></li>
-                                        @if (openingBalance) { <li><a class="dropdown-item" asp-page="/Inventory/OpeningBalance">Opening balance</a></li> }
-                                        @if (valuation)
-                                        {
-                                            <li><hr class="dropdown-divider" /></li>
-                                            <li><a class="dropdown-item" asp-page="/Inventory/Valuation">Valuation</a></li>
-                                            <li><a class="dropdown-item" asp-page="/Inventory/Reconcile">Reconciliation</a></li>
-                                        }
-                                    </ul>
-                                </li>
-                            }
-                            @if (orders)
-                            {
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Purchasing</a>
-                                    <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" asp-page="/Purchasing/Orders/Index">Purchase orders</a></li>
-                                    </ul>
-                                </li>
-                            }
-                            @if (branches || warehouses || settings || members || roles || audit)
-                            {
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Administration</a>
-                                    <ul class="dropdown-menu">
-                                        @if (branches) { <li><a class="dropdown-item" asp-page="/Branches/Index">Branches</a></li> }
-                                        @if (warehouses) { <li><a class="dropdown-item" asp-page="/Warehouses/Index">Warehouses</a></li> }
-                                        @if (members) { <li><a class="dropdown-item" asp-page="/Users/Index">Members</a></li> }
-                                        @if (roles) { <li><a class="dropdown-item" asp-page="/Roles/Index">Roles</a></li> }
-                                        @if (settings) { <li><a class="dropdown-item" asp-page="/Settings/Index">Settings</a></li> }
-                                        @if (audit) { <li><a class="dropdown-item" asp-page="/Audit/Index">Audit</a></li> }
-                                    </ul>
-                                </li>
-                            }
-                            @if (User.IsInRole("PlatformAdmin"))
-                            {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Admin/Index">Platform Admin</a></li>
-                            }
-                            <li class="nav-item"><a class="nav-link text-dark" asp-page="/Account/Logout">Sign out (@User.Identity.Name)</a></li>
-                        }
-                        else
-                        {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-page="/Account/Login">Sign in</a></li>
-                            <li class="nav-item"><a class="nav-link text-dark" asp-page="/Account/Register">Register</a></li>
-                        }
-                    </ul>
+@if (signedIn)
+{
+    <div class="app">
+        <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Main navigation">
+            <div class="offcanvas-body">
+                <a class="brand" asp-page="/Index">
+                    <span class="brand-mark">B</span>
+                    <span class="brand-name">BMP<small>Business Management</small></span>
+                </a>
+                <a class="activity-chip" asp-page="/Activities/Index" title="Switch Activity">
+                    <span class="dot" aria-hidden="true"></span>
+                    <span class="flex-grow-1 text-truncate">
+                        <span class="name d-block">@(activityName ?? "No Activity selected")</span>
+                        <span class="hint">@(inActivity ? "Switch Activity" : "Choose an Activity")</span>
+                    </span>
+                    <i class="bi bi-chevron-expand" aria-hidden="true"></i>
+                </a>
+                <partial name="_Sidebar" model="access" />
+                <div class="side-footer">
+                    <span class="avatar" aria-hidden="true">@initials</span>
+                    <span class="who">
+                        <strong>@displayName</strong>
+                        <a asp-page="/Account/Logout"><i class="bi bi-box-arrow-right"></i> Sign out</a>
+                    </span>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
+        </aside>
+
+        <div class="app-main">
+            <header class="app-topbar no-print">
+                <button class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open menu">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <nav class="flex-grow-1 text-truncate" aria-label="Breadcrumb">
+                    <h2 class="topbar-title d-inline">@(section ?? pageTitle)</h2>
+                    @if (section is not null && !string.IsNullOrWhiteSpace(pageTitle))
+                    {
+                        <span class="text-secondary mx-2" aria-hidden="true"><i class="bi bi-chevron-right small"></i></span><span class="text-secondary">@pageTitle</span>
+                    }
+                </nav>
+                <button class="icon-btn px-2 w-auto fw-semibold small" type="button" data-toggle-dir title="Switch language direction" aria-label="Switch language direction"><span data-dir-label>عربي</span></button>
+                <button class="icon-btn" type="button" data-toggle-theme title="Light or dark" aria-label="Switch between light and dark"><i data-theme-icon class="bi bi-moon-stars"></i></button>
+            </header>
+
+            <main id="content" class="app-content" role="main">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer no-print">BMP · Business Management Platform</footer>
+        </div>
+    </div>
+}
+else
+{
+    <div class="public-shell">
+        <div class="public-bar">
+            <a class="brand" asp-page="/Index">
+                <span class="brand-mark">B</span>
+                <span class="brand-name">BMP<small>Business Management</small></span>
+            </a>
+            <div class="d-flex gap-2">
+                <button class="icon-btn px-2 w-auto fw-semibold small" type="button" data-toggle-dir aria-label="Switch language direction"><span data-dir-label>عربي</span></button>
+                <button class="icon-btn" type="button" data-toggle-theme aria-label="Switch between light and dark"><i data-theme-icon class="bi bi-moon-stars"></i></button>
+            </div>
+        </div>
+        <main id="content" class="flex-grow-1 px-3" role="main">
+            <div class="card public-card">
+                @RenderBody()
+            </div>
         </main>
     </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Bmp.Web - <a asp-area="" asp-page="/Privacy">Privacy</a>
-        </div>
-    </footer>
+}
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
