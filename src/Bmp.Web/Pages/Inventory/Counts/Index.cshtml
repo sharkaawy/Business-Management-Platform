@@ -5,7 +5,13 @@
     ViewData["Title"] = "Stock counts";
 }
 
-<h1>Stock counts</h1>
+<div class="page-head">
+    <h1>Stock counts</h1>
+    @if (Model.Can(Bmp.Application.Authorization.Permissions.Inventory.Count))
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newCountModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New count</button>
+    }
+</div>
 @await Html.PartialAsync("_Message", Model)
 
 <form method="get" class="d-flex gap-2 mb-3 col-md-4">
@@ -38,15 +44,28 @@
 
 @if (Model.Can(Bmp.Application.Authorization.Permissions.Inventory.Count))
 {
-    <h2>New count</h2>
-    <p class="text-muted">One open count per warehouse. The count mode (recompute or freeze) comes from Settings.</p>
-    <form method="post" asp-page-handler="Create" class="d-flex gap-2 col-md-6">
-        <select asp-for="WarehouseId" class="form-select">
-            @foreach (var warehouse in Model.Warehouses)
-            {
-                <option value="@warehouse.Id" selected="@(warehouse.Id == Model.WarehouseId)">@warehouse.Name</option>
-            }
-        </select>
-        <button class="btn btn-primary">Create</button>
-    </form>
+    <div class="modal fade" id="newCountModal" tabindex="-1" aria-labelledby="newCountModal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ">
+        <form method="post" asp-page-handler="Create" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="newCountModal-title">New count</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mb-3">One open count per warehouse. The count mode (recompute or freeze) comes from Settings.</p>
+                <label class="form-label" for="count-warehouse">Warehouse</label>
+                <select asp-for="WarehouseId" id="count-warehouse" class="form-select">
+                    @foreach (var warehouse in Model.Warehouses)
+                    {
+                        <option value="@warehouse.Id" selected="@(warehouse.Id == Model.WarehouseId)">@warehouse.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create count</button>
+            </div>
+        </form>
+    </div>
+</div>
 }

@@ -5,7 +5,13 @@
     ViewData["Title"] = "Branches";
 }
 
-<h1>Branches</h1>
+<div class="page-head">
+    <h1>Branches</h1>
+    @if (Model.CanManage)
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newBranchModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New branch</button>
+    }
+</div>
 @if (Model.Message is not null)
 {
     <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message @foreach (var d in Model.Details) { <div>@d</div> }</div>
@@ -44,12 +50,26 @@
 </table>
 @if (Model.CanManage)
 {
-    <h2>New branch</h2>
-    <form method="post" asp-page-handler="Create" class="row g-2 col-md-9">
-        <div class="col-md-2"><input name="code" class="form-control" placeholder="Code" /></div>
-        <div class="col-md-3"><input name="name" class="form-control" placeholder="Name" /></div>
-        <div class="col-md-3"><input name="nameAr" class="form-control" dir="rtl" placeholder="Name (Arabic)" /></div>
-        <div class="col-md-2"><input name="city" class="form-control" placeholder="City" /></div>
-        <div class="col-auto"><button class="btn btn-primary">Create</button></div>
-    </form>
+    <div class="modal fade" id="newBranchModal" tabindex="-1" aria-labelledby="newBranchModal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ">
+        <form method="post" asp-page-handler="Create" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="newBranchModal-title">New branch</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+            <div class="col-sm-6"><label class="form-label" for="newBranchModal-code">Code</label><input id="newBranchModal-code" name="code" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newBranchModal-name">Name</label><input id="newBranchModal-name" name="name" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newBranchModal-nameAr">Name (Arabic)</label><input id="newBranchModal-nameAr" name="nameAr" class="form-control" dir="rtl" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newBranchModal-city">City</label><input id="newBranchModal-city" name="city" class="form-control" /></div>
+                        </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create</button>
+            </div>
+        </form>
+    </div>
+</div>
 }

@@ -4,7 +4,13 @@
     ViewData["Title"] = "Your Activities";
 }
 
-<h1>Your Activities</h1>
+<div class="page-head">
+    <h1>Your Activities</h1>
+    @if (true)
+    {
+        <button type="button" class="btn btn-primary" data-bmp-modal="/Activities/Create" data-modal-title="Register an Activity"><i class="bi bi-plus-lg" aria-hidden="true"></i> Register new Activity</button>
+    }
+</div>
 @if (Model.Error is not null)
 {
     <div class="alert alert-danger" role="alert">@Model.Error</div>
@@ -42,4 +48,3 @@ else
         </tbody>
     </table>
 }
-<a class="btn btn-primary" asp-page="Create">Register a new Activity</a>

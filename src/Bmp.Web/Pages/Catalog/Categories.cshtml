@@ -5,7 +5,13 @@
     ViewData["Title"] = "Categories";
 }
 
-<h1>Categories</h1>
+<div class="page-head">
+    <h1>Categories</h1>
+    @if (Model.CanManage)
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newCategoryModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New category</button>
+    }
+</div>
 @if (Model.Message is not null)
 {
     <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message @foreach (var d in Model.Details) { <div>@d</div> }</div>
@@ -48,20 +54,34 @@
 </table>
 @if (Model.CanManage)
 {
-    <h2>New category</h2>
-    <form method="post" asp-page-handler="Create" class="row g-2 col-md-10">
-        <div class="col-md-3">
-            <select name="parentId" class="form-select">
-                <option value="">(top level)</option>
-                @foreach (var category in Model.Categories.Where(c => c.Status == RecordStatus.Active))
-                {
-                    <option value="@category.Id">@category.Path</option>
-                }
-            </select>
-        </div>
-        <div class="col-md-2"><input name="code" class="form-control" placeholder="Code (optional)" /></div>
-        <div class="col-md-3"><input name="name" class="form-control" placeholder="Name" /></div>
-        <div class="col-md-3"><input name="nameAr" class="form-control" placeholder="Arabic name" /></div>
-        <div class="col-auto"><button class="btn btn-primary">Create</button></div>
-    </form>
+    <div class="modal fade" id="newCategoryModal" tabindex="-1" aria-labelledby="newCategoryModal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ">
+        <form method="post" asp-page-handler="Create" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="newCategoryModal-title">New category</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+            <div class="col-sm-6"><label class="form-label" for="newCategoryModal-parentId">Parent</label>
+                <select id="newCategoryModal-parentId" name="parentId" class="form-select">
+                    <option value="">(top level)</option>
+                    @foreach (var category in Model.Categories.Where(c => c.Status == RecordStatus.Active))
+                    {
+                        <option value="@category.Id">@category.Path</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6"><label class="form-label" for="newCategoryModal-code">Code</label><input id="newCategoryModal-code" name="code" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newCategoryModal-name">Name</label><input id="newCategoryModal-name" name="name" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newCategoryModal-nameAr">Arabic name</label><input id="newCategoryModal-nameAr" name="nameAr" class="form-control" /></div>
+                        </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create</button>
+            </div>
+        </form>
+    </div>
+</div>
 }

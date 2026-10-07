@@ -4,7 +4,13 @@
     ViewData["Title"] = "Roles";
 }
 
-<h1>Roles</h1>
+<div class="page-head">
+    <h1>Roles</h1>
+    @if (Model.CanManage)
+    {
+        <button type="button" class="btn btn-primary" data-bmp-modal="/Roles/Edit" data-modal-title="New role" data-modal-size="modal-xl"><i class="bi bi-plus-lg" aria-hidden="true"></i> New role</button>
+    }
+</div>
 @if (Model.Message is not null)
 {
     <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message</div>
@@ -34,7 +40,3 @@
     }
     </tbody>
 </table>
-@if (Model.CanManage)
-{
-    <a class="btn btn-primary" asp-page="Edit">New role</a>
-}

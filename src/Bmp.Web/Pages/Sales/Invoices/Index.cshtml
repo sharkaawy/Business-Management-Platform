@@ -7,7 +7,13 @@
     ViewData["Title"] = "Sales invoices";
 }
 
-<h1>Sales invoices</h1>
+<div class="page-head">
+    <h1>Sales invoices</h1>
+    @if (Model.Can(Permissions.Invoices.Create))
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newInvoiceModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New sales invoice</button>
+    }
+</div>
 @await Html.PartialAsync("_Message", Model)
 
 <form method="get" class="d-flex gap-2 mb-3 col-md-6">
@@ -46,13 +52,20 @@
 
 @if (Model.Can(Permissions.Invoices.Create))
 {
-    <h2>New sales invoice</h2>
-    <p class="text-muted">
+    <div class="modal fade" id="newInvoiceModal" tabindex="-1" aria-labelledby="newInvoiceModal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+        <form method="post" asp-page-handler="Create" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="newInvoiceModal-title">New sales invoice</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mb-3">
         Enter the sale as a draft. Issuing it numbers it, fixes the tax and takes the stock out of the warehouse. Leave the price blank to use the
         product's list price, and the tax on "product default" to use the product's own.
     </p>
-    <form method="post" asp-page-handler="Create">
-        <div class="row g-2 mb-2 col-md-11">
+
+        <div class="row g-3 mb-3">
             <div class="col-md-3">
                 <label class="form-label">Customer</label>
                 <select asp-for="CustomerId" class="form-select">
@@ -86,6 +99,14 @@
             <div class="col-md-12"><label class="form-label">Notes</label><input asp-for="Notes" class="form-control" /></div>
         </div>
         @await Html.PartialAsync("_SaleRows", new SaleRows(Model.Options, Model.Taxes, Model.Lines))
-        <button class="btn btn-primary">Save draft</button>
-    </form>
+        
+    
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save draft</button>
+            </div>
+        </form>
+    </div>
+</div>
 }

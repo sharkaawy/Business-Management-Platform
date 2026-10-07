@@ -7,6 +7,7 @@
 <h1>Register an Activity</h1>
 <p>A Platform Admin approves each registration before it can be used.</p>
 <form method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="alert alert-danger validation-summary-errors" role="alert"></div>
     @if (Model.Error is not null)
     {
         <div class="alert alert-danger" role="alert">@Model.Error</div>
