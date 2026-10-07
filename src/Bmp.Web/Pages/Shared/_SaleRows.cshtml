@@ -1,0 +1,35 @@
+@model Bmp.Web.Pages.Shared.SaleRows
+@* Rows named Lines[i].Option / Description / Quantity / Price / Discount / TaxId. A blank price takes the product's list price. *@
+<table class="table table-sm align-middle">
+    <thead><tr><th style="width:30%">Product</th><th>or description</th><th>Quantity</th><th>Unit price</th><th>Discount</th><th>Tax</th></tr></thead>
+    <tbody>
+    @for (var i = 0; i < Model.Rows.Count; i++)
+    {
+        var row = Model.Rows[i];
+        <tr>
+            <td>
+                <select name="Lines[@i].Option" class="form-select form-select-sm">
+                    <option value="">(free text)</option>
+                    @foreach (var option in Model.Options)
+                    {
+                        <option value="@option.Value" selected="@(option.Value == row.Option)">@option.Label</option>
+                    }
+                </select>
+            </td>
+            <td><input name="Lines[@i].Description" class="form-control form-control-sm" value="@row.Description" placeholder="Delivery, service…" /></td>
+            <td><input name="Lines[@i].Quantity" type="number" step="0.001" min="0" class="form-control form-control-sm" value="@row.Quantity" /></td>
+            <td><input name="Lines[@i].Price" type="number" step="0.001" min="0" class="form-control form-control-sm" value="@row.Price" placeholder="list price" /></td>
+            <td><input name="Lines[@i].Discount" type="number" step="0.001" min="0" class="form-control form-control-sm" value="@row.Discount" /></td>
+            <td>
+                <select name="Lines[@i].TaxId" class="form-select form-select-sm">
+                    <option value="">(product default)</option>
+                    @foreach (var tax in Model.Taxes)
+                    {
+                        <option value="@tax.Id" selected="@(tax.Id == row.TaxId)">@tax.Label</option>
+                    }
+                </select>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

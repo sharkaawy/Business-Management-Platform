@@ -148,3 +148,59 @@ public sealed record TaxOption(Guid Id, string Label);
 
 /// <summary>What the invoice line partial needs.</summary>
 public sealed record InvoiceRows(IReadOnlyList<LineOption> Options, IReadOnlyList<TaxOption> Taxes, IReadOnlyList<InvoiceLineForm> Rows);
+
+/// <summary>One row of a sales invoice form. A blank price means "use the product's list price".</summary>
+public sealed class SaleLineForm
+{
+    public string? Option { get; set; }
+
+    public string? Description { get; set; }
+
+    public decimal? Quantity { get; set; }
+
+    public decimal? Price { get; set; }
+
+    public decimal? Discount { get; set; }
+
+    public Guid? TaxId { get; set; }
+
+    public bool IsBlank => string.IsNullOrWhiteSpace(Option) && string.IsNullOrWhiteSpace(Description) && Quantity is null && Price is null;
+
+    public static List<SaleLineForm> Pad(IEnumerable<SaleLineForm>? rows, int total)
+    {
+        var list = rows?.Where(r => !r.IsBlank).ToList() ?? [];
+        while (list.Count < total)
+        {
+            list.Add(new SaleLineForm());
+        }
+
+        return list;
+    }
+
+    public static Bmp.Domain.Common.Result<IReadOnlyList<Bmp.Application.Sales.SalesInvoiceLine>> ToLines(IEnumerable<SaleLineForm>? rows)
+    {
+        var lines = new List<Bmp.Application.Sales.SalesInvoiceLine>();
+        var n = 0;
+        foreach (var row in (rows ?? []).Where(r => !r.IsBlank))
+        {
+            n++;
+            var product = new LineForm { Option = row.Option };
+            var hasProduct = product.TryParse(out var productId, out var unitId);
+            if ((!hasProduct && string.IsNullOrWhiteSpace(row.Description)) || row.Quantity is null || (!hasProduct && row.Price is null))
+            {
+                return Bmp.Domain.Common.Error.Validation(
+                    "UI-1", "Errors.Validation", new Dictionary<string, string[]> { [$"Line {n}"] = ["Choose a product (or type a description and price) and enter the quantity."] });
+            }
+
+            lines.Add(new Bmp.Application.Sales.SalesInvoiceLine(
+                hasProduct ? productId : null, row.Description, hasProduct ? unitId : null, row.Quantity.Value, row.Price, row.Discount ?? 0m, row.TaxId, null));
+        }
+
+        return lines.Count == 0
+            ? Bmp.Domain.Common.Error.Validation("UI-1", "Errors.Validation", new Dictionary<string, string[]> { ["Lines"] = ["Add at least one line."] })
+            : Bmp.Domain.Common.Result.Success<IReadOnlyList<Bmp.Application.Sales.SalesInvoiceLine>>(lines);
+    }
+}
+
+/// <summary>What the sales line partial needs.</summary>
+public sealed record SaleRows(IReadOnlyList<LineOption> Options, IReadOnlyList<TaxOption> Taxes, IReadOnlyList<SaleLineForm> Rows);

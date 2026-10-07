@@ -1,0 +1,151 @@
+using Bmp.Application.Abstractions;
+using Bmp.Application.Abstractions.Messaging;
+using Bmp.Application.Authorization;
+using Bmp.Application.Branches;
+using Bmp.Application.Catalog;
+using Bmp.Application.Sales;
+using Bmp.Domain.Common;
+using Bmp.Domain.Core;
+using Bmp.Domain.Sales;
+using Bmp.Web.Pages.Shared;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Bmp.Web.Pages.Sales.Invoices;
+
+public sealed class DetailsModel(
+    IPermissionService permissions,
+    IHandler<GetSalesInvoiceQuery, Result<SalesInvoiceView>> get,
+    IHandler<ListWarehousesQuery, Result<IReadOnlyList<WarehouseView>>> listWarehouses,
+    IHandler<ListProductsQuery, Result<IReadOnlyList<ProductView>>> listProducts,
+    IHandler<ListTaxesQuery, Result<IReadOnlyList<TaxView>>> listTaxes,
+    IHandler<ReviseSalesInvoiceCommand, Result> revise,
+    IHandler<IssueSalesInvoiceCommand, Result> issue,
+    IHandler<CancelSalesInvoiceCommand, Result> cancel,
+    IHandler<UpdateSalesInvoiceNotesCommand, Result> updateNotes,
+    IHandler<DeleteSalesInvoiceCommand, Result> delete) : BmpPageModel(permissions)
+{
+    public SalesInvoiceView? Invoice { get; private set; }
+
+    public IReadOnlyList<WarehouseView> Warehouses { get; private set; } = [];
+
+    public IReadOnlyList<LineOption> Options { get; private set; } = [];
+
+    public IReadOnlyList<TaxOption> Taxes { get; private set; } = [];
+
+    [BindProperty(SupportsGet = true)]
+    public Guid Id { get; set; }
+
+    [BindProperty]
+    public DateOnly InvoiceDate { get; set; }
+
+    [BindProperty]
+    public DateOnly DueDate { get; set; }
+
+    [BindProperty]
+    public Guid? WarehouseId { get; set; }
+
+    [BindProperty]
+    public string? Notes { get; set; }
+
+    [BindProperty]
+    public string? Reason { get; set; }
+
+    [BindProperty]
+    public List<SaleLineForm> Lines { get; set; } = [];
+
+    public async Task<IActionResult> OnGetAsync()
+    {
+        await LoadAsync(prefill: true);
+        return Invoice is null ? NotFound() : Page();
+    }
+
+    public async Task<IActionResult> OnPostReviseAsync()
+    {
+        await LoadAccessAsync();
+        var lines = SaleLineForm.ToLines(Lines);
+        var result = lines.IsFailure
+            ? (Result)lines.Error
+            : await revise.HandleAsync(new ReviseSalesInvoiceCommand(Id, InvoiceDate, DueDate, WarehouseId, Notes, lines.Value), Ct);
+        return await ActAsync(result, "Draft saved.", keepForm: true);
+    }
+
+    public async Task<IActionResult> OnPostIssueAsync()
+    {
+        await LoadAccessAsync();
+        return await ActAsync(await issue.HandleAsync(new IssueSalesInvoiceCommand(Id), Ct), "Issued: the invoice is numbered and the stock taken out.");
+    }
+
+    public async Task<IActionResult> OnPostCancelAsync()
+    {
+        await LoadAccessAsync();
+        return await ActAsync(await cancel.HandleAsync(new CancelSalesInvoiceCommand(Id, Reason), Ct), "Cancelled: the number is kept and the stock went back.");
+    }
+
+    public async Task<IActionResult> OnPostNotesAsync()
+    {
+        await LoadAccessAsync();
+        return await ActAsync(await updateNotes.HandleAsync(new UpdateSalesInvoiceNotesCommand(Id, Notes), Ct), "Notes saved.");
+    }
+
+    public async Task<IActionResult> OnPostDeleteAsync()
+    {
+        await LoadAccessAsync();
+        var result = await delete.HandleAsync(new DeleteSalesInvoiceCommand(Id), Ct);
+        if (result.IsSuccess)
+        {
+            return RedirectToPage("Index");
+        }
+
+        return await ActAsync(result, string.Empty);
+    }
+
+    private async Task<IActionResult> ActAsync(Result result, string success, bool keepForm = false)
+    {
+        var ok = Show(result, success);
+        await LoadAsync(prefill: ok || !keepForm);
+        return Invoice is null ? NotFound() : Page();
+    }
+
+    private async Task LoadAsync(bool prefill)
+    {
+        await LoadAccessAsync();
+        var result = await get.HandleAsync(new GetSalesInvoiceQuery(Id), Ct);
+        Invoice = result.IsSuccess ? result.Value : null;
+        var warehouses = await listWarehouses.HandleAsync(new ListWarehousesQuery(), Ct);
+        Warehouses = warehouses.IsSuccess ? [.. warehouses.Value.Where(w => w.Status == RecordStatus.Active)] : [];
+        var products = await listProducts.HandleAsync(new ListProductsQuery(), Ct);
+        Options = products.IsSuccess ? LineOptions.From(products.Value, trackedOnly: false) : [];
+        if (Can(Permissions.Taxes.View))
+        {
+            var taxes = await listTaxes.HandleAsync(new ListTaxesQuery(), Ct);
+            Taxes = taxes.IsSuccess
+                ? [.. taxes.Value.Where(t => t.Status == RecordStatus.Active).Select(t => new TaxOption(t.Id, t.CurrentRate is null ? t.Code : $"{t.Code} ({t.CurrentRate:0.####}%)"))]
+                : [];
+        }
+
+        if (Invoice is null)
+        {
+            return;
+        }
+
+        if (prefill)
+        {
+            (InvoiceDate, DueDate, WarehouseId, Notes) = (Invoice.InvoiceDate, Invoice.DueDate, Invoice.WarehouseId, Invoice.Notes);
+        }
+
+        if (Invoice.Status == SalesInvoiceStatus.Draft)
+        {
+            Lines = prefill
+                ? SaleLineForm.Pad(Invoice.Lines.Select(l => new SaleLineForm
+                {
+                    Option = l.ProductId is { } p && l.UnitId is { } u ? LineForm.Join(p, u) : null,
+                    Description = l.ProductId is null ? l.Description : null,
+                    Quantity = l.Quantity,
+                    Price = l.UnitPrice,
+                    Discount = l.DiscountAmount == 0 ? null : l.DiscountAmount,
+                    TaxId = l.TaxId,
+                }), 6)
+                : SaleLineForm.Pad(Lines, 6);
+        }
+    }
+}

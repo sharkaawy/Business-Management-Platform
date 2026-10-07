@@ -1,0 +1,59 @@
+using Bmp.Domain.Core;
+using Bmp.Domain.Sales;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Bmp.Infrastructure.Persistence.Configurations;
+
+internal sealed class SalesInvoiceConfiguration : IEntityTypeConfiguration<SalesInvoice>
+{
+    public void Configure(EntityTypeBuilder<SalesInvoice> builder)
+    {
+        builder.ToTable("Invoice", Schemas.Sales, t =>
+        {
+            t.HasCheckConstraint("CK_Invoice_Due", "[DueDate] >= [InvoiceDate]"); // INV-11
+            t.HasCheckConstraint("CK_Invoice_IssuedHasNumber", "[Status] = 'Draft' OR ([Number] IS NOT NULL AND [DisplayNumber] IS NOT NULL)"); // INV-3
+            t.HasCheckConstraint("CK_Invoice_Settled", "[PaidAmount] >= 0 AND [CreditedAmount] >= 0 AND [PaidAmount] + [CreditedAmount] <= [Total]"); // INV-10
+            t.HasCheckConstraint("CK_Invoice_CancelNeedsReason", "[Status] <> 'Cancelled' OR ([CancelReason] IS NOT NULL AND [CancelledAtUtc] IS NOT NULL)"); // INV-6
+        });
+        builder.Property(x => x.Series).HasMaxLength(20);
+        builder.Property(x => x.DisplayNumber).HasMaxLength(40);
+        builder.Property(x => x.Notes).HasMaxLength(1000);
+        builder.Property(x => x.CustomerName).HasMaxLength(200);
+        builder.Property(x => x.CustomerTaxNumber).HasMaxLength(50);
+        builder.Property(x => x.CustomerAddress).HasMaxLength(400);
+        builder.Property(x => x.CancelReason).HasMaxLength(500);
+        builder.Ignore(x => x.Balance);
+
+        builder.HasIndex(x => new { x.ActivityId, x.BranchId, x.Series, x.Number }).IsUnique().HasFilter("[Number] IS NOT NULL"); // INV-3
+        builder.HasIndex(x => new { x.ActivityId, x.CustomerId, x.Status });
+        builder.HasIndex(x => new { x.ActivityId, x.Status, x.InvoiceDate });
+        builder.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId);
+        builder.HasOne<Customer>().WithMany().HasForeignKey(x => x.CustomerId);
+        builder.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId);
+        builder.HasMany(x => x.Items).WithOne().HasForeignKey(x => x.SalesInvoiceId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+internal sealed class SalesInvoiceItemConfiguration : IEntityTypeConfiguration<SalesInvoiceItem>
+{
+    public void Configure(EntityTypeBuilder<SalesInvoiceItem> builder)
+    {
+        builder.ToTable("InvoiceItem", Schemas.Sales, t =>
+        {
+            t.HasCheckConstraint("CK_InvoiceItem_Quantity", "[Quantity] > 0 AND [BaseQuantity] > 0");
+            t.HasCheckConstraint("CK_InvoiceItem_Returned", "[ReturnedQuantity] >= 0 AND [ReturnedQuantity] <= [BaseQuantity]"); // RET-2
+            t.HasCheckConstraint("CK_InvoiceItem_Discount", "[DiscountAmount] >= 0 AND [DiscountAmount] <= [GrossAmount]"); // INV-8
+        });
+        builder.Property(x => x.Description).HasMaxLength(300);
+        builder.Property(x => x.ConversionFactor).HasColumnType("decimal(18,6)");
+        builder.Property(x => x.TaxRate).HasColumnType("decimal(9,4)");
+
+        builder.HasIndex(x => new { x.ActivityId, x.SalesInvoiceId, x.LineNo }).IsUnique();
+        builder.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId);
+        builder.HasOne<Unit>().WithMany().HasForeignKey(x => x.UnitId);
+        builder.HasOne<Tax>().WithMany().HasForeignKey(x => x.TaxId);
+        builder.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.NoAction);
+    }
+}

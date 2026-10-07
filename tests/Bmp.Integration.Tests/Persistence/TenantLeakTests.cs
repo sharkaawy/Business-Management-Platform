@@ -752,3 +752,39 @@ public sealed class PurchaseReturnItemLeakTests(DbFixture fixture) : TenantLeakT
         return await db.Set<Bmp.Domain.Purchasing.PurchaseReturnItem>().Where(i => i.ReturnId == ret).Select(i => i.Id).SingleAsync();
     }
 }
+
+internal static class SalesInvoiceLeakSeed
+{
+    public static async Task<Guid> InvoiceAsync(DbFixture fixture, Guid tenant)
+    {
+        var (branch, _, product) = await StockLeakSeed.ParentsAsync(fixture, tenant);
+        await using var db = fixture.Create(tenant).Db;
+        var customer = Bmp.Domain.Core.Customer.Create(
+            $"LK-{Guid.NewGuid().ToString("N")[..8]}", Bmp.Domain.Core.CustomerType.Individual,
+            new Bmp.Domain.Core.PartyDetails("Leak", null, null, null, null, null, null, null), null, null);
+        db.Add(customer);
+        var unit = await db.Set<Bmp.Domain.Core.ProductUnit>().Where(u => u.ProductId == product).Select(u => u.UnitId).SingleAsync();
+        var day = new DateOnly(2026, 10, 7);
+        var invoice = Bmp.Domain.Sales.SalesInvoice.Create(
+            branch, customer.Id, day, day.AddDays(30), null, null,
+            [new Bmp.Domain.Sales.SalesInvoiceLineInput(product, null, unit, 1m, 1m, 1m, 0m, null, null)]).Value;
+        db.Add(invoice);
+        await db.SaveChangesAsync();
+        return invoice.Id;
+    }
+}
+
+public sealed class SalesInvoiceLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Sales.SalesInvoice>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SalesInvoiceLeakSeed.InvoiceAsync(Fixture, tenant);
+}
+
+public sealed class SalesInvoiceItemLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Sales.SalesInvoiceItem>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var invoice = await SalesInvoiceLeakSeed.InvoiceAsync(Fixture, tenant);
+        await using var db = Fixture.Create(tenant).Db;
+        return await db.Set<Bmp.Domain.Sales.SalesInvoiceItem>().Where(i => i.SalesInvoiceId == invoice).Select(i => i.Id).SingleAsync();
+    }
+}

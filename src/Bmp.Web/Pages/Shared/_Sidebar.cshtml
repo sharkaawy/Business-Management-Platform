@@ -93,6 +93,12 @@
             }
         }
 
+        @if (Show(ModuleCodes.Sales, Permissions.Invoices.View))
+        {
+            <li class="side-heading">Sales</li>
+            <li><a class="@Cls(Active("/Sales/Invoices/Index"))" asp-page="/Sales/Invoices/Index"><i class="bi bi-receipt-cutoff"></i> Sales invoices</a></li>
+        }
+
         @if (branches || warehouses || members || roles || settings || audit)
         {
             <li class="side-heading">Administration</li>
