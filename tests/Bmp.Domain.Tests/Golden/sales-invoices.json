@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "note": "Expected figures were worked out by hand from the rules (TAX-2, TAX-4, TAX-5, TAX-9, RET-2), not by running the code. Amounts have 3 decimals; every rounding is half away from zero, line by line. An accountant reviews this file before Beta (R13): see docs/Golden Files.md.",
+  "signedOff": { "by": null, "on": null },
+  "cases": [
+    {
+      "name": "S1 exclusive, one line",
+      "pricesIncludeTax": false,
+      "lines": [ { "qty": 3, "price": 10.000, "discount": 0, "type": "Standard", "rate": 5, "net": 30.000, "tax": 1.500, "total": 31.500 } ],
+      "totals": { "subtotal": 30.000, "discount": 0, "taxable": 30.000, "zeroRated": 0, "exempt": 0, "tax": 1.500, "total": 31.500 }
+    },
+    {
+      "name": "S2 exclusive with a line discount",
+      "pricesIncludeTax": false,
+      "lines": [ { "qty": 3, "price": 10.000, "discount": 2.000, "type": "Standard", "rate": 5, "net": 28.000, "tax": 1.400, "total": 29.400 } ],
+      "totals": { "subtotal": 30.000, "discount": 2.000, "taxable": 28.000, "zeroRated": 0, "exempt": 0, "tax": 1.400, "total": 29.400 },
+      "returns": [
+        { "qty": 1, "net": 9.333, "tax": 0.467 },
+        { "qty": 1, "net": 9.333, "tax": 0.467 },
+        { "qty": 1, "net": 9.334, "tax": 0.466 }
+      ]
+    },
+    {
+      "name": "S3 inclusive, round figures",
+      "pricesIncludeTax": true,
+      "lines": [ { "qty": 1, "price": 105.000, "discount": 0, "type": "Standard", "rate": 5, "net": 100.000, "tax": 5.000, "total": 105.000 } ],
+      "totals": { "subtotal": 105.000, "discount": 0, "taxable": 100.000, "zeroRated": 0, "exempt": 0, "tax": 5.000, "total": 105.000 }
+    },
+    {
+      "name": "S4 inclusive, tax needs rounding",
+      "pricesIncludeTax": true,
+      "lines": [ { "qty": 1, "price": 10.000, "discount": 0, "type": "Standard", "rate": 5, "net": 9.524, "tax": 0.476, "total": 10.000 } ],
+      "totals": { "subtotal": 10.000, "discount": 0, "taxable": 9.524, "zeroRated": 0, "exempt": 0, "tax": 0.476, "total": 10.000 }
+    },
+    {
+      "name": "S5 tax is rounded line by line, never on the total",
+      "pricesIncludeTax": false,
+      "lines": [
+        { "qty": 1, "price": 0.333, "discount": 0, "type": "Standard", "rate": 5, "net": 0.333, "tax": 0.017, "total": 0.350 },
+        { "qty": 1, "price": 0.333, "discount": 0, "type": "Standard", "rate": 5, "net": 0.333, "tax": 0.017, "total": 0.350 },
+        { "qty": 1, "price": 0.333, "discount": 0, "type": "Standard", "rate": 5, "net": 0.333, "tax": 0.017, "total": 0.350 }
+      ],
+      "totals": { "subtotal": 0.999, "discount": 0, "taxable": 0.999, "zeroRated": 0, "exempt": 0, "tax": 0.051, "total": 1.050 }
+    },
+    {
+      "name": "S6 standard, zero-rated and exempt on one invoice",
+      "pricesIncludeTax": false,
+      "lines": [
+        { "qty": 2, "price": 12.500, "discount": 0, "type": "Standard", "rate": 5, "net": 25.000, "tax": 1.250, "total": 26.250 },
+        { "qty": 1, "price": 40.000, "discount": 0, "type": "ZeroRated", "rate": 0, "net": 40.000, "tax": 0, "total": 40.000 },
+        { "qty": 4, "price": 2.250, "discount": 0, "type": "Exempt", "rate": 0, "net": 9.000, "tax": 0, "total": 9.000 }
+      ],
+      "totals": { "subtotal": 74.000, "discount": 0, "taxable": 25.000, "zeroRated": 40.000, "exempt": 9.000, "tax": 1.250, "total": 75.250 }
+    },
+    {
+      "name": "S7 a rate with a decimal part",
+      "pricesIncludeTax": false,
+      "lines": [ { "qty": 1, "price": 19.990, "discount": 0, "type": "Standard", "rate": 7.5, "net": 19.990, "tax": 1.499, "total": 21.489 } ],
+      "totals": { "subtotal": 19.990, "discount": 0, "taxable": 19.990, "zeroRated": 0, "exempt": 0, "tax": 1.499, "total": 21.489 }
+    },
+    {
+      "name": "S8 fractional quantity",
+      "pricesIncludeTax": false,
+      "lines": [ { "qty": 2.500, "price": 4.200, "discount": 0, "type": "Standard", "rate": 5, "net": 10.500, "tax": 0.525, "total": 11.025 } ],
+      "totals": { "subtotal": 10.500, "discount": 0, "taxable": 10.500, "zeroRated": 0, "exempt": 0, "tax": 0.525, "total": 11.025 }
+    },
+    {
+      "name": "S9 inclusive, three units returned one at a time",
+      "pricesIncludeTax": true,
+      "lines": [ { "qty": 3, "price": 10.000, "discount": 0, "type": "Standard", "rate": 5, "net": 28.571, "tax": 1.429, "total": 30.000 } ],
+      "totals": { "subtotal": 30.000, "discount": 0, "taxable": 28.571, "zeroRated": 0, "exempt": 0, "tax": 1.429, "total": 30.000 },
+      "returns": [
+        { "qty": 1, "net": 9.524, "tax": 0.476 },
+        { "qty": 1, "net": 9.524, "tax": 0.476 },
+        { "qty": 1, "net": 9.523, "tax": 0.477 }
+      ]
+    }
+  ],
+  "creditNotes": [
+    { "name": "C1 price adjustment, exclusive prices", "pricesIncludeTax": false, "type": "Standard", "rate": 5, "amount": 6.000, "net": 6.000, "tax": 0.300, "total": 6.300 },
+    { "name": "C2 price adjustment, inclusive prices", "pricesIncludeTax": true, "type": "Standard", "rate": 5, "amount": 21.000, "net": 20.000, "tax": 1.000, "total": 21.000 },
+    { "name": "C3 price adjustment on a zero-rated line", "pricesIncludeTax": false, "type": "ZeroRated", "rate": 0, "amount": 8.000, "net": 8.000, "tax": 0, "total": 8.000 }
+  ]
+}

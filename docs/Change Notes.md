@@ -90,6 +90,27 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 
 **Impact.** No schema or rule-text change. If any item is rejected, the code in `AverageCostCalculator`, `PostOpeningBalanceHandler`, `ApproveCountHandler` or `StockTransfer` changes and its tests move with it.
 
+## CN-005: Sales implementation decisions (interprets INV-8, RET-3, RET-4, RET-5, MST-2)
+
+| Field | Value |
+|---|---|
+| Date | 2026-10-07 |
+| Status | Proposed (built in Phase 6, awaiting owner approval) |
+| Changes | Interpretation of INV-8, RET-3, RET-4, RET-5, MST-2; no rule text changed |
+| Source | Phase 6.2 to 6.8 |
+
+**1. INV-8, discounts.** The rules say a discount above the role's limit needs `Invoices.Discount`, but no per-role limit is defined. Built as: **any** discount needs `Invoices.Discount`. Selling at a price other than the list price needs `Invoices.EditPrice`. A percentage limit per role would be a later setting.
+
+**2. MST-2, credit limit.** Checked at Issue against the customer's issued balances plus this invoice's total; `Invoices.OverrideCreditLimit` passes it. Drafts are not counted.
+
+**3. RET-4, price adjustment.** A credit note without goods is entered against one invoice line, takes that line's tax rate and is worked out the way the invoice entered prices. Returns and adjustments together cannot exceed the invoice total.
+
+**4. RET-5, customer credit.** A ledger of entries (earned, applied, refunded); the balance is derived. Applying credit and posting a return both touch the customer row so two uses of the same credit cannot both succeed. Refunding credit as a payment waits for Phase 7.
+
+**5. Invoice print.** HTML laid out for paper in Arabic or English; PDF is made with the browser's Print. A server-side PDF library (R21) is not chosen yet.
+
+**Impact.** No schema or rule-text change beyond the tables built. Findings of the G4 load test: concurrent issues collided on the settings row when locking `PricesIncludeTax`; fixed by setting the lock in the database only while still open.
+
 ---
 ## Approvals recorded without a change note
 

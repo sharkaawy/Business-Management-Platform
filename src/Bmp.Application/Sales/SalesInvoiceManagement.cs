@@ -426,7 +426,7 @@ public sealed class IssueSalesInvoiceHandler(
             return taxes.Error;
         }
 
-        var settings = await db.Set<ActivitySettings>().SingleAsync(cancellationToken);
+        var settings = await db.Set<ActivitySettings>().AsNoTracking().SingleAsync(cancellationToken);
 
         // 2. The number is allocated after every check that can fail cheaply: a failure above consumes none (INV-3, R9).
         var displayNumber = await numbers.NextAsync(DocumentType.Invoice, invoice.BranchId, invoice.Series, cancellationToken: cancellationToken);
@@ -470,7 +470,10 @@ public sealed class IssueSalesInvoiceHandler(
         }
 
         // TAX-4: from the first issued invoice on, whether prices include tax can no longer change.
-        settings.LockPricesIncludeTax(clock.UtcNow.UtcDateTime);
+        // Set in the database only while still open, so a crowd of issues at the same moment does not collide on the settings row.
+        var lockedAt = clock.UtcNow.UtcDateTime;
+        await db.Set<ActivitySettings>().Where(s => s.PricesIncludeTaxLockedAtUtc == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.PricesIncludeTaxLockedAtUtc, lockedAt), cancellationToken);
 
         audit.Record("SalesInvoice.Issued", nameof(SalesInvoice), invoice.Id.ToString(),
             newValues: new { invoice.DisplayNumber, Total = invoice.Total.Amount, StockLines = stocked.Value.Count });
