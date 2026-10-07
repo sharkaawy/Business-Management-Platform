@@ -57,3 +57,41 @@ internal sealed class SalesInvoiceItemConfiguration : IEntityTypeConfiguration<S
         builder.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.NoAction);
     }
 }
+
+internal sealed class SalesReturnConfiguration : IEntityTypeConfiguration<SalesReturn>
+{
+    public void Configure(EntityTypeBuilder<SalesReturn> builder)
+    {
+        builder.ToTable("SalesReturn", Schemas.Sales, t =>
+            t.HasCheckConstraint("CK_SalesReturn_Credit", "[CreditApplied] >= 0 AND [CreditUnapplied] >= 0 AND [CreditApplied] + [CreditUnapplied] = [Total]"));
+        builder.Property(x => x.Number).HasMaxLength(40);
+        builder.Property(x => x.Reason).HasMaxLength(500);
+
+        builder.HasIndex(x => new { x.ActivityId, x.Number }).IsUnique();
+        builder.HasIndex(x => new { x.ActivityId, x.SalesInvoiceId, x.Status });
+        builder.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId);
+        builder.HasOne<SalesInvoice>().WithMany().HasForeignKey(x => x.SalesInvoiceId);
+        builder.HasOne<Customer>().WithMany().HasForeignKey(x => x.CustomerId);
+        builder.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId);
+        builder.HasMany(x => x.Items).WithOne().HasForeignKey(x => x.ReturnId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+internal sealed class SalesReturnItemConfiguration : IEntityTypeConfiguration<SalesReturnItem>
+{
+    public void Configure(EntityTypeBuilder<SalesReturnItem> builder)
+    {
+        builder.ToTable("SalesReturnItem", Schemas.Sales, t =>
+            t.HasCheckConstraint("CK_SalesReturnItem_Quantity", "[Quantity] > 0 AND [BaseQuantity] > 0"));
+        builder.Property(x => x.Description).HasMaxLength(300);
+        builder.Property(x => x.ConversionFactor).HasColumnType("decimal(18,6)");
+        builder.Property(x => x.TaxRate).HasColumnType("decimal(9,4)");
+
+        builder.HasIndex(x => new { x.ActivityId, x.ReturnId, x.LineNo }).IsUnique();
+        builder.HasIndex(x => new { x.ActivityId, x.SalesInvoiceItemId });
+        builder.HasOne<SalesInvoiceItem>().WithMany().HasForeignKey(x => x.SalesInvoiceItemId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId);
+        builder.HasOne<WarehouseLocation>().WithMany().HasForeignKey(x => x.LocationId);
+    }
+}

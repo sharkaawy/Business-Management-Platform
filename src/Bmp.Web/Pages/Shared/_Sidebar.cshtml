@@ -97,6 +97,7 @@
         {
             <li class="side-heading">Sales</li>
             <li><a class="@Cls(Active("/Sales/Invoices/Index"))" asp-page="/Sales/Invoices/Index"><i class="bi bi-receipt-cutoff"></i> Sales invoices</a></li>
+            <li><a class="@Cls(Active("/Sales/Returns/Index"))" asp-page="/Sales/Returns/Index"><i class="bi bi-arrow-return-right"></i> Sales returns</a></li>
         }
 
         @if (branches || warehouses || members || roles || settings || audit)

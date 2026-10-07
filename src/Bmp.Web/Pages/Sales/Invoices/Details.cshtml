@@ -103,6 +103,11 @@ else if (Model.Can(Permissions.Invoices.Create))
     </form>
 }
 
+@if (i.Status == SalesInvoiceStatus.Issued && Model.Can(Permissions.Returns.Create))
+{
+    <a class="btn btn-outline-secondary mt-3" asp-page="/Sales/Returns/Index" asp-route-invoiceId="@i.Id"><i class="bi bi-arrow-return-left"></i> Return goods</a>
+}
+
 <div class="d-flex gap-2 mt-3">
     @if (draft && Model.Can(Permissions.Invoices.Issue))
     {

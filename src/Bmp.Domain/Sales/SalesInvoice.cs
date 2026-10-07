@@ -222,6 +222,42 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited
         return Result.Success();
     }
 
+    /// <summary>
+    /// RET-1, RET-2, RET-5: books a return against the invoice. No line may go past invoiced minus returned. The amount first
+    /// reduces what the customer still owes; whatever is left over (the invoice was already paid) comes back as unapplied
+    /// customer credit. Changing the invoice row makes two returns of the same goods meet at its row version.
+    /// </summary>
+    public Result<Money> RegisterReturn(IReadOnlyList<(Guid ItemId, Quantity BaseQuantity)> lines, Money total)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        if (Status != SalesInvoiceStatus.Issued)
+        {
+            return Error.BusinessRule("RET-1", "Errors.SalesReturns.InvoiceNotIssued");
+        }
+
+        foreach (var (itemId, quantity) in lines)
+        {
+            var item = _items.SingleOrDefault(i => i.Id == itemId);
+            if (item is null)
+            {
+                return Error.NotFound("RET-1", "Errors.SalesReturns.LineNotOnInvoice");
+            }
+
+            var returned = item.ReturnBase(quantity);
+            if (returned.IsFailure)
+            {
+                return returned.Error;
+            }
+        }
+
+        var owed = Money.Max(Balance, Money.Zero);
+        var applied = Money.Min(total, owed);
+        CreditedAmount += applied;
+        ReturnedTotal += total;
+        ReturnCount++;
+        return total - applied;
+    }
+
     /// <summary>INV-4: notes are not financial, so an Issued invoice may still change them.</summary>
     public Result UpdateNotes(string? notes)
     {

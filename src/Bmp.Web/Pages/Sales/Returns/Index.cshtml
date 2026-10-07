@@ -1,0 +1,92 @@
+@page
+@model Bmp.Web.Pages.Sales.Returns.IndexModel
+@using Bmp.Domain.Sales
+@{
+    ViewData["Title"] = "Sales returns";
+}
+
+<h1>Sales returns</h1>
+@await Html.PartialAsync("_Message", Model)
+
+@if (Model.Invoice is { } invoice)
+{
+    <p><a asp-page="/Sales/Invoices/Details" asp-route-id="@invoice.Id">&larr; @invoice.DisplayNumber</a></p>
+    <h2>Return goods from @invoice.DisplayNumber <small class="text-muted">@invoice.CustomerName</small></h2>
+    <p class="text-muted">Enter how much of each line comes back. The refund is the original line's own price and tax, in proportion. Tick "Damaged" to refund without putting the goods back in stock.</p>
+    <form method="post" asp-page-handler="Create" asp-route-invoiceId="@invoice.Id">
+        <div class="row g-2 mb-3 col-md-9">
+            <div class="col-md-4">
+                <label class="form-label">Goods go back to</label>
+                <select asp-for="WarehouseId" class="form-select">
+                    <option value="">(none, services only)</option>
+                    @foreach (var warehouse in Model.Warehouses)
+                    {
+                        <option value="@warehouse.Id" selected="@(warehouse.Id == Model.WarehouseId)">@warehouse.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3"><label class="form-label">Return date</label><input asp-for="ReturnDate" type="date" class="form-control" /></div>
+            <div class="col-md-5"><label class="form-label">Reason</label><input asp-for="Reason" class="form-control" /></div>
+        </div>
+        <table class="table table-sm align-middle">
+            <thead><tr><th>#</th><th>Item</th><th class="text-end">Sold</th><th class="text-end">Can still return</th><th style="width:16%">Return now</th><th>Damaged</th></tr></thead>
+            <tbody>
+            @for (var i = 0; i < Model.Lines.Count; i++)
+            {
+                var line = Model.Lines[i];
+                <tr>
+                    <td>@line.LineNo</td>
+                    <td>@line.Description @(line.IsStocked ? "" : "(not stocked)")</td>
+                    <td class="text-end">@line.InvoicedQuantity.ToString("0.###") @line.UnitCode</td>
+                    <td class="text-end">@line.ReturnableQuantity.ToString("0.###")</td>
+                    <td>
+                        <input type="hidden" name="Inputs[@i].ItemId" value="@line.ItemId" />
+                        <input name="Inputs[@i].Quantity" type="number" step="0.001" min="0" max="@line.ReturnableQuantity" class="form-control form-control-sm" value="@Model.Inputs[i].Quantity" disabled="@(line.ReturnableQuantity <= 0)" />
+                    </td>
+                    <td>
+                        @if (line.IsStocked)
+                        {
+                            <input type="checkbox" name="Inputs[@i].Damaged" value="true" class="form-check-input" checked="@Model.Inputs[i].Damaged" />
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <button class="btn btn-primary">Save draft return</button>
+    </form>
+    <hr />
+}
+
+<form method="get" class="d-flex gap-2 mb-3 col-md-4">
+    <select name="status" class="form-select form-select-sm">
+        <option value="">All</option>
+        @foreach (var status in Enum.GetValues<SalesReturnStatus>())
+        {
+            <option value="@status" selected="@(Model.Status == status)">@status</option>
+        }
+    </select>
+    <button class="btn btn-sm btn-outline-secondary">Filter</button>
+</form>
+
+<table class="table table-sm">
+    <thead><tr><th>Number</th><th>Invoice</th><th>Customer</th><th>Date</th><th>Status</th><th class="text-end">Total</th><th>Lines</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td><a asp-page="Details" asp-route-id="@item.Id">@item.Number</a></td>
+            <td><a asp-page="/Sales/Invoices/Details" asp-route-id="@item.SalesInvoiceId">@item.InvoiceNumber</a></td>
+            <td>@item.CustomerName</td>
+            <td>@item.ReturnDate.ToString("yyyy-MM-dd")</td>
+            <td>@item.Status</td>
+            <td class="text-end">@(item.Total?.ToString("0.000"))</td>
+            <td>@item.Lines</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">No returns yet. Open an issued sales invoice and choose "Return goods".</p>
+}

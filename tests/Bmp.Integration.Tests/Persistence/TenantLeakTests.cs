@@ -788,3 +788,35 @@ public sealed class SalesInvoiceItemLeakTests(DbFixture fixture) : TenantLeakTes
         return await db.Set<Bmp.Domain.Sales.SalesInvoiceItem>().Where(i => i.SalesInvoiceId == invoice).Select(i => i.Id).SingleAsync();
     }
 }
+
+internal static class SalesReturnLeakSeed
+{
+    public static async Task<Guid> ReturnAsync(DbFixture fixture, Guid tenant)
+    {
+        var invoiceId = await SalesInvoiceLeakSeed.InvoiceAsync(fixture, tenant);
+        await using var db = fixture.Create(tenant).Db;
+        var invoice = await db.Set<Bmp.Domain.Sales.SalesInvoice>().Include(i => i.Items).SingleAsync(i => i.Id == invoiceId);
+        var item = invoice.Items.Single();
+        var ret = Bmp.Domain.Sales.SalesReturn.Create(
+            $"SR-{Guid.NewGuid().ToString("N")[..8]}", invoice.BranchId, invoice.Id, invoice.CustomerId, null, new DateOnly(2026, 10, 7), null,
+            [new Bmp.Domain.Sales.SalesReturnLineInput(item.Id, item.ProductId, "Leak", 1m, 1m, true, null)]).Value;
+        db.Add(ret);
+        await db.SaveChangesAsync();
+        return ret.Id;
+    }
+}
+
+public sealed class SalesReturnLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Sales.SalesReturn>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SalesReturnLeakSeed.ReturnAsync(Fixture, tenant);
+}
+
+public sealed class SalesReturnItemLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Sales.SalesReturnItem>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var ret = await SalesReturnLeakSeed.ReturnAsync(Fixture, tenant);
+        await using var db = Fixture.Create(tenant).Db;
+        return await db.Set<Bmp.Domain.Sales.SalesReturnItem>().Where(i => i.ReturnId == ret).Select(i => i.Id).SingleAsync();
+    }
+}

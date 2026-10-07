@@ -1,0 +1,73 @@
+@page "{id:guid}"
+@model Bmp.Web.Pages.Sales.Returns.DetailsModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Sales
+@{
+    ViewData["Title"] = Model.Return?.Number ?? "Sales return";
+    var r = Model.Return!;
+    var posted = r.Status == SalesReturnStatus.Posted;
+}
+
+<p><a asp-page="Index">&larr; Sales returns</a></p>
+<h1>@r.Number <small class="text-muted">@r.Status</small></h1>
+@await Html.PartialAsync("_Message", Model)
+
+<dl class="row">
+    <dt class="col-sm-2">Invoice</dt><dd class="col-sm-4"><a asp-page="/Sales/Invoices/Details" asp-route-id="@r.SalesInvoiceId">@r.InvoiceNumber</a></dd>
+    <dt class="col-sm-2">Customer</dt><dd class="col-sm-4">@r.CustomerName</dd>
+    <dt class="col-sm-2">Date</dt><dd class="col-sm-4">@r.ReturnDate.ToString("yyyy-MM-dd")</dd>
+    @if (r.Reason is not null) { <dt class="col-sm-2">Reason</dt><dd class="col-sm-4">@r.Reason</dd> }
+</dl>
+
+<table class="table table-sm">
+    <thead><tr><th>#</th><th>Item</th><th class="text-end">Quantity</th><th>Stock</th>@if (posted) { <th>Tax</th><th class="text-end">Net</th><th class="text-end">Tax</th><th class="text-end">Total</th> }</tr></thead>
+    <tbody>
+    @foreach (var line in r.Lines)
+    {
+        <tr>
+            <td>@line.LineNo</td>
+            <td>@line.Description</td>
+            <td class="text-end">@line.Quantity.ToString("0.###")</td>
+            <td>@(line.Restock ? "Back on the shelf" : "Damaged, not restocked")</td>
+            @if (posted)
+            {
+                <td>@line.TaxType @(line.TaxRate is null ? "" : $"{line.TaxRate:0.####}%")</td>
+                <td class="text-end">@line.NetAmount.ToString("0.000")</td>
+                <td class="text-end">@line.TaxAmount.ToString("0.000")</td>
+                <td class="text-end">@line.LineTotal.ToString("0.000")</td>
+            }
+        </tr>
+    }
+    </tbody>
+</table>
+
+@if (posted)
+{
+    <div class="row justify-content-end">
+        <div class="col-md-5">
+            <table class="table table-sm">
+                <tr><td>Net</td><td class="text-end">@r.Subtotal.ToString("0.000")</td></tr>
+                <tr><td>Output tax reversed</td><td class="text-end">@r.TaxTotal.ToString("0.000")</td></tr>
+                <tr class="fw-bold"><td>Total refunded</td><td class="text-end">@r.Total.ToString("0.000")</td></tr>
+                <tr><td>Reduced what the customer owed on the invoice</td><td class="text-end">@r.CreditApplied.ToString("0.000")</td></tr>
+                @if (r.CreditUnapplied > 0)
+                {
+                    <tr><td>Credit owed to the customer (invoice already settled)</td><td class="text-end">@r.CreditUnapplied.ToString("0.000")</td></tr>
+                }
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="d-flex gap-2">
+        @if (Model.Can(Permissions.Returns.Post))
+        {
+            <form method="post" asp-page-handler="Post" asp-route-id="@Model.Id"><button class="btn btn-success"><i class="bi bi-check2-circle"></i> Post return</button></form>
+        }
+        @if (Model.Can(Permissions.Returns.Create))
+        {
+            <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id"><button class="btn btn-outline-danger" data-confirm="Delete this draft return?">Delete draft</button></form>
+        }
+    </div>
+}
