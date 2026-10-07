@@ -22,9 +22,30 @@ public sealed class DetailsModel(
     IHandler<IssueSalesInvoiceCommand, Result> issue,
     IHandler<CancelSalesInvoiceCommand, Result> cancel,
     IHandler<UpdateSalesInvoiceNotesCommand, Result> updateNotes,
+    IHandler<IssuePriceAdjustmentCommand, Result<Guid>> adjust,
+    IHandler<ApplyCustomerCreditCommand, Result> applyCredit,
+    IHandler<GetCustomerCreditQuery, Result<CustomerCreditView>> getCredit,
+    IHandler<ListCreditNotesQuery, Result<IReadOnlyList<CreditNoteSummary>>> listNotes,
     IHandler<DeleteSalesInvoiceCommand, Result> delete) : BmpPageModel(permissions)
 {
     public SalesInvoiceView? Invoice { get; private set; }
+
+    public IReadOnlyList<CreditNoteSummary> CreditNotes { get; private set; } = [];
+
+    /// <summary>What the customer has on credit, shown when it could settle this invoice.</summary>
+    public decimal CustomerCredit { get; private set; }
+
+    [BindProperty]
+    public Guid AdjustItemId { get; set; }
+
+    [BindProperty]
+    public decimal? AdjustAmount { get; set; }
+
+    [BindProperty]
+    public string? AdjustReason { get; set; }
+
+    [BindProperty]
+    public decimal? CreditAmount { get; set; }
 
     public IReadOnlyList<WarehouseView> Warehouses { get; private set; } = [];
 
@@ -87,6 +108,22 @@ public sealed class DetailsModel(
         return await ActAsync(await updateNotes.HandleAsync(new UpdateSalesInvoiceNotesCommand(Id, Notes), Ct), "Notes saved.");
     }
 
+    public async Task<IActionResult> OnPostAdjustAsync()
+    {
+        await LoadAccessAsync();
+        var created = await adjust.HandleAsync(new IssuePriceAdjustmentCommand(Id, AdjustItemId, AdjustAmount ?? 0m, AdjustReason, null), Ct);
+        if (Show(created, "Credit note issued."))
+        {
+            return RedirectToPage("/Sales/CreditNotes/Details", new { id = created.Value });
+        }
+
+        await LoadAsync(prefill: true);
+        return Invoice is null ? NotFound() : Page();
+    }
+
+    public async Task<IActionResult> OnPostApplyCreditAsync() =>
+        await ActAsync(await applyCredit.HandleAsync(new ApplyCustomerCreditCommand(Id, CreditAmount ?? 0m), Ct), "Customer credit applied.");
+
     public async Task<IActionResult> OnPostDeleteAsync()
     {
         await LoadAccessAsync();
@@ -126,6 +163,14 @@ public sealed class DetailsModel(
         if (Invoice is null)
         {
             return;
+        }
+
+        if (Invoice.Status == SalesInvoiceStatus.Issued && Can(Permissions.CreditNotes.View))
+        {
+            var notes = await listNotes.HandleAsync(new ListCreditNotesQuery(null, Id), Ct);
+            CreditNotes = notes.IsSuccess ? notes.Value : [];
+            var credit = await getCredit.HandleAsync(new GetCustomerCreditQuery(Invoice.CustomerId), Ct);
+            CustomerCredit = credit.IsSuccess ? credit.Value.Balance : 0m;
         }
 
         if (prefill)

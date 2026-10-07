@@ -422,6 +422,9 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
 
+                    b.Property<int>("CreditMovements")
+                        .HasColumnType("int");
+
                     b.Property<string>("CustomerType")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -6923,6 +6926,176 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Bmp.Domain.Sales.CreditNote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("CreditApplied")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("CreditUnapplied")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DisplayNumber")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateOnly>("IssueDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("IssuedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("IssuedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<long>("Number")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("SalesInvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("SalesReturnId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("TaxTotal")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "BranchId");
+
+                    b.HasIndex("ActivityId", "CustomerId");
+
+                    b.HasIndex("ActivityId", "Number")
+                        .IsUnique();
+
+                    b.HasIndex("ActivityId", "SalesInvoiceId");
+
+                    b.HasIndex("ActivityId", "SalesReturnId");
+
+                    b.ToTable("CreditNote", "sales", t =>
+                        {
+                            t.HasCheckConstraint("CK_CreditNote_AdjustmentNeedsReason", "[Kind] <> 'PriceAdjustment' OR [Reason] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_CreditNote_Credit", "[CreditApplied] >= 0 AND [CreditUnapplied] >= 0 AND [CreditApplied] + [CreditUnapplied] = [Total]");
+
+                            t.HasCheckConstraint("CK_CreditNote_Total", "[Total] > 0 AND [Total] = [Subtotal] + [TaxTotal]");
+                        });
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Sales.CustomerCreditEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CreditNoteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("EntryDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid?>("SalesInvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "CreditNoteId");
+
+                    b.HasIndex("ActivityId", "CustomerId");
+
+                    b.HasIndex("ActivityId", "SalesInvoiceId");
+
+                    b.ToTable("CustomerCreditEntry", "sales", t =>
+                        {
+                            t.HasCheckConstraint("CK_CustomerCreditEntry_Amount", "[Amount] > 0");
+                        });
+                });
+
             modelBuilder.Entity("Bmp.Domain.Sales.SalesInvoice", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6931,6 +7104,10 @@ namespace Bmp.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("ActivityId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("AdjustedTotal")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
 
                     b.Property<Guid>("BranchId")
                         .HasColumnType("uniqueidentifier");
@@ -8689,6 +8866,70 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         .HasPrincipalKey("ActivityId", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Sales.CreditNote", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Core.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "BranchId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Core.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "CustomerId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Sales.SalesInvoice", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "SalesInvoiceId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Sales.SalesReturn", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "SalesReturnId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Sales.CustomerCreditEntry", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Sales.CreditNote", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "CreditNoteId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Bmp.Domain.Core.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "CustomerId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Sales.SalesInvoice", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "SalesInvoiceId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 
             modelBuilder.Entity("Bmp.Domain.Sales.SalesInvoice", b =>

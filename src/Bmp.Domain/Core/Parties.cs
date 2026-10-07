@@ -50,7 +50,12 @@ public sealed class Customer : TenantEntity, IHasRowVersion, IAudited
 
     public byte[] RowVersion { get; private set; } = [];
 
+    /// <summary>How many times the credit ledger changed. Bumping it on every credit movement makes two movements of the same customer's credit meet at the row version (RET-5).</summary>
+    public int CreditMovements { get; private set; }
+
     public bool IsActive => Status == RecordStatus.Active;
+
+    public void TouchCredit() => CreditMovements++;
 
     public static Customer Create(string code, CustomerType type, PartyDetails details, Money? creditLimit, int? paymentTermDays)
     {

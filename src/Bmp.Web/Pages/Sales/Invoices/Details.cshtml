@@ -71,6 +71,44 @@
         </form>
     }
 
+    @if (Model.CreditNotes.Count > 0)
+    {
+        <h2 class="h5">Credit notes</h2>
+        <ul>
+            @foreach (var note in Model.CreditNotes)
+            {
+                <li><a asp-page="/Sales/CreditNotes/Details" asp-route-id="@note.Id">@note.DisplayNumber</a> &ndash; @note.Total.ToString("0.000")</li>
+            }
+        </ul>
+    }
+
+    @if (i.Status == SalesInvoiceStatus.Issued && i.Balance > 0 && Model.CustomerCredit > 0 && Model.Can(Permissions.CustomerCredit.Apply))
+    {
+        <form method="post" asp-page-handler="ApplyCredit" asp-route-id="@Model.Id" class="d-flex gap-2 col-md-8 mb-3 align-items-center">
+            <span>Customer credit available: <strong>@Model.CustomerCredit.ToString("0.000")</strong></span>
+            <input asp-for="CreditAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="Amount to apply" />
+            <button class="btn btn-sm btn-outline-primary">Apply credit</button>
+        </form>
+    }
+
+    @if (i.Status == SalesInvoiceStatus.Issued && Model.Can(Permissions.CreditNotes.Issue))
+    {
+        <h2 class="h5">Price adjustment (credit note without goods)</h2>
+        <form method="post" asp-page-handler="Adjust" asp-route-id="@Model.Id" class="row g-2 col-md-11 mb-3">
+            <div class="col-md-3">
+                <select asp-for="AdjustItemId" class="form-select form-select-sm">
+                    @foreach (var line in i.Lines)
+                    {
+                        <option value="@line.Id">@line.LineNo. @line.Description</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2"><input asp-for="AdjustAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="Amount (@(i.PricesIncludeTax ? "with" : "without") tax)" /></div>
+            <div class="col-md-5"><input asp-for="AdjustReason" class="form-control form-control-sm" placeholder="Reason (required)" /></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-outline-secondary">Issue credit note</button></div>
+        </form>
+    }
+
     @if (i.Status == SalesInvoiceStatus.Issued && Model.Can(Permissions.Invoices.Cancel))
     {
         <form method="post" asp-page-handler="Cancel" asp-route-id="@Model.Id" class="d-flex gap-2 col-md-8">

@@ -101,6 +101,9 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited
 
     public int ReturnCount { get; private set; }
 
+    /// <summary>Σ of the price-adjustment credit notes (RET-4). With <see cref="ReturnedTotal"/> it never exceeds <see cref="Total"/>.</summary>
+    public Money AdjustedTotal { get; private set; }
+
     public Money Balance => Total - PaidAmount - CreditedAmount;
 
     public DateTime? IssuedAtUtc { get; private set; }
@@ -250,12 +253,61 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited
             }
         }
 
+        if (ReturnedTotal + AdjustedTotal + total > Total)
+        {
+            return Error.BusinessRule("RET-4", "Errors.CreditNotes.ExceedsInvoice");
+        }
+
         var owed = Money.Max(Balance, Money.Zero);
         var applied = Money.Min(total, owed);
         CreditedAmount += applied;
         ReturnedTotal += total;
         ReturnCount++;
         return total - applied;
+    }
+
+    /// <summary>
+    /// RET-4, RET-5: a price adjustment with no goods. Together with the returns it can never credit more than the invoice was
+    /// worth. Like a return it first reduces the balance, and the excess comes back as unapplied customer credit.
+    /// </summary>
+    public Result<Money> RegisterAdjustment(Money total)
+    {
+        if (Status != SalesInvoiceStatus.Issued)
+        {
+            return Error.BusinessRule("RET-1", "Errors.SalesReturns.InvoiceNotIssued");
+        }
+
+        if (total.Amount <= 0)
+        {
+            return Error.Validation("RET-4", "Errors.Validation", new Dictionary<string, string[]> { ["Amount"] = ["Errors.CreditNotes.AmountInvalid"] });
+        }
+
+        if (ReturnedTotal + AdjustedTotal + total > Total)
+        {
+            return Error.BusinessRule("RET-4", "Errors.CreditNotes.ExceedsInvoice");
+        }
+
+        var applied = Money.Min(total, Money.Max(Balance, Money.Zero));
+        CreditedAmount += applied;
+        AdjustedTotal += total;
+        return total - applied;
+    }
+
+    /// <summary>RET-5: settles part of the balance with the customer's own credit. It cannot exceed what is still owed.</summary>
+    public Result ApplyCredit(Money amount)
+    {
+        if (Status != SalesInvoiceStatus.Issued)
+        {
+            return Error.BusinessRule("RET-5", "Errors.CustomerCredit.InvoiceNotIssued");
+        }
+
+        if (amount.Amount <= 0 || amount > Balance)
+        {
+            return Error.BusinessRule("RET-5", "Errors.CustomerCredit.ExceedsBalance");
+        }
+
+        CreditedAmount += amount;
+        return Result.Success();
     }
 
     /// <summary>INV-4: notes are not financial, so an Issued invoice may still change them.</summary>

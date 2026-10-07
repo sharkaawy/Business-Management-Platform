@@ -286,7 +286,7 @@ public sealed class DeleteSalesReturnHandler(IAppDbContext db, IAuditWriter audi
 [RequiresPermission(Permissions.Returns.Post)]
 [RequiresModule(ModuleCodes.Sales)]
 public sealed class PostSalesReturnHandler(
-    IAppDbContext db, ICurrentUser user, IClock clock, IBranchAccess branches, IStockPostingService stock, IAuditWriter audit)
+    IAppDbContext db, ICurrentUser user, IClock clock, IBranchAccess branches, IDocumentNumbers numbers, IStockPostingService stock, IAuditWriter audit)
     : IHandler<PostSalesReturnCommand, Result>
 {
     public async Task<Result> HandleAsync(PostSalesReturnCommand request, CancellationToken cancellationToken = default)
@@ -360,6 +360,19 @@ public sealed class PostSalesReturnHandler(
             return posted;
         }
 
+        // RET-4: posting a return issues a credit note for its total; what the invoice could not absorb becomes customer credit (RET-5).
+        var (creditNumber, creditDisplay) = await CreditNoteSupport.NextNumberAsync(numbers, invoice.BranchId, cancellationToken);
+        var note = CreditNote.ForReturn(
+            creditNumber, creditDisplay, invoice.BranchId, invoice.CustomerId, invoice.Id, ret.Id, ret.ReturnDate, ret.Reason, ret.Subtotal, ret.TaxTotal,
+            ret.CreditApplied, ret.CreditUnapplied, user.UserId, clock.UtcNow.UtcDateTime);
+        db.Set<CreditNote>().Add(note);
+        if (ret.CreditUnapplied.Amount > 0)
+        {
+            var customer = await db.Set<Customer>().SingleAsync(c => c.Id == invoice.CustomerId, cancellationToken);
+            customer.TouchCredit();
+            db.Set<CustomerCreditEntry>().Add(CustomerCreditEntry.Earned(customer.Id, ret.CreditUnapplied, note.Id, ret.ReturnDate));
+        }
+
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -385,7 +398,7 @@ public sealed class PostSalesReturnHandler(
         }
 
         audit.Record("SalesReturn.Posted", nameof(SalesReturn), ret.Id.ToString(),
-            newValues: new { ret.Number, Total = ret.Total.Amount, ret.CreditApplied, ret.CreditUnapplied, StockLines = stocked.Value.Count });
+            newValues: new { ret.Number, CreditNote = creditDisplay, Total = ret.Total.Amount, ret.CreditApplied, ret.CreditUnapplied, StockLines = stocked.Value.Count });
         await db.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }

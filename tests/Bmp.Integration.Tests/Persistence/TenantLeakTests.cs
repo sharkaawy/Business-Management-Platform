@@ -820,3 +820,38 @@ public sealed class SalesReturnItemLeakTests(DbFixture fixture) : TenantLeakTest
         return await db.Set<Bmp.Domain.Sales.SalesReturnItem>().Where(i => i.ReturnId == ret).Select(i => i.Id).SingleAsync();
     }
 }
+
+internal static class CreditNoteLeakSeed
+{
+    public static async Task<(Guid Note, Guid Customer)> NoteAsync(DbFixture fixture, Guid tenant)
+    {
+        var returnId = await SalesReturnLeakSeed.ReturnAsync(fixture, tenant);
+        await using var db = fixture.Create(tenant).Db;
+        var ret = await db.Set<Bmp.Domain.Sales.SalesReturn>().SingleAsync(r => r.Id == returnId);
+        var number = Random.Shared.NextInt64(1, 1_000_000_000);
+        var note = Bmp.Domain.Sales.CreditNote.ForReturn(
+            number, $"CN-{number}", ret.BranchId, ret.CustomerId, ret.SalesInvoiceId, ret.Id, new DateOnly(2026, 10, 7), null,
+            Bmp.Domain.Common.Money.Of(1m), Bmp.Domain.Common.Money.Zero, Bmp.Domain.Common.Money.Of(1m), Bmp.Domain.Common.Money.Zero, Guid.NewGuid(), DateTime.UtcNow);
+        db.Add(note);
+        await db.SaveChangesAsync();
+        return (note.Id, ret.CustomerId);
+    }
+}
+
+public sealed class CreditNoteLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Sales.CreditNote>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant) => (await CreditNoteLeakSeed.NoteAsync(Fixture, tenant)).Note;
+}
+
+public sealed class CustomerCreditEntryLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Sales.CustomerCreditEntry>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var (note, customer) = await CreditNoteLeakSeed.NoteAsync(Fixture, tenant);
+        await using var db = Fixture.Create(tenant).Db;
+        var entry = Bmp.Domain.Sales.CustomerCreditEntry.Earned(customer, Bmp.Domain.Common.Money.Of(1m), note, new DateOnly(2026, 10, 7));
+        db.Add(entry);
+        await db.SaveChangesAsync();
+        return entry.Id;
+    }
+}
