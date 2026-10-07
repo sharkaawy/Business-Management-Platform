@@ -31,7 +31,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <title>@(string.IsNullOrWhiteSpace(pageTitle) ? "BMP" : pageTitle + " · BMP")</title>
     <link rel="icon" href="~/favicon.ico" />
     <link id="bs-ltr" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -43,7 +43,7 @@
         (function () {
             try {
                 var root = document.documentElement;
-                var theme = localStorage.getItem("bmp-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+                var theme = localStorage.getItem("bmp-theme") || "light";
                 var dir = localStorage.getItem("bmp-dir") || "ltr";
                 root.setAttribute("data-bs-theme", theme);
                 root.setAttribute("dir", dir);
