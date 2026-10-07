@@ -106,7 +106,7 @@ body { background: var(--bs-body-bg); -webkit-font-smoothing: antialiased; }
   --bs-offcanvas-border-width: 0;
   width: var(--bmp-sidebar-width);
   flex: 0 0 var(--bmp-sidebar-width);
-  background: var(--side-bg);
+  background-image: linear-gradient(var(--side-bg), var(--side-bg));
   border-inline-end: 1px solid var(--side-border);
   color: var(--side-text);
 }
