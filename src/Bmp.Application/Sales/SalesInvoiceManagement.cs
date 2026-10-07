@@ -36,7 +36,7 @@ public sealed record SalesInvoiceView(
     Guid Id, string? DisplayNumber, Guid BranchId, Guid CustomerId, string CustomerName, string? CustomerTaxNumber, Guid? WarehouseId, SalesInvoiceStatus Status,
     DateOnly InvoiceDate, DateOnly DueDate, string? Notes, bool PricesIncludeTax, decimal Subtotal, decimal DiscountTotal, decimal TaxableTotal, decimal ZeroRatedTotal,
     decimal ExemptTotal, decimal TaxTotal, decimal Total, decimal PaidAmount, decimal CreditedAmount, decimal Balance, bool IsOverdue, DateTime? IssuedAtUtc,
-    string? CancelReason, IReadOnlyList<SalesInvoiceLineView> Lines);
+    string? CancelReason, IReadOnlyList<SalesInvoiceLineView> Lines, string SellerName = "", string? SellerTaxNumber = null, string CurrencyCode = "");
 
 public sealed record SalesInvoiceLineView(
     Guid Id, int LineNo, Guid? ProductId, string Description, Guid? UnitId, string? UnitCode, decimal Quantity, decimal BaseQuantity, decimal UnitPrice,
@@ -230,6 +230,7 @@ public sealed class GetSalesInvoiceHandler(IAppDbContext db, ITenantContext tena
         var customer = i.CustomerName ?? await db.Set<Customer>().AsNoTracking().Where(c => c.Id == i.CustomerId).Select(c => c.Name).SingleAsync(cancellationToken);
         var units = await db.Set<Unit>().AsNoTracking().ToDictionaryAsync(u => u.Id, u => u.Code, cancellationToken);
         var today = await InventorySupport.TodayAsync(db, tenant, clock, cancellationToken);
+        var seller = await db.Set<Activity>().AsNoTracking().Where(a => a.Id == tenant.ActivityId).Select(a => new { a.Name, a.TaxNumber, a.CurrencyCode }).SingleOrDefaultAsync(cancellationToken);
 
         return new SalesInvoiceView(
             i.Id, i.DisplayNumber, i.BranchId, i.CustomerId, customer, i.CustomerTaxNumber, i.WarehouseId, i.Status, i.InvoiceDate, i.DueDate, i.Notes,
@@ -239,7 +240,8 @@ public sealed class GetSalesInvoiceHandler(IAppDbContext db, ITenantContext tena
             [.. i.Items.OrderBy(l => l.LineNo).Select(l => new SalesInvoiceLineView(
                 l.Id, l.LineNo, l.ProductId, l.Description, l.UnitId, l.UnitId is { } u ? units.GetValueOrDefault(u) : null, l.Quantity.Value, l.BaseQuantity.Value,
                 l.UnitPrice.Value, l.DiscountAmount.Amount, l.TaxId, l.TaxType, l.TaxRate, l.NetAmount.Amount, l.TaxAmount.Amount, l.LineTotal.Amount, l.WarehouseId,
-                l.ReturnedQuantity.Value))]);
+                l.ReturnedQuantity.Value))],
+            seller?.Name ?? string.Empty, seller?.TaxNumber, seller?.CurrencyCode ?? string.Empty);
     }
 }
 

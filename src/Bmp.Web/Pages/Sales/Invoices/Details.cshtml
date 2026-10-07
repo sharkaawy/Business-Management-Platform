@@ -71,6 +71,11 @@
         </form>
     }
 
+    <p>
+        <a class="btn btn-sm btn-outline-secondary" asp-page="Print" asp-route-id="@Model.Id" asp-route-lang="en" target="_blank"><i class="bi bi-printer"></i> Print (English)</a>
+        <a class="btn btn-sm btn-outline-secondary" asp-page="Print" asp-route-id="@Model.Id" asp-route-lang="ar" target="_blank"><i class="bi bi-printer"></i> طباعة (عربي)</a>
+    </p>
+
     @if (Model.CreditNotes.Count > 0)
     {
         <h2 class="h5">Credit notes</h2>
