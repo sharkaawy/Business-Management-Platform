@@ -14,7 +14,7 @@ internal static class WebhookEndpoints
 
     public static void MapWebhooks(this IEndpointRouteBuilder routes)
     {
-        routes.MapPost("/webhooks/{gateway}", HandleAsync).AllowAnonymous();
+        routes.MapPost("/webhooks/{gateway}", HandleAsync).AllowAnonymous().RequireRateLimiting(ApiSetup.WebhookPolicy);
     }
 
     internal static int StatusFor(WebhookOutcome outcome) => outcome switch

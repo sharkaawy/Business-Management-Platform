@@ -186,6 +186,37 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 
 **Impact.** No schema change. New package ClosedXML. New handlers: `TaxReportHandler`, `FinanceSnapshotHandler`, `ExportReportHandler`.
 
+## CN-009: API implementation decisions (interprets Architecture §8, AR-20; Plan phase 10)
+
+| Field | Value |
+|---|---|
+| Date | 2026-10-09 |
+| Status | Proposed (built in Phase 10, awaiting owner approval) |
+| Changes | Interpretation of Architecture §8; no rule text changed |
+| Source | Phase 10 |
+
+**1. Tokens.** `POST /api/v1/auth/token` checks the password with the same lockout as the web sign-in (5 failures, 15 minutes) and gives a JWT access token (15 minutes) and a refresh token (30 days). The refresh token is random, shown once and stored only as a hash (`identity.RefreshToken`). It works **once**: refreshing revokes it and issues the next. Showing a used token again revokes every live token of that user (`AUTH-6`, reuse detection). `POST /auth/refresh` can carry a `businessId` (the field is not called `activityId`: no contract ever carries a field with that name, so a tenant can never be taken from a client by mistake, R3), which switches business after the same membership check as the web (ISO-2); an Activity the user does not belong to answers 404. `POST /auth/logout` revokes a refresh token and always answers 204. Unknown user, disabled user and wrong password give one answer (`AUTH-1`, 401).
+
+**2. Signing.** Production signs with a certificate in `LocalMachine\My` (`Jwt:CertificateThumbprint`, RS256). Development and tests use `Jwt:SigningKey` (at least 32 characters, HS256); without any key, development invents one for the process and production refuses to start. Issuer and audience are checked, lifetime has 30 seconds of skew, and only the configured algorithm is accepted.
+
+**3. Errors.** Every error is `application/problem+json` with the business-rule `code` and a `traceId`: Validation 400 (with `errors`), NotFound 404, Forbidden 403, Conflict 409, Concurrency 409 with `code = CONCURRENCY`, BusinessRule 422, sign-in and refresh failures 401, rate limit 429 with `Retry-After`. A 500 carries the trace id and nothing else. 401, 403, 404 and 405 without a body are turned into problems too.
+
+**4. Versioning.** The version is in the path, `/api/v1`. Additive changes (a new field, a new endpoint) stay in v1; a breaking change gets `/api/v2` next to it, and v1 keeps working until the apps that use it are retired.
+
+**5. Rate limits.** Per user (per address when nobody is signed in) 240 requests a minute; sign-in 10 a minute per address; webhooks 120 a minute per address. All three are settings (`RateLimits`). Behind a proxy the address comes from `X-Forwarded-For` only when `Forwarded:Enabled` is on, and only from the proxies listed in `Forwarded:KnownProxies`, because believing the header from anyone would let a caller choose the address the limits see.
+
+**6. Idempotency.** `Idempotency-Key` (8 to 100 characters of letters, digits and `. _ : -`) is **required** on `POST /sales-invoices/{id}/issue`, `POST /payments/receipts` and `POST /payments/disbursements`. The first request with a key does the work and its answer is kept; the same request again returns that answer with `Idempotent-Replayed: true` and does nothing twice; the same key with another request or operation is 422 (`IDEM-2`); a repeat that arrives while the first still runs is 409 (`IDEM-3`). A request is "the same" when its body and route values hash alike. Answers that could differ next time (a concurrency conflict, a server error) are not kept, so a retry may succeed. Keys live 24 hours (cleanup job). Known edge: if the server dies after the work is done but before the answer is stored, the key stays "in progress" until the cleanup removes it, and a retry in that time is told to wait; the work itself is never done twice.
+
+**7. Paging.** Lists take `page` (from 1) and `pageSize` (default 25, at most 100) and answer `{ items, page, pageSize, totalCount, totalPages, hasNext }`. For now the page is cut from the handler's list in memory (B-19).
+
+**8. What is in v1.** Auth, the signed-in user and their businesses, customers and products (read), sales invoices (list, read, create a draft, issue), payments (list, read, receipt, supplier payment) and the tax report. Request shapes are in `Bmp.Contracts`; responses are still the Application views (moving them to Contracts waits for the MAUI app, B-20). The rest of the handlers get endpoints as the apps need them (B-21).
+
+**9. Authorization.** Each endpoint carries the permission policy of the handler it calls, and the handler checks again. A test lists every endpoint and fails if one has no policy and is not on the short anonymous allowlist; another checks every role against every endpoint with the matrix of `Permissions.md`; a third checks that the endpoint's permission equals the handler's.
+
+**10. OpenAPI.** `/openapi/v1.json`, served in Development or when `OpenApi:Enabled` is on.
+
+**Impact.** New tables `identity.RefreshToken` and `ops.IdempotencyRecord`. New packages: JwtBearer (Api and Infrastructure) and Mvc.Testing (tests). The web sign-in is unchanged (`AddBmpIdentity` is the part of it both hosts share). The Jobs host gains a daily cleanup.
+
 ---
 ## Approvals recorded without a change note
 

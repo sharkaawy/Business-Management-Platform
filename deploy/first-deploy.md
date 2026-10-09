@@ -51,3 +51,13 @@ Done with a test-mode account (the "Test" mode on the "Online payments" page), b
 2. Look at what Thawani actually sent to the webhook (the `PaymentWebhookEvent` row keeps the masked payload and the verdict). Confirm the event was `Processed` and not `Rejected` with "Invalid signature". If it is rejected for the signature, the signing scheme in `ThawaniProvider.Sign` and `VerifyWebhook` needs adjusting (they are the only place that knows it).
 3. Refund part of that payment from the "Online payment" page. Confirm Thawani shows the refund and the local refund appears only after it.
 4. Pay and abandon a second checkout. After 24 hours (or by lowering the expiry in a test database) confirm the job marks it `Expired`.
+
+## 5. The API host (RC-11)
+
+1. **Signing certificate.** Create or import a second certificate (not the Data Protection one) in **Local Machine > Personal** on the API server, with an RSA key of 2048 bits or more, and give the API's identity read access to its private key. Set `Jwt__CertificateThumbprint=<thumbprint>`. Without it the API refuses to start in Production. Back the certificate up: replacing it signs every user out (they sign in again), nothing more.
+2. **Issuer and audience** default to `bmp` and `bmp-api`; change `Jwt__Issuer` and `Jwt__Audience` only if the apps are told the same.
+3. **Behind a proxy.** Set `Forwarded__Enabled=true` and `Forwarded__KnownProxies__0=<the proxy's address>`. Leave it off when the API is reached directly. Check: from outside, a request with a made-up `X-Forwarded-For` must still be rate limited by its real address.
+4. **Rate limits** (`RateLimits__PerMinute`, `RateLimits__AuthPerMinute`, `RateLimits__WebhookPerMinute`) default to 240, 10 and 120. Raise them only with a reason.
+5. **Jobs host** runs the daily housekeeping (idempotency keys, old refresh tokens) and the online payment job; check its log once after the first day.
+
+Check: `POST /api/v1/auth/token` with a wrong password answers `401` with `"code":"AUTH-1"`; with the right one it answers `200` and the access token opens `GET /api/v1/me`; an unauthenticated `GET /api/v1/me` answers `401` as a problem with a `traceId`.

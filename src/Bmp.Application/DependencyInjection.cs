@@ -1,3 +1,4 @@
+using Bmp.Application.Abstractions;
 using Bmp.Application.Activities;
 using Bmp.Application.Branches;
 using Bmp.Application.Catalog;
@@ -32,6 +33,9 @@ public static class DependencyInjection
         services.AddScoped<OnlinePaymentSync>();
         services.AddScoped<PaymentWebhookProcessor>();
         services.AddScoped<OnlinePaymentExpiryJob>();
+        services.AddScoped<IIdempotencyStore, IdempotencyStore>();
+        services.AddScoped<IdempotencyCleanupJob>();
+        services.AddScoped<RefreshTokenCleanupJob>();
         services.AddHandlers(typeof(DependencyInjection).Assembly);
         return services;
     }

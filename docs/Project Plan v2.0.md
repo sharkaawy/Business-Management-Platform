@@ -150,6 +150,8 @@ Tax reports (output/input by period, rate and branch; exempt and zero-rated; cre
 
 ### Phase 10: API hardening (6 days)
 
+**Status: built 2026-10-09 (JWT with rotating refresh tokens, ProblemDetails, rate limits, paging convention, OpenAPI, idempotency keys, endpoint permission matrix, 22 API tests); decisions recorded in CN-009. Endpoints cover the selling loop; the rest follow the apps (B-21).**
+
 Versioned endpoints, JWT, ProblemDetails, rate limiting, pagination conventions, OpenAPI, **idempotency keys** on invoice issue and payment creation, permission policy on every endpoint (the authorization matrix test covers it), API integration tests.
 
 ### Phase 11: UI (runs with phases 3–9, plus 12 dedicated days)

@@ -13,6 +13,8 @@ Items that cannot be closed in code. Each one is owned by a person and checked o
 | RC-7 | Owner approves CN-007 (online payments) | Gate G5 | Owner | Done 2026-10-09 |
 | RC-8 | Production: set `DataProtection:CertificateThumbprint` so the key ring is encrypted at rest, expose only `/webhooks/{gateway}` of the Api host to the internet, and register that URL and the webhook secret in each owner's Thawani dashboard | First deploy (Phase 13) | DBA / developer | Runbook ready (deploy/first-deploy.md, steps 2 and 3); run at first deploy |
 | RC-9 | Owner approves CN-008 (reports) and confirms the accrual basis of the tax report (by document date) with the accountant | Beta (after Phase 9) | Owner / accountant | Open |
+| RC-10 | Owner approves CN-009 (API) | Before an app uses the API (Phase 11) | Owner | Open |
+| RC-11 | Production API: a JWT signing certificate in the machine store (`Jwt__CertificateThumbprint`), `Forwarded__Enabled` with `Forwarded__KnownProxies` when behind a proxy, and `OpenApi__Enabled` left off unless the document should be public | First deploy (Phase 13) | DBA / developer | Runbook ready (deploy/first-deploy.md, step 5) |
 
 ## Design notes carried into later phases
 

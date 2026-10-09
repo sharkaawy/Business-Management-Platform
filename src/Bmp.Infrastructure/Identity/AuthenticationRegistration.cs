@@ -10,8 +10,8 @@ namespace Bmp.Infrastructure.Identity;
 
 public static class AuthenticationRegistration
 {
-    /// <summary>Cookie authentication on ASP.NET Core Identity for the Web host (USR-1, AR-20).</summary>
-    public static IServiceCollection AddBmpAuthentication(this IServiceCollection services, IConfiguration configuration)
+    /// <summary>ASP.NET Core Identity for every host: users, passwords with lockout, and the claims the platform reads (USR-1, AR-20). No sign-in scheme: the host adds cookies or bearer tokens.</summary>
+    public static IServiceCollection AddBmpIdentity(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
 
@@ -34,6 +34,17 @@ public static class AuthenticationRegistration
             .AddSignInManager()
             .AddClaimsPrincipalFactory<BmpClaimsPrincipalFactory>();
 
+        services.AddScoped<IUserActivities, UserActivities>();
+        services.AddScoped<IAccountService, AccountService>();
+        return services;
+    }
+
+    /// <summary>Cookie authentication on ASP.NET Core Identity for the Web host (USR-1, AR-20).</summary>
+    public static IServiceCollection AddBmpAuthentication(this IServiceCollection services, IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        services.AddBmpIdentity(configuration);
         services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
         services.ConfigureApplicationCookie(options =>
         {
@@ -49,8 +60,6 @@ public static class AuthenticationRegistration
         services.AddAuthorization(options =>
             options.AddPolicy(Bmp.Application.Authorization.PolicyNames.PlatformAdmin, policy => policy.RequireRole(IdentityRoles.PlatformAdmin)));
 
-        services.AddScoped<IUserActivities, UserActivities>();
-        services.AddScoped<IAccountService, AccountService>();
         return services;
     }
 
