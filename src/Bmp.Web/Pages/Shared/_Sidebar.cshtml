@@ -104,6 +104,16 @@
             }
         }
 
+        @if (Show(ModuleCodes.Payments, Permissions.Payments.View))
+        {
+            <li class="side-heading">Finance</li>
+            <li><a class="@Cls(Active("/Finance/Payments/Index"))" asp-page="/Finance/Payments/Index"><i class="bi bi-cash-coin"></i> Payments</a></li>
+            @if (Show(ModuleCodes.Payments, Permissions.Accounts.View))
+            {
+                <li><a class="@Cls(Active("/Finance/Accounts/Index"))" asp-page="/Finance/Accounts/Index"><i class="bi bi-bank"></i> Accounts</a></li>
+            }
+        }
+
         @if (branches || warehouses || members || roles || settings || audit)
         {
             <li class="side-heading">Administration</li>

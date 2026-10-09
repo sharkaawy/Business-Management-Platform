@@ -1,0 +1,86 @@
+@page
+@model Bmp.Web.Pages.Finance.Accounts.IndexModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Finance
+@{
+    ViewData["Title"] = "Cash and bank accounts";
+}
+
+<div class="page-head">
+    <h1>Cash and bank accounts</h1>
+    @if (Model.Can(Permissions.Accounts.Manage))
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newAccountModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New account</button>
+    }
+</div>
+@await Html.PartialAsync("_Message", Model)
+<p class="text-muted">Cash payments post to a cash account; bank, card and cheque payments post to a bank account. The balance moves only with a payment.</p>
+
+<table class="table table-sm">
+    <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Bank</th><th class="text-end">Opening</th><th class="text-end">Balance</th><th>Status</th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.Items)
+    {
+        <tr>
+            <td>@a.Code</td>
+            <td>@a.Name</td>
+            <td>@a.AccountType</td>
+            <td>@a.BankName @a.AccountNumber</td>
+            <td class="text-end">@a.OpeningBalance.ToString("0.000")</td>
+            <td class="text-end">@a.CurrentBalance.ToString("0.000")</td>
+            <td>@(a.IsActive ? "Active" : "Inactive")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">No accounts yet.</p>
+}
+
+@if (Model.Can(Permissions.Accounts.Manage))
+{
+    <div class="modal fade" id="newAccountModal" tabindex="-1" aria-labelledby="newAccountModal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" asp-page-handler="Create" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="newAccountModal-title">New account</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Type</label>
+                        <select asp-for="AccountType" class="form-select">
+                            @foreach (var type in Enum.GetValues<FinancialAccountType>())
+                            {
+                                <option value="@type">@type</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Branch</label>
+                        <select asp-for="BranchId" class="form-select">
+                            <option value="">(all branches)</option>
+                            @foreach (var branch in Model.Branches)
+                            {
+                                <option value="@branch.Id">@branch.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4"><label class="form-label">Code</label><input asp-for="Code" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">Name</label><input asp-for="Name" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">Name (Arabic)</label><input asp-for="NameAr" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">Bank</label><input asp-for="BankName" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">Account number</label><input asp-for="AccountNumber" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">IBAN</label><input asp-for="Iban" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">Opening balance</label><input asp-for="OpeningBalance" type="number" step="0.001" class="form-control" /></div>
+                    <p class="text-muted small mb-0">Bank name and account number are required for a bank account.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

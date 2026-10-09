@@ -1,0 +1,88 @@
+@page "{id:guid}"
+@model Bmp.Web.Pages.Finance.Payments.DetailsModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Finance
+@{
+    var p = Model.Payment!;
+    ViewData["Title"] = p.DisplayNumber;
+}
+
+<div class="page-head">
+    <h1>@p.DisplayNumber</h1>
+    <a asp-page="Index" class="btn btn-outline-secondary">Back to payments</a>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<div class="row">
+    <div class="col-md-6">
+        <table class="table table-sm">
+            <tr><td>Type</td><td>@(p.PaymentType == PaymentType.Receipt ? "Receipt" : "Payment out")</td></tr>
+            <tr><td>@(p.PartyType == PaymentPartyType.Customer ? "Customer" : "Supplier")</td><td>@p.PartyName</td></tr>
+            <tr><td>Method</td><td>@p.MethodKind</td></tr>
+            <tr><td>Status</td><td>@p.Status</td></tr>
+            <tr><td>Date</td><td>@p.PaymentDate.ToString("yyyy-MM-dd")</td></tr>
+            @if (p.Reference is not null) { <tr><td>Reference</td><td>@p.Reference</td></tr> }
+            @if (p.ChequeNumber is not null) { <tr><td>Cheque</td><td>@p.ChequeNumber (due @p.ChequeDueDate?.ToString("yyyy-MM-dd"))</td></tr> }
+            @if (p.Notes is not null) { <tr><td>Notes</td><td>@p.Notes</td></tr> }
+        </table>
+    </div>
+    <div class="col-md-6">
+        <table class="table table-sm">
+            <tr class="fw-bold"><td>Amount</td><td class="text-end">@p.Amount.ToString("0.000")</td></tr>
+            <tr><td>Allocated</td><td class="text-end">@p.AllocatedAmount.ToString("0.000")</td></tr>
+            <tr><td>Refunded</td><td class="text-end">@p.RefundedAmount.ToString("0.000")</td></tr>
+            <tr class="fw-bold"><td>Unallocated</td><td class="text-end">@p.Unallocated.ToString("0.000")</td></tr>
+        </table>
+        <p class="text-muted small">A successful payment cannot be edited. What is not allocated stays as the party's balance until it is used on an invoice.</p>
+    </div>
+</div>
+
+@if (p.Status == PaymentStatus.Pending && p.MethodKind == PaymentMethodKind.Cheque && Model.Can(Permissions.Payments.Allocate))
+{
+    <div class="d-flex gap-2 mb-3">
+        <form method="post" asp-page-handler="Clear" asp-route-id="@Model.Id" asp-route-cleared="true"><button class="btn btn-sm btn-primary">Cheque cleared</button></form>
+        <form method="post" asp-page-handler="Clear" asp-route-id="@Model.Id" asp-route-cleared="false"><button class="btn btn-sm btn-outline-danger">Cheque bounced</button></form>
+    </div>
+}
+
+<h2 class="h5">Allocations</h2>
+<table class="table table-sm">
+    <thead><tr><th>Invoice</th><th>Date</th><th class="text-end">Amount</th></tr></thead>
+    <tbody>
+    @foreach (var a in p.Allocations)
+    {
+        <tr>
+            <td>
+                @if (a.TargetType == AllocationTarget.SalesInvoice)
+                {
+                    <a asp-page="/Sales/Invoices/Details" asp-route-id="@a.InvoiceId">@a.InvoiceNumber</a>
+                }
+                else
+                {
+                    <a asp-page="/Purchasing/Invoices/Details" asp-route-id="@a.InvoiceId">@a.InvoiceNumber</a>
+                }
+            </td>
+            <td>@a.AllocatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+            <td class="text-end">@a.Amount.ToString("0.000")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (p.Allocations.Count == 0)
+{
+    <p class="text-muted">Not allocated to any invoice yet.</p>
+}
+
+@if (Model.OpenInvoices.Count > 0 && Model.Can(Permissions.Payments.Allocate))
+{
+    <form method="post" asp-page-handler="Allocate" asp-route-id="@Model.Id" class="d-flex gap-2 col-md-9 align-items-center">
+        <select asp-for="InvoiceId" class="form-select form-select-sm">
+            @foreach (var i in Model.OpenInvoices)
+            {
+                <option value="@i.Id">@i.Label &ndash; owes @i.Balance.ToString("0.000")</option>
+            }
+        </select>
+        <input asp-for="AllocateAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="Amount" />
+        <button class="btn btn-sm btn-outline-primary">Allocate</button>
+    </form>
+}

@@ -31,6 +31,8 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizeFolder("/Sales/Invoices", PolicyNames.Permission(Permissions.Invoices.View));
     options.Conventions.AuthorizeFolder("/Sales/Returns", PolicyNames.Permission(Permissions.Invoices.View));
     options.Conventions.AuthorizeFolder("/Sales/CreditNotes", PolicyNames.Permission(Permissions.CreditNotes.View));
+    options.Conventions.AuthorizeFolder("/Finance/Payments", PolicyNames.Permission(Permissions.Payments.View));
+    options.Conventions.AuthorizeFolder("/Finance/Accounts", PolicyNames.Permission(Permissions.Accounts.View));
     options.Conventions.AuthorizeFolder("/Customers", PolicyNames.Permission(Permissions.Customers.View));
     options.Conventions.AuthorizeFolder("/Suppliers", PolicyNames.Permission(Permissions.Suppliers.View));
     options.Conventions.AuthorizePage("/Invitations/Accept");

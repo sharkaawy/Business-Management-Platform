@@ -1,0 +1,114 @@
+@page
+@model Bmp.Web.Pages.Finance.Payments.IndexModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Finance
+@{
+    ViewData["Title"] = "Payments";
+    var canCreate = Model.Can(Permissions.Payments.Receive) || Model.Can(Permissions.Payments.Disburse);
+}
+
+<div class="page-head">
+    <h1>Payments</h1>
+    @if (canCreate)
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newPaymentModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New payment</button>
+    }
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="get" class="d-flex gap-2 mb-3">
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="onlyUnallocated" value="true" id="onlyUnallocated" checked="@Model.OnlyUnallocated" />
+        <label class="form-check-label" for="onlyUnallocated">Only payments with an unallocated balance</label>
+    </div>
+    <button class="btn btn-sm btn-outline-secondary">Filter</button>
+</form>
+
+<table class="table table-sm">
+    <thead><tr><th>Number</th><th>Type</th><th>Party</th><th>Method</th><th>Date</th><th>Status</th><th class="text-end">Amount</th><th class="text-end">Unallocated</th></tr></thead>
+    <tbody>
+    @foreach (var p in Model.Items)
+    {
+        <tr>
+            <td><a asp-page="Details" asp-route-id="@p.Id">@p.DisplayNumber</a></td>
+            <td>@(p.PaymentType == PaymentType.Receipt ? "Receipt" : "Payment out")</td>
+            <td>@p.PartyName</td>
+            <td>@p.MethodKind</td>
+            <td>@p.PaymentDate.ToString("yyyy-MM-dd")</td>
+            <td>@p.Status</td>
+            <td class="text-end">@p.Amount.ToString("0.000")</td>
+            <td class="text-end">@p.Unallocated.ToString("0.000")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">No payments yet.</p>
+}
+
+@if (canCreate)
+{
+    <div class="modal fade" id="newPaymentModal" tabindex="-1" aria-labelledby="newPaymentModal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <form method="post" asp-page-handler="Create" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="newPaymentModal-title">New payment</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <p class="text-muted mb-0">A receipt is money from a customer; a payment out goes to a supplier. Cash, bank and card are recorded at once; a cheque stays pending until it clears. Allocate it to invoices from its page.</p>
+                    <div class="col-md-4">
+                        <label class="form-label">Direction</label>
+                        <select asp-for="PaymentType" class="form-select">
+                            @if (Model.Can(Permissions.Payments.Receive)) { <option value="@PaymentType.Receipt">Receipt (from customer)</option> }
+                            @if (Model.Can(Permissions.Payments.Disburse)) { <option value="@PaymentType.Disbursement">Payment out (to supplier)</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Customer (receipt)</label>
+                        <select asp-for="CustomerId" class="form-select">
+                            <option value="">&ndash;</option>
+                            @foreach (var c in Model.Customers) { <option value="@c.Id">@c.Name</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Supplier (payment out)</label>
+                        <select asp-for="SupplierId" class="form-select">
+                            <option value="">&ndash;</option>
+                            @foreach (var s in Model.Suppliers) { <option value="@s.Id">@s.Name</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Branch</label>
+                        <select asp-for="BranchId" class="form-select">
+                            @foreach (var b in Model.Branches) { <option value="@b.Id">@b.Name</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Account</label>
+                        <select asp-for="FinancialAccountId" class="form-select">
+                            @foreach (var a in Model.Accounts) { <option value="@a.Id">@a.Name (@a.AccountType)</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Method</label>
+                        <select asp-for="Method" class="form-select">
+                            @foreach (var m in Enum.GetValues<PaymentMethodKind>().Where(m => m != PaymentMethodKind.Online)) { <option value="@m">@m</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-4"><label class="form-label">Amount</label><input asp-for="Amount" type="number" step="0.001" min="0" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">Date</label><input asp-for="PaymentDate" type="date" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">Reference</label><input asp-for="Reference" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">Cheque number</label><input asp-for="ChequeNumber" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">Cheque due date</label><input asp-for="ChequeDueDate" type="date" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">Notes</label><input asp-for="Notes" class="form-control" /></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
