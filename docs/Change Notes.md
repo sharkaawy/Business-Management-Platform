@@ -111,6 +111,31 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 
 **Impact.** No schema or rule-text change beyond the tables built. Findings of the G4 load test: concurrent issues collided on the settings row when locking `PricesIncludeTax`; fixed by setting the lock in the database only while still open.
 
+## CN-006: Payments and finance implementation decisions (interprets PAY-1..9, INV-10, TAX-10)
+
+| Field | Value |
+|---|---|
+| Date | 2026-10-09 |
+| Status | Proposed (built in Phase 7, awaiting owner approval) |
+| Changes | Interpretation of PAY-2, PAY-5, PAY-6, PAY-7, PAY-8, INV-10, TAX-10; no rule text changed |
+| Source | Phase 7.1 to 7.6 |
+
+**1. PAY-6, over-payment.** An allocation can only be made to an invoice of the payment's own party, and only to an issued (sales) or posted (purchase) invoice. What is not allocated stays on the payment (`Unallocated = Amount - Allocated - Refunded`) and is allocated later with `AllocatePayment`. It is **not** copied into the customer credit ledger (RET-5), so the two are never double counted. A combined customer/supplier credit view is a follow-up.
+
+**2. PAY-5, cheques.** A cheque is `Pending` and has no effect on any balance or account until cleared (`ClearCheque`); a bounced cheque becomes `Failed`. Online payments cannot be entered by staff (Phase 8). `Payments.Allocate` is the permission for clearing, because clearing is a back-office step and the Cashier role does not hold it.
+
+**3. PAY-7, PAY-8, reversal.** A refund is its own payment in the opposite direction, linked to the original. It comes out of the unallocated part first; when more is asked, the newest allocations are reversed whole (append-only, one negative entry each) and the difference is allocated again as a new entry, so the invoice owes again. A void reverses the whole payment, needs a reason, and is refused once anything was refunded or for a pending cheque. A void posts the opposite movement to the account and does not create a counter payment.
+
+**4. INV-10, invoice status.** Sales invoices store `Issued`, `PartiallyPaid` and `Paid` as the Business Rules §7.1 describe, kept by payment posting, reversal, returns, credit notes and applied credit (`Paid` when the balance is 0, `PartiallyPaid` when `PaidAmount > 0`). Overdue stays derived. **Purchase invoices keep `Posted` only**: the rules define no payment states for them, and the balance already shows what is owed.
+
+**5. TAX-10, expenses and income.** One shared base class for the two documents. The amount is entered before tax; the tax comes from the chosen tax at the document date (TAX-7), is stored with the document and is input tax on expenses, output tax on income. A draft moves nothing; posting takes a gapless number (`EXP-`, `INC-`) as its last step and moves the account in the same transaction. A posted document is never edited; a void needs a reason and posts the opposite movement.
+
+**6. Accounts.** One `FinancialAccount` table for cash and bank (ERD E-11). Cash payments need a cash account; bank, card and cheque need a bank account (PAY-2). Both account movements and allocations are append-only, enforced by database triggers (they exist only in a database built from the migrations).
+
+**7. Reports (7.6).** Ageing buckets today's open balances by days past the due date (not due, 1-30, 31-60, 61-90, over 90); it is not a historical "as of" report. The cash book shows the balance brought forward and a running balance per line. Both need `Reports.Finance`.
+
+**Impact.** New tables `finance.FinancialAccount`, `AccountTransaction`, `Payment`, `PaymentAllocation`, `ExpenseCategory`, `IncomeCategory`, `Expense`, `Income`; new CHECK constraints for the PAY-6 and PAY-8 caps (R22). `SalesInvoiceStatus` gains two values (stored as text, no schema change). If any item is rejected, the matching code in `Payment`, `CashDocument`, `SalesInvoice` or the finance handlers changes and its tests move with it.
+
 ---
 ## Approvals recorded without a change note
 

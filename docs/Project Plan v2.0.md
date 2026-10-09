@@ -116,6 +116,8 @@ POs → Purchase Invoices (post → Stock IN through `IStockPostingService` only
 
 ### Phase 7: Payments and finance (10 days)
 
+**Status: built 2026-10-09 (7.1 to 7.6); decisions recorded in CN-006.**
+
 | Task | Rules | Fixes |
 |---|---|---|
 | 7.1 Payment, allocation, partial and over-payment, supplier payments | PAY | |

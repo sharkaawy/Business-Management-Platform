@@ -13,3 +13,7 @@ Scope fence per Project Plan §D.4. New ideas land here, not in the current phas
 | B-7 | Goods Receipt document (quantities only) for storekeepers | Permissions O-1 | 2026-10-04 |
 | B-8 | Price lists (`ProductPrice.PriceListId`) | ERD §4.4 | 2026-10-04 |
 | B-9 | Debit note as its own document | ERD §6.4 | 2026-10-04 |
+| B-10 | Customer and supplier credit view that includes unallocated payments (today they stay on the payment, CN-006 item 1) | CN-006 | 2026-10-09 |
+| B-11 | Refund of customer credit as an outgoing payment (`CustomerCreditEntryType.Refunded`) | RET-5 | 2026-10-09 |
+| B-12 | Historical "as of" ageing report and ageing by invoice | Plan 7.6 | 2026-10-09 |
+| B-13 | Payment states for purchase invoices (PartiallyPaid, Paid), if the owner wants them stored | CN-006 item 4 | 2026-10-09 |
