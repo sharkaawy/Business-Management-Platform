@@ -129,7 +129,7 @@ POs → Purchase Invoices (post → Stock IN through `IStockPostingService` only
 
 ### Phase 8: Online payments, Thawani (8 days)
 
-**Status: built 2026-10-09 (8.1 to 8.6); decisions recorded in CN-007. Gate G5 is green locally; RC-6 and RC-7 remain before go-live.**
+**Status: built 2026-10-09 (8.1 to 8.6); decisions recorded in CN-007. Gate G5 is green locally and CN-007 is approved; RC-6 (check the Thawani adapter against the live API) remains before go-live.**
 
 | Task | Rules | Fixes |
 |---|---|---|

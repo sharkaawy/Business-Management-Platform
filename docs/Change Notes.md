@@ -141,7 +141,7 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 | Field | Value |
 |---|---|
 | Date | 2026-10-09 |
-| Status | Proposed (built in Phase 8, awaiting owner approval) |
+| Status | Approved by the owner, 2026-10-09 |
 | Changes | Interpretation of OPY-1, OPY-3, OPY-4, OPY-5, OPY-6, OPY-7, OPY-8; no rule text changed |
 | Source | Phase 8.1 to 8.6 |
 

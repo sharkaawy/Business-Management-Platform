@@ -10,7 +10,7 @@ Items that cannot be closed in code. Each one is owned by a person and checked o
 | RC-4 | Run `deploy/ledger-permissions-finance.sql` on every environment with the application's database user (second guard for the cash book and payment allocations; the triggers are the first) | First deploy (Phase 13) | DBA / developer | Open |
 | RC-5 | Owner approves CN-006 (payments, refunds, voids, expenses, income, invoice status) | Gate G5 | Owner | Open |
 | RC-6 | Check the Thawani adapter (`ThawaniProvider`: field names, amounts in baisa, webhook signature scheme, refund call) against the current Thawani documentation and one real test-mode payment, refund and webhook | Before any live gateway (Phase 13) | Developer | Open |
-| RC-7 | Owner approves CN-007 (online payments) | Gate G5 | Owner | Open |
+| RC-7 | Owner approves CN-007 (online payments) | Gate G5 | Owner | Done 2026-10-09 |
 | RC-8 | Production: set `DataProtection:CertificateThumbprint` so the key ring is encrypted at rest, expose only `/webhooks/{gateway}` of the Api host to the internet, and register that URL and the webhook secret in each owner's Thawani dashboard | First deploy (Phase 13) | DBA / developer | Open |
 
 ## Design notes carried into later phases
