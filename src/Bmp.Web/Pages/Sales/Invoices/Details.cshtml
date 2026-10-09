@@ -87,6 +87,13 @@
         </ul>
     }
 
+    @if ((i.Status == SalesInvoiceStatus.Issued || i.Status == SalesInvoiceStatus.PartiallyPaid) && i.Balance > 0 && Model.Can(Permissions.OnlinePayments.Initiate))
+    {
+        <form method="post" asp-page-handler="PayOnline" asp-route-id="@Model.Id" class="mb-3">
+            <button class="btn btn-sm btn-outline-primary"><i class="bi bi-credit-card" aria-hidden="true"></i> Pay online (@i.Balance.ToString("0.000"))</button>
+        </form>
+    }
+
     @if (i.Status.IsLive() && i.Balance > 0 && Model.CustomerCredit > 0 && Model.Can(Permissions.CustomerCredit.Apply))
     {
         <form method="post" asp-page-handler="ApplyCredit" asp-route-id="@Model.Id" class="d-flex gap-2 col-md-8 mb-3 align-items-center">

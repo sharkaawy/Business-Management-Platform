@@ -17,3 +17,5 @@ Scope fence per Project Plan §D.4. New ideas land here, not in the current phas
 | B-11 | Refund of customer credit as an outgoing payment (`CustomerCreditEntryType.Refunded`) | RET-5 | 2026-10-09 |
 | B-12 | Historical "as of" ageing report and ageing by invoice | Plan 7.6 | 2026-10-09 |
 | B-13 | Payment states for purchase invoices (PartiallyPaid, Paid), if the owner wants them stored | CN-006 item 4 | 2026-10-09 |
+| B-14 | Provider refund webhook (a refund the provider only accepts stays `Requested` today) | CN-007 item 6 | 2026-10-09 |
+| B-15 | Rate limiting and an IP allowlist in front of `/webhooks/{gateway}` | CN-007 item 8 | 2026-10-09 |

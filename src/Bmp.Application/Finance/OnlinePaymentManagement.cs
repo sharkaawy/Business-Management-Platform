@@ -168,7 +168,7 @@ public sealed class InitiateOnlinePaymentHandler(
         try
         {
             session = await providers.Get(gateway.Code).CreateCheckoutAsync(
-                new CheckoutRequest(credentials, reference, invoice.Balance.Amount, currency, $"Invoice {invoice.DisplayNumber}", request.SuccessUrl, request.CancelUrl), cancellationToken);
+                new CheckoutRequest(credentials, reference, invoice.Balance.Amount, currency, $"Invoice {invoice.DisplayNumber}", WithReference(request.SuccessUrl, reference), WithReference(request.CancelUrl, reference)), cancellationToken);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)
         {
@@ -179,6 +179,15 @@ public sealed class InitiateOnlinePaymentHandler(
         audit.Record("OnlinePayment.Initiated", nameof(OnlinePaymentTransaction), transaction.Id.ToString(), newValues: new { reference, Amount = invoice.Balance.Amount, currency });
         await db.SaveChangesAsync(cancellationToken);
         return new InitiatedOnlinePayment(transaction.Id, reference, session.RedirectUrl);
+    }
+
+    /// <summary>The page the customer returns to learns which payment it is about from the reference in its address (informational only, OPY-2).</summary>
+    private static Uri WithReference(Uri url, string reference)
+    {
+        var builder = new UriBuilder(url);
+        var query = string.IsNullOrEmpty(builder.Query) ? string.Empty : builder.Query.TrimStart('?') + "&";
+        builder.Query = query + "ref=" + Uri.EscapeDataString(reference);
+        return builder.Uri;
     }
 }
 
@@ -198,7 +207,7 @@ public sealed class GetOnlinePaymentHandler(IAppDbContext db) : IHandler<GetOnli
 
 [RequiresPermission(Permissions.OnlinePayments.Initiate)]
 [RequiresModule(ModuleCodes.OnlinePayments)]
-public sealed class RefreshOnlinePaymentHandler(IAppDbContext db, OnlinePaymentSync sync) : IHandler<RefreshOnlinePaymentCommand, Result<OnlinePaymentView>>
+public sealed class RefreshOnlinePaymentHandler(IAppDbContext db, OnlinePaymentSync sync, IAuditWriter audit) : IHandler<RefreshOnlinePaymentCommand, Result<OnlinePaymentView>>
 {
     public async Task<Result<OnlinePaymentView>> HandleAsync(RefreshOnlinePaymentCommand request, CancellationToken cancellationToken = default)
     {
@@ -219,6 +228,7 @@ public sealed class RefreshOnlinePaymentHandler(IAppDbContext db, OnlinePaymentS
                 return Error.BusinessRule("OPY-3", "Errors.OnlinePayments.Mismatch");
             }
 
+            audit.Record("OnlinePayment.Refreshed", nameof(OnlinePaymentTransaction), transaction.Id.ToString(), newValues: new { Result = result.Outcome.ToString(), Status = transaction.Status.ToString() });
             await db.SaveChangesAsync(cancellationToken);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)

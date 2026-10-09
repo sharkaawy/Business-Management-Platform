@@ -78,6 +78,20 @@ public sealed class MigrationTests : IAsyncLifetime
         }
     }
 
+    [Fact]
+    public async Task Received_webhook_events_are_never_deleted_or_rewritten_in_a_database_built_from_the_migrations()
+    {
+        await using var db = Create();
+        await db.Database.MigrateAsync();
+
+        // The trigger fires even when no row matches. Deleting is refused; changing what was received is refused.
+        var delete = await Should.ThrowAsync<Exception>(() => db.Database.ExecuteSqlRawAsync("DELETE FROM [finance].[PaymentWebhookEvent] WHERE 1 = 0"));
+        delete.Message.ShouldContain("never deleted");
+
+        // The seeded Thawani gateway exists, so a migrated database can take its first webhook.
+        (await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM [platform].[PaymentGateway] WHERE [Code] = 'THAWANI'").SingleAsync()).ShouldBe(1);
+    }
+
     private AppDbContext Create() =>
         new(
             new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(_connectionString).Options,

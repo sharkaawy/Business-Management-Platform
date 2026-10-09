@@ -28,11 +28,11 @@
 | R19 | Logic in UI; Web ≠ Api | 1 | Thin hosts (AR-6, AR-7) | `ArchitectureTests.Hosts_DoNotUseInfrastructure`; shared handler tests | G1 | Open |
 | R20 | N+1, heavy aggregates in lists | 1, 9 | Query services with projections | `QueryCountTests` on every list endpoint | Phase 12 | Open |
 | R21 | Arabic/RTL print issues | 6, 11 | Print templates, localization | Visual check of every print template in ar and en (checklist) | Phase 12 | Open |
-| R22 | Over-allocation / over-refund | 7, 8 | Row locks + CHECK constraints | `AllocationTests.Concurrent_NeverExceedsAmount`; `RefundTests.NeverExceedsPaid` | — | Open |
-| R23 | Trusting the browser redirect | 8 | Webhook-only state changes | `OnlinePaymentTests.Redirect_ChangesNothing` | G5 | Open |
-| R24 | Duplicate / forged webhook | 8 | Signature, unique event id | `WebhookMatrixTests` (duplicate, replay, forged, mismatch, unknown, out-of-order) | G5 | Open |
-| R25 | Secret leakage | 8 | Data Protection, masking, log redaction | `SecretMaskingTests`; `LogGrepTests.NoSecretInLogs` | G5 | Open |
-| R26 | Webhook for suspended tenant | 8 | Store as Deferred (OPY-7) | `WebhookMatrixTests.SuspendedTenant_Deferred` | G5 | Open |
+| R22 | Over-allocation / over-refund | 7, 8 | Row versions on payment and invoice + CHECK constraints | `PaymentTests.Parallel_allocations_of_the_same_payment_cannot_pass_its_amount`, `Parallel_payments_against_one_invoice_cannot_pay_it_twice`, `The_database_itself_refuses_over_allocation_and_over_payment_whatever_wrote_it`, `A_refund_past_the_unallocated_part_reverses_allocations_and_the_invoice_owes_again` | G5 | Verified (green locally) |
+| R23 | Trusting the browser redirect | 8 | Webhook-only state changes; the return page reads our own record | `OnlinePaymentTests.Initiating_creates_a_pending_transaction_and_sends_the_provider_the_amount_in_baisa` (the return page changes nothing) | G5 | Verified (green locally) |
+| R24 | Duplicate / forged webhook | 8 | Signature checked before the event id is claimed; unique `(GatewayId, ProviderEventId)` | `OnlinePaymentTests` (valid, duplicate, simultaneous duplicate, different events for one payment, forged, tampered, replayed, unsigned, amount and currency mismatch, unknown reference, other Activity secret, out-of-order); `ThawaniProviderTests` | G5 | Verified (green locally) |
+| R25 | Secret leakage | 8 | Data Protection, write-only secrets, masked payloads, no body logging | `OnlinePaymentTests.Gateway_secrets_are_write_only_encrypted_and_never_shown_or_audited`, `No_secret_reaches_a_stored_payload_an_audit_value_or_a_log_line` (searches every captured log line) | G5 | Verified (green locally) |
+| R26 | Webhook for suspended tenant | 8 | Store as Deferred (OPY-7), applied when active again, manual review after 7 days | `OnlinePaymentTests.A_webhook_for_a_suspended_Activity_is_stored_and_applied_when_it_is_active_again` | G5 | Verified (green locally) |
 | R27 | Unsafe production migration | 13 | Backup before bundle, restore drill | Staging rehearsal record | v1.0 | Open |
 | R28 | Scope creep | all | Scope fence (Plan §D.4), `Backlog.md` | Backlog review at each gate | each gate | Open |
 | R29 | Decision churn | all | Change control (Plan §D.3) | Every change has an entry in `Change Notes.md` | each gate | Open |

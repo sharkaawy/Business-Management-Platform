@@ -50,7 +50,7 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
 
         using var message = new HttpRequestMessage(HttpMethod.Post, Url(request.Credentials.Mode, "checkout/session")) { Content = JsonContent.Create(body) };
         var json = await SendAsync(message, request.Credentials, cancellationToken);
-        var sessionId = json?["data"]?["session_id"]?.GetValue<string>();
+        var sessionId = Str(json?["data"]?["session_id"]);
         if (string.IsNullOrWhiteSpace(sessionId))
         {
             throw new HttpRequestException("The provider did not return a checkout session.");
@@ -75,19 +75,18 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
             return null;
         }
 
-        var data = json?["data"];
-        if (data is null)
+        if (json is not JsonObject root || root["data"] is not JsonObject data)
         {
             return null;
         }
 
-        var state = StateOf(data["payment_status"]?.GetValue<string>());
-        var reference = data["client_reference_id"]?.GetValue<string>();
+        var state = StateOf(Str(data["payment_status"]));
+        var reference = Str(data["client_reference_id"]);
         var amount = FromBaisa(data["total_amount"]);
         string? paymentId = null;
         if (state == ProviderPaymentState.Succeeded)
         {
-            paymentId = await PaymentIdAsync(credentials, data["invoice"]?.GetValue<string>(), cancellationToken) ?? providerSessionId;
+            paymentId = await PaymentIdAsync(credentials, Str(data["invoice"]), cancellationToken) ?? providerSessionId;
         }
 
         return new ProviderPaymentStatus(state, paymentId, amount, amount is null ? null : "OMR", reference);
@@ -114,9 +113,9 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
             return new ProviderRefundResult(null, ProviderRefundState.Failed);
         }
 
-        var data = json?["data"];
-        var refundId = data?["refund_id"]?.GetValue<string>();
-        var status = (data?["status"]?.GetValue<string>() ?? string.Empty).ToUpperInvariant();
+        var data = (json as JsonObject)?["data"] as JsonObject;
+        var refundId = Str(data?["refund_id"]);
+        var status = (Str(data?["status"]) ?? string.Empty).ToUpperInvariant();
         var state = status switch
         {
             "SUCCEEDED" or "COMPLETED" or "REFUNDED" or "SUCCESS" => ProviderRefundState.Succeeded,
@@ -173,23 +172,28 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
             return null;
         }
 
-        var data = root?["data"];
-        var reference = data?["client_reference_id"]?.GetValue<string>();
-        var sessionId = data?["session_id"]?.GetValue<string>();
-        var eventType = root?["event_type"]?.GetValue<string>();
-        if (data is null || string.IsNullOrWhiteSpace(reference) || string.IsNullOrWhiteSpace(sessionId) || string.IsNullOrWhiteSpace(eventType))
+        if (root is not JsonObject)
         {
             return null;
         }
 
-        var status = data["payment_status"]?.GetValue<string>();
+        var data = root["data"];
+        var reference = Str((data as JsonObject)?["client_reference_id"]);
+        var sessionId = Str((data as JsonObject)?["session_id"]);
+        var eventType = Str(root["event_type"]);
+        if (data is not JsonObject || string.IsNullOrWhiteSpace(reference) || string.IsNullOrWhiteSpace(sessionId) || string.IsNullOrWhiteSpace(eventType))
+        {
+            return null;
+        }
+
+        var status = Str(data["payment_status"]);
         var state = StateOf(status);
 
         // An id of the event if the provider sends one; otherwise the same logical event always gets the same id, so a redelivery is a duplicate (OPY-4).
-        var eventId = root?["id"]?.GetValue<string>() is { Length: > 0 } given ? given : $"{eventType}:{sessionId}:{status}";
-        var paymentId = data["payment_id"]?.GetValue<string>();
+        var eventId = Str(root?["id"]) is { Length: > 0 } given ? given : $"{eventType}:{sessionId}:{status}";
+        var paymentId = Str(data["payment_id"]);
         var amount = FromBaisa(data["total_amount"]);
-        var currency = data["currency"]?.GetValue<string>() ?? (amount is null ? null : "OMR");
+        var currency = Str(data["currency"]) ?? (amount is null ? null : "OMR");
         return new WebhookNotification(eventId, reference, new ProviderPaymentStatus(state, paymentId ?? (state == ProviderPaymentState.Succeeded ? sessionId : null), amount, currency, reference));
     }
 
@@ -261,7 +265,7 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
         {
             using var message = new HttpRequestMessage(HttpMethod.Get, Url(credentials.Mode, $"payments?checkout_invoice={Uri.EscapeDataString(checkoutInvoice)}"));
             var json = await SendAsync(message, credentials, cancellationToken);
-            return json?["data"]?.AsArray().FirstOrDefault()?["payment_id"]?.GetValue<string>();
+            return json?["data"] is JsonArray payments && payments.FirstOrDefault() is JsonObject first ? Str(first["payment_id"]) : null;
         }
         catch (HttpRequestException)
         {
@@ -305,6 +309,8 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
 
         return value.TryGetValue<decimal>(out var d) ? d / 1000m : null;
     }
+
+    private static string? Str(JsonNode? node) => node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
 
     private static string Trim(string value, int max) => value.Length <= max ? value : value[..max];
 

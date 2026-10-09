@@ -129,6 +129,8 @@ POs → Purchase Invoices (post → Stock IN through `IStockPostingService` only
 
 ### Phase 8: Online payments, Thawani (8 days)
 
+**Status: built 2026-10-09 (8.1 to 8.6); decisions recorded in CN-007. Gate G5 is green locally; RC-6 and RC-7 remain before go-live.**
+
 | Task | Rules | Fixes |
 |---|---|---|
 | 8.1 Provider abstraction; secrets **encrypted** (Data Protection or KMS), never serialized in DTOs, logs or audit old/new values (masking test) | OPY-1 | R25 |

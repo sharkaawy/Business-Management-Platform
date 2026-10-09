@@ -29,7 +29,7 @@ public sealed class PermissionMatrixTests(DbFixture fixture) : IClassFixture<DbF
     [Fact]
     public async Task Every_permission_guarded_handler_allows_exactly_the_roles_the_matrix_grants()
     {
-        var (activity, users) = await ActivityWithAllRoles();
+        var (activity, users) = await ActivityWithAllRoles(onlinePayments: true);
         var handlers = GuardedHandlers();
         handlers.ShouldNotBeEmpty();
 
@@ -166,11 +166,17 @@ public sealed class PermissionMatrixTests(DbFixture fixture) : IClassFixture<DbF
     }
 
     /// <summary>One approved Activity with a member for each system role (the Owner is the primary owner).</summary>
-    private async Task<(Guid Activity, Dictionary<string, Guid> Users)> ActivityWithAllRoles()
+    private async Task<(Guid Activity, Dictionary<string, Guid> Users)> ActivityWithAllRoles(bool onlinePayments = false)
     {
         var owner = await fixture.NewUser();
         var activity = (await _host.Run<RegisterActivityCommand, Result<Guid>>(owner, new RegisterActivityCommand("Matrix Shop", null, $"REG-{Guid.NewGuid():N}", null, "OM"))).Value;
         (await _host.Run<ApproveActivityCommand, Result>(Guid.NewGuid(), new ApproveActivityCommand(activity), platformAdmin: true)).IsSuccess.ShouldBeTrue();
+
+        if (onlinePayments)
+        {
+            // The trial has no ONLINE_PAYMENTS (no live gateway during a trial); the matrix needs it on to check the online handlers against the roles.
+            (await _host.Run<Bmp.Application.Modules.EnableModuleCommand, Result>(Guid.NewGuid(), new Bmp.Application.Modules.EnableModuleCommand(activity, ModuleCodes.OnlinePayments, "Matrix", true), platformAdmin: true)).IsSuccess.ShouldBeTrue();
+        }
 
         var users = new Dictionary<string, Guid> { [SystemRoles.Owner] = owner };
         foreach (var role in Roles.Where(r => r != SystemRoles.Owner))

@@ -1015,3 +1015,52 @@ public sealed class IncomeLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Dom
 {
     protected override Task<Guid> SeedAsync(Guid tenant) => CashDocumentLeakSeed.IncomeAsync(Fixture, tenant);
 }
+
+internal static class OnlinePaymentLeakSeed
+{
+    public static async Task<Guid> GatewayAsync(DbFixture fixture, Guid tenant)
+    {
+        var account = await PaymentLeakSeed.AccountAsync(fixture, tenant);
+        await using var db = fixture.Create(tenant).Db;
+        var gateway = Bmp.Domain.Finance.ActivityPaymentGateway.Create(
+            Bmp.Domain.Finance.PaymentGateway.ThawaniId, Bmp.Domain.Finance.GatewayMode.Test, "pk", "protected-secret", "protected-webhook", account, true).Value;
+        db.Add(gateway);
+        await db.SaveChangesAsync();
+        return gateway.Id;
+    }
+
+    public static async Task<Guid> TransactionAsync(DbFixture fixture, Guid tenant)
+    {
+        var gatewayId = await GatewayAsync(fixture, tenant);
+        var invoice = await SalesInvoiceLeakSeed.InvoiceAsync(fixture, tenant);
+        await using var db = fixture.Create(tenant).Db;
+        var transaction = Bmp.Domain.Finance.OnlinePaymentTransaction.Initiate(
+            gatewayId, Bmp.Domain.Finance.PaymentGateway.ThawaniId, invoice, Bmp.Domain.Common.Money.Of(1m), "OMR", "BMP-" + Guid.NewGuid().ToString("N"), DateTime.UtcNow.AddHours(24));
+        db.Add(transaction);
+        await db.SaveChangesAsync();
+        return transaction.Id;
+    }
+}
+
+public sealed class ActivityPaymentGatewayLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Finance.ActivityPaymentGateway>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => OnlinePaymentLeakSeed.GatewayAsync(Fixture, tenant);
+}
+
+public sealed class OnlinePaymentTransactionLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Finance.OnlinePaymentTransaction>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => OnlinePaymentLeakSeed.TransactionAsync(Fixture, tenant);
+}
+
+public sealed class OnlineRefundLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Finance.OnlineRefund>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var transaction = await OnlinePaymentLeakSeed.TransactionAsync(Fixture, tenant);
+        await using var db = Fixture.Create(tenant).Db;
+        var refund = Bmp.Domain.Finance.OnlineRefund.Request(transaction, Bmp.Domain.Common.Money.Of(1m), "Leak");
+        db.Add(refund);
+        await db.SaveChangesAsync();
+        return refund.Id;
+    }
+}

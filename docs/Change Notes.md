@@ -136,6 +136,33 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 
 **Impact.** New tables `finance.FinancialAccount`, `AccountTransaction`, `Payment`, `PaymentAllocation`, `ExpenseCategory`, `IncomeCategory`, `Expense`, `Income`; new CHECK constraints for the PAY-6 and PAY-8 caps (R22). `SalesInvoiceStatus` gains two values (stored as text, no schema change). If any item is rejected, the matching code in `Payment`, `CashDocument`, `SalesInvoice` or the finance handlers changes and its tests move with it.
 
+## CN-007: Online payment implementation decisions (interprets OPY-1..8, R22..R26)
+
+| Field | Value |
+|---|---|
+| Date | 2026-10-09 |
+| Status | Proposed (built in Phase 8, awaiting owner approval) |
+| Changes | Interpretation of OPY-1, OPY-3, OPY-4, OPY-5, OPY-6, OPY-7, OPY-8; no rule text changed |
+| Source | Phase 8.1 to 8.6 |
+
+**1. OPY-1, who enters the gateway.** Each Activity's owner enters its own Thawani credentials (`ActivityPaymentGateway`, permission `OnlinePayments.ManageGateway`, Owner only). The secret key and the webhook secret are write-only: stored with ASP.NET Core Data Protection using one purpose per Activity, never returned, never in an audit value or a log. A blank field on a later save keeps the stored secret. The key ring is in the database (`ops.DataProtectionKeys`) so Web, Api and Jobs share it; a certificate can protect it by setting `DataProtection:CertificateThumbprint` (to be configured per environment, see RC-8).
+
+**2. OPY-3, OPY-4, order of checks.** A webhook is handled in this order: parse, find the owning transaction by our `Reference`, **verify the signature with that Activity's webhook secret, and only then claim the event id** (the unique insert). Claiming first would let a forged delivery take the id of the genuine event and make the real one look like a duplicate. Everything refused (bad signature, unknown reference, unreadable payload) is kept as `Rejected` under an id of its own. A signed event that fails the amount, currency or reference check is also `Rejected`, with the reason.
+
+**3. OPY-5, late and repeated payments.** A confirmed success is applied to a transaction that is pending, and also to one that failed, was cancelled or expired: the provider lets a customer retry inside one session, and a late success is real money. A transaction that already succeeded is never paid twice (unique provider transaction id and unique payment per transaction). If the invoice was settled another way meanwhile, the invoice is allocated only what it still owes and the rest stays on the payment as unallocated credit (PAY-6).
+
+**4. OPY-6, expiry.** After 24 hours (`OnlinePaymentRules.PendingExpiryHours`) the job asks the provider; paid is applied, anything else expires. Idempotent. The Jobs host runs it every 15 minutes (`OnlinePaymentWorker`).
+
+**5. OPY-7, suspended Activity.** The event is stored as `Deferred`, nothing is applied. The job applies it once the Activity is writable again, from the stored payload (the signature was already verified); after 7 days (`DeferredRetentionDays`) it is flagged `ManualReview`.
+
+**6. OPY-8, online refund.** The provider is called first. Only a confirmed refund creates the local refund payment (Online method, posted to the gateway's account) through the same code as a staff refund (PAY-8). A refund the provider fails is kept as `Failed`; one it only accepts stays `Requested` and is not completed here yet (a refund webhook is not handled, see B-14).
+
+**7. Provider adapter.** All Thawani specifics are in `ThawaniProvider` behind `IPaymentProvider`. **The field names and the webhook signing scheme (`HMAC-SHA256` over `{timestamp}.{body}`, headers `Thawani-Signature` and `Thawani-Timestamp`, 5 minute tolerance) are not verified against the live API**; they are tested on fixture payloads and a scripted HTTP layer. They must be checked against Thawani's current documentation and one test-mode payment before go-live (RC-6). When a webhook carries no event id, one is derived from the event type, the session and the status, so a redelivery is a duplicate.
+
+**8. Webhook endpoint.** `POST /webhooks/{gateway}` in the Api host: anonymous, body capped at 64 KB, read as raw text, never logged, acts as the system user. It answers 200 for everything it dealt with (including deferred and duplicate), 400 for a rejected delivery and 404 for an unknown gateway.
+
+**Impact.** New tables `finance.ActivityPaymentGateway`, `OnlinePaymentTransaction`, `OnlineRefund`, `PaymentWebhookEvent`, `platform.PaymentGateway` (seeded with Thawani) and `ops.DataProtectionKeys`; one trigger keeps webhook events from being deleted or rewritten; `Payment.OnlinePaymentTransactionId` is filtered unique. One more `IgnoreQueryFilters` caller is allowlisted (`OnlineTransactionLookup`, ids only).
+
 ---
 ## Approvals recorded without a change note
 

@@ -1,3 +1,4 @@
+using Bmp.Api;
 using Bmp.Application;
 using Bmp.Infrastructure;
 
@@ -16,5 +17,6 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.MapGet("/health/live", () => Results.Ok());
+app.MapWebhooks();
 
 app.Run();

@@ -7,5 +7,7 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddWindowsService(options => options.ServiceName = "BMP Jobs");
 builder.Services.AddApplication().AddInfrastructure(builder.Configuration);
 
+builder.Services.AddHostedService<Bmp.Jobs.OnlinePaymentWorker>();
+
 var host = builder.Build();
 host.Run();

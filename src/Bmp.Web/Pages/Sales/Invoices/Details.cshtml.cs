@@ -26,7 +26,8 @@ public sealed class DetailsModel(
     IHandler<ApplyCustomerCreditCommand, Result> applyCredit,
     IHandler<GetCustomerCreditQuery, Result<CustomerCreditView>> getCredit,
     IHandler<ListCreditNotesQuery, Result<IReadOnlyList<CreditNoteSummary>>> listNotes,
-    IHandler<DeleteSalesInvoiceCommand, Result> delete) : BmpPageModel(permissions)
+    IHandler<DeleteSalesInvoiceCommand, Result> delete,
+    IHandler<Bmp.Application.Finance.InitiateOnlinePaymentCommand, Result<Bmp.Application.Finance.InitiatedOnlinePayment>> payOnline) : BmpPageModel(permissions)
 {
     public SalesInvoiceView? Invoice { get; private set; }
 
@@ -123,6 +124,20 @@ public sealed class DetailsModel(
 
     public async Task<IActionResult> OnPostApplyCreditAsync() =>
         await ActAsync(await applyCredit.HandleAsync(new ApplyCustomerCreditCommand(Id, CreditAmount ?? 0m), Ct), "Customer credit applied.");
+
+    /// <summary>OPY-2: starts a checkout for what the invoice still owes and sends the customer to the provider. Nothing is marked paid here.</summary>
+    public async Task<IActionResult> OnPostPayOnlineAsync()
+    {
+        await LoadAccessAsync();
+        var back = new Uri(Url.PageLink("/Pay/Return")!);
+        var result = await payOnline.HandleAsync(new Bmp.Application.Finance.InitiateOnlinePaymentCommand(Id, "THAWANI", back, back), Ct);
+        if (result.IsSuccess)
+        {
+            return Redirect(result.Value.RedirectUrl.ToString());
+        }
+
+        return await ActAsync(result, string.Empty);
+    }
 
     public async Task<IActionResult> OnPostDeleteAsync()
     {
