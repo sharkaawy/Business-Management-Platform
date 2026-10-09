@@ -251,10 +251,21 @@ a.stat:hover { transform: translateY(-2px); border-color: var(--bmp-accent); col
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .page-head h1 { margin-bottom: 0; }
 .page-head .btn { display: inline-flex; align-items: center; gap: .4rem; }
-.app-content .modal-title { margin: 0; font-size: 1.1rem; font-weight: 600; }
+.modal-title { margin: 0; font-size: 1.1rem; font-weight: 600; } /* modals are moved to <body>, outside .app-content */
 .modal-content { border: 0; border-radius: 1rem; box-shadow: 0 24px 60px rgba(16, 28, 46, .3); }
 .modal-header, .modal-footer { border-color: var(--bs-border-color); padding: 1rem 1.25rem; }
 .modal-body { padding: 1.25rem; }
 .modal-body > .alert, [data-modal-error] .alert { margin-bottom: 1rem; }
 .validation-summary-valid { display: none; }
 .validation-summary-errors ul { margin-bottom: 0; }
+
+/* ---------- Platform Admin: Activity detail ---------- */
+.activity-meta { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; color: var(--bs-secondary-color); font-size: .88rem; }
+.activity-meta span { display: inline-flex; align-items: center; gap: .35rem; }
+.activity-meta i { color: var(--bmp-accent); opacity: .8; }
+.review-card { border-inline-start: 4px solid #d97706; }
+.review-icon { width: 2.9rem; height: 2.9rem; border-radius: .85rem; display: grid; place-items: center; font-size: 1.35rem; background: rgba(217, 119, 6, .14); color: #b45309; flex: none; }
+.plan-name { font-size: 1.35rem; font-weight: 650; line-height: 1.2; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.25rem; font-size: .9rem; }
+.kv span { color: var(--bs-secondary-color); }
+.kv strong { font-weight: 600; }

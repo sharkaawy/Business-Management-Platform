@@ -1,3 +1,4 @@
+using Bmp.Application.Abstractions;
 using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Activities;
 using Bmp.Application.Admin;
@@ -24,13 +25,17 @@ public sealed class ActivityModel(
     IHandler<ChangePlanCommand, Result> changePlan,
     IHandler<ExtendSubscriptionCommand, Result> extend,
     IHandler<SetLimitOverrideCommand, Result> setLimit,
-    IHandler<RemoveLimitOverrideCommand, Result> removeLimit) : PageModel
+    IHandler<RemoveLimitOverrideCommand, Result> removeLimit,
+    IClock clock) : PageModel
 {
     public ActivityAdminView? View { get; private set; }
 
     public IReadOnlyList<PlanSummary> Plans { get; private set; } = [];
 
-    public IEnumerable<string> CatalogueModules => ModuleCodes.All.Where(m => !m.IsCore).Select(m => m.Code);
+    /// <summary>Core modules are always on and are not offered for enabling or disabling.</summary>
+    public IReadOnlySet<string> CoreModules { get; } = ModuleCodes.All.Where(m => m.IsCore).Select(m => m.Code).ToHashSet();
+
+    public DateTime NowUtc => clock.UtcNow.UtcDateTime;
 
     public string? LoadError { get; private set; }
 
@@ -40,7 +45,11 @@ public sealed class ActivityModel(
 
     public List<string> Details { get; } = [];
 
-    public Task OnGetAsync(Guid id) => LoadAsync(id);
+    public Task OnGetAsync(Guid id)
+    {
+        ReadOutcome();
+        return LoadAsync(id);
+    }
 
     public Task<IActionResult> OnPostApproveAsync(Guid id) => Run(id, ct => approve.HandleAsync(new ApproveActivityCommand(id), ct), "Approved. The trial has started.");
 
@@ -78,18 +87,43 @@ public sealed class ActivityModel(
             ? Run(id, ct => disableModule.HandleAsync(new DisableModuleCommand(id, module, reason), ct), $"{module} disabled.")
             : Run(id, ct => enableModule.HandleAsync(new EnableModuleCommand(id, module, reason, includeDependencies), ct), $"{module} enabled.");
 
+    /// <summary>
+    /// A browser navigation gets post-redirect-get, so the address bar never keeps <c>?handler=…</c> and a refresh never
+    /// repeats an action. A modal form (posted by site.js with fetch) gets the page back, so a failure stays in the dialog.
+    /// </summary>
     private async Task<IActionResult> Run(Guid id, Func<CancellationToken, Task<Result>> action, string success)
     {
         var result = await action(HttpContext.RequestAborted);
-        Failed = result.IsFailure;
-        Message = result.IsFailure ? result.Error.Message : success;
-        if (result.IsFailure)
+        var message = result.IsFailure ? result.Error.Message : success;
+        List<string> details = result.IsFailure ? [.. result.Error.Details?.SelectMany(d => d.Value) ?? []] : [];
+
+        var mode = Request.Headers["Sec-Fetch-Mode"].ToString();
+        if (mode.Length == 0 || mode == "navigate")
         {
-            Details.AddRange(result.Error.Details?.SelectMany(d => d.Value) ?? []);
+            TempData[nameof(Message)] = message;
+            TempData[nameof(Failed)] = result.IsFailure;
+            TempData[nameof(Details)] = string.Join('\n', details);
+            return RedirectToPage(new { id });
         }
 
+        Failed = result.IsFailure;
+        Message = message;
+        Details.AddRange(details);
         await LoadAsync(id);
         return Page();
+    }
+
+    private void ReadOutcome()
+    {
+        if (TempData[nameof(Message)] is string message)
+        {
+            Message = message;
+            Failed = TempData[nameof(Failed)] is true;
+            if (TempData[nameof(Details)] is string details && details.Length > 0)
+            {
+                Details.AddRange(details.Split('\n'));
+            }
+        }
     }
 
     private async Task LoadAsync(Guid id)

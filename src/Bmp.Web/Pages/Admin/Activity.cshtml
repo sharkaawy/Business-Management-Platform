@@ -3,170 +3,384 @@
 @using Bmp.Domain.Platform
 @{
     ViewData["Title"] = Model.View?.Summary.Name ?? "Activity";
+
+    async Task ReasonModal(string id, string handler, string title, string intro, string button, string buttonClass)
+    {
+        <div class="modal fade" id="@id" tabindex="-1" aria-labelledby="@(id)-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form method="post" asp-page-handler="@handler" class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title" id="@(id)-title">@title</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-body-secondary">@intro</p>
+                        <label class="form-label" for="@(id)-reason">Reason</label>
+                        <textarea name="reason" id="@(id)-reason" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Back</button>
+                        <button class="btn @buttonClass" data-no-confirm>@button</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        await Task.CompletedTask;
+    }
 }
 
-<p><a asp-page="Index">&larr; All Activities</a></p>
+<nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a asp-page="Index">All Activities</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@(Model.View?.Summary.Name ?? "Activity")</li>
+    </ol>
+</nav>
+
 @if (Model.Message is not null)
 {
-    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">
-        @Model.Message
-        @if (Model.Details.Count > 0)
-        {
-            <ul class="mb-0">@foreach (var detail in Model.Details) { <li>@detail</li> }</ul>
-        }
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="@(Model.Failed ? "alert" : "status")">
+        <i class="bi @(Model.Failed ? "bi-exclamation-octagon" : "bi-check-circle")" aria-hidden="true"></i>
+        <div>
+            @Model.Message
+            @foreach (var detail in Model.Details)
+            {
+                <div>@detail</div>
+            }
+        </div>
     </div>
 }
 @if (Model.View is null)
 {
-    <div class="alert alert-danger" role="alert">@(Model.LoadError ?? "Activity not found.")</div>
+    <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i><div>@(Model.LoadError ?? "Activity not found.")</div></div>
     return;
 }
 @{
     var view = Model.View;
     var status = view.Summary.Status;
+    var live = status is ActivityStatus.Active or ActivityStatus.Suspended;
 }
 
-<h1>@view.Summary.Name <small class="text-muted">@status</small></h1>
-<dl class="row">
-    <dt class="col-sm-3">Registration number</dt><dd class="col-sm-9">@view.Summary.RegistrationNumber</dd>
-    <dt class="col-sm-3">Tax number</dt><dd class="col-sm-9">@(view.TaxNumber ?? "-")</dd>
-    <dt class="col-sm-3">Country</dt><dd class="col-sm-9">@view.Summary.CountryCode</dd>
-    <dt class="col-sm-3">Active members</dt><dd class="col-sm-9">@view.ActiveMembers</dd>
-    @if (view.StatusReason is not null)
+<div class="page-head align-items-start">
+    <div>
+        <h1>@view.Summary.Name <small>@status</small></h1>
+        <div class="activity-meta">
+            <span title="Registration number"><i class="bi bi-hash" aria-hidden="true"></i>@view.Summary.RegistrationNumber</span>
+            <span title="Country"><i class="bi bi-geo-alt" aria-hidden="true"></i>@view.Summary.CountryCode</span>
+            <span title="Tax number"><i class="bi bi-receipt" aria-hidden="true"></i>@(view.TaxNumber ?? "No tax number")</span>
+            <span title="Active members"><i class="bi bi-people" aria-hidden="true"></i>@view.ActiveMembers @(view.ActiveMembers == 1 ? "member" : "members")</span>
+            <span title="Registered"><i class="bi bi-calendar3" aria-hidden="true"></i>Registered @view.Summary.CreatedAtUtc.ToString("d MMM yyyy")</span>
+        </div>
+    </div>
+    @if (live)
     {
-        <dt class="col-sm-3">Status reason</dt><dd class="col-sm-9">@view.StatusReason</dd>
-    }
-    @if (view.ExportWindowEndsAtUtc is not null)
-    {
-        <dt class="col-sm-3">Export window ends</dt><dd class="col-sm-9">@view.ExportWindowEndsAtUtc.Value.ToString("yyyy-MM-dd")</dd>
-    }
-</dl>
-
-<h2>Lifecycle</h2>
-<div class="d-flex flex-wrap gap-3 mb-4">
-    @if (status == ActivityStatus.PendingApproval)
-    {
-        <form method="post" asp-page-handler="Approve"><button class="btn btn-success">Approve (starts the trial)</button></form>
-        <form method="post" asp-page-handler="Reject" class="d-flex gap-2">
-            <input name="reason" class="form-control" placeholder="Reason (required)" />
-            <button class="btn btn-outline-danger">Reject</button>
-        </form>
-    }
-    @if (status == ActivityStatus.Active)
-    {
-        <form method="post" asp-page-handler="Suspend" class="d-flex gap-2">
-            <input name="reason" class="form-control" placeholder="Reason (required)" />
-            <button class="btn btn-warning">Suspend</button>
-        </form>
-    }
-    @if (status == ActivityStatus.Suspended)
-    {
-        <form method="post" asp-page-handler="Reactivate"><button class="btn btn-success">Reactivate</button></form>
-    }
-    @if (status is ActivityStatus.Active or ActivityStatus.Suspended)
-    {
-        <form method="post" asp-page-handler="Cancel" class="d-flex gap-2">
-            <input name="reason" class="form-control" placeholder="Reason (required)" />
-            <button class="btn btn-outline-danger">Cancel Activity</button>
-        </form>
+        <div class="d-flex flex-wrap gap-2">
+            @if (status == ActivityStatus.Suspended)
+            {
+                <form method="post" asp-page-handler="Reactivate"><button class="btn btn-success"><i class="bi bi-play-circle" aria-hidden="true"></i> Reactivate</button></form>
+            }
+            else
+            {
+                <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#suspendModal"><i class="bi bi-pause-circle" aria-hidden="true"></i> Suspend</button>
+            }
+            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="bi bi-x-circle" aria-hidden="true"></i> Cancel Activity</button>
+        </div>
     }
 </div>
 
-<h2>Subscription</h2>
-@if (view.Subscription is null)
+@if (status == ActivityStatus.PendingApproval)
 {
-    <p>No subscription yet. The trial starts when the Activity is approved.</p>
+    <div class="card review-card mb-4">
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+            <div class="review-icon" aria-hidden="true"><i class="bi bi-hourglass-split"></i></div>
+            <div class="flex-grow-1">
+                <h2 class="h5 m-0">Waiting for your review</h2>
+                <p class="text-body-secondary mb-0">Approving starts the trial and gives the owner access. Rejecting needs a reason, which the owner will see.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">Reject</button>
+                <form method="post" asp-page-handler="Approve"><button class="btn btn-success"><i class="bi bi-check2-circle" aria-hidden="true"></i> Approve and start trial</button></form>
+            </div>
+        </div>
+    </div>
 }
-else
+else if (view.StatusReason is not null || view.ExportWindowEndsAtUtc is not null)
 {
-    var s = view.Subscription;
-    <dl class="row">
-        <dt class="col-sm-3">Plan</dt><dd class="col-sm-9">@s.PlanCode @(s.PendingPlanCode is null ? "" : $"(changes to {s.PendingPlanCode} at renewal)")</dd>
-        <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@s.Status</dd>
-        <dt class="col-sm-3">Period</dt><dd class="col-sm-9">@s.StartAtUtc.ToString("yyyy-MM-dd") to @s.EndAtUtc.ToString("yyyy-MM-dd")</dd>
-        @if (s.GraceEndsAtUtc is not null)
-        {
-            <dt class="col-sm-3">Grace ends</dt><dd class="col-sm-9">@s.GraceEndsAtUtc.Value.ToString("yyyy-MM-dd")</dd>
-        }
-        <dt class="col-sm-3">Auto-renew</dt><dd class="col-sm-9">@(s.AutoRenew ? "Yes" : "No")</dd>
-    </dl>
-}
-@if (status is ActivityStatus.Active or ActivityStatus.Suspended)
-{
-    <div class="d-flex flex-wrap gap-3 mb-4">
-        @if (view.Subscription is { Status: not SubscriptionStatus.Trial })
-        {
-            <form method="post" asp-page-handler="Renew"><button class="btn btn-outline-primary">Record a renewal</button></form>
-        }
-        <form method="post" asp-page-handler="ChangePlan" class="d-flex gap-2">
-            <select name="planCode" class="form-select">
-                @foreach (var plan in Model.Plans)
-                {
-                    <option value="@plan.Code">@plan.Name</option>
-                }
-            </select>
-            <select name="immediate" class="form-select">
-                <option value="true">Upgrade now</option>
-                <option value="false">Downgrade at cycle end</option>
-            </select>
-            <button class="btn btn-outline-primary">Change plan</button>
-        </form>
+    <div class="alert alert-warning" role="status">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <div>
+            @if (view.StatusReason is not null)
+            {
+                <div><strong>Reason:</strong> @view.StatusReason</div>
+            }
+            @if (view.ExportWindowEndsAtUtc is { } exportEnds)
+            {
+                <div>The owner can export data until @exportEnds.ToString("d MMM yyyy").</div>
+            }
+        </div>
     </div>
 }
 
-@if (status is ActivityStatus.Active or ActivityStatus.Suspended)
-{
-    <h2>Extension and limits</h2>
-    <div class="d-flex flex-wrap gap-3 mb-4">
-        <form method="post" asp-page-handler="Extend" class="d-flex gap-2">
-            <input name="days" type="number" min="1" max="365" class="form-control" placeholder="Days" />
-            <input name="reason" class="form-control" placeholder="Reason (required)" />
-            <button class="btn btn-outline-primary">Extend subscription</button>
-        </form>
-        <form method="post" asp-page-handler="Limit" class="d-flex gap-2">
-            <select name="limitKey" class="form-select">
-                @foreach (var key in Model.LimitKeys)
+<div class="row g-4">
+    <div class="col-xl-5">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h2 class="h5 m-0">Subscription</h2>
+                    @if (view.Subscription is not null)
+                    {
+                        var pill = view.Subscription.Status switch
+                        {
+                            SubscriptionStatus.Active => "ok",
+                            SubscriptionStatus.Trial => "info",
+                            SubscriptionStatus.GracePeriod => "warn",
+                            SubscriptionStatus.Expired => "bad",
+                            _ => "neutral",
+                        };
+                        <span class="pill pill-@pill">@System.Text.RegularExpressions.Regex.Replace(view.Subscription.Status.ToString(), "([a-z])([A-Z])", "$1 $2")</span>
+                    }
+                </div>
+                @if (view.Subscription is null)
                 {
-                    <option value="@key">@key</option>
+                    <div class="empty py-4">
+                        <i class="bi bi-calendar-x" aria-hidden="true"></i>
+                        No subscription yet. The trial starts when the Activity is approved.
+                    </div>
                 }
-            </select>
-            <input name="value" class="form-control" placeholder="Value (-1 or empty = unlimited)" />
-            <input name="reason" class="form-control" placeholder="Reason (required)" />
-            <button name="action" value="set" class="btn btn-outline-primary">Override</button>
-            <button name="action" value="remove" class="btn btn-outline-danger">Remove</button>
-        </form>
+                else
+                {
+                    var s = view.Subscription;
+                    var total = Math.Max(1, (s.EndAtUtc - s.StartAtUtc).TotalDays);
+                    var left = (s.EndAtUtc - Model.NowUtc).TotalDays;
+                    var used = Math.Clamp((int)Math.Round(100 * (1 - left / total)), 0, 100);
+                    <div class="plan-name">@(Model.Plans.FirstOrDefault(p => p.Code == s.PlanCode)?.Name ?? s.PlanCode)</div>
+                    @if (s.PendingPlanCode is not null)
+                    {
+                        <div class="small text-body-secondary"><i class="bi bi-arrow-down-circle" aria-hidden="true"></i> Changes to <strong>@s.PendingPlanCode</strong> at renewal</div>
+                    }
+                    <div class="d-flex justify-content-between small text-body-secondary mt-3">
+                        <span>@s.StartAtUtc.ToString("d MMM yyyy")</span>
+                        <span>@s.EndAtUtc.ToString("d MMM yyyy")</span>
+                    </div>
+                    <div class="progress my-1" role="progressbar" aria-label="Period used" aria-valuenow="@used" aria-valuemin="0" aria-valuemax="100" style="height: .5rem">
+                        <div class="progress-bar @(left <= 3 ? "bg-warning" : "")" style="width: @used%"></div>
+                    </div>
+                    <div class="small mb-3">
+                        @if (left >= 1)
+                        {
+                            <span>@((int)Math.Ceiling(left)) days left</span>
+                        }
+                        else if (s.GraceEndsAtUtc is { } graceEnds)
+                        {
+                            <span class="text-warning-emphasis">Grace period until @graceEnds.ToString("d MMM yyyy")</span>
+                        }
+                        else
+                        {
+                            <span class="text-body-secondary">Period ended</span>
+                        }
+                    </div>
+                    <div class="kv">
+                        <span>Auto-renew</span><strong>@(s.AutoRenew ? "On" : "Off")</strong>
+                        @if (view.ApprovedAtUtc is { } approved)
+                        {
+                            <span>Approved</span><strong>@approved.ToString("d MMM yyyy")</strong>
+                        }
+                    </div>
+                }
+                @if (live)
+                {
+                    <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#planModal"><i class="bi bi-arrow-left-right" aria-hidden="true"></i> Change plan</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#extendModal"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Extend</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#limitModal"><i class="bi bi-sliders" aria-hidden="true"></i> Limits</button>
+                        @if (view.Subscription is { Status: not SubscriptionStatus.Trial })
+                        {
+                            <form method="post" asp-page-handler="Renew"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Record renewal</button></form>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-7">
+        <div class="card h-100">
+            <div class="card-body pb-2 d-flex align-items-center justify-content-between">
+                <h2 class="h5 m-0">Modules</h2>
+                <span class="small text-body-secondary">@view.Modules.Count(m => m.IsEnabled) of @view.Modules.Count enabled</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Module</th><th>Status</th><th>Source</th><th>Reason</th>@if (live) { <th></th> }</tr></thead>
+                    <tbody>
+                    @foreach (var module in view.Modules)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@module.Code</td>
+                            <td>@(module.IsEnabled ? "Active" : "Inactive")</td>
+                            <td class="text-body-secondary">@module.Source</td>
+                            <td class="text-body-secondary small">@module.Reason</td>
+                            @if (live)
+                            {
+                                <td class="text-end">
+                                    @if (Model.CoreModules.Contains(module.Code))
+                                    {
+                                        <span class="small text-body-secondary">Core</span>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-sm @(module.IsEnabled ? "btn-outline-secondary" : "btn-outline-primary")"
+                                                data-bs-toggle="modal" data-bs-target="#moduleModal"
+                                                data-module="@module.Code" data-action="@(module.IsEnabled ? "disable" : "enable")">@(module.IsEnabled ? "Disable" : "Enable")</button>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (status == ActivityStatus.PendingApproval)
+{
+    await ReasonModal("rejectModal", "Reject", "Reject this Activity", "The owner sees this reason. A rejected Activity cannot be approved later.", "Reject", "btn-danger");
+}
+@if (live)
+{
+    await ReasonModal("suspendModal", "Suspend", "Suspend this Activity", "Members can still sign in and read their data, but nothing can be changed until it is reactivated.", "Suspend", "btn-warning");
+    await ReasonModal("cancelModal", "Cancel", "Cancel this Activity", "Access ends now. The owner keeps an export window, after which the Activity is archived. This cannot be undone.", "Cancel Activity", "btn-danger");
+
+    <div class="modal fade" id="planModal" tabindex="-1" aria-labelledby="planModal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" asp-page-handler="ChangePlan" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="planModal-title">Change plan</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label" for="planCode">New plan</label>
+                    <select name="planCode" id="planCode" class="form-select mb-3">
+                        @foreach (var plan in Model.Plans)
+                        {
+                            <option value="@plan.Code" selected="@(plan.Code == view.Subscription?.PlanCode)">@plan.Name</option>
+                        }
+                    </select>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="immediate" id="planNow" value="true" checked />
+                        <label class="form-check-label" for="planNow">Now<span class="d-block small text-body-secondary">For upgrades: modules and limits change at once.</span></label>
+                    </div>
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="radio" name="immediate" id="planLater" value="false" />
+                        <label class="form-check-label" for="planLater">At the end of the current cycle<span class="d-block small text-body-secondary">For downgrades: nothing is deleted; creation is blocked above the new limits.</span></label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Back</button>
+                    <button class="btn btn-primary">Change plan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="extendModal" tabindex="-1" aria-labelledby="extendModal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" asp-page-handler="Extend" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="extendModal-title">Extend subscription</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label" for="extendDays">Extra days</label>
+                    <input name="days" id="extendDays" type="number" min="1" max="365" value="7" class="form-control mb-3" required />
+                    <label class="form-label" for="extendReason">Reason</label>
+                    <textarea name="reason" id="extendReason" class="form-control" rows="2" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Back</button>
+                    <button class="btn btn-primary">Extend</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="limitModal" tabindex="-1" aria-labelledby="limitModal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" asp-page-handler="Limit" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="limitModal-title">Override a plan limit</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-body-secondary">An override replaces the plan's value for this Activity only. Removing it returns to the plan.</p>
+                    <div class="row g-2 mb-3">
+                        <div class="col-7">
+                            <label class="form-label" for="limitKey">Limit</label>
+                            <select name="limitKey" id="limitKey" class="form-select">
+                                @foreach (var key in Model.LimitKeys)
+                                {
+                                    <option value="@key">@key</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label" for="limitValue">Value</label>
+                            <input name="value" id="limitValue" class="form-control" placeholder="Empty = unlimited" inputmode="numeric" />
+                        </div>
+                    </div>
+                    <label class="form-label" for="limitReason">Reason</label>
+                    <textarea name="reason" id="limitReason" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button name="action" value="remove" class="btn btn-outline-danger me-auto" data-confirm="Remove the override and return to the plan's value?">Remove override</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Back</button>
+                    <button name="action" value="set" class="btn btn-primary">Save override</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="moduleModal" tabindex="-1" aria-labelledby="moduleModal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" asp-page-handler="Module" class="modal-content">
+                <input type="hidden" name="module" />
+                <input type="hidden" name="action" />
+                <div class="modal-header">
+                    <h2 class="modal-title" id="moduleModal-title">Change module</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label" for="moduleReason">Reason</label>
+                    <textarea name="reason" id="moduleReason" class="form-control" rows="2" required></textarea>
+                    <div class="form-check mt-3" data-when="enable">
+                        <input type="checkbox" name="includeDependencies" value="true" class="form-check-input" id="moduleDeps" checked />
+                        <label for="moduleDeps" class="form-check-label">Also enable the modules it depends on</label>
+                    </div>
+                    <p class="small text-body-secondary mt-3 mb-0" data-when="disable">A module that others depend on cannot be disabled until they are. No data is deleted.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Back</button>
+                    <button class="btn btn-primary" data-module-submit>Save</button>
+                </div>
+            </form>
+        </div>
     </div>
 }
 
-<h2>Modules</h2>
-<table class="table table-sm">
-    <thead><tr><th>Module</th><th>Enabled</th><th>Source</th><th>Reason</th></tr></thead>
-    <tbody>
-    @foreach (var module in view.Modules)
-    {
-        <tr><td>@module.Code</td><td>@(module.IsEnabled ? "Yes" : "No")</td><td>@module.Source</td><td>@module.Reason</td></tr>
-    }
-    </tbody>
-</table>
-@if (status is ActivityStatus.Active or ActivityStatus.Suspended)
-{
-    <form method="post" asp-page-handler="Module" class="row g-2">
-        <div class="col-md-3">
-            <select name="module" class="form-select">
-                @foreach (var module in Model.CatalogueModules)
-                {
-                    <option value="@module">@module</option>
-                }
-            </select>
-        </div>
-        <div class="col-md-4"><input name="reason" class="form-control" placeholder="Reason (required)" /></div>
-        <div class="col-auto form-check pt-2 ms-2">
-            <input type="checkbox" name="includeDependencies" value="true" class="form-check-input" id="deps" />
-            <label for="deps" class="form-check-label">Include dependencies</label>
-        </div>
-        <div class="col-auto">
-            <button name="action" value="enable" class="btn btn-outline-success">Enable</button>
-            <button name="action" value="disable" class="btn btn-outline-danger">Disable</button>
-        </div>
-    </form>
+@section Scripts {
+    <script>
+        // The module dialog is shared: the row's button says which module and whether to enable or disable it.
+        document.addEventListener("show.bs.modal", (event) => {
+            if (event.target.id !== "moduleModal" || !event.relatedTarget) { return; }
+            const { module, action } = event.relatedTarget.dataset;
+            const form = event.target.querySelector("form");
+            form.elements["module"].value = module;
+            form.elements["action"].value = action;
+            const verb = action === "disable" ? "Disable" : "Enable";
+            event.target.querySelector(".modal-title").textContent = verb + " " + module;
+            event.target.querySelector("[data-module-submit]").textContent = verb;
+            event.target.querySelectorAll("[data-when]").forEach((el) => { el.hidden = el.dataset.when !== action; });
+        });
+    </script>
 }
