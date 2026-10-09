@@ -64,6 +64,27 @@ public sealed class BranchScopeFilterTests(DbFixture fixture) : IClassFixture<Db
         results.Where(r => r.IsFailure).ShouldAllBe(r => r.Error!.Code == "CNT-4");
     }
 
+    [Fact]
+    public async Task Balances_and_valuations_follow_their_warehouses_branch()
+    {
+        var tenant = fixture.NewTenant();
+        var first = await StockLeakSeed.BalanceAsync(fixture, tenant);   // each seed makes its own branch and warehouse
+        var second = await StockLeakSeed.BalanceAsync(fixture, tenant);
+        var branchOfFirst = await BranchOfBalance(tenant, first);
+
+        (await Visible<StockBalance>(tenant, restrictTo: null)).ShouldBe([first, second], ignoreOrder: true);
+        (await Visible<StockBalance>(tenant, restrictTo: [branchOfFirst])).ShouldBe([first]);
+        (await Visible<StockBalance>(tenant, restrictTo: [])).ShouldBeEmpty();
+        (await Visible<StockValuation>(tenant, restrictTo: [])).ShouldBeEmpty();
+    }
+
+    private async Task<Guid> BranchOfBalance(Guid tenant, Guid balanceId)
+    {
+        await using var db = fixture.Create(tenant).Db;
+        var warehouse = await db.Set<StockBalance>().Where(b => b.Id == balanceId).Select(b => b.WarehouseId).SingleAsync();
+        return await db.Set<Bmp.Domain.Core.Warehouse>().Where(w => w.Id == warehouse).Select(w => w.BranchId).SingleAsync();
+    }
+
     private async Task<Guid> BranchOf<T>(Guid tenant, Guid id)
         where T : TenantEntity, IBranchScoped
     {

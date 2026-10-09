@@ -59,7 +59,7 @@ public static class StockMovementTypes
 /// ERD §5.1 (inventory.StockBalance): quantity per warehouse, product and optional location. Read-only here: only
 /// <c>StockPostingService</c> changes it, with one guarded UPDATE (STK-1, STK-10, D3, R6).
 /// </summary>
-public sealed class StockBalance : TenantEntity, IHasRowVersion
+public sealed class StockBalance : TenantEntity, IHasRowVersion, IWarehouseScoped
 {
     private StockBalance()
     {
@@ -88,7 +88,7 @@ public sealed class StockBalance : TenantEntity, IHasRowVersion
 /// ERD §5.1 (inventory.StockValuation, E-10): cost per warehouse and product. <see cref="TotalValue"/> is the source of
 /// truth for stock value and equals Σ movement costs exactly.
 /// </summary>
-public sealed class StockValuation : TenantEntity, IHasRowVersion
+public sealed class StockValuation : TenantEntity, IHasRowVersion, IWarehouseScoped
 {
     private StockValuation()
     {

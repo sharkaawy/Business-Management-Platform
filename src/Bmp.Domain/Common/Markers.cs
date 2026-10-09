@@ -20,3 +20,12 @@ public interface IAudited;
 /// <summary>The value is masked in audit entries and logs (R25).</summary>
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class SensitiveAttribute : Attribute;
+
+/// <summary>
+/// Rows that belong to a warehouse and so to its branch (BRN-6): balances and valuations. They carry no branch of their own,
+/// so the branch filter reaches them through the warehouse (BRN-4).
+/// </summary>
+public interface IWarehouseScoped
+{
+    Guid WarehouseId { get; }
+}

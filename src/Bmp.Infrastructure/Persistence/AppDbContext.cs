@@ -201,6 +201,12 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
                     entity.HasQueryFilter(BranchFilter, BranchFilterFor(clrType));
                 }
 
+                if (typeof(IWarehouseScoped).IsAssignableFrom(clrType))
+                {
+                    var build = typeof(AppDbContext).GetMethod(nameof(WarehouseBranchFilter), BindingFlags.Instance | BindingFlags.NonPublic)!.MakeGenericMethod(clrType);
+                    entity.HasQueryFilter(BranchFilter, (LambdaExpression)build.Invoke(this, null)!);
+                }
+
                 // No orphan tenant data: every tenant row belongs to an existing Activity.
                 entity.HasOne(typeof(Activity)).WithMany().HasForeignKey(nameof(TenantEntity.ActivityId));
             }
@@ -265,6 +271,11 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
         modelBuilder.Entity<IdentityUserToken<Guid>>().ToTable("UserToken", Schemas.Identity);
         modelBuilder.Entity<IdentityRoleClaim<Guid>>().ToTable("RoleClaim", Schemas.Identity);
     }
+
+    /// <summary>BRN-4 for rows that belong to a warehouse: visible when the warehouse's branch is one the member can use.</summary>
+    private Expression<Func<T, bool>> WarehouseBranchFilter<T>()
+        where T : class, IWarehouseScoped =>
+        e => !BranchRestricted || Set<Bmp.Domain.Core.Warehouse>().Any(w => w.Id == e.WarehouseId && AccessibleBranches.Contains(w.BranchId));
 
     private LambdaExpression BranchFilterFor(Type clrType)
     {
