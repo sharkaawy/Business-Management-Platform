@@ -6,7 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Bmp.Web.Pages.Finance.Reports;
 
-public sealed class AgeingModel(IPermissionService permissions, IHandler<AgeingQuery, Result<AgeingReport>> ageing) : BmpPageModel(permissions)
+public sealed class AgeingModel(
+    IPermissionService permissions,
+    IHandler<AgeingQuery, Result<AgeingReport>> ageing,
+    IHandler<Bmp.Application.Reports.ExportReportQuery, Result<Bmp.Application.Reports.ReportFile>> export) : BmpPageModel(permissions)
 {
     public AgeingReport? Report { get; private set; }
 
@@ -15,6 +18,19 @@ public sealed class AgeingModel(IPermissionService permissions, IHandler<AgeingQ
     public string Kind { get; set; } = "receivables";
 
     public bool IsPayables => string.Equals(Kind, "payables", StringComparison.OrdinalIgnoreCase);
+
+    public async Task<IActionResult> OnGetExportAsync()
+    {
+        await LoadAccessAsync();
+        var result = await export.HandleAsync(new Bmp.Application.Reports.ExportReportQuery(Bmp.Application.Reports.ExportedReport.Ageing, AgeingKind: IsPayables ? AgeingKind.Payables : AgeingKind.Receivables), Ct);
+        if (result.IsSuccess)
+        {
+            return File(result.Value.Content, result.Value.ContentType, result.Value.FileName);
+        }
+
+        Show(result, string.Empty);
+        return Page();
+    }
 
     public async Task OnGetAsync()
     {

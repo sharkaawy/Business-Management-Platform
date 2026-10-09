@@ -10,7 +10,9 @@ using Microsoft.AspNetCore.Authorization.Policy;
 using Bmp.Infrastructure.Identity;
 using Bmp.Infrastructure.Numbering;
 using Bmp.Infrastructure.Payments;
+using Bmp.Infrastructure.Reports;
 using Bmp.Application.Finance;
+using Bmp.Application.Reports;
 using Microsoft.AspNetCore.DataProtection;
 using Bmp.Infrastructure.Persistence;
 using Bmp.Infrastructure.Tenancy;
@@ -80,6 +82,7 @@ public static class DependencyInjection
         services.AddScoped<IPaymentProvider, ThawaniProvider>();
         services.AddScoped<IPaymentProviderFactory, PaymentProviderFactory>();
         services.AddScoped<IOnlineTransactionLookup, OnlineTransactionLookup>();
+        services.AddSingleton<IReportExporter, ClosedXmlReportExporter>();
 
         return services;
     }

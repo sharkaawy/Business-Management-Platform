@@ -10,6 +10,7 @@ public sealed class CashBookModel(
     IPermissionService permissions,
     IHandler<ListFinancialAccountsQuery, Result<IReadOnlyList<FinancialAccountSummary>>> listAccounts,
     IHandler<CashBookQuery, Result<CashBookReport>> cashBook,
+    IHandler<Bmp.Application.Reports.ExportReportQuery, Result<Bmp.Application.Reports.ReportFile>> export,
     IClock clock) : BmpPageModel(permissions)
 {
     public IReadOnlyList<FinancialAccountSummary> Accounts { get; private set; } = [];
@@ -24,6 +25,21 @@ public sealed class CashBookModel(
 
     [BindProperty(SupportsGet = true)]
     public DateOnly? To { get; set; }
+
+    public async Task<IActionResult> OnGetExportAsync()
+    {
+        await LoadAccessAsync();
+        var today = DateOnly.FromDateTime(clock.UtcNow.UtcDateTime);
+        var result = await export.HandleAsync(
+            new Bmp.Application.Reports.ExportReportQuery(Bmp.Application.Reports.ExportedReport.CashBook, From ?? new DateOnly(today.Year, today.Month, 1), To ?? today, AccountId: AccountId), Ct);
+        if (result.IsSuccess)
+        {
+            return File(result.Value.Content, result.Value.ContentType, result.Value.FileName);
+        }
+
+        Show(result, string.Empty);
+        return RedirectToPage(new { accountId = AccountId, from = From, to = To });
+    }
 
     public async Task OnGetAsync()
     {

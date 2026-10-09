@@ -163,6 +163,29 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 
 **Impact.** New tables `finance.ActivityPaymentGateway`, `OnlinePaymentTransaction`, `OnlineRefund`, `PaymentWebhookEvent`, `platform.PaymentGateway` (seeded with Thawani) and `ops.DataProtectionKeys`; one trigger keeps webhook events from being deleted or rewritten; `Payment.OnlinePaymentTransactionId` is filtered unique. One more `IgnoreQueryFilters` caller is allowlisted (`OnlineTransactionLookup`, ids only).
 
+## CN-008: Reports implementation decisions (interprets TAX-10; Plan phase 9, R20)
+
+| Field | Value |
+|---|---|
+| Date | 2026-10-09 |
+| Status | Proposed (built in Phase 9, awaiting owner approval) |
+| Changes | Interpretation of TAX-10; no rule text changed |
+| Source | Phase 9 |
+
+**1. TAX-10, what the tax report counts.** By document date, inside the period (both ends included), optionally for one branch. **Output tax** = lines of sales invoices that are issued, partly paid or paid (never draft or cancelled) plus posted income. **Input tax** = lines of posted purchase invoices plus posted expenses. A voided expense or income leaves the report. Lines with no tax type (a document entered without a tax) are not in the tax figures. The rows are grouped by tax type and rate; the exempt and zero-rated totals are net amounts. **Adjustments:** credit notes (by issue date) reduce output tax and posted purchase returns reduce input tax, shown as their own lines and not spread over rates, because a price-adjustment credit note does not keep a rate of its own. **Net payable** = (output tax - credit notes) - (input tax - purchase returns); a negative figure is a refund due.
+
+**2. Basis.** The report is by document date, not by payment date (an accrual basis). If the tax authority asks for a cash basis, that is a different report (backlog B-16).
+
+**3. Read model (R20).** Each source is one narrow query that projects the few columns the report needs, then the grouping is done in memory. The number of SQL commands does not depend on how many documents there are, and a test proves it for the tax report, the dashboard, the ageing and the cash book. For very large periods the grouping can move into SQL (B-17).
+
+**4. Dashboard.** Sales this month (invoices, total, tax), what customers owe and how much of it is overdue, what is owed to suppliers, cash and bank balances, online payments waiting, and the top five customers of the month. It needs `Dashboard.View` and respects the member's branch scope through the same query filters as every other read.
+
+**5. Export.** Excel (`.xlsx`) is written with ClosedXML (MIT licence) for the tax report, the ageing and the cash book. Exporting needs `Reports.Export` **and** the permission of the report itself: the export calls the report through its own pipeline, so it is never a way around who may read a report. Text that would be read as a formula (starting with `=`, `+`, `-` or `@`) is stored as text. Every export is audited. **PDF is the browser's Print on the report page** (the same decision as the invoice print, CN-005 item 5); no server-side PDF library is chosen.
+
+**6. Not built.** Reports for sales, purchases and inventory exist as permissions (`Reports.Sales`, `Reports.Purchases`, `Reports.Inventory`) but have no pages yet (B-18); stock reports already exist under Inventory.
+
+**Impact.** No schema change. New package ClosedXML. New handlers: `TaxReportHandler`, `FinanceSnapshotHandler`, `ExportReportHandler`.
+
 ---
 ## Approvals recorded without a change note
 

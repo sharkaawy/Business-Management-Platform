@@ -35,7 +35,9 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizeFolder("/Finance/Accounts", PolicyNames.Permission(Permissions.Accounts.View));
     options.Conventions.AuthorizeFolder("/Finance/Gateways", PolicyNames.Permission(Permissions.OnlinePayments.ManageGateway));
     options.Conventions.AuthorizeFolder("/Pay", PolicyNames.Permission(Permissions.OnlinePayments.Initiate));
-    options.Conventions.AuthorizeFolder("/Finance/Reports", PolicyNames.Permission(Permissions.Reports.Finance));
+    options.Conventions.AuthorizePage("/Finance/Reports/Ageing", PolicyNames.Permission(Permissions.Reports.Finance));
+    options.Conventions.AuthorizePage("/Finance/Reports/CashBook", PolicyNames.Permission(Permissions.Reports.Finance));
+    options.Conventions.AuthorizePage("/Finance/Reports/Tax", PolicyNames.Permission(Permissions.Reports.Tax));
     options.Conventions.AuthorizeFolder("/Finance/Expenses", PolicyNames.Permission(Permissions.Expenses.View));
     options.Conventions.AuthorizeFolder("/Finance/Income", PolicyNames.Permission(Permissions.Income.View));
     options.Conventions.AuthorizeFolder("/Finance/Categories", PolicyNames.Permission(Permissions.Expenses.View));

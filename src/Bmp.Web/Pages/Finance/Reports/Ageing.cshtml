@@ -7,7 +7,13 @@
 
 <div class="page-head">
     <h1>@title</h1>
-    <a asp-page="Ageing" asp-route-kind="@(Model.IsPayables ? "receivables" : "payables")" class="btn btn-outline-secondary">@(Model.IsPayables ? "Receivables ageing" : "Payables ageing")</a>
+    <div class="d-flex gap-2">
+        @if (Model.Can(Bmp.Application.Authorization.Permissions.Reports.Export))
+        {
+            <a class="btn btn-outline-secondary" asp-page-handler="Export" asp-route-kind="@Model.Kind"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Excel</a>
+        }
+        <a asp-page="Ageing" asp-route-kind="@(Model.IsPayables ? "receivables" : "payables")" class="btn btn-outline-secondary">@(Model.IsPayables ? "Receivables ageing" : "Payables ageing")</a>
+    </div>
 </div>
 @await Html.PartialAsync("_Message", Model)
 

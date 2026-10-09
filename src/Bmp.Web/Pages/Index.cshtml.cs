@@ -3,6 +3,7 @@ using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Authorization;
 using Bmp.Application.Inventory;
 using Bmp.Application.Purchasing;
+using Bmp.Application.Reports;
 using Bmp.Domain.Common;
 using Bmp.Domain.Inventory;
 using Bmp.Domain.Purchasing;
@@ -19,7 +20,8 @@ public sealed class IndexModel(
     IHandler<ListAdjustmentsQuery, Result<IReadOnlyList<AdjustmentSummary>>> adjustments,
     IHandler<ListTransfersQuery, Result<IReadOnlyList<TransferSummary>>> transfers,
     IHandler<ListCountsQuery, Result<IReadOnlyList<CountSummary>>> counts,
-    IHandler<ListPurchaseOrdersQuery, Result<IReadOnlyList<PurchaseOrderSummary>>> orders) : BmpPageModel(permissions)
+    IHandler<ListPurchaseOrdersQuery, Result<IReadOnlyList<PurchaseOrderSummary>>> orders,
+    IHandler<FinanceSnapshotQuery, Result<FinanceSnapshot>> finance) : BmpPageModel(permissions)
 {
     public List<Tile> Tiles { get; } = [];
 
@@ -39,6 +41,24 @@ public sealed class IndexModel(
         }
 
         await LoadAccessAsync();
+
+        if (Can(Permissions.Dashboard.View) && await finance.HandleAsync(new FinanceSnapshotQuery(), Ct) is { IsSuccess: true } money)
+        {
+            var m = money.Value;
+            Tiles.Add(new Tile($"Sales this month ({m.MonthInvoices})", m.MonthSales.ToString("N3"), "bi-graph-up-arrow", "", "/Sales/Invoices/Index"));
+            Tiles.Add(new Tile("Owed by customers", m.Receivables.ToString("N3"), "bi-hourglass-split", m.OverdueInvoices > 0 ? "warn" : "", "/Finance/Reports/Ageing"));
+            if (m.OverdueInvoices > 0)
+            {
+                Tiles.Add(new Tile($"Overdue invoices ({m.OverdueInvoices})", m.OverdueReceivables.ToString("N3"), "bi-exclamation-triangle", "bad", "/Finance/Reports/Ageing"));
+            }
+
+            Tiles.Add(new Tile("Owed to suppliers", m.Payables.ToString("N3"), "bi-receipt", "", "/Finance/Reports/Ageing", Route("kind", "payables")));
+            Tiles.Add(new Tile("Cash and bank", (m.CashBalance + m.BankBalance).ToString("N3"), "bi-bank", "", "/Finance/Accounts/Index"));
+            if (m.PendingOnlinePayments > 0)
+            {
+                Tiles.Add(new Tile("Online payments waiting", m.PendingOnlinePayments.ToString(), "bi-credit-card", "warn", "/Sales/Invoices/Index"));
+            }
+        }
 
         if (Can(Permissions.Inventory.ViewValuation) && await valuation.HandleAsync(new StockValuationQuery(), Ct) is { IsSuccess: true } worth)
         {

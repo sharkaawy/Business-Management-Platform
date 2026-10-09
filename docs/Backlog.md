@@ -19,3 +19,6 @@ Scope fence per Project Plan §D.4. New ideas land here, not in the current phas
 | B-13 | Payment states for purchase invoices (PartiallyPaid, Paid), if the owner wants them stored | CN-006 item 4 | 2026-10-09 |
 | B-14 | Provider refund webhook (a refund the provider only accepts stays `Requested` today) | CN-007 item 6 | 2026-10-09 |
 | B-15 | Rate limiting and an IP allowlist in front of `/webhooks/{gateway}` | CN-007 item 8 | 2026-10-09 |
+| B-16 | Tax report on a cash basis (by payment date) if the tax authority asks for it | CN-008 item 2 | 2026-10-09 |
+| B-17 | Move the tax report grouping into SQL for very large periods | CN-008 item 3 | 2026-10-09 |
+| B-18 | Sales, purchase and inventory report pages (the permissions exist) | CN-008 item 6 | 2026-10-09 |

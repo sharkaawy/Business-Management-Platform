@@ -12,6 +12,7 @@ Items that cannot be closed in code. Each one is owned by a person and checked o
 | RC-6 | Check the Thawani adapter (`ThawaniProvider`: field names, amounts in baisa, webhook signature scheme, refund call) against the current Thawani documentation and one real test-mode payment, refund and webhook | Before any live gateway (Phase 13) | Developer | Partly done 2026-10-09: checked against a working integration; the real test-mode payment is left (deploy/first-deploy.md, step 4) |
 | RC-7 | Owner approves CN-007 (online payments) | Gate G5 | Owner | Done 2026-10-09 |
 | RC-8 | Production: set `DataProtection:CertificateThumbprint` so the key ring is encrypted at rest, expose only `/webhooks/{gateway}` of the Api host to the internet, and register that URL and the webhook secret in each owner's Thawani dashboard | First deploy (Phase 13) | DBA / developer | Runbook ready (deploy/first-deploy.md, steps 2 and 3); run at first deploy |
+| RC-9 | Owner approves CN-008 (reports) and confirms the accrual basis of the tax report (by document date) with the accountant | Beta (after Phase 9) | Owner / accountant | Open |
 
 ## Design notes carried into later phases
 

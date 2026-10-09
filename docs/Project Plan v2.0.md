@@ -144,6 +144,8 @@ POs → Purchase Invoices (post → Stock IN through `IStockPostingService` only
 
 ### Phase 9: Reports (5 days)
 
+**Status: built 2026-10-09 (tax report, dashboard figures, Excel export, query-count tests); decisions recorded in CN-008. Sales, purchase and inventory report pages are left (B-18).**
+
 Tax reports (output/input by period, rate and branch; exempt and zero-rated; credit-note adjustments), dashboards, Excel/PDF export. Reports read through `*QueryService` with projections, and the query-count helper is applied. **Fixes R20.**
 
 ### Phase 10: API hardening (6 days)
