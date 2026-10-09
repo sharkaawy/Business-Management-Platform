@@ -233,6 +233,51 @@ public sealed class OnlinePaymentTests : IClassFixture<DbFixture>, IDisposable
     }
 
     [Fact]
+    public async Task A_success_event_that_carries_no_amount_is_confirmed_with_the_provider_and_recorded_from_its_answer()
+    {
+        var s = await Setup();
+        var started = (await Initiate(s, await IssuedInvoice(s, 2m))).Value;
+        var bare = new JsonObject
+        {
+            ["event_type"] = "payment.succeeded",
+            ["data"] = new JsonObject { ["session_id"] = "sess_" + started.Reference, ["client_reference_id"] = started.Reference },
+        }.ToJsonString();
+
+        (await Deliver(bare)).Outcome.ShouldBe(WebhookOutcome.Processed);
+
+        (await Status(s, started.Reference)).Value.Status.ShouldBe(OnlinePaymentStatus.Succeeded);
+        (await Account(s)).CurrentBalance.ShouldBe(31.5m); // the amount came from the provider, not from the message
+    }
+
+    [Fact]
+    public async Task A_signed_success_the_provider_does_not_confirm_is_held_for_review_and_changes_nothing()
+    {
+        var s = await Setup();
+        var started = (await Initiate(s, await IssuedInvoice(s, 2m))).Value;
+        var unpaid = $$$"""{"success":true,"data":{"payment_status":"unpaid","total_amount":"31500","client_reference_id":"{{{started.Reference}}}"}}""";
+
+        (await Deliver(Paid(started.Reference), providerSays: unpaid)).Outcome.ShouldBe(WebhookOutcome.ManualReview);
+
+        (await Status(s, started.Reference)).Value.Status.ShouldBe(OnlinePaymentStatus.Pending);
+        (await Account(s)).CurrentBalance.ShouldBe(0m);
+        (await EventsAsync()).Single().ProcessingStatus.ShouldBe(WebhookProcessingStatus.ManualReview);
+    }
+
+    [Fact]
+    public async Task A_provider_that_cannot_be_reached_for_the_confirmation_holds_the_event_instead_of_failing_it()
+    {
+        var s = await Setup();
+        var started = (await Initiate(s, await IssuedInvoice(s, 2m))).Value;
+        _provider.Fail = true;
+
+        var result = await Deliver(Paid(started.Reference), providerSays: "{}");
+
+        result.Outcome.ShouldBe(WebhookOutcome.ManualReview);
+        _provider.Fail = false;
+        (await Status(s, started.Reference)).Value.Status.ShouldBe(OnlinePaymentStatus.Pending);
+    }
+
+    [Fact]
     public async Task An_unknown_reference_and_an_unsupported_gateway_are_not_trusted()
     {
         await Setup();
@@ -527,7 +572,7 @@ public sealed class OnlinePaymentTests : IClassFixture<DbFixture>, IDisposable
 
     /// <summary>Delivers a webhook the way the Api host does: no signed-in user, the system actor, a raw body and headers.</summary>
     private async Task<WebhookResult> Deliver(
-        string body, string? secret = null, TimeSpan? age = null, bool sign = true, string? signedBody = null, string gateway = "THAWANI")
+        string body, string? secret = null, TimeSpan? age = null, bool sign = true, string? signedBody = null, string gateway = "THAWANI", string? providerSays = null)
     {
         string? reference = null;
         try
@@ -539,6 +584,10 @@ public sealed class OnlinePaymentTests : IClassFixture<DbFixture>, IDisposable
         }
 
         var knownSecret = secret ?? (reference is null ? null : await SecretForAsync(reference)) ?? WebhookSecret;
+        if (reference is not null)
+        {
+            await ScriptProviderAsync(reference, providerSays);
+        }
 
         var timestamp = (DateTimeOffset.UtcNow - (age ?? TimeSpan.Zero)).ToUnixTimeSeconds().ToString();
         var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["Thawani-Timestamp"] = timestamp };
@@ -549,6 +598,25 @@ public sealed class OnlinePaymentTests : IClassFixture<DbFixture>, IDisposable
 
         using var scope = WebhookScope();
         return await scope.ServiceProvider.GetRequiredService<PaymentWebhookProcessor>().ProcessAsync(gateway, body, headers);
+    }
+
+    /// <summary>
+    /// The provider's side of a payment, as the status call reports it. By default it is truthful and agrees with what the test sells (31.500 OMR, paid);
+    /// a test passes its own answer to say otherwise.
+    /// </summary>
+    private async Task ScriptProviderAsync(string reference, string? providerSays)
+    {
+        await using var db = _fixture.Create(null).Db;
+        var session = await db.Set<OnlinePaymentTransaction>().IgnoreQueryFilters().Where(t => t.Reference == reference).Select(t => t.ProviderSessionId).FirstOrDefaultAsync();
+        if (session is null)
+        {
+            return;
+        }
+
+        _provider.Answer(
+            $"checkout/session/{session}",
+            providerSays ?? $$$"""{"success":true,"data":{"session_id":"{{{session}}}","payment_status":"paid","total_amount":"31500","client_reference_id":"{{{reference}}}","invoice":"inv_{{{reference}}}"}}""");
+        _provider.Answer("payments", $$$"""{"success":true,"data":[{"payment_id":"pay_{{{reference}}}","status":"successful"}]}""");
     }
 
     private async Task<string?> SecretForAsync(string reference)

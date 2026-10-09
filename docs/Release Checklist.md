@@ -7,11 +7,11 @@ Items that cannot be closed in code. Each one is owned by a person and checked o
 | RC-1 | Run `deploy/stock-ledger-permissions.sql` on every environment with the application's database user (second guard for STK-3; the trigger is the first) | First deploy (Phase 13) | DBA / developer | Open |
 | RC-2 | Accountant signs off the golden files and the review sheet from task 6.7 | Beta (after Phase 9) | Accountant | Open |
 | RC-3 | Rehearse restore from backup before the first migration bundle runs in production (R27) | v1.0 (Phase 13) | Developer | Open |
-| RC-4 | Run `deploy/ledger-permissions-finance.sql` on every environment with the application's database user (second guard for the cash book and payment allocations; the triggers are the first) | First deploy (Phase 13) | DBA / developer | Open |
-| RC-5 | Owner approves CN-006 (payments, refunds, voids, expenses, income, invoice status) | Gate G5 | Owner | Open |
-| RC-6 | Check the Thawani adapter (`ThawaniProvider`: field names, amounts in baisa, webhook signature scheme, refund call) against the current Thawani documentation and one real test-mode payment, refund and webhook | Before any live gateway (Phase 13) | Developer | Open |
+| RC-4 | Run `deploy/ledger-permissions-finance.sql` on every environment with the application's database user (second guard for the cash book and payment allocations; the triggers are the first) | First deploy (Phase 13) | DBA / developer | Runbook ready (deploy/first-deploy.md, step 1); run at first deploy |
+| RC-5 | Owner approves CN-006 (payments, refunds, voids, expenses, income, invoice status) | Gate G5 | Owner | Done 2026-10-09 |
+| RC-6 | Check the Thawani adapter (`ThawaniProvider`: field names, amounts in baisa, webhook signature scheme, refund call) against the current Thawani documentation and one real test-mode payment, refund and webhook | Before any live gateway (Phase 13) | Developer | Partly done 2026-10-09: checked against a working integration; the real test-mode payment is left (deploy/first-deploy.md, step 4) |
 | RC-7 | Owner approves CN-007 (online payments) | Gate G5 | Owner | Done 2026-10-09 |
-| RC-8 | Production: set `DataProtection:CertificateThumbprint` so the key ring is encrypted at rest, expose only `/webhooks/{gateway}` of the Api host to the internet, and register that URL and the webhook secret in each owner's Thawani dashboard | First deploy (Phase 13) | DBA / developer | Open |
+| RC-8 | Production: set `DataProtection:CertificateThumbprint` so the key ring is encrypted at rest, expose only `/webhooks/{gateway}` of the Api host to the internet, and register that URL and the webhook secret in each owner's Thawani dashboard | First deploy (Phase 13) | DBA / developer | Runbook ready (deploy/first-deploy.md, steps 2 and 3); run at first deploy |
 
 ## Design notes carried into later phases
 

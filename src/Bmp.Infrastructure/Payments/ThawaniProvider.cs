@@ -23,7 +23,7 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
     public const string HttpClientName = "thawani";
 
     /// <summary>A webhook older than this is refused, so a captured one cannot be replayed later.</summary>
-    internal static readonly TimeSpan SignatureTolerance = TimeSpan.FromMinutes(5);
+    internal static readonly TimeSpan SignatureTolerance = TimeSpan.FromMinutes(10);
 
     private const string ApiKeyHeader = "thawani-api-key";
     private const string SignatureHeader = "thawani-signature";
@@ -99,6 +99,7 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
         var body = new JsonObject
         {
             ["payment_id"] = request.ProviderTransactionId,
+            ["amount"] = ToBaisa(request.Amount),
             ["reason"] = Trim(request.Reason, 200),
             ["metadata"] = new JsonObject { ["reference"] = request.Reference },
         };
@@ -125,7 +126,7 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
         return new ProviderRefundResult(refundId, state);
     }
 
-    /// <summary>HMAC-SHA256 over <c>{timestamp}.{body}</c> with the Activity's webhook secret, compared in constant time; stale timestamps are refused.</summary>
+    /// <summary>HMAC-SHA256 (hex) over <c>{body}-{timestamp}</c> with the Activity's webhook secret, compared in constant time; stale timestamps are refused.</summary>
     public bool VerifyWebhook(string rawBody, IReadOnlyDictionary<string, string> headers, string webhookSecret)
     {
         ArgumentNullException.ThrowIfNull(rawBody);
@@ -156,7 +157,7 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
     /// <summary>The signature a correct sender would produce. Public to the tests so they sign fixture payloads the same way.</summary>
     internal static string Sign(string webhookSecret, string timestamp, string rawBody)
     {
-        var hash = HMACSHA256.HashData(Encoding.UTF8.GetBytes(webhookSecret), Encoding.UTF8.GetBytes($"{timestamp}.{rawBody}"));
+        var hash = HMACSHA256.HashData(Encoding.UTF8.GetBytes(webhookSecret), Encoding.UTF8.GetBytes($"{rawBody}-{timestamp}"));
         return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
@@ -187,14 +188,14 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
         }
 
         var status = Str(data["payment_status"]);
-        var state = StateOf(status);
+        var state = status is null ? StateOfEvent(eventType) : StateOf(status);
 
         // An id of the event if the provider sends one; otherwise the same logical event always gets the same id, so a redelivery is a duplicate (OPY-4).
         var eventId = Str(root?["id"]) is { Length: > 0 } given ? given : $"{eventType}:{sessionId}:{status}";
         var paymentId = Str(data["payment_id"]);
         var amount = FromBaisa(data["total_amount"]);
         var currency = Str(data["currency"]) ?? (amount is null ? null : "OMR");
-        return new WebhookNotification(eventId, reference, new ProviderPaymentStatus(state, paymentId ?? (state == ProviderPaymentState.Succeeded ? sessionId : null), amount, currency, reference));
+        return new WebhookNotification(eventId, reference, new ProviderPaymentStatus(state, paymentId, amount, currency, reference));
     }
 
     public string MaskPayload(string rawBody)
@@ -251,7 +252,13 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
         }
 
         var text = await response.Content.ReadAsStringAsync(cancellationToken);
-        return string.IsNullOrWhiteSpace(text) ? null : JsonNode.Parse(text);
+        var node = string.IsNullOrWhiteSpace(text) ? null : JsonNode.Parse(text);
+        if (node is JsonObject envelope && envelope["success"] is JsonValue ok && ok.TryGetValue<bool>(out var worked) && !worked)
+        {
+            throw new HttpRequestException("The provider reported that the call failed.", null, System.Net.HttpStatusCode.BadRequest);
+        }
+
+        return node;
     }
 
     private async Task<string?> PaymentIdAsync(ProviderCredentials credentials, string? checkoutInvoice, CancellationToken cancellationToken)
@@ -265,13 +272,26 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
         {
             using var message = new HttpRequestMessage(HttpMethod.Get, Url(credentials.Mode, $"payments?checkout_invoice={Uri.EscapeDataString(checkoutInvoice)}"));
             var json = await SendAsync(message, credentials, cancellationToken);
-            return json?["data"] is JsonArray payments && payments.FirstOrDefault() is JsonObject first ? Str(first["payment_id"]) : null;
+            if (json?["data"] is not JsonArray payments)
+            {
+                return null;
+            }
+
+            var paid = payments.OfType<JsonObject>().FirstOrDefault(p => string.Equals(Str(p["status"]), "successful", StringComparison.OrdinalIgnoreCase));
+            return paid is null ? null : Str(paid["payment_id"]) ?? Str(paid["id"]);
         }
         catch (HttpRequestException)
         {
             return null;
         }
     }
+
+    private static ProviderPaymentState StateOfEvent(string eventType) => eventType.ToLowerInvariant() switch
+    {
+        "checkout.completed" or "payment.succeeded" => ProviderPaymentState.Succeeded,
+        "payment.failed" => ProviderPaymentState.Failed,
+        _ => ProviderPaymentState.Pending,
+    };
 
     private static ProviderPaymentState StateOf(string? status) => (status ?? string.Empty).ToLowerInvariant() switch
     {
@@ -307,7 +327,12 @@ internal sealed class ThawaniProvider(IHttpClientFactory httpClients, IClock clo
             return l / 1000m;
         }
 
-        return value.TryGetValue<decimal>(out var d) ? d / 1000m : null;
+        if (value.TryGetValue<decimal>(out var d))
+        {
+            return d / 1000m;
+        }
+
+        return value.TryGetValue<string>(out var text) && decimal.TryParse(text, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var parsed) ? parsed / 1000m : null;
     }
 
     private static string? Str(JsonNode? node) => node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;

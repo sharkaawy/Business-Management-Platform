@@ -249,7 +249,7 @@ public sealed class PaymentWebhookProcessor(
         using var _ = scope.BeginPlatform(target.ActivityId);
 
         var transaction = await db.Set<OnlinePaymentTransaction>().AsNoTracking().SingleAsync(t => t.Id == target.TransactionId, cancellationToken);
-        var (_, webhookSecret, _) = await OnlineGatewaySupport.LoadAsync(db, protector, target.ActivityId, transaction.ActivityPaymentGatewayId, cancellationToken);
+        var (credentials, webhookSecret, _) = await OnlineGatewaySupport.LoadAsync(db, protector, target.ActivityId, transaction.ActivityPaymentGatewayId, cancellationToken);
 
         // OPY-3, R24: nothing below happens unless the signature holds. This comes BEFORE the event id is claimed: otherwise a forged
         // delivery could take the id of the genuine event and make the real one look like a duplicate.
@@ -285,7 +285,22 @@ public sealed class PaymentWebhookProcessor(
             return await FinishAsync(recordId, target.ActivityId, target.TransactionId, true, WebhookProcessingStatus.Deferred, $"The Activity is {activityStatus}.", WebhookOutcome.Deferred, cancellationToken);
         }
 
-        var applied = await ApplyWithRetryAsync(target.TransactionId, notification, cancellationToken);
+        var claimed = notification.Payment with { Reference = notification.Reference };
+        if (claimed.State == ProviderPaymentState.Succeeded)
+        {
+            var confirmation = await ConfirmSuccessAsync(provider, credentials, transaction, claimed, cancellationToken);
+            if (confirmation.Problem is not null)
+            {
+                return await FinishAsync(
+                    recordId, target.ActivityId, target.TransactionId, true,
+                    confirmation.Mismatch ? WebhookProcessingStatus.Rejected : WebhookProcessingStatus.ManualReview, confirmation.Problem,
+                    confirmation.Mismatch ? WebhookOutcome.Rejected : WebhookOutcome.ManualReview, cancellationToken);
+            }
+
+            claimed = confirmation.Status!;
+        }
+
+        var applied = await ApplyWithRetryAsync(target.TransactionId, claimed, cancellationToken);
         db.DiscardChanges();
         return applied.Outcome switch
         {
@@ -295,7 +310,7 @@ public sealed class PaymentWebhookProcessor(
         };
     }
 
-    private async Task<ApplyResult> ApplyWithRetryAsync(Guid transactionId, WebhookNotification notification, CancellationToken cancellationToken)
+    private async Task<ApplyResult> ApplyWithRetryAsync(Guid transactionId, ProviderPaymentStatus status, CancellationToken cancellationToken)
     {
         ApplyResult applied = new(ApplyOutcome.Mismatch, "Not processed.");
         for (var attempt = 0; attempt < 3; attempt++)
@@ -306,7 +321,7 @@ public sealed class PaymentWebhookProcessor(
                     async ct =>
                     {
                         var current = await db.Set<OnlinePaymentTransaction>().SingleAsync(t => t.Id == transactionId, ct);
-                        var result = await applier.ApplyAsync(current, notification.Payment with { Reference = notification.Reference }, ct);
+                        var result = await applier.ApplyAsync(current, status, ct);
                         if (result.Outcome == ApplyOutcome.Applied)
                         {
                             await db.SaveChangesAsync(ct);
@@ -326,6 +341,46 @@ public sealed class PaymentWebhookProcessor(
         }
 
         return applied;
+    }
+
+    /// <summary>
+    /// A signed webhook says a payment succeeded; the provider's own answer decides. The session status is asked server to server (OPY-3), so what is
+    /// recorded is what the provider reports, not what the message claims. A claim that disagrees with the provider about the amount is a mismatch.
+    /// </summary>
+    private static async Task<(ProviderPaymentStatus? Status, string? Problem, bool Mismatch)> ConfirmSuccessAsync(
+        IPaymentProvider provider, ProviderCredentials credentials, OnlinePaymentTransaction transaction, ProviderPaymentStatus claimed, CancellationToken cancellationToken)
+    {
+        if (transaction.ProviderSessionId is null)
+        {
+            return (null, "The transaction has no provider session to confirm.", false);
+        }
+
+        ProviderPaymentStatus? reported;
+        try
+        {
+            reported = await provider.QueryAsync(credentials, transaction.ProviderSessionId, cancellationToken);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            return (null, "The provider could not be asked to confirm the payment; the status check will settle it.", false);
+        }
+
+        if (reported is null || reported.State != ProviderPaymentState.Succeeded)
+        {
+            return (null, "The provider does not report this payment as paid yet; the status check will settle it.", false);
+        }
+
+        if (claimed.Amount is { } said && reported.Amount is { } actual && said != actual)
+        {
+            return (null, "The webhook and the provider disagree about the amount.", true);
+        }
+
+        if (claimed.CurrencyCode is { } said_currency && reported.CurrencyCode is { } actual_currency && !string.Equals(said_currency, actual_currency, StringComparison.OrdinalIgnoreCase))
+        {
+            return (null, "The webhook and the provider disagree about the currency.", true);
+        }
+
+        return (reported with { Reference = transaction.Reference }, null, false);
     }
 
     /// <summary>
@@ -373,7 +428,23 @@ public sealed class PaymentWebhookProcessor(
                 }
 
                 using var _ = scope.BeginPlatform(item.ActivityId);
-                var applied = await ApplyWithRetryAsync(item.TransactionId, notification, cancellationToken);
+                var claimed = notification.Payment with { Reference = notification.Reference };
+                if (claimed.State == ProviderPaymentState.Succeeded)
+                {
+                    var heldTransaction = await db.Set<OnlinePaymentTransaction>().AsNoTracking().SingleAsync(t => t.Id == item.TransactionId, cancellationToken);
+                    var (credentials, _, _) = await OnlineGatewaySupport.LoadAsync(db, protector, item.ActivityId, heldTransaction.ActivityPaymentGatewayId, cancellationToken);
+                    var confirmation = await ConfirmSuccessAsync(providers.Get(code), credentials, heldTransaction, claimed, cancellationToken);
+                    if (confirmation.Problem is not null)
+                    {
+                        await FinishAsync(item.Id, item.ActivityId, item.TransactionId, true, WebhookProcessingStatus.ManualReview, confirmation.Problem, WebhookOutcome.ManualReview, cancellationToken);
+                        handled++;
+                        continue;
+                    }
+
+                    claimed = confirmation.Status!;
+                }
+
+                var applied = await ApplyWithRetryAsync(item.TransactionId, claimed, cancellationToken);
                 db.DiscardChanges();
                 var ok = applied.Outcome is ApplyOutcome.Applied or ApplyOutcome.NoChange or ApplyOutcome.AlreadyFinal;
                 await FinishAsync(

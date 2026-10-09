@@ -116,7 +116,7 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 | Field | Value |
 |---|---|
 | Date | 2026-10-09 |
-| Status | Proposed (built in Phase 7, awaiting owner approval) |
+| Status | Approved by the owner, 2026-10-09 |
 | Changes | Interpretation of PAY-2, PAY-5, PAY-6, PAY-7, PAY-8, INV-10, TAX-10; no rule text changed |
 | Source | Phase 7.1 to 7.6 |
 
@@ -157,7 +157,7 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 
 **6. OPY-8, online refund.** The provider is called first. Only a confirmed refund creates the local refund payment (Online method, posted to the gateway's account) through the same code as a staff refund (PAY-8). A refund the provider fails is kept as `Failed`; one it only accepts stays `Requested` and is not completed here yet (a refund webhook is not handled, see B-14).
 
-**7. Provider adapter.** All Thawani specifics are in `ThawaniProvider` behind `IPaymentProvider`. **The field names and the webhook signing scheme (`HMAC-SHA256` over `{timestamp}.{body}`, headers `Thawani-Signature` and `Thawani-Timestamp`, 5 minute tolerance) are not verified against the live API**; they are tested on fixture payloads and a scripted HTTP layer. They must be checked against Thawani's current documentation and one test-mode payment before go-live (RC-6). When a webhook carries no event id, one is derived from the event type, the session and the status, so a redelivery is a duplicate.
+**7. Provider adapter.** All Thawani specifics are in `ThawaniProvider` behind `IPaymentProvider`. It was checked on 2026-10-09 against two working integrations (an open-source WooCommerce plugin, and the owner's own ePortal project). They agree on: creating a session (`POST /checkout/session`, header `thawani-api-key`, amounts in baisa, the reply carries `session_id` and `invoice`), reading it (`GET /checkout/session/{id}`, `payment_status` is `paid`, `unpaid` or `cancelled`), the hosted pay address, and the refund call (`POST /refunds` with `payment_id`, `reason` and `amount`). The webhook signature is HMAC-SHA256 in hex over **`{body}-{timestamp}`**, with the headers `Thawani-Signature` and `Thawani-Timestamp` and a 10 minute window; the first version of the adapter had this wrong. A real test-mode payment, refund and webhook are still to be run (RC-6). Because a webhook payload may carry no amount and no payment id, **a webhook is only a hint for a success: the session status is asked from the provider, and what it reports is what is recorded.** A claim that disagrees with the provider about the amount or the currency is rejected, and one the provider does not confirm is held for review (the status check settles it). When a webhook carries no event id, one is derived from the event type, the session and the status, so a redelivery is a duplicate.
 
 **8. Webhook endpoint.** `POST /webhooks/{gateway}` in the Api host: anonymous, body capped at 64 KB, read as raw text, never logged, acts as the system user. It answers 200 for everything it dealt with (including deferred and duplicate), 400 for a rejected delivery and 404 for an unknown gateway.
 

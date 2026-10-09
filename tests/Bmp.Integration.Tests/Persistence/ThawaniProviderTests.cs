@@ -29,13 +29,36 @@ public sealed class ThawaniProviderTests
     {
         _provider.VerifyWebhook(Body, Headers(Body), Secret).ShouldBeTrue();
         _provider.VerifyWebhook(Body, Headers(Body, name: "THAWANI-SIGNATURE"), Secret).ShouldBeTrue();
-        _provider.VerifyWebhook(Body, Headers(Body, age: TimeSpan.FromMinutes(4)), Secret).ShouldBeTrue();
+        _provider.VerifyWebhook(Body, Headers(Body, age: TimeSpan.FromMinutes(9)), Secret).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_signature_is_the_hex_hmac_of_the_body_a_hyphen_and_the_timestamp()
+    {
+        // The scheme a working Thawani integration uses: hash_hmac('sha256', body . '-' . timestamp, secret), hex.
+        var expected = Convert.ToHexString(System.Security.Cryptography.HMACSHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(Secret), System.Text.Encoding.UTF8.GetBytes("{\"a\":1}-1760000000"))).ToLowerInvariant();
+
+        ThawaniProvider.Sign(Secret, "1760000000", "{\"a\":1}").ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("checkout.completed", ProviderPaymentState.Succeeded)]
+    [InlineData("payment.succeeded", ProviderPaymentState.Succeeded)]
+    [InlineData("payment.failed", ProviderPaymentState.Failed)]
+    [InlineData("checkout.created", ProviderPaymentState.Pending)]
+    [InlineData("payment.pending", ProviderPaymentState.Pending)]
+    public void With_no_payment_status_in_the_message_the_event_type_decides_and_nothing_else_is_assumed(string eventType, ProviderPaymentState expected)
+    {
+        var notification = _provider.ParseWebhook($$$"""{"event_type":"{{{eventType}}}","data":{"session_id":"sess_1","client_reference_id":"BMP-1"}}""")!;
+
+        (notification.Payment.State, notification.Payment.Amount, notification.Payment.ProviderTransactionId).ShouldBe((expected, null, null));
     }
 
     [Theory]
     [InlineData("wrong-secret", 0, false)]
-    [InlineData(Secret, 6, true)]
-    [InlineData(Secret, -6, true)]
+    [InlineData(Secret, 11, true)]
+    [InlineData(Secret, -11, true)]
     public void A_wrong_secret_or_a_stale_or_future_timestamp_does_not_verify(string secret, int minutesOld, bool correctSecret)
     {
         var headers = Headers(Body, secret, TimeSpan.FromMinutes(minutesOld));
