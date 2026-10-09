@@ -1,22 +1,22 @@
 @page
 @model Bmp.Web.Pages.Roles.IndexModel
 @{
-    ViewData["Title"] = "Roles";
+    ViewData["Title"] = L["Roles"].Value;
 }
 
 <div class="page-head">
-    <h1>Roles</h1>
+    <h1>@L["Roles"]</h1>
     @if (Model.CanManage)
     {
-        <button type="button" class="btn btn-primary" data-bmp-modal="/Roles/Edit" data-modal-title="New role" data-modal-size="modal-xl"><i class="bi bi-plus-lg" aria-hidden="true"></i> New role</button>
+        <button type="button" class="btn btn-primary" data-bmp-modal="/Roles/Edit" data-modal-title="New role" data-modal-size="modal-xl"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New role"]</button>
     }
 </div>
 @if (Model.Message is not null)
 {
-    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message</div>
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@L[Model.Message ?? string.Empty]</div>
 }
 <table class="table table-sm">
-    <thead><tr><th>Name</th><th>Type</th><th>Permissions</th><th>Members</th><th>Max discount</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>@L["Name"]</th><th>@L["Type"]</th><th>@L["Permissions"]</th><th>@L["Members"]</th><th>@L["Max discount"]</th><th>@L["Status"]</th><th></th></tr></thead>
     <tbody>
     @foreach (var role in Model.Roles)
     {

@@ -3,6 +3,8 @@ using Bmp.Application.Authorization;
 using Bmp.Infrastructure;
 using Bmp.Infrastructure.Identity;
 using Bmp.Infrastructure.Persistence;
+using Bmp.Web;
+using Bmp.Web.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -45,7 +47,9 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizeFolder("/Suppliers", PolicyNames.Permission(Permissions.Suppliers.View));
     options.Conventions.AuthorizePage("/Invitations/Accept");
     options.Conventions.AuthorizePage("/Account/Logout");
-});
+})
+    .AddDataAnnotationsLocalization(options => options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddApplication().AddInfrastructure(builder.Configuration).AddBmpAuthentication(builder.Configuration);
 
 var app = builder.Build();
@@ -61,6 +65,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthentication();
+app.UseRequestLocalization(CultureSetup.Options());
 app.UseAuthorization();
 
 app.MapStaticAssets();

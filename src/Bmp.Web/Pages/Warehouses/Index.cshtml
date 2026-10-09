@@ -2,19 +2,19 @@
 @model Bmp.Web.Pages.Warehouses.IndexModel
 @using Bmp.Domain.Core
 @{
-    ViewData["Title"] = "Warehouses";
+    ViewData["Title"] = L["Warehouses"].Value;
 }
 
 <div class="page-head">
-    <h1>Warehouses</h1>
+    <h1>@L["Warehouses"]</h1>
     @if (Model.CanManage)
     {
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newWarehouseModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New warehouse</button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newWarehouseModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New warehouse"]</button>
     }
 </div>
 @if (Model.Message is not null)
 {
-    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message @foreach (var d in Model.Details) { <div>@d</div> }</div>
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@L[Model.Message ?? string.Empty] @foreach (var d in Model.Details) { <div>@L[d]</div> }</div>
 }
 @foreach (var warehouse in Model.Warehouses)
 {
@@ -41,24 +41,24 @@
             </ul>
             @if (Model.CanManage)
             {
-                <button type="button" class="btn btn-sm btn-outline-primary mb-2" data-bs-toggle="modal" data-bs-target="#addLocation-@warehouse.Id"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add location</button>
+                <button type="button" class="btn btn-sm btn-outline-primary mb-2" data-bs-toggle="modal" data-bs-target="#addLocation-@warehouse.Id"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["Add location"]</button>
                 <div class="modal fade" id="addLocation-@warehouse.Id" tabindex="-1" aria-labelledby="addLocation-@warehouse.Id-title" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered">
                         <form method="post" asp-page-handler="AddLocation" class="modal-content">
                             <div class="modal-header">
-                                <h2 class="modal-title" id="addLocation-@warehouse.Id-title">Add location to @warehouse.Name</h2>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <h2 class="modal-title" id="addLocation-@warehouse.Id-title">@L["Add location to {0}", warehouse.Name]</h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
                             </div>
                             <div class="modal-body">
                                 <input type="hidden" name="warehouseId" value="@warehouse.Id" />
                                 <div class="row g-3">
-                                    <div class="col-sm-4"><label class="form-label" for="loc-code-@warehouse.Id">Code</label><input id="loc-code-@warehouse.Id" name="code" class="form-control" /></div>
-                                    <div class="col-sm-8"><label class="form-label" for="loc-name-@warehouse.Id">Name</label><input id="loc-name-@warehouse.Id" name="name" class="form-control" /></div>
+                                    <div class="col-sm-4"><label class="form-label" for="loc-code-@warehouse.Id">@L["Code"]</label><input id="loc-code-@warehouse.Id" name="code" class="form-control" /></div>
+                                    <div class="col-sm-8"><label class="form-label" for="loc-name-@warehouse.Id">@L["Name"]</label><input id="loc-name-@warehouse.Id" name="name" class="form-control" /></div>
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary">Add location</button>
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                                <button type="submit" class="btn btn-primary">@L["Add location"]</button>
                             </div>
                         </form>
                     </div>
@@ -77,12 +77,12 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ">
         <form method="post" asp-page-handler="Create" class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title" id="newWarehouseModal-title">New warehouse</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h2 class="modal-title" id="newWarehouseModal-title">@L["New warehouse"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-3">
-            <div class="col-sm-6"><label class="form-label" for="newWarehouseModal-branchId">Branch</label>
+            <div class="col-sm-6"><label class="form-label" for="newWarehouseModal-branchId">@L["Branch"]</label>
                 <select id="newWarehouseModal-branchId" name="branchId" class="form-select">
                     @foreach (var branch in Model.Branches.Where(b => b.Status == RecordStatus.Active))
                     {
@@ -90,13 +90,13 @@
                     }
                 </select>
             </div>
-            <div class="col-sm-6"><label class="form-label" for="newWarehouseModal-code">Code</label><input id="newWarehouseModal-code" name="code" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newWarehouseModal-name">Name</label><input id="newWarehouseModal-name" name="name" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newWarehouseModal-code">@L["Code"]</label><input id="newWarehouseModal-code" name="code" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newWarehouseModal-name">@L["Name"]</label><input id="newWarehouseModal-name" name="name" class="form-control" /></div>
                         </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create"]</button>
             </div>
         </form>
     </div>

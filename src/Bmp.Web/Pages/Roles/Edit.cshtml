@@ -9,25 +9,25 @@
 @if (Model.Error is not null)
 {
     <div class="alert alert-danger" role="alert">
-        @Model.Error
+        @L[Model.Error ?? string.Empty]
         @foreach (var detail in Model.Details) { <div>@detail</div> }
     </div>
 }
 @if (Model.Locked)
 {
-    <div class="alert alert-info">The Owner role always holds every permission and cannot be edited.</div>
+    <div class="alert alert-info">@L["The Owner role always holds every permission and cannot be edited."]</div>
 }
 <form method="post" class="mb-4">
     <div class="row g-2 mb-3">
-        <div class="col-md-3"><label class="form-label">Code</label><input name="code" value="@Model.Code" class="form-control" readonly="@(!Model.IsNew)" /></div>
-        <div class="col-md-3"><label class="form-label">Name</label><input name="name" value="@Model.Name" class="form-control" /></div>
-        <div class="col-md-3"><label class="form-label">Name (Arabic)</label><input name="nameAr" value="@Model.NameAr" class="form-control" dir="rtl" /></div>
-        <div class="col-md-3"><label class="form-label">Max discount % (empty = unlimited)</label><input name="maxDiscount" value="@Model.MaxDiscount" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">@L["Code"]</label><input name="code" value="@Model.Code" class="form-control" readonly="@(!Model.IsNew)" /></div>
+        <div class="col-md-3"><label class="form-label">@L["Name"]</label><input name="name" value="@Model.Name" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">@L["Name (Arabic)"]</label><input name="nameAr" value="@Model.NameAr" class="form-control" dir="rtl" /></div>
+        <div class="col-md-3"><label class="form-label">@L["Max discount % (empty = unlimited)"]</label><input name="maxDiscount" value="@Model.MaxDiscount" class="form-control" /></div>
     </div>
     @foreach (var group in Model.Catalogue)
     {
         <fieldset class="mb-3">
-            <legend class="fs-6">@group.Module @(group.Enabled ? "" : "(module disabled)")</legend>
+            <legend class="fs-6">@group.Module @(group.Enabled ? "" : L["(module disabled)"].Value)</legend>
             @foreach (var permission in group.Permissions)
             {
                 <div class="form-check form-check-inline">
@@ -37,9 +37,9 @@
             }
         </fieldset>
     }
-    <p class="text-muted">* sensitive: never implied by another permission (ROL-4).</p>
+    <p class="text-muted">@L["* sensitive: never implied by another permission (ROL-4)."]</p>
     @if (Model.CanManage && !Model.Locked)
     {
-        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="submit" class="btn btn-primary">@L["Save"]</button>
     }
 </form>

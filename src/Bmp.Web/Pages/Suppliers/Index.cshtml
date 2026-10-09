@@ -2,32 +2,32 @@
 @model Bmp.Web.Pages.Suppliers.IndexModel
 @using Bmp.Domain.Core
 @{
-    ViewData["Title"] = "Suppliers";
+    ViewData["Title"] = L["Suppliers"].Value;
 }
 
 <div class="page-head">
-    <h1>Suppliers</h1>
+    <h1>@L["Suppliers"]</h1>
     @if (Model.CanManage)
     {
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newSupplierModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New supplier</button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newSupplierModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New supplier"]</button>
     }
 </div>
 @if (Model.Message is not null)
 {
-    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message @foreach (var d in Model.Details) { <div>@d</div> }</div>
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@L[Model.Message ?? string.Empty] @foreach (var d in Model.Details) { <div>@L[d]</div> }</div>
 }
 <form method="get" class="d-flex gap-2 mb-3 col-md-5">
-    <input name="search" value="@Model.Search" class="form-control" placeholder="Name, code or phone" />
-    <button class="btn btn-outline-secondary">Search</button>
+    <input name="search" value="@Model.Search" class="form-control" placeholder="@L["Name, code or phone"]" />
+    <button class="btn btn-outline-secondary">@L["Search"]</button>
 </form>
 <table class="table table-sm">
-    <thead><tr><th>Code</th><th>Name</th><th>Phone</th><th>Tax number</th><th>Terms</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Phone"]</th><th>@L["Tax number"]</th><th>@L["Terms"]</th><th>@L["Status"]</th><th></th></tr></thead>
     <tbody>
     @foreach (var supplier in Model.Suppliers)
     {
         <tr>
             <td>@supplier.Code</td>
-            <td>@supplier.Name <a asp-page="Edit" asp-route-id="@supplier.Id">Edit</a> <a asp-page="/Attachments/Index" asp-route-ownerType="Supplier" asp-route-ownerId="@supplier.Id">Files</a></td>
+            <td>@supplier.Name <a asp-page="Edit" asp-route-id="@supplier.Id">@L["Edit"]</a> <a asp-page="/Attachments/Index" asp-route-ownerType="Supplier" asp-route-ownerId="@supplier.Id">@L["Files"]</a></td>
             <td>@supplier.Phone</td>
             <td>@supplier.TaxNumber</td>
             <td>@(supplier.PaymentTermDays is null ? "Default" : $"{supplier.PaymentTermDays} days")</td>
@@ -52,25 +52,25 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
         <form method="post" asp-page-handler="Create" class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title" id="newSupplierModal-title">New supplier</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h2 class="modal-title" id="newSupplierModal-title">@L["New supplier"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-3">
-            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-code">Code</label><input id="newSupplierModal-code" name="code" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-name">Name</label><input id="newSupplierModal-name" name="name" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-nameAr">Arabic name</label><input id="newSupplierModal-nameAr" name="nameAr" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-taxNumber">Tax number</label><input id="newSupplierModal-taxNumber" name="taxNumber" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-phone">Phone</label><input id="newSupplierModal-phone" name="phone" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-email">Email</label><input id="newSupplierModal-email" name="email" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-city">City</label><input id="newSupplierModal-city" name="city" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-paymentTermDays">Terms (days)</label><input id="newSupplierModal-paymentTermDays" name="paymentTermDays" type="number" min="0" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-bankDetails">Bank details</label><input id="newSupplierModal-bankDetails" name="bankDetails" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-code">@L["Code"]</label><input id="newSupplierModal-code" name="code" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-name">@L["Name"]</label><input id="newSupplierModal-name" name="name" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-nameAr">@L["Arabic name"]</label><input id="newSupplierModal-nameAr" name="nameAr" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-taxNumber">@L["Tax number"]</label><input id="newSupplierModal-taxNumber" name="taxNumber" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-phone">@L["Phone"]</label><input id="newSupplierModal-phone" name="phone" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-email">@L["Email"]</label><input id="newSupplierModal-email" name="email" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-city">@L["City"]</label><input id="newSupplierModal-city" name="city" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-paymentTermDays">@L["Terms (days)"]</label><input id="newSupplierModal-paymentTermDays" name="paymentTermDays" type="number" min="0" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newSupplierModal-bankDetails">@L["Bank details"]</label><input id="newSupplierModal-bankDetails" name="bankDetails" class="form-control" /></div>
                         </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create"]</button>
             </div>
         </form>
     </div>

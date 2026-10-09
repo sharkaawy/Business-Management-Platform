@@ -156,6 +156,8 @@ Versioned endpoints, JWT, ProblemDetails, rate limiting, pagination conventions,
 
 ### Phase 11: UI (runs with phases 3–9, plus 12 dedicated days)
 
+**Status: built 2026-10-09 (Arabic and English for every page, server-side direction, language button, localized messages with completeness tests, per-screen checklist); decisions recorded in CN-010. Blazor for POS, invoice editor and stock count is left (B-26); print templates still need the visual check (RC-13).**
+
 Razor Pages per slice as it lands. Blazor for POS, invoice editor, stock count, dashboards, sharing DTOs and validators with the Application layer. ar/en localization, RTL, print layouts, accessibility. **Fixes R19, R21.**
 A per-screen checklist: server-side validation shown, permission-driven buttons *and* server enforcement, empty/error states.
 

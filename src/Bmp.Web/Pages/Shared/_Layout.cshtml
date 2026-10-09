@@ -12,65 +12,64 @@
         ? await Db.Set<Activity>().AsNoTracking().Where(a => a.Id == activityId).Select(a => a.Name).FirstOrDefaultAsync()
         : null;
     var pageTitle = ViewData["Title"] as string;
+    var ui = System.Globalization.CultureInfo.CurrentUICulture;
+    var isRtl = ui.TextInfo.IsRightToLeft;
+    var otherLanguage = isRtl ? "en" : "ar";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
     var displayName = User.Identity?.Name ?? string.Empty;
     var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
     // The section of the open page, for the breadcrumb: "/Inventory/Adjustments/Details" is in Inventory.
     var currentPage = ViewContext.RouteData.Values["page"] as string ?? string.Empty;
     var section = currentPage.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() switch
     {
-        "Products" or "Catalog" or "Customers" or "Suppliers" => "Catalog",
-        "Inventory" => "Inventory",
-        "Purchasing" => "Purchasing",
-        "Branches" or "Warehouses" or "Users" or "Roles" or "Settings" or "Audit" => "Administration",
-        "Admin" => "Platform",
+        "Products" or "Catalog" or "Customers" or "Suppliers" => L["Catalog"].Value,
+        "Inventory" => L["Inventory"].Value,
+        "Purchasing" => L["Purchasing"].Value,
+        "Branches" or "Warehouses" or "Users" or "Roles" or "Settings" or "Audit" => L["Administration"].Value,
+        "Admin" => L["Platform"].Value,
         _ => null,
     };
 }
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-bs-theme="light">
+<html lang="@ui.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
     <title>@(string.IsNullOrWhiteSpace(pageTitle) ? "BMP" : pageTitle + " · BMP")</title>
     <link rel="icon" href="~/favicon.ico" />
-    <link id="bs-ltr" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link id="bs-rtl" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" media="not all" />
+    <link id="bs-ltr" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" media="@(isRtl ? "not all" : "all")" />
+    <link id="bs-rtl" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" media="@(isRtl ? "all" : "not all")" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <script>
-        // Applied before first paint, so there is no flash of the wrong theme or direction.
+        // Applied before first paint, so there is no flash of the wrong theme. The direction comes from the server.
         (function () {
             try {
                 var root = document.documentElement;
                 var theme = localStorage.getItem("bmp-theme") || "light";
-                var dir = localStorage.getItem("bmp-dir") || "ltr";
                 root.setAttribute("data-bs-theme", theme);
-                root.setAttribute("dir", dir);
-                root.setAttribute("lang", dir === "rtl" ? "ar" : "en");
-                document.getElementById("bs-ltr").media = dir === "rtl" ? "not all" : "all";
-                document.getElementById("bs-rtl").media = dir === "rtl" ? "all" : "not all";
             } catch (e) { }
         })();
     </script>
 </head>
 <body>
-    <a class="skip-link" href="#content">Skip to content</a>
+    <a class="skip-link" href="#content">@L["Skip to content"]</a>
 
 @if (signedIn)
 {
     <div class="app">
-        <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Main navigation">
+        <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="@L["Main navigation"]">
             <div class="offcanvas-body">
                 <a class="brand" asp-page="/Index">
                     <span class="brand-mark">B</span>
-                    <span class="brand-name">BMP<small>Business Management</small></span>
+                    <span class="brand-name">BMP<small>@L["Business Management"]</small></span>
                 </a>
-                <a class="activity-chip" asp-page="/Activities/Index" title="Switch Activity">
+                <a class="activity-chip" asp-page="/Activities/Index" title="@L["Switch Activity"]">
                     <span class="dot" aria-hidden="true"></span>
                     <span class="flex-grow-1 text-truncate">
-                        <span class="name d-block">@(activityName ?? "No Activity selected")</span>
-                        <span class="hint">@(inActivity ? "Switch Activity" : "Choose an Activity")</span>
+                        <span class="name d-block">@(activityName ?? L["No Activity selected"].Value)</span>
+                        <span class="hint">@(inActivity ? L["Switch Activity"].Value : L["Choose an Activity"].Value)</span>
                     </span>
                     <i class="bi bi-chevron-expand" aria-hidden="true"></i>
                 </a>
@@ -79,7 +78,7 @@
                     <span class="avatar" aria-hidden="true">@initials</span>
                     <span class="who">
                         <strong>@displayName</strong>
-                        <a asp-page="/Account/Logout"><i class="bi bi-box-arrow-right"></i> Sign out</a>
+                        <a asp-page="/Account/Logout"><i class="bi bi-box-arrow-right"></i> @L["Sign out"]</a>
                     </span>
                 </div>
             </div>
@@ -87,25 +86,25 @@
 
         <div class="app-main">
             <header class="app-topbar no-print">
-                <button class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open menu">
+                <button class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="@L["Open menu"]">
                     <i class="bi bi-list fs-5"></i>
                 </button>
-                <nav class="flex-grow-1 text-truncate" aria-label="Breadcrumb">
+                <nav class="flex-grow-1 text-truncate" aria-label="@L["Breadcrumb"]">
                     <h2 class="topbar-title d-inline">@(section ?? pageTitle)</h2>
                     @if (section is not null && !string.IsNullOrWhiteSpace(pageTitle))
                     {
                         <span class="text-secondary mx-2" aria-hidden="true"><i class="bi bi-chevron-right small"></i></span><span class="text-secondary">@pageTitle</span>
                     }
                 </nav>
-                <button class="icon-btn px-2 w-auto fw-semibold small" type="button" data-toggle-dir title="Switch language direction" aria-label="Switch language direction"><span data-dir-label>عربي</span></button>
-                <button class="icon-btn" type="button" data-toggle-theme title="Light or dark" aria-label="Switch between light and dark"><i data-theme-icon class="bi bi-moon-stars"></i></button>
+                <form method="post" asp-page="/Culture" class="d-inline"><input type="hidden" name="culture" value="@otherLanguage" /><input type="hidden" name="returnUrl" value="@returnUrl" /><button class="icon-btn px-2 w-auto fw-semibold small" type="submit" lang="@otherLanguage" title="@L["Switch language"]" aria-label="@L["Switch language"]"><span>@(isRtl ? "English" : "العربية")</span></button></form>
+                <button class="icon-btn" type="button" data-toggle-theme title="@L["Light or dark"]" aria-label="@L["Switch between light and dark"]"><i data-theme-icon class="bi bi-moon-stars"></i></button>
             </header>
 
             <main id="content" class="app-content" role="main">
                 @RenderBody()
             </main>
 
-            <footer class="app-footer no-print">BMP · Business Management Platform</footer>
+            <footer class="app-footer no-print">@L["BMP · Business Management Platform"]</footer>
         </div>
     </div>
 }
@@ -115,11 +114,11 @@ else
         <div class="public-bar">
             <a class="brand" asp-page="/Index">
                 <span class="brand-mark">B</span>
-                <span class="brand-name">BMP<small>Business Management</small></span>
+                <span class="brand-name">BMP<small>@L["Business Management"]</small></span>
             </a>
             <div class="d-flex gap-2">
-                <button class="icon-btn px-2 w-auto fw-semibold small" type="button" data-toggle-dir aria-label="Switch language direction"><span data-dir-label>عربي</span></button>
-                <button class="icon-btn" type="button" data-toggle-theme aria-label="Switch between light and dark"><i data-theme-icon class="bi bi-moon-stars"></i></button>
+                <form method="post" asp-page="/Culture" class="d-inline"><input type="hidden" name="culture" value="@otherLanguage" /><input type="hidden" name="returnUrl" value="@returnUrl" /><button class="icon-btn px-2 w-auto fw-semibold small" type="submit" lang="@otherLanguage" title="@L["Switch language"]" aria-label="@L["Switch language"]"><span>@(isRtl ? "English" : "العربية")</span></button></form>
+                <button class="icon-btn" type="button" data-toggle-theme aria-label="@L["Switch between light and dark"]"><i data-theme-icon class="bi bi-moon-stars"></i></button>
             </div>
         </div>
         <main id="content" class="flex-grow-1 px-3" role="main">
@@ -136,7 +135,7 @@ else
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title"></h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
                 </div>
                 <div class="modal-body"></div>
                 <div class="modal-footer d-none"></div>

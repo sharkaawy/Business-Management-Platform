@@ -1,43 +1,43 @@
 @page
 @model Bmp.Web.Pages.Activities.CreateModel
 @{
-    ViewData["Title"] = "Register an Activity";
+    ViewData["Title"] = L["Register an Activity"].Value;
 }
 
-<h1>Register an Activity</h1>
-<p>A Platform Admin approves each registration before it can be used.</p>
+<h1>@L["Register an Activity"]</h1>
+<p>@L["A Platform Admin approves each registration before it can be used."]</p>
 <form method="post" class="col-md-6">
     <div asp-validation-summary="All" class="alert alert-danger validation-summary-errors" role="alert"></div>
     @if (Model.Error is not null)
     {
-        <div class="alert alert-danger" role="alert">@Model.Error</div>
+        <div class="alert alert-danger" role="alert">@L[Model.Error ?? string.Empty]</div>
     }
     <div class="mb-3">
-        <label asp-for="Input.Name" class="form-label"></label>
+        <label asp-for="Input.Name" class="form-label">@L["Name"]</label>
         <input asp-for="Input.Name" class="form-control" />
     </div>
     <div class="mb-3">
-        <label asp-for="Input.NameAr" class="form-label"></label>
+        <label asp-for="Input.NameAr" class="form-label">@L["Name (Arabic)"]</label>
         <input asp-for="Input.NameAr" class="form-control" dir="rtl" />
     </div>
     <div class="mb-3">
-        <label asp-for="Input.RegistrationNumber" class="form-label"></label>
+        <label asp-for="Input.RegistrationNumber" class="form-label">@L["Registration number"]</label>
         <input asp-for="Input.RegistrationNumber" class="form-control" />
     </div>
     <div class="mb-3">
-        <label asp-for="Input.TaxNumber" class="form-label"></label>
+        <label asp-for="Input.TaxNumber" class="form-label">@L["Tax number"]</label>
         <input asp-for="Input.TaxNumber" class="form-control" />
     </div>
     <div class="mb-3">
-        <label asp-for="Input.CountryCode" class="form-label"></label>
+        <label asp-for="Input.CountryCode" class="form-label">@L["Country"]</label>
         <select asp-for="Input.CountryCode" class="form-select">
-            <option value="OM">Oman</option>
-            <option value="AE">United Arab Emirates</option>
-            <option value="SA">Saudi Arabia</option>
-            <option value="KW">Kuwait</option>
-            <option value="BH">Bahrain</option>
-            <option value="QA">Qatar</option>
+            <option value="OM">@L["Oman"]</option>
+            <option value="AE">@L["United Arab Emirates"]</option>
+            <option value="SA">@L["Saudi Arabia"]</option>
+            <option value="KW">@L["Kuwait"]</option>
+            <option value="BH">@L["Bahrain"]</option>
+            <option value="QA">@L["Qatar"]</option>
         </select>
     </div>
-    <button type="submit" class="btn btn-primary">Register</button>
+    <button type="submit" class="btn btn-primary">@L["Register"]</button>
 </form>

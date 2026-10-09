@@ -1,11 +1,11 @@
 @page
 @model Bmp.Web.Pages.Inventory.LedgerModel
 @{
-    ViewData["Title"] = "Stock ledger";
+    ViewData["Title"] = L["Stock ledger"].Value;
 }
 
 <p><a asp-page="OnHand">&larr; Stock on hand</a></p>
-<h1>Stock ledger</h1>
+<h1>@L["Stock ledger"]</h1>
 @await Html.PartialAsync("_Message", Model)
 
 <form method="get" class="d-flex gap-2 mb-3 col-md-6">
@@ -13,15 +13,15 @@
     <input type="hidden" name="productId" value="@Model.ProductId" />
     <input name="from" type="date" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
     <input name="to" type="date" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
-    <button class="btn btn-sm btn-outline-secondary">Filter</button>
+    <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
 </form>
 
 @if (Model.Entries is { } ledger)
 {
     <table class="table table-sm">
         <thead>
-            <tr><th>Date</th><th>Movement</th><th>From document</th><th class="text-end">Quantity</th><th class="text-end">Balance before</th><th class="text-end">Balance after</th>
-                @if (Model.ShowsCost) { <th class="text-end">Unit cost</th><th class="text-end">Total cost</th> }</tr>
+            <tr><th>@L["Date"]</th><th>@L["Movement"]</th><th>@L["From document"]</th><th class="text-end">@L["Quantity"]</th><th class="text-end">@L["Balance before"]</th><th class="text-end">@L["Balance after"]</th>
+                @if (Model.ShowsCost) { <th class="text-end">@L["Unit cost"]</th><th class="text-end">@L["Total cost"]</th> }</tr>
         </thead>
         <tbody>
         @foreach (var row in ledger.Rows)
@@ -42,7 +42,7 @@
         }
         </tbody>
     </table>
-    <p class="text-muted">@ledger.Total movements.</p>
+    <p class="text-muted">@L["{0} movements.", ledger.Total]</p>
     <div class="d-flex gap-3">
         @if (Model.Skip > 0)
         {

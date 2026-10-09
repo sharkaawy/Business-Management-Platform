@@ -3,31 +3,31 @@
 @using Bmp.Domain.Inventory
 @using Bmp.Web.Pages.Shared
 @{
-    ViewData["Title"] = "Stock adjustments";
+    ViewData["Title"] = L["Stock adjustments"].Value;
 }
 
 <div class="page-head">
-    <h1>Stock adjustments</h1>
+    <h1>@L["Stock adjustments"]</h1>
     @if (Model.Can(Bmp.Application.Authorization.Permissions.Inventory.Adjust))
     {
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newAdjustmentModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New adjustment</button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newAdjustmentModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New adjustment"]</button>
     }
 </div>
 @await Html.PartialAsync("_Message", Model)
 
 <form method="get" class="d-flex gap-2 mb-3 col-md-4">
     <select name="status" class="form-select form-select-sm">
-        <option value="">All</option>
+        <option value="">@L["All"]</option>
         @foreach (var status in Enum.GetValues<AdjustmentStatus>())
         {
             <option value="@status" selected="@(Model.Status == status)">@status</option>
         }
     </select>
-    <button class="btn btn-sm btn-outline-secondary">Filter</button>
+    <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
 </form>
 
 <table class="table table-sm">
-    <thead><tr><th>Number</th><th>Warehouse</th><th>Kind</th><th>Reason</th><th>Status</th><th>Lines</th><th>Created</th></tr></thead>
+    <thead><tr><th>@L["Number"]</th><th>@L["Warehouse"]</th><th>@L["Kind"]</th><th>@L["Reason"]</th><th>@L["Status"]</th><th>@L["Lines"]</th><th>@L["Created"]</th></tr></thead>
     <tbody>
     @foreach (var item in Model.Items)
     {
@@ -50,15 +50,15 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
         <form method="post" asp-page-handler="Create" class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title" id="newAdjustmentModal-title">New adjustment</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h2 class="modal-title" id="newAdjustmentModal-title">@L["New adjustment"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
             </div>
             <div class="modal-body">
-                <p class="text-muted mb-3">A positive quantity adds stock (and needs a unit cost); a negative one removes it. It is applied once approved.</p>
+                <p class="text-muted mb-3">@L["A positive quantity adds stock (and needs a unit cost); a negative one removes it. It is applied once approved."]</p>
 
         <div class="row g-3 mb-3">
             <div class="col-md-4">
-                <label class="form-label">Warehouse</label>
+                <label class="form-label">@L["Warehouse"]</label>
                 <select asp-for="WarehouseId" class="form-select">
                     @foreach (var warehouse in Model.Warehouses)
                     {
@@ -67,7 +67,7 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label">Reason</label>
+                <label class="form-label">@L["Reason"]</label>
                 <select asp-for="Reason" class="form-select">
                     @foreach (var reason in Bmp.Web.Pages.Inventory.Adjustments.IndexModel.ManualReasons)
                     {
@@ -75,15 +75,15 @@
                     }
                 </select>
             </div>
-            <div class="col-md-5"><label class="form-label">Note</label><input asp-for="ReasonNote" class="form-control" /></div>
+            <div class="col-md-5"><label class="form-label">@L["Note"]</label><input asp-for="ReasonNote" class="form-control" /></div>
         </div>
         @await Html.PartialAsync("_LineRows", new LineRows(Model.Options, Model.Lines, "Quantity (+/−)", ShowCost: true))
         
     
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create draft</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create draft"]</button>
             </div>
         </form>
     </div>

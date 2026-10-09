@@ -33,7 +33,7 @@
     <div class="no-print d-flex gap-2 mb-3">
         <button class="btn btn-primary btn-sm" onclick="window.print()">@Model.T("print")</button>
         <a class="btn btn-outline-secondary btn-sm" asp-page="Print" asp-route-id="@Model.Id" asp-route-lang="ar" asp-route-digits="@Model.Digits">العربية</a>
-        <a class="btn btn-outline-secondary btn-sm" asp-page="Print" asp-route-id="@Model.Id" asp-route-lang="en" asp-route-digits="@Model.Digits">English</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-page="Print" asp-route-id="@Model.Id" asp-route-lang="en" asp-route-digits="@Model.Digits">@L["English"]</a>
         <a class="btn btn-outline-secondary btn-sm" asp-page="Print" asp-route-id="@Model.Id" asp-route-lang="@Model.Lang" asp-route-digits="@(Model.Digits == "ar" ? "en" : "ar")">١٢٣ / 123</a>
         <a class="btn btn-link btn-sm" asp-page="Details" asp-route-id="@Model.Id">&larr;</a>
     </div>

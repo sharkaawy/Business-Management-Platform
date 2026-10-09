@@ -3,31 +3,31 @@
 @using Bmp.Domain.Purchasing
 @using Bmp.Web.Pages.Shared
 @{
-    ViewData["Title"] = "Purchase orders";
+    ViewData["Title"] = L["Purchase orders"].Value;
 }
 
 <div class="page-head">
-    <h1>Purchase orders</h1>
+    <h1>@L["Purchase orders"]</h1>
     @if (Model.Can(Bmp.Application.Authorization.Permissions.PurchaseOrders.Manage))
     {
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newOrderModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New purchase order</button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newOrderModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New purchase order"]</button>
     }
 </div>
 @await Html.PartialAsync("_Message", Model)
 
 <form method="get" class="d-flex gap-2 mb-3 col-md-4">
     <select name="status" class="form-select form-select-sm">
-        <option value="">All</option>
+        <option value="">@L["All"]</option>
         @foreach (var status in Enum.GetValues<PurchaseOrderStatus>())
         {
             <option value="@status" selected="@(Model.Status == status)">@status</option>
         }
     </select>
-    <button class="btn btn-sm btn-outline-secondary">Filter</button>
+    <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
 </form>
 
 <table class="table table-sm">
-    <thead><tr><th>Number</th><th>Supplier</th><th>Date</th><th>Expected</th><th>Status</th><th class="text-end">Estimated total</th><th>Lines</th></tr></thead>
+    <thead><tr><th>@L["Number"]</th><th>@L["Supplier"]</th><th>@L["Date"]</th><th>@L["Expected"]</th><th>@L["Status"]</th><th class="text-end">@L["Estimated total"]</th><th>@L["Lines"]</th></tr></thead>
     <tbody>
     @foreach (var item in Model.Items)
     {
@@ -50,15 +50,15 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
         <form method="post" asp-page-handler="Create" class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title" id="newOrderModal-title">New purchase order</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h2 class="modal-title" id="newOrderModal-title">@L["New purchase order"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
             </div>
             <div class="modal-body">
-                <p class="text-muted mb-3">An order is a request to the supplier and does not change stock. Costs are per unit shown, before tax.</p>
+                <p class="text-muted mb-3">@L["An order is a request to the supplier and does not change stock. Costs are per unit shown, before tax."]</p>
 
         <div class="row g-3 mb-3">
             <div class="col-md-3">
-                <label class="form-label">Supplier</label>
+                <label class="form-label">@L["Supplier"]</label>
                 <select asp-for="SupplierId" class="form-select">
                     @foreach (var supplier in Model.Suppliers)
                     {
@@ -67,7 +67,7 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <label class="form-label">Branch</label>
+                <label class="form-label">@L["Branch"]</label>
                 <select asp-for="BranchId" class="form-select">
                     @foreach (var branch in Model.Branches)
                     {
@@ -76,26 +76,26 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label">Deliver to</label>
+                <label class="form-label">@L["Deliver to"]</label>
                 <select asp-for="WarehouseId" class="form-select">
-                    <option value="">(not decided)</option>
+                    <option value="">@L["(not decided)"]</option>
                     @foreach (var warehouse in Model.Warehouses)
                     {
                         <option value="@warehouse.Id" selected="@(warehouse.Id == Model.WarehouseId)">@warehouse.Name</option>
                     }
                 </select>
             </div>
-            <div class="col-md-2"><label class="form-label">Order date</label><input asp-for="OrderDate" type="date" class="form-control" /></div>
-            <div class="col-md-2"><label class="form-label">Expected</label><input asp-for="ExpectedDate" type="date" class="form-control" /></div>
-            <div class="col-md-12"><label class="form-label">Notes</label><input asp-for="Notes" class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label">@L["Order date"]</label><input asp-for="OrderDate" type="date" class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label">@L["Expected"]</label><input asp-for="ExpectedDate" type="date" class="form-control" /></div>
+            <div class="col-md-12"><label class="form-label">@L["Notes"]</label><input asp-for="Notes" class="form-control" /></div>
         </div>
         @await Html.PartialAsync("_LineRows", new LineRows(Model.Options, Model.Lines, "Quantity", ShowCost: true, CostLabel: "Unit cost"))
         
     
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create draft</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create draft"]</button>
             </div>
         </form>
     </div>

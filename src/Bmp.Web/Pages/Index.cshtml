@@ -2,31 +2,31 @@
 @model IndexModel
 @using Bmp.Application.Authorization
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = L["Dashboard"].Value;
 }
 
 @if (!Model.SignedIn)
 {
-    <h1>Run the whole business from one place</h1>
-    <p class="text-muted">Products, stock, purchasing and sales for your company, in Arabic and English, with every figure traceable.</p>
+    <h1>@L["Run the whole business from one place"]</h1>
+    <p class="text-muted">@L["Products, stock, purchasing and sales for your company, in Arabic and English, with every figure traceable."]</p>
     <div class="d-flex gap-2">
-        <a class="btn btn-primary" asp-page="/Account/Login"><i class="bi bi-box-arrow-in-right"></i> Sign in</a>
-        <a class="btn btn-outline-primary" asp-page="/Account/Register">Create an account</a>
+        <a class="btn btn-primary" asp-page="/Account/Login"><i class="bi bi-box-arrow-in-right"></i> @L["Sign in"]</a>
+        <a class="btn btn-outline-primary" asp-page="/Account/Register">@L["Create an account"]</a>
     </div>
 }
 else if (!Model.InActivity)
 {
     <section class="hero mb-4">
-        <h1>Welcome</h1>
-        <p>Choose the Activity you want to work in, or register a new one.</p>
-        <a class="btn btn-light mt-3" asp-page="/Activities/Index"><i class="bi bi-buildings"></i> Your Activities</a>
+        <h1>@L["Welcome"]</h1>
+        <p>@L["Choose the Activity you want to work in, or register a new one."]</p>
+        <a class="btn btn-light mt-3" asp-page="/Activities/Index"><i class="bi bi-buildings"></i> @L["Your Activities"]</a>
     </section>
 }
 else
 {
     <section class="hero mb-4">
-        <h1>Welcome back, @User.Identity!.Name</h1>
-        <p>Here is where things stand.</p>
+        <h1>@L["Welcome back, {0}", User.Identity!.Name ?? string.Empty]</h1>
+        <p>@L["Here is where things stand."]</p>
     </section>
 
     @if (Model.Tiles.Count > 0)
@@ -39,7 +39,7 @@ else
                         <span class="icon @tile.Tone"><i class="bi @tile.Icon"></i></span>
                         <span>
                             <span class="value d-block">@tile.Value</span>
-                            <span class="label">@tile.Label</span>
+                            <span class="label">@L[tile.Label]@tile.Suffix</span>
                         </span>
                     </a>
                 </div>
@@ -49,7 +49,7 @@ else
 
     @if (Model.Approvals.Count > 0)
     {
-        <h2><i class="bi bi-patch-check"></i> Waiting for your approval</h2>
+        <h2><i class="bi bi-patch-check"></i> @L["Waiting for your approval"]</h2>
         <div class="row g-3 mb-4">
             @foreach (var tile in Model.Approvals)
             {
@@ -58,7 +58,7 @@ else
                         <span class="icon @tile.Tone"><i class="bi @tile.Icon"></i></span>
                         <span>
                             <span class="value d-block">@tile.Value</span>
-                            <span class="label">@tile.Label</span>
+                            <span class="label">@L[tile.Label]@tile.Suffix</span>
                         </span>
                     </a>
                 </div>
@@ -66,14 +66,14 @@ else
         </div>
     }
 
-    <h2>Quick actions</h2>
+    <h2>@L["Quick actions"]</h2>
     <div class="quick">
-        @if (Model.Can(Permissions.Products.Manage)) { <a class="btn btn-outline-primary" asp-page="/Products/Index"><i class="bi bi-plus-lg"></i> New product</a> }
-        @if (Model.Can(Permissions.Inventory.Adjust)) { <a class="btn btn-outline-primary" asp-page="/Inventory/Adjustments/Index"><i class="bi bi-sliders"></i> Adjust stock</a> }
-        @if (Model.Can(Permissions.Inventory.Transfer)) { <a class="btn btn-outline-primary" asp-page="/Inventory/Transfers/Index"><i class="bi bi-arrow-left-right"></i> Transfer stock</a> }
-        @if (Model.Can(Permissions.Inventory.Count)) { <a class="btn btn-outline-primary" asp-page="/Inventory/Counts/Index"><i class="bi bi-ui-checks"></i> Count stock</a> }
-        @if (Model.Can(Permissions.PurchaseOrders.Manage)) { <a class="btn btn-outline-primary" asp-page="/Purchasing/Orders/Index"><i class="bi bi-cart-plus"></i> New purchase order</a> }
-        @if (Model.Can(Permissions.Customers.Manage)) { <a class="btn btn-outline-primary" asp-page="/Customers/Index"><i class="bi bi-person-plus"></i> New customer</a> }
-        @if (Model.Can(Permissions.Inventory.View)) { <a class="btn btn-outline-secondary" asp-page="/Inventory/OnHand"><i class="bi bi-boxes"></i> Stock on hand</a> }
+        @if (Model.Can(Permissions.Products.Manage)) { <a class="btn btn-outline-primary" asp-page="/Products/Index"><i class="bi bi-plus-lg"></i> @L["New product"]</a> }
+        @if (Model.Can(Permissions.Inventory.Adjust)) { <a class="btn btn-outline-primary" asp-page="/Inventory/Adjustments/Index"><i class="bi bi-sliders"></i> @L["Adjust stock"]</a> }
+        @if (Model.Can(Permissions.Inventory.Transfer)) { <a class="btn btn-outline-primary" asp-page="/Inventory/Transfers/Index"><i class="bi bi-arrow-left-right"></i> @L["Transfer stock"]</a> }
+        @if (Model.Can(Permissions.Inventory.Count)) { <a class="btn btn-outline-primary" asp-page="/Inventory/Counts/Index"><i class="bi bi-ui-checks"></i> @L["Count stock"]</a> }
+        @if (Model.Can(Permissions.PurchaseOrders.Manage)) { <a class="btn btn-outline-primary" asp-page="/Purchasing/Orders/Index"><i class="bi bi-cart-plus"></i> @L["New purchase order"]</a> }
+        @if (Model.Can(Permissions.Customers.Manage)) { <a class="btn btn-outline-primary" asp-page="/Customers/Index"><i class="bi bi-person-plus"></i> @L["New customer"]</a> }
+        @if (Model.Can(Permissions.Inventory.View)) { <a class="btn btn-outline-secondary" asp-page="/Inventory/OnHand"><i class="bi bi-boxes"></i> @L["Stock on hand"]</a> }
     </div>
 }

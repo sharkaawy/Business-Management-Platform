@@ -1,10 +1,10 @@
 @page
 @model Bmp.Web.Pages.Account.RegisterModel
 @{
-    ViewData["Title"] = "Create an account";
+    ViewData["Title"] = L["Create an account"].Value;
 }
 
-<h1>Create an account</h1>
+<h1>@L["Create an account"]</h1>
 <form method="post" class="col-md-5">
     @if (Model.Errors.Count > 0)
     {
@@ -12,23 +12,23 @@
             <ul class="mb-0">
                 @foreach (var error in Model.Errors)
                 {
-                    <li>@error</li>
+                    <li>@L[error]</li>
                 }
             </ul>
         </div>
     }
     <div class="mb-3">
-        <label asp-for="Input.FullName" class="form-label"></label>
+        <label asp-for="Input.FullName" class="form-label">@L["Full name"]</label>
         <input asp-for="Input.FullName" class="form-control" autocomplete="name" />
     </div>
     <div class="mb-3">
-        <label asp-for="Input.Email" class="form-label"></label>
+        <label asp-for="Input.Email" class="form-label">@L["Email"]</label>
         <input asp-for="Input.Email" class="form-control" autocomplete="username" />
     </div>
     <div class="mb-3">
-        <label asp-for="Input.Password" class="form-label"></label>
+        <label asp-for="Input.Password" class="form-label">@L["Password"]</label>
         <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
-        <div class="form-text">At least 10 characters, with a digit, a lowercase and an uppercase letter.</div>
+        <div class="form-text">@L["At least 10 characters, with a digit, a lowercase and an uppercase letter."]</div>
     </div>
-    <button type="submit" class="btn btn-primary">Create account</button>
+    <button type="submit" class="btn btn-primary">@L["Create account"]</button>
 </form>

@@ -7,27 +7,27 @@
 }
 
 <p><a asp-page="Index">&larr; Credit notes</a></p>
-<h1>@n.DisplayNumber <small class="text-muted">@(n.Kind == CreditNoteKind.Return ? "Return" : "Price adjustment")</small></h1>
+<h1>@n.DisplayNumber <small class="text-muted">@(n.Kind == CreditNoteKind.Return ? L["Return"].Value : L["Price adjustment"].Value)</small></h1>
 @await Html.PartialAsync("_Message", Model)
 
 <dl class="row">
-    <dt class="col-sm-2">Customer</dt><dd class="col-sm-4">@n.CustomerName</dd>
-    <dt class="col-sm-2">Invoice</dt><dd class="col-sm-4"><a asp-page="/Sales/Invoices/Details" asp-route-id="@n.SalesInvoiceId">@n.InvoiceNumber</a></dd>
-    <dt class="col-sm-2">Date</dt><dd class="col-sm-4">@n.IssueDate.ToString("yyyy-MM-dd")</dd>
-    @if (n.SalesReturnId is { } returnId) { <dt class="col-sm-2">Return</dt><dd class="col-sm-4"><a asp-page="/Sales/Returns/Details" asp-route-id="@returnId">View return</a></dd> }
-    @if (n.Reason is not null) { <dt class="col-sm-2">Reason</dt><dd class="col-sm-10">@n.Reason</dd> }
+    <dt class="col-sm-2">@L["Customer"]</dt><dd class="col-sm-4">@n.CustomerName</dd>
+    <dt class="col-sm-2">@L["Invoice"]</dt><dd class="col-sm-4"><a asp-page="/Sales/Invoices/Details" asp-route-id="@n.SalesInvoiceId">@n.InvoiceNumber</a></dd>
+    <dt class="col-sm-2">@L["Date"]</dt><dd class="col-sm-4">@n.IssueDate.ToString("yyyy-MM-dd")</dd>
+    @if (n.SalesReturnId is { } returnId) { <dt class="col-sm-2">@L["Return"]</dt><dd class="col-sm-4"><a asp-page="/Sales/Returns/Details" asp-route-id="@returnId">@L["View return"]</a></dd> }
+    @if (n.Reason is not null) { <dt class="col-sm-2">@L["Reason"]</dt><dd class="col-sm-10">@n.Reason</dd> }
 </dl>
 
 <div class="row justify-content-end">
     <div class="col-md-5">
         <table class="table table-sm">
-            <tr><td>Net</td><td class="text-end">@n.Subtotal.ToString("0.000")</td></tr>
-            <tr><td>Output tax reversed</td><td class="text-end">@n.TaxTotal.ToString("0.000")</td></tr>
-            <tr class="fw-bold"><td>Total credited</td><td class="text-end">@n.Total.ToString("0.000")</td></tr>
-            <tr><td>Reduced what the customer owed on the invoice</td><td class="text-end">@n.CreditApplied.ToString("0.000")</td></tr>
+            <tr><td>@L["Net"]</td><td class="text-end">@n.Subtotal.ToString("0.000")</td></tr>
+            <tr><td>@L["Output tax reversed"]</td><td class="text-end">@n.TaxTotal.ToString("0.000")</td></tr>
+            <tr class="fw-bold"><td>@L["Total credited"]</td><td class="text-end">@n.Total.ToString("0.000")</td></tr>
+            <tr><td>@L["Reduced what the customer owed on the invoice"]</td><td class="text-end">@n.CreditApplied.ToString("0.000")</td></tr>
             @if (n.CreditUnapplied > 0)
             {
-                <tr><td>Went to the customer's credit (invoice already settled)</td><td class="text-end">@n.CreditUnapplied.ToString("0.000")</td></tr>
+                <tr><td>@L["Went to the customer's credit (invoice already settled)"]</td><td class="text-end">@n.CreditUnapplied.ToString("0.000")</td></tr>
             }
         </table>
     </div>

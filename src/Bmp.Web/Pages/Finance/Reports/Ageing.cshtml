@@ -10,7 +10,7 @@
     <div class="d-flex gap-2">
         @if (Model.Can(Bmp.Application.Authorization.Permissions.Reports.Export))
         {
-            <a class="btn btn-outline-secondary" asp-page-handler="Export" asp-route-kind="@Model.Kind"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Excel</a>
+            <a class="btn btn-outline-secondary" asp-page-handler="Export" asp-route-kind="@Model.Kind"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> @L["Excel"]</a>
         }
         <a asp-page="Ageing" asp-route-kind="@(Model.IsPayables ? "receivables" : "payables")" class="btn btn-outline-secondary">@(Model.IsPayables ? "Receivables ageing" : "Payables ageing")</a>
     </div>
@@ -23,8 +23,8 @@
     <table class="table table-sm">
         <thead>
             <tr>
-                <th>@(Model.IsPayables ? "Supplier" : "Customer")</th><th class="text-end">Invoices</th><th class="text-end">Not due</th><th class="text-end">1&ndash;30</th>
-                <th class="text-end">31&ndash;60</th><th class="text-end">61&ndash;90</th><th class="text-end">Over 90</th><th class="text-end">Total</th>
+                <th>@(Model.IsPayables ? "Supplier" : "Customer")</th><th class="text-end">@L["Invoices"]</th><th class="text-end">@L["Not due"]</th><th class="text-end">1&ndash;30</th>
+                <th class="text-end">31&ndash;60</th><th class="text-end">61&ndash;90</th><th class="text-end">@L["Over 90"]</th><th class="text-end">@L["Total"]</th>
             </tr>
         </thead>
         <tbody>
@@ -40,7 +40,7 @@
         </tbody>
         <tfoot>
             <tr class="fw-bold">
-                <td>Total</td><td></td>
+                <td>@L["Total"]</td><td></td>
                 <td class="text-end">@r.Totals.NotDue.ToString("0.000")</td><td class="text-end">@r.Totals.Days1To30.ToString("0.000")</td>
                 <td class="text-end">@r.Totals.Days31To60.ToString("0.000")</td><td class="text-end">@r.Totals.Days61To90.ToString("0.000")</td>
                 <td class="text-end">@r.Totals.Over90.ToString("0.000")</td><td class="text-end">@r.Totals.Total.ToString("0.000")</td>
@@ -49,6 +49,6 @@
     </table>
     @if (!r.Rows.Any())
     {
-        <p class="text-muted">Nothing is outstanding.</p>
+        <p class="text-muted">@L["Nothing is outstanding."]</p>
     }
 }

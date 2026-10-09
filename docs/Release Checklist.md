@@ -15,6 +15,8 @@ Items that cannot be closed in code. Each one is owned by a person and checked o
 | RC-9 | Owner approves CN-008 (reports) and confirms the accrual basis of the tax report (by document date) with the accountant | Beta (after Phase 9) | Owner / accountant | Open |
 | RC-10 | Owner approves CN-009 (API) | Before an app uses the API (Phase 11) | Owner | Open |
 | RC-11 | Production API: a JWT signing certificate in the machine store (`Jwt__CertificateThumbprint`), `Forwarded__Enabled` with `Forwarded__KnownProxies` when behind a proxy, and `OpenApi__Enabled` left off unless the document should be public | First deploy (Phase 13) | DBA / developer | Runbook ready (deploy/first-deploy.md, step 5) |
+| RC-12 | Owner approves CN-010 (localization and UI) and a native Arabic reader checks the Arabic texts (the first translation was written by the developer) | Beta | Owner | CN-010 approved 2026-10-09; Arabic proofreading open |
+| RC-13 | Visual check of every print template in Arabic and English (`docs/UI Checklist.md`, R21) | Phase 12 | Developer / owner | Open |
 
 ## Design notes carried into later phases
 

@@ -1,31 +1,31 @@
 @page
 @model Bmp.Web.Pages.Inventory.OnHandModel
 @{
-    ViewData["Title"] = "Stock on hand";
+    ViewData["Title"] = L["Stock on hand"].Value;
 }
 
-<h1>Stock on hand</h1>
+<h1>@L["Stock on hand"]</h1>
 
 <form method="get" class="row g-2 mb-3 col-md-10">
     <div class="col-md-3">
         <select name="warehouseId" class="form-select form-select-sm">
-            <option value="">All warehouses</option>
+            <option value="">@L["All warehouses"]</option>
             @foreach (var warehouse in Model.Warehouses)
             {
                 <option value="@warehouse.Id" selected="@(Model.WarehouseId == warehouse.Id)">@warehouse.Name</option>
             }
         </select>
     </div>
-    <div class="col-md-3"><input name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="Name or SKU" /></div>
-    <div class="col-auto form-check pt-1"><input type="checkbox" name="onlyNegative" value="true" class="form-check-input" id="neg" checked="@Model.OnlyNegative" /><label class="form-check-label" for="neg">Negative only</label></div>
-    <div class="col-auto form-check pt-1"><input type="checkbox" name="onlyBelowReorder" value="true" class="form-check-input" id="low" checked="@Model.OnlyBelowReorder" /><label class="form-check-label" for="low">Below reorder level</label></div>
-    <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">Filter</button></div>
+    <div class="col-md-3"><input name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="@L["Name or SKU"]" /></div>
+    <div class="col-auto form-check pt-1"><input type="checkbox" name="onlyNegative" value="true" class="form-check-input" id="neg" checked="@Model.OnlyNegative" /><label class="form-check-label" for="neg">@L["Negative only"]</label></div>
+    <div class="col-auto form-check pt-1"><input type="checkbox" name="onlyBelowReorder" value="true" class="form-check-input" id="low" checked="@Model.OnlyBelowReorder" /><label class="form-check-label" for="low">@L["Below reorder level"]</label></div>
+    <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button></div>
 </form>
 
 <table class="table table-sm">
     <thead>
-        <tr><th>Product</th><th>Warehouse</th><th class="text-end">On hand</th><th class="text-end">Reserved</th><th class="text-end">Available</th><th class="text-end">Reorder at</th>
-            @if (Model.ShowsCost) { <th class="text-end">Average cost</th><th class="text-end">Value</th> }<th></th></tr>
+        <tr><th>@L["Product"]</th><th>@L["Warehouse"]</th><th class="text-end">@L["On hand"]</th><th class="text-end">@L["Reserved"]</th><th class="text-end">@L["Available"]</th><th class="text-end">@L["Reorder at"]</th>
+            @if (Model.ShowsCost) { <th class="text-end">@L["Average cost"]</th><th class="text-end">@L["Value"]</th> }<th></th></tr>
     </thead>
     <tbody>
     @foreach (var row in Model.Rows)
@@ -43,9 +43,9 @@
                 <td class="text-end">@(row.Value?.ToString("0.000"))</td>
             }
             <td>
-                @if (row.IsNegative) { <span class="badge bg-danger">negative</span> }
-                @if (row.IsBelowReorder) { <span class="badge bg-warning text-dark">low</span> }
-                <a asp-page="Ledger" asp-route-warehouseId="@row.WarehouseId" asp-route-productId="@row.ProductId">ledger</a>
+                @if (row.IsNegative) { <span class="badge bg-danger">@L["negative"]</span> }
+                @if (row.IsBelowReorder) { <span class="badge bg-warning text-dark">@L["low"]</span> }
+                <a asp-page="Ledger" asp-route-warehouseId="@row.WarehouseId" asp-route-productId="@row.ProductId">@L["ledger"]</a>
             </td>
         </tr>
     }
@@ -53,5 +53,5 @@
 </table>
 @if (!Model.Rows.Any())
 {
-    <p class="text-muted">No stock matches. Stock appears after an opening balance, a receipt or an approved adjustment.</p>
+    <p class="text-muted">@L["No stock matches. Stock appears after an opening balance, a receipt or an approved adjustment."]</p>
 }

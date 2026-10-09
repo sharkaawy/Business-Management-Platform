@@ -26,3 +26,9 @@ Scope fence per Project Plan §D.4. New ideas land here, not in the current phas
 | B-20 | Move the response shapes of the API into `Bmp.Contracts` when the MAUI app starts | CN-009 item 8 | 2026-10-09 |
 | B-21 | API endpoints for the rest of the handlers (stock, purchasing, returns, credit notes, expenses, online payments, reports) | CN-009 item 8 | 2026-10-09 |
 | B-22 | Recover an idempotency key left "in progress" by a crash sooner than the 24 hour cleanup | CN-009 item 6 | 2026-10-09 |
+| B-23 | Arabic-Indic digits as a display option per member | CN-010 item 4 | 2026-10-09 |
+| B-24 | Translate data-driven names (module, role and permission display names, plan names) | CN-010 item 6 | 2026-10-09 |
+| B-25 | Save the language button's choice on the member (`PreferredCulture`) so it follows them to another device | CN-010 item 2 | 2026-10-09 |
+| B-26 | Blazor for the POS, invoice editor and stock count (plan 11) once the MAUI/API shape is settled; the Razor pages stay until then | Plan 11 | 2026-10-09 |
+| B-27 | Mirror direction arrows (back and next) in Arabic | CN-010 item 7 | 2026-10-09 |
+| B-28 | Translate status words (Draft, Posted, Paid, ...) shown from enums; the status pills in `site.js` match the English word today, so they need a code attribute first | CN-010 item 6 | 2026-10-09 |

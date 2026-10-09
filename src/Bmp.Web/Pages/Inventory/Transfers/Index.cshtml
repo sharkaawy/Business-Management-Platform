@@ -3,31 +3,31 @@
 @using Bmp.Domain.Inventory
 @using Bmp.Web.Pages.Shared
 @{
-    ViewData["Title"] = "Stock transfers";
+    ViewData["Title"] = L["Stock transfers"].Value;
 }
 
 <div class="page-head">
-    <h1>Stock transfers</h1>
+    <h1>@L["Stock transfers"]</h1>
     @if (Model.Can(Bmp.Application.Authorization.Permissions.Inventory.Transfer))
     {
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newTransferModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New transfer</button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newTransferModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New transfer"]</button>
     }
 </div>
 @await Html.PartialAsync("_Message", Model)
 
 <form method="get" class="d-flex gap-2 mb-3 col-md-4">
     <select name="status" class="form-select form-select-sm">
-        <option value="">All</option>
+        <option value="">@L["All"]</option>
         @foreach (var status in Enum.GetValues<TransferStatus>())
         {
             <option value="@status" selected="@(Model.Status == status)">@status</option>
         }
     </select>
-    <button class="btn btn-sm btn-outline-secondary">Filter</button>
+    <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
 </form>
 
 <table class="table table-sm">
-    <thead><tr><th>Number</th><th>From</th><th>To</th><th>Date</th><th>Status</th><th>Lines</th></tr></thead>
+    <thead><tr><th>@L["Number"]</th><th>@L["From"]</th><th>@L["To"]</th><th>@L["Date"]</th><th>@L["Status"]</th><th>@L["Lines"]</th></tr></thead>
     <tbody>
     @foreach (var item in Model.Items)
     {
@@ -49,15 +49,15 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
         <form method="post" asp-page-handler="Create" class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title" id="newTransferModal-title">New transfer</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h2 class="modal-title" id="newTransferModal-title">@L["New transfer"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
             </div>
             <div class="modal-body">
-                <p class="text-muted mb-3">Stock moves when the transfer is approved and then posted, at the source warehouse's average cost.</p>
+                <p class="text-muted mb-3">@L["Stock moves when the transfer is approved and then posted, at the source warehouse's average cost."]</p>
 
         <div class="row g-3 mb-3">
             <div class="col-md-3">
-                <label class="form-label">From</label>
+                <label class="form-label">@L["From"]</label>
                 <select asp-for="SourceWarehouseId" class="form-select">
                     @foreach (var warehouse in Model.Warehouses)
                     {
@@ -66,7 +66,7 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label">To</label>
+                <label class="form-label">@L["To"]</label>
                 <select asp-for="DestinationWarehouseId" class="form-select">
                     @foreach (var warehouse in Model.Warehouses)
                     {
@@ -74,16 +74,16 @@
                     }
                 </select>
             </div>
-            <div class="col-md-2"><label class="form-label">Date</label><input asp-for="Date" type="date" class="form-control" /></div>
-            <div class="col-md-4"><label class="form-label">Notes</label><input asp-for="Notes" class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label">@L["Date"]</label><input asp-for="Date" type="date" class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label">@L["Notes"]</label><input asp-for="Notes" class="form-control" /></div>
         </div>
         @await Html.PartialAsync("_LineRows", new LineRows(Model.Options, Model.Lines, "Quantity", ShowCost: false))
         
     
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create draft</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create draft"]</button>
             </div>
         </form>
     </div>

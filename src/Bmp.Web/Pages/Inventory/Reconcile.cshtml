@@ -1,24 +1,24 @@
 @page
 @model Bmp.Web.Pages.Inventory.ReconcileModel
 @{
-    ViewData["Title"] = "Stock reconciliation";
+    ViewData["Title"] = L["Stock reconciliation"].Value;
 }
 
-<h1>Stock reconciliation</h1>
-<p class="text-muted">Compares every stored balance, valuation and reservation with what the ledger of movements adds up to. Reading this page changes nothing.</p>
+<h1>@L["Stock reconciliation"]</h1>
+<p class="text-muted">@L["Compares every stored balance, valuation and reservation with what the ledger of movements adds up to. Reading this page changes nothing."]</p>
 @await Html.PartialAsync("_Message", Model)
 
 @if (Model.Message is null)
 {
     if (Model.Drifts.Count == 0)
     {
-        <div class="alert alert-success">Everything agrees with the ledger.</div>
+        <div class="alert alert-success">@L["Everything agrees with the ledger."]</div>
     }
     else
     {
-        <div class="alert alert-danger">@Model.Drifts.Count figure(s) disagree with the ledger. Do not edit stock by hand: report this.</div>
+        <div class="alert alert-danger">@L["{0} figure(s) disagree with the ledger. Do not edit stock by hand: report this.", Model.Drifts.Count]</div>
         <table class="table table-sm">
-            <thead><tr><th>Check</th><th>Warehouse</th><th>Product</th><th class="text-end">Ledger says</th><th class="text-end">Stored</th><th class="text-end">Difference</th></tr></thead>
+            <thead><tr><th>@L["Check"]</th><th>@L["Warehouse"]</th><th>@L["Product"]</th><th class="text-end">@L["Ledger says"]</th><th class="text-end">@L["Stored"]</th><th class="text-end">@L["Difference"]</th></tr></thead>
             <tbody>
             @foreach (var drift in Model.Drifts)
             {

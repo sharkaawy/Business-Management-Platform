@@ -2,22 +2,22 @@
 @model Bmp.Web.Pages.Catalog.UnitsModel
 @using Bmp.Domain.Core
 @{
-    ViewData["Title"] = "Units";
+    ViewData["Title"] = L["Units"].Value;
 }
 
 <div class="page-head">
-    <h1>Units</h1>
+    <h1>@L["Units"]</h1>
     @if (Model.CanManage)
     {
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newUnitModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New unit</button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newUnitModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New unit"]</button>
     }
 </div>
 @if (Model.Message is not null)
 {
-    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message @foreach (var d in Model.Details) { <div>@d</div> }</div>
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@L[Model.Message ?? string.Empty] @foreach (var d in Model.Details) { <div>@L[d]</div> }</div>
 }
 <table class="table table-sm">
-    <thead><tr><th>Code</th><th>Name</th><th>Arabic</th><th>Fractions</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Arabic"]</th><th>@L["Fractions"]</th><th>@L["Status"]</th><th></th></tr></thead>
     <tbody>
     @foreach (var unit in Model.Units)
     {
@@ -47,20 +47,20 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ">
         <form method="post" asp-page-handler="Create" class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title" id="newUnitModal-title">New unit</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h2 class="modal-title" id="newUnitModal-title">@L["New unit"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-3">
-            <div class="col-sm-6"><label class="form-label" for="newUnitModal-code">Code</label><input id="newUnitModal-code" name="code" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newUnitModal-name">Name</label><input id="newUnitModal-name" name="name" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newUnitModal-nameAr">Arabic name</label><input id="newUnitModal-nameAr" name="nameAr" class="form-control" /></div>
-            <div class="col-12"><div class="form-check"><input type="checkbox" name="allowsFraction" value="true" class="form-check-input" id="frac" /><label for="frac" class="form-check-label">Allows fractions</label></div></div>
+            <div class="col-sm-6"><label class="form-label" for="newUnitModal-code">@L["Code"]</label><input id="newUnitModal-code" name="code" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newUnitModal-name">@L["Name"]</label><input id="newUnitModal-name" name="name" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newUnitModal-nameAr">@L["Arabic name"]</label><input id="newUnitModal-nameAr" name="nameAr" class="form-control" /></div>
+            <div class="col-12"><div class="form-check"><input type="checkbox" name="allowsFraction" value="true" class="form-check-input" id="frac" /><label for="frac" class="form-check-label">@L["Allows fractions"]</label></div></div>
                         </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create"]</button>
             </div>
         </form>
     </div>

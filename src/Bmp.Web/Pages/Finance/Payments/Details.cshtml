@@ -9,45 +9,45 @@
 
 <div class="page-head">
     <h1>@p.DisplayNumber</h1>
-    <a asp-page="Index" class="btn btn-outline-secondary">Back to payments</a>
+    <a asp-page="Index" class="btn btn-outline-secondary">@L["Back to payments"]</a>
 </div>
 @await Html.PartialAsync("_Message", Model)
 
 <div class="row">
     <div class="col-md-6">
         <table class="table table-sm">
-            <tr><td>Type</td><td>@(p.PaymentType == PaymentType.Receipt ? "Receipt" : "Payment out")</td></tr>
+            <tr><td>@L["Type"]</td><td>@(p.PaymentType == PaymentType.Receipt ? "Receipt" : "Payment out")</td></tr>
             <tr><td>@(p.PartyType == PaymentPartyType.Customer ? "Customer" : "Supplier")</td><td>@p.PartyName</td></tr>
-            <tr><td>Method</td><td>@p.MethodKind</td></tr>
-            <tr><td>Status</td><td>@p.Status</td></tr>
-            <tr><td>Date</td><td>@p.PaymentDate.ToString("yyyy-MM-dd")</td></tr>
-            @if (p.Reference is not null) { <tr><td>Reference</td><td>@p.Reference</td></tr> }
-            @if (p.ChequeNumber is not null) { <tr><td>Cheque</td><td>@p.ChequeNumber (due @p.ChequeDueDate?.ToString("yyyy-MM-dd"))</td></tr> }
-            @if (p.Notes is not null) { <tr><td>Notes</td><td>@p.Notes</td></tr> }
+            <tr><td>@L["Method"]</td><td>@p.MethodKind</td></tr>
+            <tr><td>@L["Status"]</td><td>@p.Status</td></tr>
+            <tr><td>@L["Date"]</td><td>@p.PaymentDate.ToString("yyyy-MM-dd")</td></tr>
+            @if (p.Reference is not null) { <tr><td>@L["Reference"]</td><td>@p.Reference</td></tr> }
+            @if (p.ChequeNumber is not null) { <tr><td>@L["Cheque"]</td><td>@p.ChequeNumber (due @p.ChequeDueDate?.ToString("yyyy-MM-dd"))</td></tr> }
+            @if (p.Notes is not null) { <tr><td>@L["Notes"]</td><td>@p.Notes</td></tr> }
         </table>
     </div>
     <div class="col-md-6">
         <table class="table table-sm">
-            <tr class="fw-bold"><td>Amount</td><td class="text-end">@p.Amount.ToString("0.000")</td></tr>
-            <tr><td>Allocated</td><td class="text-end">@p.AllocatedAmount.ToString("0.000")</td></tr>
-            <tr><td>Refunded</td><td class="text-end">@p.RefundedAmount.ToString("0.000")</td></tr>
-            <tr class="fw-bold"><td>Unallocated</td><td class="text-end">@p.Unallocated.ToString("0.000")</td></tr>
+            <tr class="fw-bold"><td>@L["Amount"]</td><td class="text-end">@p.Amount.ToString("0.000")</td></tr>
+            <tr><td>@L["Allocated"]</td><td class="text-end">@p.AllocatedAmount.ToString("0.000")</td></tr>
+            <tr><td>@L["Refunded"]</td><td class="text-end">@p.RefundedAmount.ToString("0.000")</td></tr>
+            <tr class="fw-bold"><td>@L["Unallocated"]</td><td class="text-end">@p.Unallocated.ToString("0.000")</td></tr>
         </table>
-        <p class="text-muted small">A successful payment cannot be edited. What is not allocated stays as the party's balance until it is used on an invoice.</p>
+        <p class="text-muted small">@L["A successful payment cannot be edited. What is not allocated stays as the party's balance until it is used on an invoice."]</p>
     </div>
 </div>
 
 @if (p.Status == PaymentStatus.Pending && p.MethodKind == PaymentMethodKind.Cheque && Model.Can(Permissions.Payments.Allocate))
 {
     <div class="d-flex gap-2 mb-3">
-        <form method="post" asp-page-handler="Clear" asp-route-id="@Model.Id" asp-route-cleared="true"><button class="btn btn-sm btn-primary">Cheque cleared</button></form>
-        <form method="post" asp-page-handler="Clear" asp-route-id="@Model.Id" asp-route-cleared="false"><button class="btn btn-sm btn-outline-danger">Cheque bounced</button></form>
+        <form method="post" asp-page-handler="Clear" asp-route-id="@Model.Id" asp-route-cleared="true"><button class="btn btn-sm btn-primary">@L["Cheque cleared"]</button></form>
+        <form method="post" asp-page-handler="Clear" asp-route-id="@Model.Id" asp-route-cleared="false"><button class="btn btn-sm btn-outline-danger">@L["Cheque bounced"]</button></form>
     </div>
 }
 
-<h2 class="h5">Allocations</h2>
+<h2 class="h5">@L["Allocations"]</h2>
 <table class="table table-sm">
-    <thead><tr><th>Invoice</th><th>Date</th><th class="text-end">Amount</th></tr></thead>
+    <thead><tr><th>@L["Invoice"]</th><th>@L["Date"]</th><th class="text-end">@L["Amount"]</th></tr></thead>
     <tbody>
     @foreach (var a in p.Allocations)
     {
@@ -70,7 +70,7 @@
 </table>
 @if (p.Allocations.Count == 0)
 {
-    <p class="text-muted">Not allocated to any invoice yet.</p>
+    <p class="text-muted">@L["Not allocated to any invoice yet."]</p>
 }
 
 @if (Model.OpenInvoices.Count > 0 && Model.Can(Permissions.Payments.Allocate))
@@ -82,28 +82,28 @@
                 <option value="@i.Id">@i.Label &ndash; owes @i.Balance.ToString("0.000")</option>
             }
         </select>
-        <input asp-for="AllocateAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="Amount" />
-        <button class="btn btn-sm btn-outline-primary">Allocate</button>
+        <input asp-for="AllocateAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="@L["Amount"]" />
+        <button class="btn btn-sm btn-outline-primary">@L["Allocate"]</button>
     </form>
 }
 
 @if (p.RefundOfPaymentId is not null)
 {
-    <p class="text-muted">This is a refund of <a asp-page="Details" asp-route-id="@p.RefundOfPaymentId">another payment</a>. Reason: @p.Reason</p>
+    <p class="text-muted">@L["This is a refund of"] <a asp-page="Details" asp-route-id="@p.RefundOfPaymentId">@L["another payment"]</a>. Reason: @p.Reason</p>
 }
 else if (p.Status == PaymentStatus.Voided)
 {
-    <p class="text-muted">Voided. Reason: @p.Reason</p>
+    <p class="text-muted">@L["Voided. Reason: {0}", p.Reason ?? string.Empty]</p>
 }
 
 @if (p.RefundOfPaymentId is null && p.Status is PaymentStatus.Successful or PaymentStatus.PartiallyRefunded)
 {
-    <h2 class="h5 mt-4">Reverse</h2>
-    <p class="text-muted small">A successful payment is never edited. A refund pays money back (from what is not allocated first, then by reversing the newest allocations); a void reverses the whole payment while nothing has been refunded. Both need a reason.</p>
+    <h2 class="h5 mt-4">@L["Reverse"]</h2>
+    <p class="text-muted small">@L["A successful payment is never edited. A refund pays money back (from what is not allocated first, then by reversing the newest allocations); a void reverses the whole payment while nothing has been refunded. Both need a reason."]</p>
     @if (Model.Can(Permissions.Payments.Refund))
     {
         <form method="post" asp-page-handler="Refund" asp-route-id="@Model.Id" class="row g-2 col-md-11 mb-3">
-            <div class="col-md-2"><input asp-for="RefundAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="Amount" /></div>
+            <div class="col-md-2"><input asp-for="RefundAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="@L["Amount"]" /></div>
             <div class="col-md-3">
                 <select asp-for="RefundAccountId" class="form-select form-select-sm">
                     @foreach (var a in Model.Accounts) { <option value="@a.Id">@a.Name (@a.AccountType)</option> }
@@ -114,15 +114,15 @@ else if (p.Status == PaymentStatus.Voided)
                     @foreach (var m in Enum.GetValues<PaymentMethodKind>().Where(m => m is not (PaymentMethodKind.Online or PaymentMethodKind.Cheque))) { <option value="@m">@m</option> }
                 </select>
             </div>
-            <div class="col-md-3"><input asp-for="ReversalReason" class="form-control form-control-sm" placeholder="Reason" /></div>
-            <div class="col-md-2"><button class="btn btn-sm btn-outline-danger">Refund</button></div>
+            <div class="col-md-3"><input asp-for="ReversalReason" class="form-control form-control-sm" placeholder="@L["Reason"]" /></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-outline-danger">@L["Refund"]</button></div>
         </form>
     }
     @if (Model.Can(Permissions.Payments.Void) && p.Status == PaymentStatus.Successful)
     {
         <form method="post" asp-page-handler="Void" asp-route-id="@Model.Id" class="d-flex gap-2 col-md-8">
-            <input asp-for="ReversalReason" class="form-control form-control-sm" placeholder="Reason for voiding" />
-            <button class="btn btn-sm btn-outline-danger">Void payment</button>
+            <input asp-for="ReversalReason" class="form-control form-control-sm" placeholder="@L["Reason for voiding"]" />
+            <button class="btn btn-sm btn-outline-danger">@L["Void payment"]</button>
         </form>
     }
 }

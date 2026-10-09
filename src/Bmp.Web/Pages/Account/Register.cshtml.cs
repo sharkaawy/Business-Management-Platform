@@ -40,10 +40,10 @@ public sealed class RegisterModel(IAccountService account) : PageModel
         [Required, Display(Name = "Full name")]
         public string FullName { get; set; } = string.Empty;
 
-        [Required, EmailAddress]
+        [Required, EmailAddress, Display(Name = "Email")]
         public string Email { get; set; } = string.Empty;
 
-        [Required, DataType(DataType.Password)]
+        [Required, DataType(DataType.Password), Display(Name = "Password")]
         public string Password { get; set; } = string.Empty;
     }
 }

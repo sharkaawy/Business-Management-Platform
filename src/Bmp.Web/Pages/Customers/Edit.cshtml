@@ -2,7 +2,7 @@
 @model Bmp.Web.Pages.Customers.EditModel
 @using Bmp.Domain.Core
 @{
-    ViewData["Title"] = "Edit customer";
+    ViewData["Title"] = L["Edit customer"].Value;
     var c = Model.Customer!;
 }
 
@@ -13,10 +13,10 @@
 @if (Model.Can(Bmp.Application.Authorization.Permissions.Customers.Manage))
 {
     <form method="post" asp-route-id="@Model.Id" class="row g-2 col-md-9">
-        <div class="col-md-6"><label class="form-label">Name</label><input asp-for="Name" class="form-control" /></div>
-        <div class="col-md-6"><label class="form-label">Arabic name</label><input asp-for="NameAr" class="form-control" dir="rtl" /></div>
+        <div class="col-md-6"><label class="form-label">@L["Name"]</label><input asp-for="Name" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">@L["Arabic name"]</label><input asp-for="NameAr" class="form-control" dir="rtl" /></div>
         <div class="col-md-3">
-            <label class="form-label">Type</label>
+            <label class="form-label">@L["Type"]</label>
             <select asp-for="CustomerType" class="form-select">
                 @foreach (var type in Enum.GetValues<CustomerType>())
                 {
@@ -24,21 +24,21 @@
                 }
             </select>
         </div>
-        <div class="col-md-3"><label class="form-label">Tax number</label><input asp-for="TaxNumber" class="form-control" /></div>
-        <div class="col-md-3"><label class="form-label">Phone</label><input asp-for="Phone" class="form-control" /></div>
-        <div class="col-md-3"><label class="form-label">Email</label><input asp-for="Email" class="form-control" /></div>
-        <div class="col-md-6"><label class="form-label">Address</label><input asp-for="AddressLine" class="form-control" /></div>
-        <div class="col-md-3"><label class="form-label">City</label><input asp-for="City" class="form-control" /></div>
-        <div class="col-md-3"><label class="form-label">Payment terms (days)</label><input asp-for="PaymentTermDays" type="number" min="0" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">@L["Tax number"]</label><input asp-for="TaxNumber" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">@L["Phone"]</label><input asp-for="Phone" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">@L["Email"]</label><input asp-for="Email" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">@L["Address"]</label><input asp-for="AddressLine" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">@L["City"]</label><input asp-for="City" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">@L["Payment terms (days)"]</label><input asp-for="PaymentTermDays" type="number" min="0" class="form-control" /></div>
         @if (Model.CanSetCreditLimit)
         {
-            <div class="col-md-3"><label class="form-label">Credit limit</label><input asp-for="CreditLimit" type="number" step="0.001" min="0" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label">@L["Credit limit"]</label><input asp-for="CreditLimit" type="number" step="0.001" min="0" class="form-control" /></div>
         }
         else
         {
-            <div class="col-md-3"><label class="form-label">Credit limit</label><input class="form-control" value="@(c.CreditLimit is null ? "No limit" : c.CreditLimit.Value.ToString("0.000"))" disabled /></div>
+            <div class="col-md-3"><label class="form-label">@L["Credit limit"]</label><input class="form-control" value="@(c.CreditLimit is null ? "No limit" : c.CreditLimit.Value.ToString("0.000"))" disabled /></div>
         }
-        <div class="col-md-9"><label class="form-label">Notes</label><input asp-for="Notes" class="form-control" /></div>
-        <div class="col-12"><button class="btn btn-primary">Save</button></div>
+        <div class="col-md-9"><label class="form-label">@L["Notes"]</label><input asp-for="Notes" class="form-control" /></div>
+        <div class="col-12"><button class="btn btn-primary">@L["Save"]</button></div>
     </form>
 }

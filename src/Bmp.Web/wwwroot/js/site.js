@@ -1,4 +1,4 @@
-// BMP shell behaviour. No framework: theme, direction, status pills, double-submit and confirmation guards.
+// BMP shell behaviour. No framework: theme, status pills, double-submit and confirmation guards.
 (function () {
   "use strict";
 
@@ -8,7 +8,7 @@
     set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode: the choice just does not persist */ } },
   };
 
-  // ----- theme (light, dark) and direction (ltr, rtl). The head script has already applied the saved choice before first paint.
+  // ----- theme (light, dark). The head script has already applied the saved choice before first paint. The language and direction are chosen on the server (UX-1).
   function applyTheme(theme) {
     root.setAttribute("data-bs-theme", theme);
     document.querySelectorAll("[data-theme-icon]").forEach((el) => {
@@ -16,20 +16,7 @@
     });
   }
 
-  function applyDirection(dir) {
-    root.setAttribute("dir", dir);
-    root.setAttribute("lang", dir === "rtl" ? "ar" : "en");
-    const ltr = document.getElementById("bs-ltr");
-    const rtl = document.getElementById("bs-rtl");
-    if (ltr && rtl) {
-      ltr.media = dir === "rtl" ? "not all" : "all";
-      rtl.media = dir === "rtl" ? "all" : "not all";
-    }
-    document.querySelectorAll("[data-dir-label]").forEach((el) => { el.textContent = dir === "rtl" ? "EN" : "عربي"; });
-  }
-
   applyTheme(root.getAttribute("data-bs-theme") || "light");
-  applyDirection(root.getAttribute("dir") || "ltr");
 
   document.addEventListener("click", (event) => {
     const themeButton = event.target.closest("[data-toggle-theme]");
@@ -39,12 +26,6 @@
       applyTheme(next);
     }
 
-    const dirButton = event.target.closest("[data-toggle-dir]");
-    if (dirButton) {
-      const next = root.getAttribute("dir") === "rtl" ? "ltr" : "rtl";
-      store.set("bmp-dir", next);
-      applyDirection(next);
-    }
   });
 
   // ----- status words become pills (the pages print plain text so they stay simple)

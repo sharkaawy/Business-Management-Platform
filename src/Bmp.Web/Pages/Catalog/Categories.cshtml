@@ -2,22 +2,22 @@
 @model Bmp.Web.Pages.Catalog.CategoriesModel
 @using Bmp.Domain.Core
 @{
-    ViewData["Title"] = "Categories";
+    ViewData["Title"] = L["Categories"].Value;
 }
 
 <div class="page-head">
-    <h1>Categories</h1>
+    <h1>@L["Categories"]</h1>
     @if (Model.CanManage)
     {
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newCategoryModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New category</button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newCategoryModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New category"]</button>
     }
 </div>
 @if (Model.Message is not null)
 {
-    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message @foreach (var d in Model.Details) { <div>@d</div> }</div>
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@L[Model.Message ?? string.Empty] @foreach (var d in Model.Details) { <div>@L[d]</div> }</div>
 }
 <table class="table table-sm">
-    <thead><tr><th>Category</th><th>Code</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>@L["Category"]</th><th>@L["Code"]</th><th>@L["Status"]</th><th></th></tr></thead>
     <tbody>
     @foreach (var category in Model.Categories)
     {
@@ -38,13 +38,13 @@
                         <input type="hidden" name="name" value="@category.Name" />
                         <input type="hidden" name="nameAr" value="@category.NameAr" />
                         <select name="parentId" class="form-select form-select-sm">
-                            <option value="">(top level)</option>
+                            <option value="">@L["(top level)"]</option>
                             @foreach (var other in Model.Categories.Where(c => c.Id != category.Id))
                             {
                                 <option value="@other.Id" selected="@(other.Id == category.ParentId)">@other.Path</option>
                             }
                         </select>
-                        <button class="btn btn-sm btn-outline-secondary">Move</button>
+                        <button class="btn btn-sm btn-outline-secondary">@L["Move"]</button>
                     </form>
                 }
             </td>
@@ -58,28 +58,28 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ">
         <form method="post" asp-page-handler="Create" class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title" id="newCategoryModal-title">New category</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h2 class="modal-title" id="newCategoryModal-title">@L["New category"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-3">
-            <div class="col-sm-6"><label class="form-label" for="newCategoryModal-parentId">Parent</label>
+            <div class="col-sm-6"><label class="form-label" for="newCategoryModal-parentId">@L["Parent"]</label>
                 <select id="newCategoryModal-parentId" name="parentId" class="form-select">
-                    <option value="">(top level)</option>
+                    <option value="">@L["(top level)"]</option>
                     @foreach (var category in Model.Categories.Where(c => c.Status == RecordStatus.Active))
                     {
                         <option value="@category.Id">@category.Path</option>
                     }
                 </select>
             </div>
-            <div class="col-sm-6"><label class="form-label" for="newCategoryModal-code">Code</label><input id="newCategoryModal-code" name="code" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newCategoryModal-name">Name</label><input id="newCategoryModal-name" name="name" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newCategoryModal-nameAr">Arabic name</label><input id="newCategoryModal-nameAr" name="nameAr" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newCategoryModal-code">@L["Code"]</label><input id="newCategoryModal-code" name="code" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newCategoryModal-name">@L["Name"]</label><input id="newCategoryModal-name" name="name" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newCategoryModal-nameAr">@L["Arabic name"]</label><input id="newCategoryModal-nameAr" name="nameAr" class="form-control" /></div>
                         </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create"]</button>
             </div>
         </form>
     </div>

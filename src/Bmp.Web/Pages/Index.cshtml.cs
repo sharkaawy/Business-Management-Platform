@@ -11,7 +11,7 @@ using Bmp.Domain.Purchasing;
 namespace Bmp.Web.Pages;
 
 /// <summary>One figure on the dashboard. A tile that could not be worked out (module off, no permission) is simply absent.</summary>
-public sealed record Tile(string Label, string Value, string Icon, string Tone, string Page, Dictionary<string, string>? Route = null);
+public sealed record Tile(string Label, string Value, string Icon, string Tone, string Page, Dictionary<string, string>? Route = null, string? Suffix = null);
 
 public sealed class IndexModel(
     IPermissionService permissions,
@@ -45,11 +45,11 @@ public sealed class IndexModel(
         if (Can(Permissions.Dashboard.View) && await finance.HandleAsync(new FinanceSnapshotQuery(), Ct) is { IsSuccess: true } money)
         {
             var m = money.Value;
-            Tiles.Add(new Tile($"Sales this month ({m.MonthInvoices})", m.MonthSales.ToString("N3"), "bi-graph-up-arrow", "", "/Sales/Invoices/Index"));
+            Tiles.Add(new Tile("Sales this month", m.MonthSales.ToString("N3"), "bi-graph-up-arrow", "", "/Sales/Invoices/Index", Suffix: $" ({m.MonthInvoices})"));
             Tiles.Add(new Tile("Owed by customers", m.Receivables.ToString("N3"), "bi-hourglass-split", m.OverdueInvoices > 0 ? "warn" : "", "/Finance/Reports/Ageing"));
             if (m.OverdueInvoices > 0)
             {
-                Tiles.Add(new Tile($"Overdue invoices ({m.OverdueInvoices})", m.OverdueReceivables.ToString("N3"), "bi-exclamation-triangle", "bad", "/Finance/Reports/Ageing"));
+                Tiles.Add(new Tile("Overdue invoices", m.OverdueReceivables.ToString("N3"), "bi-exclamation-triangle", "bad", "/Finance/Reports/Ageing", Suffix: $" ({m.OverdueInvoices})"));
             }
 
             Tiles.Add(new Tile("Owed to suppliers", m.Payables.ToString("N3"), "bi-receipt", "", "/Finance/Reports/Ageing", Route("kind", "payables")));

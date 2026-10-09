@@ -41,7 +41,7 @@ public sealed class CreateModel(IHandler<RegisterActivityCommand, Result<Guid>> 
 
     public sealed class InputModel
     {
-        [Required]
+        [Required, Display(Name = "Name")]
         public string Name { get; set; } = string.Empty;
 
         [Display(Name = "Name (Arabic)")]

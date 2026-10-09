@@ -3,26 +3,26 @@
 @using Bmp.Domain.Core
 @using Bmp.Domain.Platform
 @{
-    ViewData["Title"] = "Taxes";
+    ViewData["Title"] = L["Taxes"].Value;
 }
 
 <div class="page-head">
-    <h1>Taxes</h1>
+    <h1>@L["Taxes"]</h1>
     @if (Model.CanManage)
     {
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newTaxModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> New custom tax</button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newTaxModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New custom tax"]</button>
     }
 </div>
 @if (Model.Message is not null)
 {
-    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@Model.Message @foreach (var d in Model.Details) { <div>@d</div> }</div>
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@L[Model.Message ?? string.Empty] @foreach (var d in Model.Details) { <div>@L[d]</div> }</div>
 }
 @foreach (var tax in Model.Taxes)
 {
     <div class="card mb-3">
         <div class="card-body">
             <h5 class="card-title">@tax.Code, @tax.Name <small class="text-muted">@tax.TaxType, @tax.Status@(tax.IsLinked ? ", follows the platform catalogue" : ", custom")</small></h5>
-            <p class="mb-2">Rate today: @(tax.CurrentRate is null ? "none" : $"{tax.CurrentRate:0.####}%")</p>
+            <p class="mb-2">@L["Rate today:"] @(tax.CurrentRate is null ? L["none"].Value : $"{tax.CurrentRate:0.####}%")</p>
             <ul>
                 @foreach (var rate in tax.Rates)
                 {
@@ -33,24 +33,24 @@
             {
                 @if (!tax.IsLinked && tax.TaxType == TaxType.Standard)
                 {
-                    <button type="button" class="btn btn-sm btn-outline-primary mb-2" data-bs-toggle="modal" data-bs-target="#addRate-@tax.Id"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add rate</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary mb-2" data-bs-toggle="modal" data-bs-target="#addRate-@tax.Id"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["Add rate"]</button>
                     <div class="modal fade" id="addRate-@tax.Id" tabindex="-1" aria-labelledby="addRate-@tax.Id-title" aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered">
                             <form method="post" asp-page-handler="AddRate" class="modal-content">
                                 <div class="modal-header">
-                                    <h2 class="modal-title" id="addRate-@tax.Id-title">New rate for @tax.Code</h2>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    <h2 class="modal-title" id="addRate-@tax.Id-title">@L["New rate for {0}", tax.Code]</h2>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
                                 </div>
                                 <div class="modal-body">
                                     <input type="hidden" name="taxId" value="@tax.Id" />
                                     <div class="row g-3">
-                                        <div class="col-sm-6"><label class="form-label" for="rate-@tax.Id">Rate %</label><input id="rate-@tax.Id" name="rate" type="number" step="0.0001" class="form-control" /></div>
-                                        <div class="col-sm-6"><label class="form-label" for="rate-from-@tax.Id">Effective from</label><input id="rate-from-@tax.Id" name="effectiveFrom" type="date" class="form-control" /></div>
+                                        <div class="col-sm-6"><label class="form-label" for="rate-@tax.Id">@L["Rate %"]</label><input id="rate-@tax.Id" name="rate" type="number" step="0.0001" class="form-control" /></div>
+                                        <div class="col-sm-6"><label class="form-label" for="rate-from-@tax.Id">@L["Effective from"]</label><input id="rate-from-@tax.Id" name="effectiveFrom" type="date" class="form-control" /></div>
                                     </div>
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                                    <button type="submit" class="btn btn-primary">Add rate</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                                    <button type="submit" class="btn btn-primary">@L["Add rate"]</button>
                                 </div>
                             </form>
                         </div>
@@ -71,14 +71,14 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ">
         <form method="post" asp-page-handler="Create" class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title" id="newTaxModal-title">New custom tax</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h2 class="modal-title" id="newTaxModal-title">@L["New custom tax"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-3">
-            <div class="col-sm-6"><label class="form-label" for="newTaxModal-code">Code</label><input id="newTaxModal-code" name="code" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newTaxModal-name">Name</label><input id="newTaxModal-name" name="name" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newTaxModal-taxType">Tax type</label>
+            <div class="col-sm-6"><label class="form-label" for="newTaxModal-code">@L["Code"]</label><input id="newTaxModal-code" name="code" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newTaxModal-name">@L["Name"]</label><input id="newTaxModal-name" name="name" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newTaxModal-taxType">@L["Tax type"]</label>
                 <select id="newTaxModal-taxType" name="taxType" class="form-select">
                     @foreach (var type in Enum.GetValues<TaxType>())
                     {
@@ -86,13 +86,13 @@
                     }
                 </select>
             </div>
-            <div class="col-sm-6"><label class="form-label" for="newTaxModal-rate">Rate</label><input id="newTaxModal-rate" name="rate" type="number" step="0.0001" value="0" class="form-control" /></div>
-            <div class="col-sm-6"><label class="form-label" for="newTaxModal-effectiveFrom">Effective from</label><input id="newTaxModal-effectiveFrom" name="effectiveFrom" type="date" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newTaxModal-rate">@L["Rate"]</label><input id="newTaxModal-rate" name="rate" type="number" step="0.0001" value="0" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newTaxModal-effectiveFrom">@L["Effective from"]</label><input id="newTaxModal-effectiveFrom" name="effectiveFrom" type="date" class="form-control" /></div>
                         </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create"]</button>
             </div>
         </form>
     </div>
@@ -100,14 +100,14 @@
 }
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 mb-2">
-    <h2 class="m-0">Exemption reasons</h2>
+    <h2 class="m-0">@L["Exemption reasons"]</h2>
     @if (Model.CanManage)
     {
-        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#newReasonModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add reason</button>
+        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#newReasonModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["Add reason"]</button>
     }
 </div>
 <table class="table table-sm">
-    <thead><tr><th>Code</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>@L["Code"]</th><th>@L["Reason"]</th><th>@L["Status"]</th><th></th></tr></thead>
     <tbody>
     @foreach (var reason in Model.Reasons)
     {
@@ -135,19 +135,19 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ">
         <form method="post" asp-page-handler="CreateReason" class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title" id="newReasonModal-title">Add exemption reason</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h2 class="modal-title" id="newReasonModal-title">@L["Add exemption reason"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-3">
-                    <div class="col-sm-4"><label class="form-label" for="reason-code">Code</label><input id="reason-code" name="code" class="form-control" /></div>
-                    <div class="col-sm-8"><label class="form-label" for="reason-text">Reason</label><input id="reason-text" name="text" class="form-control" /></div>
-                    <div class="col-12"><label class="form-label" for="reason-textAr">Arabic reason</label><input id="reason-textAr" name="textAr" class="form-control" /></div>
+                    <div class="col-sm-4"><label class="form-label" for="reason-code">@L["Code"]</label><input id="reason-code" name="code" class="form-control" /></div>
+                    <div class="col-sm-8"><label class="form-label" for="reason-text">@L["Reason"]</label><input id="reason-text" name="text" class="form-control" /></div>
+                    <div class="col-12"><label class="form-label" for="reason-textAr">@L["Arabic reason"]</label><input id="reason-textAr" name="textAr" class="form-control" /></div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary">Add reason</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Add reason"]</button>
             </div>
         </form>
     </div>

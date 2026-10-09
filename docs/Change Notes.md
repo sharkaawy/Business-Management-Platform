@@ -218,6 +218,33 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 **Impact.** New tables `identity.RefreshToken` and `ops.IdempotencyRecord`. New packages: JwtBearer (Api and Infrastructure) and Mvc.Testing (tests). The web sign-in is unchanged (`AddBmpIdentity` is the part of it both hosts share). The Jobs host gains a daily cleanup.
 
 ---
+
+## CN-010: Localization and UI decisions (interprets UX-1; Plan phase 11, R19, R21)
+
+| Field | Value |
+|---|---|
+| Date | 2026-10-09 |
+| Status | Approved by the owner 2026-10-09 (the Arabic texts still need a native reader, RC-12) |
+| Changes | Interpretation of Architecture §10 (localization); no rule text changed |
+| Source | Phase 11 |
+
+**1. Languages.** Arabic and English, in `Resources/SharedResource.resx` (English and the keys) and `SharedResource.ar.resx`. The English text of a screen is its own key, so a page that has no Arabic text yet still reads in English instead of showing a code. The names the Application layer returns (`Errors.*`) are keys with a text in both files.
+
+**2. Which language a request gets.** In this order: the choice made on the language button (cookie `bmp-culture`, one year), the member's saved language (claim `bmp:culture`, "ar-OM" for a new member), the browser's `Accept-Language`, then Arabic. The language button posts to `/Culture` and returns to the page it was pressed on; only a local address is accepted as the way back.
+
+**3. Direction.** The server writes `lang` and `dir` and picks the Bootstrap stylesheet, so the first paint is already right (no script decides it). The old browser-only direction toggle is gone.
+
+**4. Numbers and dates.** One format in both languages (`en-US`, Latin digits, `0.000`, `yyyy-MM-dd`), so an amount typed in an Arabic page parses the same as in an English one and the golden files do not depend on the language. Only text and direction change. Arabic-Indic digits are a display option for later (B-23).
+
+**5. Messages.** A handler returns a key (`Errors.Customers.NotFound`); the view translates it (`@L[...]`). A key with no text is shown as it is, never an exception. An architecture test reads the IL of Domain, Application and Infrastructure and fails when an `Errors.*` key has no English or no Arabic text, when the two files differ in keys, or when a translation drops a `{0}` placeholder. Two families are completed at run time and are listed by hand in the test: the status-change refusals (`Errors.Activities.Cannot*`) and the Identity password codes (`Errors.Auth.*`).
+
+**6. Coverage.** Every Razor page was converted: titles, headings, labels, buttons, table headings, hints, placeholders and the messages the page models set (about 560 texts). Names that come from the data (product, customer, module and role names, permission display names) are not translated yet (B-24), and neither are the status words that come from enums (B-28).
+
+**7. Print.** The print layouts keep their own language switch for the document (Arabic or English), independent of the screen language; the visual check of each print template in both languages is the per-screen checklist (`docs/UI Checklist.md`).
+
+**Impact.** New: `SharedResource` (class and two resource files), `CultureSetup`, the `/Culture` page, `LocalizationTests`. The layout, the dashboard tiles and about 70 views changed. No database change.
+
+---
 ## Approvals recorded without a change note
 
 These were decided while documents were still drafts, before freezing, so no change note is needed. They are listed for traceability.

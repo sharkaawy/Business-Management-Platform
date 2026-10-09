@@ -2,34 +2,34 @@
 @model Bmp.Web.Pages.Purchasing.Returns.IndexModel
 @using Bmp.Domain.Purchasing
 @{
-    ViewData["Title"] = "Purchase returns";
+    ViewData["Title"] = L["Purchase returns"].Value;
 }
 
-<h1>Purchase returns</h1>
+<h1>@L["Purchase returns"]</h1>
 @await Html.PartialAsync("_Message", Model)
 
 @if (Model.Invoice is { } invoice)
 {
     <p><a asp-page="/Purchasing/Invoices/Details" asp-route-id="@invoice.Id">&larr; @invoice.DisplayNumber</a></p>
-    <h2>Return goods from @invoice.DisplayNumber <small class="text-muted">@invoice.SupplierName</small></h2>
-    <p class="text-muted">Enter how much of each line goes back. The refund is the original line's own price and tax, in proportion.</p>
+    <h2>@L["Return goods from {0}", invoice.DisplayNumber ?? string.Empty] <small class="text-muted">@invoice.SupplierName</small></h2>
+    <p class="text-muted">@L["Enter how much of each line goes back. The refund is the original line's own price and tax, in proportion."]</p>
     <form method="post" asp-page-handler="Create" asp-route-invoiceId="@invoice.Id">
         <div class="row g-2 mb-3 col-md-9">
             <div class="col-md-4">
-                <label class="form-label">Goods leave from</label>
+                <label class="form-label">@L["Goods leave from"]</label>
                 <select asp-for="WarehouseId" class="form-select">
-                    <option value="">(none, services only)</option>
+                    <option value="">@L["(none, services only)"]</option>
                     @foreach (var warehouse in Model.Warehouses)
                     {
                         <option value="@warehouse.Id" selected="@(warehouse.Id == Model.WarehouseId)">@warehouse.Name</option>
                     }
                 </select>
             </div>
-            <div class="col-md-3"><label class="form-label">Return date</label><input asp-for="ReturnDate" type="date" class="form-control" /></div>
-            <div class="col-md-5"><label class="form-label">Reason</label><input asp-for="Reason" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label">@L["Return date"]</label><input asp-for="ReturnDate" type="date" class="form-control" /></div>
+            <div class="col-md-5"><label class="form-label">@L["Reason"]</label><input asp-for="Reason" class="form-control" /></div>
         </div>
         <table class="table table-sm align-middle">
-            <thead><tr><th>#</th><th>Item</th><th class="text-end">Bought</th><th class="text-end">Can still return</th><th style="width:16%">Return now</th></tr></thead>
+            <thead><tr><th>#</th><th>@L["Item"]</th><th class="text-end">@L["Bought"]</th><th class="text-end">@L["Can still return"]</th><th style="width:16%">@L["Return now"]</th></tr></thead>
             <tbody>
             @for (var i = 0; i < Model.Lines.Count; i++)
             {
@@ -47,24 +47,24 @@
             }
             </tbody>
         </table>
-        <button class="btn btn-primary">Save draft return</button>
+        <button class="btn btn-primary">@L["Save draft return"]</button>
     </form>
     <hr />
 }
 
 <form method="get" class="d-flex gap-2 mb-3 col-md-4">
     <select name="status" class="form-select form-select-sm">
-        <option value="">All</option>
+        <option value="">@L["All"]</option>
         @foreach (var status in Enum.GetValues<PurchaseReturnStatus>())
         {
             <option value="@status" selected="@(Model.Status == status)">@status</option>
         }
     </select>
-    <button class="btn btn-sm btn-outline-secondary">Filter</button>
+    <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
 </form>
 
 <table class="table table-sm">
-    <thead><tr><th>Number</th><th>Invoice</th><th>Supplier</th><th>Date</th><th>Status</th><th class="text-end">Total</th><th>Lines</th></tr></thead>
+    <thead><tr><th>@L["Number"]</th><th>@L["Invoice"]</th><th>@L["Supplier"]</th><th>@L["Date"]</th><th>@L["Status"]</th><th class="text-end">@L["Total"]</th><th>@L["Lines"]</th></tr></thead>
     <tbody>
     @foreach (var item in Model.Items)
     {
@@ -82,5 +82,5 @@
 </table>
 @if (!Model.Items.Any())
 {
-    <p class="text-muted">No returns yet. Open a posted purchase invoice and choose "Return goods".</p>
+    <p class="text-muted">@L["No returns yet. Open a posted purchase invoice and choose \"Return goods\"."]</p>
 }

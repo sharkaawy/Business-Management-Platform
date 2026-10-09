@@ -4,57 +4,52 @@
 @using Bmp.Domain.Finance
 @{
     var p = Model.Payment!;
-    ViewData["Title"] = "Online payment";
+    ViewData["Title"] = L["Online payment"].Value;
 }
 
 <div class="page-head">
-    <h1>Online payment</h1>
-    <a asp-page="/Sales/Invoices/Details" asp-route-id="@p.InvoiceId" class="btn btn-outline-secondary">Back to invoice @p.InvoiceNumber</a>
+    <h1>@L["Online payment"]</h1>
+    <a asp-page="/Sales/Invoices/Details" asp-route-id="@p.InvoiceId" class="btn btn-outline-secondary">@L["Back to invoice {0}", p.InvoiceNumber ?? string.Empty]</a>
 </div>
 @await Html.PartialAsync("_Message", Model)
 
 @switch (p.Status)
 {
     case OnlinePaymentStatus.Succeeded:
-        <div class="alert alert-success">The payment was confirmed by the provider and recorded.</div>
-        break;
-    case OnlinePaymentStatus.Refunded:
-        <div class="alert alert-secondary">This payment was refunded.</div>
-        break;
-    case OnlinePaymentStatus.Failed:
-    case OnlinePaymentStatus.Cancelled:
-        <div class="alert alert-danger">The payment did not go through (@p.Status). The invoice is still open.</div>
-        break;
-    case OnlinePaymentStatus.Expired:
-        <div class="alert alert-warning">The payment window passed without a confirmation. If the customer did pay, the provider's confirmation will still be applied.</div>
-        break;
-    default:
-        <div class="alert alert-info">Waiting for the provider to confirm the payment. This page does not mark anything as paid; it can take a minute.</div>
+        <div class="alert alert-success">@L["The payment was confirmed by the provider and recorded."]</div>
+        break; case OnlinePaymentStatus.Refunded:
+        <div class="alert alert-secondary">@L["This payment was refunded."]</div>
+        break; case OnlinePaymentStatus.Failed: case OnlinePaymentStatus.Cancelled:
+        <div class="alert alert-danger">@L["The payment did not go through ({0}). The invoice is still open.", p.Status]</div>
+        break; case OnlinePaymentStatus.Expired:
+        <div class="alert alert-warning">@L["The payment window passed without a confirmation. If the customer did pay, the provider's confirmation will still be applied."]</div>
+        break; default:
+        <div class="alert alert-info">@L["Waiting for the provider to confirm the payment. This page does not mark anything as paid; it can take a minute."]</div>
         break;
 }
 
 <table class="table table-sm col-md-6">
-    <tr><td>Reference</td><td>@p.Reference</td></tr>
-    <tr><td>Status</td><td>@p.Status</td></tr>
-    <tr><td>Amount</td><td>@p.Amount.ToString("0.000") @p.CurrencyCode</td></tr>
+    <tr><td>@L["Reference"]</td><td>@p.Reference</td></tr>
+    <tr><td>@L["Status"]</td><td>@p.Status</td></tr>
+    <tr><td>@L["Amount"]</td><td>@p.Amount.ToString("0.000") @p.CurrencyCode</td></tr>
     @if (p.PaymentId is not null)
     {
-        <tr><td>Payment</td><td><a asp-page="/Finance/Payments/Details" asp-route-id="@p.PaymentId">Open the payment</a></td></tr>
+        <tr><td>@L["Payment"]</td><td><a asp-page="/Finance/Payments/Details" asp-route-id="@p.PaymentId">@L["Open the payment"]</a></td></tr>
     }
 </table>
 
 @if ((p.Status is OnlinePaymentStatus.Pending or OnlinePaymentStatus.Initiated or OnlinePaymentStatus.Expired) && Model.Can(Permissions.OnlinePayments.Initiate))
 {
-    <form method="post" asp-page-handler="Refresh" asp-route-ref="@p.Reference"><button class="btn btn-outline-primary">Check with the provider</button></form>
+    <form method="post" asp-page-handler="Refresh" asp-route-ref="@p.Reference"><button class="btn btn-outline-primary">@L["Check with the provider"]</button></form>
 }
 
 @if (p.Status == OnlinePaymentStatus.Succeeded && Model.Can(Permissions.OnlinePayments.Refund))
 {
-    <h2 class="h5 mt-4">Refund</h2>
-    <p class="text-muted small">The refund goes through the provider first. The refund is recorded here only after the provider confirms it.</p>
+    <h2 class="h5 mt-4">@L["Refund"]</h2>
+    <p class="text-muted small">@L["The refund goes through the provider first. The refund is recorded here only after the provider confirms it."]</p>
     <form method="post" asp-page-handler="Refund" asp-route-ref="@p.Reference" class="d-flex gap-2 col-md-8">
-        <input asp-for="RefundAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="Amount" />
-        <input asp-for="RefundReason" class="form-control form-control-sm" placeholder="Reason" />
-        <button class="btn btn-sm btn-outline-danger">Refund</button>
+        <input asp-for="RefundAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="@L["Amount"]" />
+        <input asp-for="RefundReason" class="form-control form-control-sm" placeholder="@L["Reason"]" />
+        <button class="btn btn-sm btn-outline-danger">@L["Refund"]</button>
     </form>
 }

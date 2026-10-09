@@ -2,20 +2,20 @@
 @model Bmp.Web.Pages.Users.IndexModel
 @using Bmp.Domain.Platform
 @{
-    ViewData["Title"] = "Members";
+    ViewData["Title"] = L["Members"].Value;
 }
 
 <div class="page-head">
-    <h1>Members</h1>
+    <h1>@L["Members"]</h1>
     @if (Model.CanManage)
     {
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#inviteModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> Invite member</button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#inviteModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["Invite member"]</button>
     }
 </div>
 @if (Model.Message is not null)
 {
     <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">
-        @Model.Message
+        @L[Model.Message ?? string.Empty]
         @foreach (var detail in Model.Details) { <div>@detail</div> }
     </div>
 }
@@ -28,12 +28,12 @@
 }
 
 <table class="table table-sm">
-    <thead><tr><th>Name</th><th>Email</th><th>Roles</th><th>Branches</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>@L["Name"]</th><th>@L["Email"]</th><th>@L["Roles"]</th><th>@L["Branches"]</th><th>@L["Status"]</th><th></th></tr></thead>
     <tbody>
     @foreach (var member in Model.Members)
     {
         <tr>
-            <td>@member.FullName @(member.IsPrimaryOwner ? "(primary owner)" : member.IsOwner ? "(owner)" : "")</td>
+            <td>@member.FullName @(member.IsPrimaryOwner ? L["(primary owner)"].Value : member.IsOwner ? L["(owner)"].Value : "")</td>
             <td>@member.Email</td>
             <td>@string.Join(", ", member.Roles)</td>
             <td>@(member.BranchScope == BranchScope.All ? "All" : string.Join(", ", member.Branches))</td>
@@ -42,7 +42,7 @@
                 @if (Model.CanManage)
                 {
                     <details>
-                        <summary>Manage</summary>
+                        <summary>@L["Manage"]</summary>
                         <form method="post" asp-page-handler="Roles" class="mb-2">
                             <input type="hidden" name="membershipId" value="@member.MembershipId" />
                             @foreach (var role in Model.Roles)
@@ -52,15 +52,15 @@
                                     <label class="form-check-label" for="r-@member.MembershipId-@role.Id">@role.Name</label>
                                 </div>
                             }
-                            <button class="btn btn-sm btn-outline-primary mt-1">Save roles</button>
+                            <button class="btn btn-sm btn-outline-primary mt-1">@L["Save roles"]</button>
                         </form>
                         <form method="post" asp-page-handler="Scope" class="d-flex gap-2 mb-2">
                             <input type="hidden" name="membershipId" value="@member.MembershipId" />
                             <select name="scope" class="form-select form-select-sm">
-                                <option value="All" selected="@(member.BranchScope == BranchScope.All)">All branches</option>
-                                <option value="Assigned" selected="@(member.BranchScope == BranchScope.Assigned)">Assigned branches</option>
+                                <option value="All" selected="@(member.BranchScope == BranchScope.All)">@L["All branches"]</option>
+                                <option value="Assigned" selected="@(member.BranchScope == BranchScope.Assigned)">@L["Assigned branches"]</option>
                             </select>
-                            <button class="btn btn-sm btn-outline-primary">Set</button>
+                            <button class="btn btn-sm btn-outline-primary">@L["Set"]</button>
                         </form>
                         @if (Model.Branches.Count > 0 && !member.IsOwner)
                         {
@@ -73,7 +73,7 @@
                                         <label class="form-check-label" for="b-@member.MembershipId-@branch.Id">@branch.Name</label>
                                     </div>
                                 }
-                                <button class="btn btn-sm btn-outline-primary mt-1">Save assigned branches</button>
+                                <button class="btn btn-sm btn-outline-primary mt-1">@L["Save assigned branches"]</button>
                             </form>
                         }
                         <form method="post" asp-page-handler="@(member.Status == MembershipStatus.Active ? "Deactivate" : "Reactivate")">
@@ -96,13 +96,13 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ">
         <form method="post" asp-page-handler="Invite" class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title" id="inviteModal-title">Invite a member</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h2 class="modal-title" id="inviteModal-title">@L["Invite a member"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
             </div>
             <div class="modal-body">
-                <div class="mb-3"><label class="form-label" for="inv-email">Email</label><input id="inv-email" name="email" type="email" class="form-control" /></div>
+                <div class="mb-3"><label class="form-label" for="inv-email">@L["Email"]</label><input id="inv-email" name="email" type="email" class="form-control" /></div>
                 <div class="mb-3">
-                    <label class="form-label d-block">Roles</label>
+                    <label class="form-label d-block">@L["Roles"]</label>
                     @foreach (var role in Model.Roles.Where(r => r.SystemRoleKey != "Owner"))
                     {
                         <div class="form-check form-check-inline">
@@ -112,25 +112,25 @@
                     }
                 </div>
                 <div>
-                    <label class="form-label" for="inv-scope">Branch access</label>
+                    <label class="form-label" for="inv-scope">@L["Branch access"]</label>
                     <select id="inv-scope" name="scope" class="form-select">
-                        <option value="All">All branches</option>
-                        <option value="Assigned">Assigned branches</option>
+                        <option value="All">@L["All branches"]</option>
+                        <option value="Assigned">@L["Assigned branches"]</option>
                     </select>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create invitation</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create invitation"]</button>
             </div>
         </form>
     </div>
 </div>
 }
 
-<h2>Invitations</h2>
+<h2>@L["Invitations"]</h2>
 <table class="table table-sm">
-    <thead><tr><th>Email</th><th>Roles</th><th>Status</th><th>Expires</th><th></th></tr></thead>
+    <thead><tr><th>@L["Email"]</th><th>@L["Roles"]</th><th>@L["Status"]</th><th>@L["Expires"]</th><th></th></tr></thead>
     <tbody>
     @foreach (var invitation in Model.Invitations)
     {
@@ -144,7 +144,7 @@
                 {
                     <form method="post" asp-page-handler="Revoke">
                         <input type="hidden" name="id" value="@invitation.Id" />
-                        <button class="btn btn-sm btn-outline-danger">Revoke</button>
+                        <button class="btn btn-sm btn-outline-danger">@L["Revoke"]</button>
                     </form>
                 }
             </td>
