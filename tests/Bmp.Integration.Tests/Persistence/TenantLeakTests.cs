@@ -855,3 +855,70 @@ public sealed class CustomerCreditEntryLeakTests(DbFixture fixture) : TenantLeak
         return entry.Id;
     }
 }
+
+internal static class PaymentLeakSeed
+{
+    public static async Task<Guid> AccountAsync(DbFixture fixture, Guid tenant)
+    {
+        await using var db = fixture.Create(tenant).Db;
+        var account = Bmp.Domain.Finance.FinancialAccount.Create(
+            Bmp.Domain.Finance.FinancialAccountType.Cash, null, $"LK{Guid.NewGuid().ToString("N")[..8]}", "Leak", null, null, null, null, Bmp.Domain.Common.Money.Zero).Value;
+        db.Add(account);
+        await db.SaveChangesAsync();
+        return account.Id;
+    }
+
+    public static async Task<(Guid Payment, Guid Account, Guid Invoice)> PaymentAsync(DbFixture fixture, Guid tenant)
+    {
+        var invoiceId = await SalesInvoiceLeakSeed.InvoiceAsync(fixture, tenant);
+        var accountId = await AccountAsync(fixture, tenant);
+        await using var db = fixture.Create(tenant).Db;
+        var invoice = await db.Set<Bmp.Domain.Sales.SalesInvoice>().SingleAsync(i => i.Id == invoiceId);
+        var number = Random.Shared.NextInt64(1, 1_000_000_000);
+        var day = new DateOnly(2026, 10, 7);
+        var payment = Bmp.Domain.Finance.Payment.Create(
+            Bmp.Domain.Finance.PaymentType.Receipt, Bmp.Domain.Finance.PaymentMethodKind.Cash, Bmp.Domain.Finance.PaymentPartyType.Customer, invoice.CustomerId, invoice.BranchId,
+            accountId, Bmp.Domain.Common.Money.Of(10m), day, day, null, null, null, null, number, $"PAY-{number}").Value;
+        db.Add(payment);
+        await db.SaveChangesAsync();
+        return (payment.Id, accountId, invoiceId);
+    }
+}
+
+public sealed class FinancialAccountLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Finance.FinancialAccount>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => PaymentLeakSeed.AccountAsync(Fixture, tenant);
+}
+
+public sealed class PaymentLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Finance.Payment>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant) => (await PaymentLeakSeed.PaymentAsync(Fixture, tenant)).Payment;
+}
+
+public sealed class PaymentAllocationLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Finance.PaymentAllocation>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var (paymentId, _, invoice) = await PaymentLeakSeed.PaymentAsync(Fixture, tenant);
+        await using var db = Fixture.Create(tenant).Db;
+        var payment = await db.Set<Bmp.Domain.Finance.Payment>().SingleAsync(p => p.Id == paymentId);
+        var allocation = payment.Allocate(Bmp.Domain.Finance.AllocationTarget.SalesInvoice, invoice, Bmp.Domain.Common.Money.Of(1m), DateTime.UtcNow).Value;
+        db.Add(allocation);
+        await db.SaveChangesAsync();
+        return allocation.Id;
+    }
+}
+
+public sealed class AccountTransactionLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Finance.AccountTransaction>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var (paymentId, accountId, _) = await PaymentLeakSeed.PaymentAsync(Fixture, tenant);
+        await using var db = Fixture.Create(tenant).Db;
+        var account = await db.Set<Bmp.Domain.Finance.FinancialAccount>().SingleAsync(a => a.Id == accountId);
+        var line = account.Post(Bmp.Domain.Finance.AccountDirection.In, Bmp.Domain.Common.Money.Of(10m), Bmp.Domain.Finance.AccountSourceType.Payment, paymentId, new DateOnly(2026, 10, 7));
+        db.Add(line);
+        await db.SaveChangesAsync();
+        return line.Id;
+    }
+}

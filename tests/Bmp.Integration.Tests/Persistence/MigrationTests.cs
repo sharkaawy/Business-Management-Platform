@@ -58,6 +58,26 @@ public sealed class MigrationTests : IAsyncLifetime
         delete.Message.ShouldContain("append-only");
     }
 
+    [Fact]
+    public async Task The_cash_book_and_the_payment_allocations_are_append_only_in_a_database_built_from_the_migrations()
+    {
+        await using var db = Create();
+        await db.Database.MigrateAsync();
+
+        string[] statements =
+        [
+            "UPDATE [finance].[AccountTransaction] SET [Amount] = 1 WHERE 1 = 0",
+            "DELETE FROM [finance].[AccountTransaction] WHERE 1 = 0",
+            "UPDATE [finance].[PaymentAllocation] SET [Amount] = 1 WHERE 1 = 0",
+            "DELETE FROM [finance].[PaymentAllocation] WHERE 1 = 0",
+        ];
+        foreach (var statement in statements)
+        {
+            var error = await Should.ThrowAsync<Exception>(() => db.Database.ExecuteSqlRawAsync(statement));
+            error.Message.ShouldContain("append-only");
+        }
+    }
+
     private AppDbContext Create() =>
         new(
             new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(_connectionString).Options,

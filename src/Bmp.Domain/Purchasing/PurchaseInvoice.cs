@@ -201,6 +201,23 @@ public sealed class PurchaseInvoice : TenantEntity, IHasRowVersion, IAudited, IB
         return Result.Success();
     }
 
+    /// <summary>PAY-4, PAY-6, INV-10: a payment allocation settles part of what is owed to the supplier. It cannot exceed the balance; only payment posting calls this.</summary>
+    public Result ApplyPayment(Money amount)
+    {
+        if (Status != PurchaseInvoiceStatus.Posted)
+        {
+            return Error.BusinessRule("PAY-6", "Errors.Payments.InvoiceNotOpen");
+        }
+
+        if (amount.Amount <= 0 || amount > Balance)
+        {
+            return Error.BusinessRule("PAY-6", "Errors.Payments.ExceedsBalance");
+        }
+
+        PaidAmount += amount;
+        return Result.Success();
+    }
+
     /// <summary>
     /// PUR-4: books a return against the invoice. No line may go past purchased minus returned. The amount first reduces what
     /// is still owed on the invoice; whatever is left over (the invoice was already paid) is returned to the caller as

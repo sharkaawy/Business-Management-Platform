@@ -310,6 +310,23 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBran
         return Result.Success();
     }
 
+    /// <summary>PAY-4, PAY-6, INV-10: a payment allocation settles part of the balance. It cannot exceed what is still owed; only payment posting calls this.</summary>
+    public Result ApplyPayment(Money amount)
+    {
+        if (Status != SalesInvoiceStatus.Issued)
+        {
+            return Error.BusinessRule("PAY-6", "Errors.Payments.InvoiceNotOpen");
+        }
+
+        if (amount.Amount <= 0 || amount > Balance)
+        {
+            return Error.BusinessRule("PAY-6", "Errors.Payments.ExceedsBalance");
+        }
+
+        PaidAmount += amount;
+        return Result.Success();
+    }
+
     /// <summary>INV-4: notes are not financial, so an Issued invoice may still change them.</summary>
     public Result UpdateNotes(string? notes)
     {
