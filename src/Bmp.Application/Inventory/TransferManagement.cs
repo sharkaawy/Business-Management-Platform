@@ -157,7 +157,7 @@ public sealed class CreateTransferHandler(
         }
 
         var date = request.Date ?? await InventorySupport.TodayAsync(db, tenant, clock, cancellationToken);
-        var number = await numbers.NextAsync(DocumentType.Transfer, warehouses.Value.Source.BranchId, cancellationToken: cancellationToken);
+        var number = await numbers.NextAsync(DocumentType.Transfer, branchId: null, cancellationToken: cancellationToken);
         var created = StockTransfer.Create(
             number, warehouses.Value.Source.BranchId, request.SourceWarehouseId, request.DestinationWarehouseId, date, request.Notes, lines.Value);
         if (created.IsFailure)
@@ -362,7 +362,7 @@ public sealed class ReverseTransferHandler(
         var lines = original.Items.OrderBy(i => i.LineNo)
             .Select(i => new TransferLineInput(i.ProductId, i.UnitId, i.ConversionFactor, i.Quantity.Value, i.DestinationLocationId, i.SourceLocationId))
             .ToList();
-        var number = await numbers.NextAsync(DocumentType.Transfer, warehouses.Value.Source.BranchId, cancellationToken: cancellationToken);
+        var number = await numbers.NextAsync(DocumentType.Transfer, branchId: null, cancellationToken: cancellationToken);
         var created = StockTransfer.Create(
             number, warehouses.Value.Source.BranchId, original.DestinationWarehouseId, original.SourceWarehouseId,
             await InventorySupport.TodayAsync(db, tenant, clock, cancellationToken), $"Reverses {original.Number}", lines, original.Id);

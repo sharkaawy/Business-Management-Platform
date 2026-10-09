@@ -5481,11 +5481,6 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         new
                         {
                             TemplateKey = "Manager",
-                            PermissionCode = "Inventory.OpeningBalance"
-                        },
-                        new
-                        {
-                            TemplateKey = "Manager",
                             PermissionCode = "PurchaseOrders.View"
                         },
                         new

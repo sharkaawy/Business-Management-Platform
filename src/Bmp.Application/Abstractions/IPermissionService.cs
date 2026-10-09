@@ -13,8 +13,12 @@ public sealed record MemberAccess(
     bool IsOwner,
     int PermissionVersion,
     IReadOnlySet<string> Permissions,
-    IReadOnlySet<string> EnabledModules)
+    IReadOnlySet<string> EnabledModules,
+    IReadOnlySet<Guid>? BranchIds = null)
 {
+    /// <summary>BRN-3: null means every branch (Owner or scope All); otherwise only the assigned ones.</summary>
+    public bool CanAccessBranch(Guid branchId) => BranchIds is null || BranchIds.Contains(branchId);
+
     public bool Has(string permission) => Permissions.Contains(permission);
 
     public bool HasModule(string moduleCode) => EnabledModules.Contains(moduleCode);

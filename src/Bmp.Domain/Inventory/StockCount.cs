@@ -23,7 +23,7 @@ public sealed record CountApprovalLine(Guid ProductId, Guid? LocationId, Quantit
 /// from any open state. The difference is recomputed against the live balance when approved (CNT-2), because the warehouse
 /// may have kept trading since the snapshot.
 /// </summary>
-public sealed class StockCount : TenantEntity, IHasRowVersion, IAudited
+public sealed class StockCount : TenantEntity, IHasRowVersion, IAudited, IBranchScoped
 {
     private readonly List<StockCountItem> _items = [];
 

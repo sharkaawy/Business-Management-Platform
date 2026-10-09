@@ -36,7 +36,7 @@ public sealed record PurchaseInvoicePostContext(
 /// ERD §7 (purchasing.PurchaseInvoice), PUR-2, PUR-3, PUR-5, TAX-5..7. The aggregate owns the document's rules and its
 /// arithmetic; the handler does the I/O around it (numbers, stock, order receipts).
 /// </summary>
-public sealed class PurchaseInvoice : TenantEntity, IHasRowVersion, IAudited
+public sealed class PurchaseInvoice : TenantEntity, IHasRowVersion, IAudited, IBranchScoped
 {
     private readonly List<PurchaseInvoiceItem> _items = [];
 

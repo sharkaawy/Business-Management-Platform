@@ -16,11 +16,20 @@ public interface ITenantContext
 
     /// <summary>Throws <see cref="TenantContextMissingException"/> when <see cref="HasTenant"/> is false.</summary>
     Guid ActivityId { get; }
+
+    /// <summary>
+    /// BRN-3, BRN-4: the branches the signed-in member may use; null = all (an Owner, scope All, a job or a Platform Admin operation).
+    /// Set once per request by the authorization step. Branch-scoped documents are filtered by it.
+    /// </summary>
+    IReadOnlySet<Guid>? AccessibleBranchIds => null;
 }
 
 /// <summary>Opens a tenant context for code that has no signed-in user (AR-22).</summary>
 public interface ITenantScope
 {
+    /// <summary>Limits this scope to the member's branches (BRN-4); null lifts the limit.</summary>
+    void RestrictBranches(IReadOnlySet<Guid>? branchIds);
+
     IDisposable Begin(Guid activityId);
 
     /// <summary>Opens the scope for a Platform Admin operation or a job; see <see cref="ITenantContext.IsPlatformOperation"/>.</summary>
@@ -65,5 +74,15 @@ public sealed class TenantContextMissingException : InvalidOperationException
     public TenantContextMissingException(string message, Exception innerException)
         : base(message, innerException)
     {
+    }
+}
+
+public static class TenantContextBranchExtensions
+{
+    /// <summary>BRN-4: true when the current member may create and view documents in <paramref name="branchId"/>.</summary>
+    public static bool CanAccessBranch(this ITenantContext tenant, Guid branchId)
+    {
+        ArgumentNullException.ThrowIfNull(tenant);
+        return tenant.AccessibleBranchIds is null || tenant.AccessibleBranchIds.Contains(branchId);
     }
 }

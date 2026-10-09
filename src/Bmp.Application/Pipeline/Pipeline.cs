@@ -158,16 +158,24 @@ internal sealed class AuthorizationDecorator<TRequest, TResult>(
     ITenantContext tenant,
     ICurrentUser user,
     IAuditWriter audit,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    ITenantScope scope)
     : IHandler<TRequest, TResult>
     where TResult : Result
 {
     public async Task<TResult> HandleAsync(TRequest request, CancellationToken cancellationToken = default)
     {
-        if (!await IsAllowedAsync(cancellationToken))
+        var (allowed, access) = await IsAllowedAsync(cancellationToken);
+        if (!allowed)
         {
             await AuditDeniedAsync(cancellationToken);
             return FailureFactory<TResult>.From(Error.Forbidden("ROL-6", "Errors.Forbidden"));
+        }
+
+        // BRN-4: from here on, branch-scoped documents are filtered to the member's branches. Fails closed for a member with none assigned.
+        if (access is not null)
+        {
+            scope.RestrictBranches(access.BranchIds);
         }
 
         return await inner.HandleAsync(request, cancellationToken);
@@ -186,30 +194,31 @@ internal sealed class AuthorizationDecorator<TRequest, TResult>(
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
-    private async Task<bool> IsAllowedAsync(CancellationToken cancellationToken)
+    private async Task<(bool Allowed, MemberAccess? Access)> IsAllowedAsync(CancellationToken cancellationToken)
     {
         if (!user.IsAuthenticated)
         {
-            return false;
+            return (false, null);
         }
 
         if (meta.PlatformAdminOnly)
         {
-            return user.IsPlatformAdmin;
+            return (user.IsPlatformAdmin, null);
         }
 
         if (meta.AuthenticatedUser)
         {
-            return true;
+            return (true, null);
         }
 
         if (!tenant.HasTenant)
         {
-            return false;
+            return (false, null);
         }
 
         var access = await permissions.GetAccessAsync(cancellationToken);
-        return access is not null && (meta.Permission is null || access.Has(meta.Permission));
+        var allowed = access is not null && (meta.Permission is null || access.Has(meta.Permission));
+        return (allowed, allowed ? access : null);
     }
 }
 

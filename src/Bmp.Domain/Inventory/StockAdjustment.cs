@@ -41,7 +41,7 @@ public sealed record AdjustmentLineInput(
 /// a <see cref="Result"/>. It records what was decided; the movements are posted by the handler through the stock
 /// posting service in the same transaction.
 /// </summary>
-public sealed class StockAdjustment : TenantEntity, IHasRowVersion, IAudited
+public sealed class StockAdjustment : TenantEntity, IHasRowVersion, IAudited, IBranchScoped
 {
     private readonly List<StockAdjustmentItem> _items = [];
 

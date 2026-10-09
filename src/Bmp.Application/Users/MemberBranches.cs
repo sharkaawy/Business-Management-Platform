@@ -65,6 +65,7 @@ public sealed class AssignMemberBranchesHandler(IAppDbContext db, IPermissionSer
         }
 
         membership.SetDefaultBranch(wanted.Count == 1 ? wanted[0] : null);
+        membership.BumpPermissionVersion(); // the cached access carries the branch list, so a changed list must not be served from the old entry
         audit.Record(
             "Member.BranchesAssigned", nameof(ActivityMembership), membership.Id.ToString(),
             new { Branches = existing.Select(a => a.BranchId) }, new { Branches = wanted });

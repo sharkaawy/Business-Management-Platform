@@ -203,7 +203,7 @@ public sealed class CreateSalesReturnHandler(
             return invalid;
         }
 
-        var number = await numbers.NextAsync(DocumentType.SalesReturn, invoice.BranchId, cancellationToken: cancellationToken);
+        var number = await numbers.NextAsync(DocumentType.SalesReturn, branchId: null, cancellationToken: cancellationToken);
         var created = SalesReturn.Create(number, invoice.BranchId, invoice.Id, invoice.CustomerId, request.WarehouseId ?? invoice.WarehouseId, date, request.Reason, inputs);
         if (created.IsFailure)
         {

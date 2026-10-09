@@ -20,7 +20,7 @@ public sealed record PurchaseOrderLineInput(Guid ProductId, Guid UnitId, decimal
 /// ERD §7 (purchasing.PurchaseOrder), PUR-1, ROL-5. A non-binding request to a supplier: it has no stock or accounting
 /// effect. Receiving is recorded when a purchase invoice that points at the order line is posted (PUR-3).
 /// </summary>
-public sealed class PurchaseOrder : TenantEntity, IHasRowVersion, IAudited
+public sealed class PurchaseOrder : TenantEntity, IHasRowVersion, IAudited, IBranchScoped
 {
     private readonly List<PurchaseOrderItem> _items = [];
 

@@ -20,7 +20,7 @@ public sealed record SalesReturnLineAmounts(Guid SalesInvoiceItemId, TaxType? Ta
 /// ERD §6 (sales.SalesReturn), RET-1..3, TAX-9. Goods coming back against an issued invoice. Money is never recalculated:
 /// each line takes its share of the invoice line's own net and tax.
 /// </summary>
-public sealed class SalesReturn : TenantEntity, IHasRowVersion, IAudited
+public sealed class SalesReturn : TenantEntity, IHasRowVersion, IAudited, IBranchScoped
 {
     private readonly List<SalesReturnItem> _items = [];
 

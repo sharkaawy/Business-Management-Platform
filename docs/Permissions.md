@@ -196,7 +196,7 @@
 | `Inventory.Adjust` | ✓ | | | | ✓ |
 | `Inventory.Count` | ✓ | | | | ✓ |
 | `Inventory.Approve` | ✓ | ✓ | | | |
-| `Inventory.OpeningBalance` | ✓ | | | | |
+| `Inventory.OpeningBalance` | | | | | |
 | `Inventory.AllowNegative` | | | | | |
 | `PurchaseOrders.View` | ✓ | ✓ | | | ✓ |
 | `PurchaseOrders.Manage` | ✓ | | | | |
@@ -235,7 +235,7 @@
 | Role | Branch scope (BRN-3) | `MaxDiscountPercent` (INV-8) | Notes |
 |---|---|---|---|
 | Owner | All (always) | unlimited | All permissions; owner-only operations (P-2) |
-| Manager | All | 20 | Sensitive owner-level items left to the Owner: `Settings.Manage`, `Audit.View`, `Data.Export`, `Roles.Manage`, `Inventory.AllowNegative`, gateway setup |
+| Manager | All | 20 | Sensitive owner-level items left to the Owner: `Settings.Manage`, `Audit.View`, `Data.Export`, `Roles.Manage`, `Inventory.OpeningBalance`, `Inventory.AllowNegative`, gateway setup |
 | Accountant | All | 0 | Approves adjustments; read-only on stock (no Transfer/Adjust/Count) |
 | Sales | Assigned | 10 | No cost visibility |
 | Cashier | Assigned (one, BRN-9) | 5 | No price editing; discount within the limit only |

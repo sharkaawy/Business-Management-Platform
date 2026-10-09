@@ -176,7 +176,7 @@ public sealed class CreateAdjustmentHandler(IAppDbContext db, IBranchAccess bran
             return lines.Error;
         }
 
-        var number = await numbers.NextAsync(DocumentType.Adjustment, warehouse.Value.BranchId, cancellationToken: cancellationToken);
+        var number = await numbers.NextAsync(DocumentType.Adjustment, branchId: null, cancellationToken: cancellationToken);
         var created = StockAdjustment.Create(number, warehouse.Value.BranchId, warehouse.Value.Id, AdjustmentKind.Adjustment, request.Reason, request.ReasonNote, lines.Value);
         if (created.IsFailure)
         {
@@ -338,7 +338,7 @@ public sealed class PostOpeningBalanceHandler(
             return lines.Error;
         }
 
-        var number = await numbers.NextAsync(DocumentType.Adjustment, warehouse.Value.BranchId, cancellationToken: cancellationToken);
+        var number = await numbers.NextAsync(DocumentType.Adjustment, branchId: null, cancellationToken: cancellationToken);
         var created = StockAdjustment.Create(number, warehouse.Value.BranchId, warehouse.Value.Id, AdjustmentKind.OpeningBalance, AdjustmentReason.Opening, null, lines.Value);
         if (created.IsFailure)
         {

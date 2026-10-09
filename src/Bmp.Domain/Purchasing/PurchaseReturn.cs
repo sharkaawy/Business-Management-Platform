@@ -19,7 +19,7 @@ public sealed record PurchaseReturnLineAmounts(Guid PurchaseInvoiceItemId, TaxTy
 /// ERD §7 (purchasing.PurchaseReturn), PUR-4, TAX-9. Goods going back to the supplier against a posted purchase invoice. Money
 /// is never recalculated: each line takes its share of the invoice line's net and tax.
 /// </summary>
-public sealed class PurchaseReturn : TenantEntity, IHasRowVersion, IAudited
+public sealed class PurchaseReturn : TenantEntity, IHasRowVersion, IAudited, IBranchScoped
 {
     private readonly List<PurchaseReturnItem> _items = [];
 

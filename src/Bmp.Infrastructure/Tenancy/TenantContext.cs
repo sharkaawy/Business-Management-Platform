@@ -12,12 +12,17 @@ internal sealed class TenantContext(IHttpContextAccessor? httpContextAccessor = 
 {
     private Guid? _scoped;
     private bool _platform;
+    private IReadOnlySet<Guid>? _branches;
 
     public bool HasTenant => Resolve().HasValue;
 
     public Guid ActivityId => Resolve() ?? throw new TenantContextMissingException();
 
     public bool IsPlatformOperation => _platform;
+
+    public IReadOnlySet<Guid>? AccessibleBranchIds => _branches;
+
+    public void RestrictBranches(IReadOnlySet<Guid>? branchIds) => _branches = branchIds;
 
     public IDisposable Begin(Guid activityId) => Open(activityId, platform: false);
 
@@ -64,6 +69,7 @@ internal sealed class TenantContext(IHttpContextAccessor? httpContextAccessor = 
             {
                 owner._scoped = null;
                 owner._platform = false;
+                owner._branches = null;
                 _disposed = true;
             }
         }

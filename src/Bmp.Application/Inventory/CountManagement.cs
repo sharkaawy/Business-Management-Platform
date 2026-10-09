@@ -109,12 +109,20 @@ public sealed class CreateCountHandler(IAppDbContext db, IBranchAccess branches,
         }
 
         var mode = await db.Set<ActivitySettings>().AsNoTracking().Select(s => s.StockCountMode).SingleOrDefaultAsync(cancellationToken);
-        var number = await numbers.NextAsync(DocumentType.Count, warehouse.Value.BranchId, cancellationToken: cancellationToken);
+        var number = await numbers.NextAsync(DocumentType.Count, branchId: null, cancellationToken: cancellationToken);
         var count = StockCount.Create(number, warehouse.Value.BranchId, warehouse.Value.Id, mode);
 
         db.Set<StockCount>().Add(count);
         audit.Record("StockCount.Created", nameof(StockCount), count.Id.ToString(), newValues: new { number, request.WarehouseId, mode });
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex) when (DbErrors.IsUniqueViolation(ex))
+        {
+            return Error.Conflict("CNT-4", "Errors.Counts.AlreadyOpen"); // lost the race for the one open count (R9b): the filtered unique index is the guarantee
+        }
+
         return count.Id;
     }
 }
@@ -307,7 +315,7 @@ public sealed class ApproveCountHandler(
             o.Target.ProductId, o.Target.LocationId, baseUnits[o.Target.ProductId], 1m, o.Difference.Value,
             o.Difference.IsPositive ? o.Movement!.UnitCost.Value : null, null)).ToList();
 
-        var number = await numbers.NextAsync(DocumentType.Adjustment, count.BranchId, cancellationToken: cancellationToken);
+        var number = await numbers.NextAsync(DocumentType.Adjustment, branchId: null, cancellationToken: cancellationToken);
         var adjustment = StockAdjustment.Create(number, count.BranchId, count.WarehouseId, AdjustmentKind.Count, AdjustmentReason.Count, $"Count {count.Number}", lines, count.Id).Value;
         adjustment.MarkPosted(now);
         db.Set<StockAdjustment>().Add(adjustment);

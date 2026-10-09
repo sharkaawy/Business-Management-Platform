@@ -172,7 +172,7 @@ public sealed class CreatePurchaseOrderHandler(
         }
 
         var date = request.OrderDate ?? await InventorySupport.TodayAsync(db, tenant, clock, cancellationToken);
-        var number = await numbers.NextAsync(DocumentType.PurchaseOrder, request.BranchId, cancellationToken: cancellationToken);
+        var number = await numbers.NextAsync(DocumentType.PurchaseOrder, branchId: null, cancellationToken: cancellationToken);
         var created = PurchaseOrder.Create(number, request.BranchId, request.SupplierId, request.WarehouseId, date, request.ExpectedDate, request.Notes, lines.Value);
         if (created.IsFailure)
         {

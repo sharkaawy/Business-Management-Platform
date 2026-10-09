@@ -114,7 +114,7 @@ public sealed class StockValuation : TenantEntity, IHasRowVersion
 /// ERD §5.2 (inventory.StockMovement): the append-only ledger (STK-1..4). A database trigger rejects UPDATE and DELETE;
 /// a correction is a reversal movement that points at the original.
 /// </summary>
-public sealed class StockMovement : TenantEntity
+public sealed class StockMovement : TenantEntity, IBranchScoped
 {
     private StockMovement()
     {

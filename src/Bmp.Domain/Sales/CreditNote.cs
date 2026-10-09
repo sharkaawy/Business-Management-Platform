@@ -14,7 +14,7 @@ public enum CreditNoteKind
 /// ERD §6 (sales.CreditNote), RET-4..6. Issued once and never edited or cancelled (RET-6); a mistake is answered with a debit
 /// adjustment, not by undoing it. It reduces the invoice's balance, and what the invoice cannot absorb becomes customer credit (RET-5).
 /// </summary>
-public sealed class CreditNote : TenantEntity, IAudited
+public sealed class CreditNote : TenantEntity, IAudited, IBranchScoped
 {
     private CreditNote()
     {

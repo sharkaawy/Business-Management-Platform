@@ -27,6 +27,15 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
 
     public const string TenantFilter = "Tenant";
 
+    /// <summary>BRN-4: documents of branches the signed-in member cannot use are invisible to every query.</summary>
+    public const string BranchFilter = "Branch";
+
+    private static readonly PropertyInfo BranchRestrictedProperty =
+        typeof(AppDbContext).GetProperty(nameof(BranchRestricted), BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+    private static readonly PropertyInfo AccessibleBranchesProperty =
+        typeof(AppDbContext).GetProperty(nameof(AccessibleBranches), BindingFlags.Instance | BindingFlags.NonPublic)!;
+
     private static readonly PropertyInfo CurrentActivityIdProperty =
         typeof(AppDbContext).GetProperty(nameof(CurrentActivityId), BindingFlags.Instance | BindingFlags.NonPublic)!;
 
@@ -67,6 +76,11 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
 
     /// <summary>Read by the tenant query filter when a query runs; throws without a tenant (fail closed, AR-22).</summary>
     private Guid CurrentActivityId => _tenant.ActivityId;
+
+    /// <summary>Read by the branch query filter; false for jobs, Platform Admin operations, Owners and scope All.</summary>
+    private bool BranchRestricted => _tenant.AccessibleBranchIds is not null;
+
+    private Guid[] AccessibleBranches => _tenant.AccessibleBranchIds?.ToArray() ?? [];
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
@@ -182,6 +196,11 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
                 entity.HasAlternateKey(nameof(TenantEntity.ActivityId), nameof(Entity.Id)).IsClustered();
                 entity.HasQueryFilter(TenantFilter, TenantFilterFor(clrType));
 
+                if (typeof(IBranchScoped).IsAssignableFrom(clrType))
+                {
+                    entity.HasQueryFilter(BranchFilter, BranchFilterFor(clrType));
+                }
+
                 // No orphan tenant data: every tenant row belongs to an existing Activity.
                 entity.HasOne(typeof(Activity)).WithMany().HasForeignKey(nameof(TenantEntity.ActivityId));
             }
@@ -245,6 +264,18 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
         modelBuilder.Entity<IdentityUserLogin<Guid>>().ToTable("UserLogin", Schemas.Identity);
         modelBuilder.Entity<IdentityUserToken<Guid>>().ToTable("UserToken", Schemas.Identity);
         modelBuilder.Entity<IdentityRoleClaim<Guid>>().ToTable("RoleClaim", Schemas.Identity);
+    }
+
+    private LambdaExpression BranchFilterFor(Type clrType)
+    {
+        var e = Expression.Parameter(clrType, "e");
+        var self = Expression.Constant(this);
+        var contains = Expression.Call(
+            typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)],
+            Expression.Property(self, AccessibleBranchesProperty),
+            Expression.Property(e, nameof(IBranchScoped.BranchId)));
+        var body = Expression.OrElse(Expression.Not(Expression.Property(self, BranchRestrictedProperty)), contains);
+        return Expression.Lambda(body, e);
     }
 
     private LambdaExpression TenantFilterFor(Type clrType)

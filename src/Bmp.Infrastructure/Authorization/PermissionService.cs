@@ -23,7 +23,7 @@ internal sealed class PermissionService(
         var userId = user.UserId;
         var membership = await db.Set<ActivityMembership>()
             .Where(m => m.UserId == userId && m.Status == MembershipStatus.Active)
-            .Select(m => new { m.Id, m.IsOwner, m.PermissionVersion })
+            .Select(m => new { m.Id, m.IsOwner, m.PermissionVersion, m.BranchScope })
             .SingleOrDefaultAsync(cancellationToken);
 
         if (membership is null)
@@ -38,10 +38,15 @@ internal sealed class PermissionService(
         }
 
         var (permissions, modules) = await LoadAsync(membership.Id, cancellationToken);
-        var access = new MemberAccess(membership.Id, membership.IsOwner, membership.PermissionVersion, permissions, modules);
+        var branches = membership.IsOwner || membership.BranchScope == BranchScope.All ? null : await LoadBranchesAsync(membership.Id, cancellationToken);
+        var access = new MemberAccess(membership.Id, membership.IsOwner, membership.PermissionVersion, permissions, modules, branches);
         cache.Set(key, access, Lifetime);
         return access;
     }
+
+    /// <summary>BRN-3: Owner and scope All see every branch (null); an Assigned member sees only the branches listed for them.</summary>
+    private async Task<IReadOnlySet<Guid>> LoadBranchesAsync(Guid membershipId, CancellationToken cancellationToken) =>
+        (await db.Set<ActivityMembershipBranch>().Where(a => a.MembershipId == membershipId).Select(a => a.BranchId).ToListAsync(cancellationToken)).ToHashSet();
 
     private async Task<(HashSet<string> Permissions, HashSet<string> Modules)> LoadAsync(Guid membershipId, CancellationToken cancellationToken)
     {

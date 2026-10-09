@@ -192,7 +192,7 @@ public sealed class CreatePurchaseReturnHandler(
             return badWarehouse;
         }
 
-        var number = await numbers.NextAsync(DocumentType.PurchaseReturn, invoice.BranchId, cancellationToken: cancellationToken);
+        var number = await numbers.NextAsync(DocumentType.PurchaseReturn, branchId: null, cancellationToken: cancellationToken);
         var date = request.ReturnDate ?? await InventorySupport.TodayAsync(db, tenant, clock, cancellationToken);
         var created = PurchaseReturn.Create(number, invoice.BranchId, invoice.Id, invoice.SupplierId, request.WarehouseId ?? invoice.WarehouseId, date, request.Reason, inputs);
         if (created.IsFailure)

@@ -33,7 +33,7 @@ public sealed record SalesInvoiceIssueContext(
     IReadOnlyDictionary<Guid, ResolvedTaxRate> Taxes);
 
 /// <summary>ERD §6 (sales.Invoice), INV-1..12, TAX-4..7. The aggregate owns the document's rules and arithmetic; the handler does the I/O around it.</summary>
-public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited
+public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBranchScoped
 {
     private readonly List<SalesInvoiceItem> _items = [];
 

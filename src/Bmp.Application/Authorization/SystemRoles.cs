@@ -92,7 +92,6 @@ public static class SystemRoles
         Permissions.Inventory.Adjust,
         Permissions.Inventory.Count,
         Permissions.Inventory.Approve,
-        Permissions.Inventory.OpeningBalance,
         Permissions.PurchaseOrders.View,
         Permissions.PurchaseOrders.Manage,
         Permissions.PurchaseOrders.Approve,

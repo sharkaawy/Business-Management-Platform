@@ -19,7 +19,7 @@ public sealed record TransferLineInput(
 /// service, which values the stock leaving at the source's average cost and carries that cost to the receiving warehouse
 /// (STK-15); the aggregate records the outcome.
 /// </summary>
-public sealed class StockTransfer : TenantEntity, IHasRowVersion, IAudited
+public sealed class StockTransfer : TenantEntity, IHasRowVersion, IAudited, IBranchScoped
 {
     private readonly List<StockTransferItem> _items = [];
 
