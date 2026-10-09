@@ -922,3 +922,96 @@ public sealed class AccountTransactionLeakTests(DbFixture fixture) : TenantLeakT
         return line.Id;
     }
 }
+
+internal static class CashDocumentLeakSeed
+{
+    public static async Task<Guid> ExpenseAsync(DbFixture fixture, Guid tenant)
+    {
+        var (branch, account, category) = await ParentsAsync(fixture, tenant, expense: true);
+        await using var db = fixture.Create(tenant).Db;
+        var day = new DateOnly(2026, 10, 7);
+        var expense = Bmp.Domain.Finance.Expense.Create(
+            branch, category, null, account, day, day, "Leak", new Bmp.Domain.Finance.CashDocumentTax(null, null, null, Bmp.Domain.Common.Money.Of(1m), Bmp.Domain.Common.Money.Zero)).Value;
+        db.Add(expense);
+        await db.SaveChangesAsync();
+        return expense.Id;
+    }
+
+    public static async Task<Guid> IncomeAsync(DbFixture fixture, Guid tenant)
+    {
+        var (branch, account, category) = await ParentsAsync(fixture, tenant, expense: false);
+        await using var db = fixture.Create(tenant).Db;
+        var day = new DateOnly(2026, 10, 7);
+        var income = Bmp.Domain.Finance.Income.Create(
+            branch, category, null, account, day, day, "Leak", new Bmp.Domain.Finance.CashDocumentTax(null, null, null, Bmp.Domain.Common.Money.Of(1m), Bmp.Domain.Common.Money.Zero)).Value;
+        db.Add(income);
+        await db.SaveChangesAsync();
+        return income.Id;
+    }
+
+    private static async Task<(Guid Branch, Guid Account, Guid Category)> ParentsAsync(DbFixture fixture, Guid tenant, bool expense)
+    {
+        var (branch, _, _) = await StockLeakSeed.ParentsAsync(fixture, tenant);
+        var account = await PaymentLeakSeed.AccountAsync(fixture, tenant);
+        await using var db = fixture.Create(tenant).Db;
+        var code = $"LK{Guid.NewGuid().ToString("N")[..8]}";
+        Guid category;
+        if (expense)
+        {
+            var c = Bmp.Domain.Finance.ExpenseCategory.Create(code, "Leak", null).Value;
+            db.Add(c);
+            category = c.Id;
+        }
+        else
+        {
+            var c = Bmp.Domain.Finance.IncomeCategory.Create(code, "Leak", null).Value;
+            db.Add(c);
+            category = c.Id;
+        }
+
+        await db.SaveChangesAsync();
+        return (branch, account, category);
+    }
+
+    public static async Task<Guid> CategoryAsync(DbFixture fixture, Guid tenant, bool expense)
+    {
+        await using var db = fixture.Create(tenant).Db;
+        var code = $"LK{Guid.NewGuid().ToString("N")[..8]}";
+        Guid id;
+        if (expense)
+        {
+            var c = Bmp.Domain.Finance.ExpenseCategory.Create(code, "Leak", null).Value;
+            db.Add(c);
+            id = c.Id;
+        }
+        else
+        {
+            var c = Bmp.Domain.Finance.IncomeCategory.Create(code, "Leak", null).Value;
+            db.Add(c);
+            id = c.Id;
+        }
+
+        await db.SaveChangesAsync();
+        return id;
+    }
+}
+
+public sealed class ExpenseCategoryLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Finance.ExpenseCategory>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => CashDocumentLeakSeed.CategoryAsync(Fixture, tenant, expense: true);
+}
+
+public sealed class IncomeCategoryLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Finance.IncomeCategory>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => CashDocumentLeakSeed.CategoryAsync(Fixture, tenant, expense: false);
+}
+
+public sealed class ExpenseLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Finance.Expense>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => CashDocumentLeakSeed.ExpenseAsync(Fixture, tenant);
+}
+
+public sealed class IncomeLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Finance.Income>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => CashDocumentLeakSeed.IncomeAsync(Fixture, tenant);
+}

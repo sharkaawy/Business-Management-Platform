@@ -112,6 +112,14 @@
             {
                 <li><a class="@Cls(Active("/Finance/Accounts/Index"))" asp-page="/Finance/Accounts/Index"><i class="bi bi-bank"></i> Accounts</a></li>
             }
+            @if (Show(ModuleCodes.Expenses, Permissions.Expenses.View))
+            {
+                <li><a class="@Cls(Active("/Finance/Expenses/Index"))" asp-page="/Finance/Expenses/Index"><i class="bi bi-wallet2"></i> Expenses</a></li>
+            }
+            @if (Show(ModuleCodes.Expenses, Permissions.Income.View))
+            {
+                <li><a class="@Cls(Active("/Finance/Income/Index"))" asp-page="/Finance/Income/Index"><i class="bi bi-piggy-bank"></i> Income</a></li>
+            }
         }
 
         @if (branches || warehouses || members || roles || settings || audit)

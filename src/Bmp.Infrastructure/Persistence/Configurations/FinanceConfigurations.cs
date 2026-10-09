@@ -114,3 +114,78 @@ internal sealed class PaymentAllocationConfiguration : IEntityTypeConfiguration<
         builder.HasOne<PaymentAllocation>().WithMany().HasForeignKey(x => x.ReversalOfAllocationId).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class ExpenseCategoryConfiguration : IEntityTypeConfiguration<ExpenseCategory>
+{
+    public void Configure(EntityTypeBuilder<ExpenseCategory> builder)
+    {
+        builder.ToTable("ExpenseCategory", Schemas.Finance);
+        builder.Property(x => x.Code).HasMaxLength(30);
+        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.NameAr).HasMaxLength(100);
+        builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(10);
+        builder.Ignore(x => x.IsActive);
+        builder.HasIndex(x => new { x.ActivityId, x.Code }).IsUnique();
+    }
+}
+
+internal sealed class IncomeCategoryConfiguration : IEntityTypeConfiguration<IncomeCategory>
+{
+    public void Configure(EntityTypeBuilder<IncomeCategory> builder)
+    {
+        builder.ToTable("IncomeCategory", Schemas.Finance);
+        builder.Property(x => x.Code).HasMaxLength(30);
+        builder.Property(x => x.Name).HasMaxLength(100);
+        builder.Property(x => x.NameAr).HasMaxLength(100);
+        builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(10);
+        builder.Ignore(x => x.IsActive);
+        builder.HasIndex(x => new { x.ActivityId, x.Code }).IsUnique();
+    }
+}
+
+internal static class CashDocumentConfiguration
+{
+    public static void Configure<T>(EntityTypeBuilder<T> builder, string table)
+        where T : CashDocument
+    {
+        builder.ToTable(table, Schemas.Finance, t =>
+        {
+            t.HasCheckConstraint($"CK_{table}_Amounts", "[NetAmount] > 0 AND [TaxAmount] >= 0 AND [Total] = [NetAmount] + [TaxAmount]");
+            t.HasCheckConstraint($"CK_{table}_PostedHasNumber", "[Status] = 'Draft' OR ([Number] IS NOT NULL AND [DisplayNumber] IS NOT NULL)");
+            t.HasCheckConstraint($"CK_{table}_VoidNeedsReason", "[Status] <> 'Voided' OR ([VoidReason] IS NOT NULL AND [VoidedAtUtc] IS NOT NULL)");
+        });
+        builder.Property(x => x.DisplayNumber).HasMaxLength(40);
+        builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(10);
+        builder.Property(x => x.Description).HasMaxLength(500);
+        builder.Property(x => x.VoidReason).HasMaxLength(500);
+        builder.Property(x => x.TaxRate).HasColumnType("decimal(9,4)");
+        builder.Ignore(x => x.Direction);
+
+        builder.HasIndex(x => new { x.ActivityId, x.Number }).IsUnique().HasFilter("[Number] IS NOT NULL");
+        builder.HasIndex(x => new { x.ActivityId, x.Status, x.DocumentDate });
+        builder.HasIndex(x => new { x.ActivityId, x.FinancialAccountId });
+        builder.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId);
+        builder.HasOne<FinancialAccount>().WithMany().HasForeignKey(x => x.FinancialAccountId);
+        builder.HasOne<Tax>().WithMany().HasForeignKey(x => x.TaxId);
+    }
+}
+
+internal sealed class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
+{
+    public void Configure(EntityTypeBuilder<Expense> builder)
+    {
+        CashDocumentConfiguration.Configure(builder, "Expense");
+        builder.HasOne<ExpenseCategory>().WithMany().HasForeignKey(x => x.CategoryId);
+        builder.HasOne<Supplier>().WithMany().HasForeignKey(x => x.SupplierId);
+    }
+}
+
+internal sealed class IncomeConfiguration : IEntityTypeConfiguration<Income>
+{
+    public void Configure(EntityTypeBuilder<Income> builder)
+    {
+        CashDocumentConfiguration.Configure(builder, "Income");
+        builder.HasOne<IncomeCategory>().WithMany().HasForeignKey(x => x.CategoryId);
+        builder.HasOne<Customer>().WithMany().HasForeignKey(x => x.CustomerId);
+    }
+}
