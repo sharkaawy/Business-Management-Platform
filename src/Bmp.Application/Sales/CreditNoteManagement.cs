@@ -227,6 +227,10 @@ public sealed class ApplyCustomerCreditHandler(IAppDbContext db, IBranchAccess b
             return Error.Forbidden("BRN-3", "Errors.Branches.NoAccess");
         }
 
+        // The customer row is read BEFORE the balance. It changes with every credit movement, so a movement that commits after this read
+        // fails the save on its row version; one that commits before it is already in the balance. Reading it after the balance left a
+        // window where two applications saw the same balance and both won.
+        var customer = await db.Set<Customer>().SingleAsync(c => c.Id == invoice.CustomerId, cancellationToken);
         var amount = Money.Of(request.Amount);
         var available = await CreditNoteSupport.BalanceAsync(db, invoice.CustomerId, cancellationToken);
         if (amount.Amount <= 0 || amount > available)
@@ -240,8 +244,6 @@ public sealed class ApplyCustomerCreditHandler(IAppDbContext db, IBranchAccess b
             return applied;
         }
 
-        // The customer row changes with every credit movement, so two applications of the same credit cannot both succeed.
-        var customer = await db.Set<Customer>().SingleAsync(c => c.Id == invoice.CustomerId, cancellationToken);
         customer.TouchCredit();
         var date = await InventorySupport.TodayAsync(db, tenant, clock, cancellationToken);
         db.Set<CustomerCreditEntry>().Add(CustomerCreditEntry.AppliedTo(customer.Id, amount, invoice.Id, date));

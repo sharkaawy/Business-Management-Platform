@@ -103,6 +103,27 @@ public sealed class SalesReturnTests(DbFixture fixture) : IClassFixture<DbFixtur
         (await Drift(s)).ShouldBeEmpty();
     }
 
+
+    [Fact]
+    public async Task A_return_that_sees_a_stale_invoice_fails_cleanly_instead_of_building_a_zero_value_credit_note()
+    {
+        // Regression for the flaky parallel test: the posted returns include a return the loaded invoice row does not know about yet.
+        // Simulated by rewinding the invoice line's returned quantity after the first return committed.
+        var s = await Setup();
+        var invoice = await IssuedInvoice(s, 10m);
+        var first = (await Create(s, invoice.Id, [new SalesReturnLine(invoice.ItemId, 10m, true, null)])).Value;
+        var second = (await Create(s, invoice.Id, [new SalesReturnLine(invoice.ItemId, 10m, true, null)])).Value;
+        (await Post(s, first)).IsSuccess.ShouldBeTrue();
+        await using (var db = fixture.Create(s.Activity).Db)
+        {
+            await db.Database.ExecuteSqlRawAsync("UPDATE [sales].[InvoiceItem] SET [ReturnedQuantity] = 0 WHERE [Id] = {0}", invoice.ItemId);
+        }
+
+        var result = await Post(s, second);
+
+        result.Error!.Type.ShouldBe(ErrorType.Concurrency);
+    }
+
     [Fact]
     public async Task A_damaged_return_refunds_but_does_not_restock()
     {

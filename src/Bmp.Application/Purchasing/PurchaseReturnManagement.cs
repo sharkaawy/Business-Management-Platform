@@ -313,13 +313,21 @@ public sealed class PostPurchaseReturnHandler(
             from item in db.Set<PurchaseReturnItem>().AsNoTracking()
             join header in db.Set<PurchaseReturn>().AsNoTracking() on item.ReturnId equals header.Id
             where header.Status == PurchaseReturnStatus.Posted && itemIds.Contains(item.PurchaseInvoiceItemId)
-            select new { item.PurchaseInvoiceItemId, item.NetAmount, item.TaxAmount })
+            select new { item.PurchaseInvoiceItemId, item.BaseQuantity, item.NetAmount, item.TaxAmount })
             .ToListAsync(cancellationToken);
 
         var amounts = new List<PurchaseReturnLineAmounts>();
         foreach (var line in ret.Items)
         {
             var original = invoice.Items.Single(i => i.Id == line.PurchaseInvoiceItemId);
+            // The invoice was read before this query. If a return posted in between, its quantity is in `previous` but not on the
+            // invoice row we hold, so the amounts below would be worked out for goods that are already gone. Stop: the row version
+            // would reject this anyway, but only after a zero-value credit note had been built.
+            if (previous.Where(p => p.PurchaseInvoiceItemId == original.Id).Sum(p => p.BaseQuantity.Value) != original.ReturnedQuantity.Value)
+            {
+                return Error.Concurrency("Errors.PurchaseReturns.InvoiceChanged");
+            }
+
             var net = Money.Sum(previous.Where(p => p.PurchaseInvoiceItemId == original.Id).Select(p => p.NetAmount));
             var tax = Money.Sum(previous.Where(p => p.PurchaseInvoiceItemId == original.Id).Select(p => p.TaxAmount));
             var (lineNet, lineTax) = original.ProportionOf(line.BaseQuantity, net, tax);
