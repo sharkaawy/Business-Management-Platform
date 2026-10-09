@@ -171,7 +171,12 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
         base.OnModelCreating(modelBuilder);
         modelBuilder.UseCollation(DatabaseCollation);
         ConfigureIdentity(modelBuilder);
-        modelBuilder.Entity<Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey>().ToTable("DataProtectionKeys", Schemas.Ops);
+        modelBuilder.Entity<Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey>(key =>
+        {
+            key.ToTable("DataProtectionKeys", Schemas.Ops);
+            key.Property(x => x.FriendlyName).HasMaxLength(200);
+            key.Property(x => x.Xml).HasColumnType("nvarchar(max)"); // the key XML is longer than the 256 default
+        });
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         ApplyEntityConventions(modelBuilder);
     }

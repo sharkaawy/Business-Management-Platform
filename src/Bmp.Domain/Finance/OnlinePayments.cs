@@ -196,10 +196,13 @@ public sealed class OnlinePaymentTransaction : TenantEntity, IHasRowVersion, IAu
 
     public void RecordQuery(DateTime utcNow) => LastQueriedAtUtc = utcNow;
 
-    /// <summary>OPY-5: confirmed money. Only an open transaction can succeed.</summary>
+    /// <summary>
+    /// OPY-5: confirmed money. A transaction that failed, was cancelled or expired can still be paid (the provider lets a customer retry inside one
+    /// session, and a late success after our own expiry is real money); one that already succeeded or was refunded cannot be paid twice.
+    /// </summary>
     public Result Succeed(string providerTransactionId, Guid paymentId)
     {
-        if (!IsOpen)
+        if (Status is OnlinePaymentStatus.Succeeded or OnlinePaymentStatus.Refunded)
         {
             return Error.BusinessRule("OPY-4", "Errors.OnlinePayments.AlreadyFinal");
         }

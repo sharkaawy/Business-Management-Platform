@@ -18,6 +18,9 @@ public static class OnlinePaymentRules
 {
     /// <summary>OPY-6: a pending online transaction older than this is re-queried at the provider, then expired.</summary>
     public const int PendingExpiryHours = 24;
+
+    /// <summary>OPY-7: how long a webhook held for an inactive Activity waits for it to come back before it is flagged for manual review.</summary>
+    public const int DeferredRetentionDays = 7;
 }
 
 public enum ApplyOutcome
@@ -60,7 +63,9 @@ public sealed class OnlinePaymentApplier(IAppDbContext db, ITenantContext tenant
         ArgumentNullException.ThrowIfNull(transaction);
         ArgumentNullException.ThrowIfNull(status);
 
-        if (!transaction.IsOpen)
+        // A success may still arrive for a transaction that failed, was cancelled or expired (see OnlinePaymentTransaction.Succeed); nothing else may change a closed one.
+        var paidAfterClose = status.State == ProviderPaymentState.Succeeded && transaction.Status is not (OnlinePaymentStatus.Succeeded or OnlinePaymentStatus.Refunded);
+        if (!transaction.IsOpen && !paidAfterClose)
         {
             return new ApplyResult(ApplyOutcome.AlreadyFinal, $"The transaction is already {transaction.Status}.");
         }
@@ -227,11 +232,37 @@ public sealed class PaymentWebhookProcessor(
         }
 
         var provider = providers.Get(gatewayCode);
+        var masked = provider.MaskPayload(rawBody);
         var notification = provider.ParseWebhook(rawBody);
-        var eventId = notification?.EventId is { Length: > 0 and <= 100 } id ? id : "unparsed:" + Hash(rawBody);
+        if (notification is null)
+        {
+            return await StoreRejectedAsync(gateway.Id, masked, null, null, false, "The payload could not be understood.", cancellationToken);
+        }
+
+        var target = await lookup.FindByReferenceAsync(notification.Reference, cancellationToken);
+        if (target is null)
+        {
+            // R24: an unknown reference has no secret to verify against, so it is never trusted.
+            return await StoreRejectedAsync(gateway.Id, masked, null, null, false, "Unknown reference.", cancellationToken);
+        }
+
+        using var _ = scope.BeginPlatform(target.ActivityId);
+
+        var transaction = await db.Set<OnlinePaymentTransaction>().AsNoTracking().SingleAsync(t => t.Id == target.TransactionId, cancellationToken);
+        var (_, webhookSecret, _) = await OnlineGatewaySupport.LoadAsync(db, protector, target.ActivityId, transaction.ActivityPaymentGatewayId, cancellationToken);
+
+        // OPY-3, R24: nothing below happens unless the signature holds. This comes BEFORE the event id is claimed: otherwise a forged
+        // delivery could take the id of the genuine event and make the real one look like a duplicate.
+        if (!provider.VerifyWebhook(rawBody, headers, webhookSecret))
+        {
+            logger.LogWarning("A webhook for gateway {Gateway} was rejected: invalid signature", gatewayCode);
+            return await StoreRejectedAsync(gateway.Id, masked, target.ActivityId, target.TransactionId, false, "Invalid signature.", cancellationToken);
+        }
 
         // OPY-4: claim the event id. A second delivery of the same event hits the unique index and is acknowledged, not applied.
-        var record = PaymentWebhookEvent.Receive(gateway.Id, eventId, provider.MaskPayload(rawBody), clock.UtcNow.UtcDateTime);
+        var eventId = notification.EventId is { Length: > 0 and <= 100 } id ? id : "unparsed:" + Hash(rawBody);
+        var record = PaymentWebhookEvent.Receive(gateway.Id, eventId, masked, clock.UtcNow.UtcDateTime);
+        record.Resolve(target.ActivityId, target.TransactionId, true);
         db.Set<PaymentWebhookEvent>().Add(record);
         try
         {
@@ -240,35 +271,12 @@ public sealed class PaymentWebhookProcessor(
         catch (DbUpdateException)
         {
             db.DiscardChanges();
-            logger.LogInformation("Duplicate webhook event {EventId} for gateway {Gateway} acknowledged", eventId, gatewayCode);
+            logger.LogInformation("A duplicate webhook event for gateway {Gateway} was acknowledged", gatewayCode);
             return new WebhookResult(WebhookOutcome.Duplicate);
         }
 
         var recordId = record.Id;
-        if (notification is null)
-        {
-            return await FinishAsync(recordId, null, null, false, WebhookProcessingStatus.Rejected, "The payload could not be understood.", WebhookOutcome.Rejected, cancellationToken);
-        }
-
-        var target = await lookup.FindByReferenceAsync(notification.Reference, cancellationToken);
-        if (target is null)
-        {
-            // R24: an unknown reference has no secret to verify against, so it is never trusted.
-            return await FinishAsync(recordId, null, null, false, WebhookProcessingStatus.Rejected, "Unknown reference.", WebhookOutcome.Rejected, cancellationToken);
-        }
-
-        using var _ = scope.BeginPlatform(target.ActivityId);
         db.DiscardChanges();
-
-        var transaction = await db.Set<OnlinePaymentTransaction>().AsNoTracking().SingleAsync(t => t.Id == target.TransactionId, cancellationToken);
-        var (_, webhookSecret, _) = await OnlineGatewaySupport.LoadAsync(db, protector, target.ActivityId, transaction.ActivityPaymentGatewayId, cancellationToken);
-
-        // OPY-3, R24: nothing below happens unless the signature holds.
-        if (!provider.VerifyWebhook(rawBody, headers, webhookSecret))
-        {
-            logger.LogWarning("Webhook {EventId} for gateway {Gateway} rejected: invalid signature", eventId, gatewayCode);
-            return await FinishAsync(recordId, target.ActivityId, target.TransactionId, false, WebhookProcessingStatus.Rejected, "Invalid signature.", WebhookOutcome.Rejected, cancellationToken);
-        }
 
         // OPY-7, R26: a suspended or cancelled Activity does not take new money records; the event waits.
         var activityStatus = await db.Set<Activity>().AsNoTracking().Where(a => a.Id == target.ActivityId).Select(a => a.Status).SingleAsync(cancellationToken);
@@ -277,6 +285,18 @@ public sealed class PaymentWebhookProcessor(
             return await FinishAsync(recordId, target.ActivityId, target.TransactionId, true, WebhookProcessingStatus.Deferred, $"The Activity is {activityStatus}.", WebhookOutcome.Deferred, cancellationToken);
         }
 
+        var applied = await ApplyWithRetryAsync(target.TransactionId, notification, cancellationToken);
+        db.DiscardChanges();
+        return applied.Outcome switch
+        {
+            ApplyOutcome.Applied or ApplyOutcome.NoChange or ApplyOutcome.AlreadyFinal =>
+                await FinishAsync(recordId, target.ActivityId, target.TransactionId, true, WebhookProcessingStatus.Processed, applied.Outcome == ApplyOutcome.Applied ? null : applied.Detail, WebhookOutcome.Processed, cancellationToken),
+            _ => await FinishAsync(recordId, target.ActivityId, target.TransactionId, true, WebhookProcessingStatus.Rejected, applied.Detail, WebhookOutcome.Rejected, cancellationToken),
+        };
+    }
+
+    private async Task<ApplyResult> ApplyWithRetryAsync(Guid transactionId, WebhookNotification notification, CancellationToken cancellationToken)
+    {
         ApplyResult applied = new(ApplyOutcome.Mismatch, "Not processed.");
         for (var attempt = 0; attempt < 3; attempt++)
         {
@@ -285,7 +305,7 @@ public sealed class PaymentWebhookProcessor(
                 applied = await transactions.RunAsync(
                     async ct =>
                     {
-                        var current = await db.Set<OnlinePaymentTransaction>().SingleAsync(t => t.Id == target.TransactionId, ct);
+                        var current = await db.Set<OnlinePaymentTransaction>().SingleAsync(t => t.Id == transactionId, ct);
                         var result = await applier.ApplyAsync(current, notification.Payment with { Reference = notification.Reference }, ct);
                         if (result.Outcome == ApplyOutcome.Applied)
                         {
@@ -298,20 +318,90 @@ public sealed class PaymentWebhookProcessor(
                     cancellationToken);
                 break;
             }
-            catch (DbUpdateConcurrencyException)
+            catch (DbUpdateException)
             {
-                // Another delivery moved the same transaction first: look again, and it will be final.
+                // Another delivery moved the same transaction first (row version, or the unique provider transaction id): look again, and it will be final.
                 db.DiscardChanges();
             }
         }
 
-        db.DiscardChanges();
-        return applied.Outcome switch
+        return applied;
+    }
+
+    /// <summary>
+    /// OPY-7: events held for a suspended or cancelled Activity are applied once it is writable again, if they are still inside the retention window;
+    /// older ones are flagged for manual review. The signature was checked when the event arrived, so the stored (masked) payload is read again, not re-verified.
+    /// </summary>
+    public async Task<int> ReprocessDeferredAsync(CancellationToken cancellationToken = default)
+    {
+        if (tenant.HasTenant)
         {
-            ApplyOutcome.Applied or ApplyOutcome.NoChange or ApplyOutcome.AlreadyFinal =>
-                await FinishAsync(recordId, target.ActivityId, target.TransactionId, true, WebhookProcessingStatus.Processed, applied.Outcome == ApplyOutcome.Applied ? null : applied.Detail, WebhookOutcome.Processed, cancellationToken),
-            _ => await FinishAsync(recordId, target.ActivityId, target.TransactionId, true, WebhookProcessingStatus.Rejected, applied.Detail, WebhookOutcome.Rejected, cancellationToken),
-        };
+            throw new InvalidOperationException("The webhook processor runs outside any tenant context.");
+        }
+
+        var cutoff = clock.UtcNow.UtcDateTime.AddDays(-OnlinePaymentRules.DeferredRetentionDays);
+        var held = await db.Set<PaymentWebhookEvent>().AsNoTracking()
+            .Where(e => e.ProcessingStatus == WebhookProcessingStatus.Deferred && e.ActivityId != null && e.OnlinePaymentTransactionId != null)
+            .OrderBy(e => e.ReceivedAtUtc)
+            .Select(e => new { e.Id, ActivityId = e.ActivityId!.Value, TransactionId = e.OnlinePaymentTransactionId!.Value, e.PaymentGatewayId, e.PayloadJson, e.ReceivedAtUtc })
+            .ToListAsync(cancellationToken);
+
+        var handled = 0;
+        foreach (var item in held)
+        {
+            try
+            {
+                var status = await db.Set<Activity>().AsNoTracking().Where(a => a.Id == item.ActivityId).Select(a => a.Status).SingleAsync(cancellationToken);
+                if (status is not (ActivityStatus.Active or ActivityStatus.PendingApproval))
+                {
+                    if (item.ReceivedAtUtc < cutoff)
+                    {
+                        await FinishAsync(item.Id, item.ActivityId, item.TransactionId, true, WebhookProcessingStatus.ManualReview, "The Activity stayed inactive past the retention window.", WebhookOutcome.ManualReview, cancellationToken);
+                        handled++;
+                    }
+
+                    continue;
+                }
+
+                var code = await db.Set<PaymentGateway>().AsNoTracking().Where(g => g.Id == item.PaymentGatewayId).Select(g => g.Code).SingleAsync(cancellationToken);
+                var notification = providers.Get(code).ParseWebhook(item.PayloadJson);
+                if (notification is null)
+                {
+                    await FinishAsync(item.Id, item.ActivityId, item.TransactionId, true, WebhookProcessingStatus.ManualReview, "The stored payload could not be read again.", WebhookOutcome.ManualReview, cancellationToken);
+                    handled++;
+                    continue;
+                }
+
+                using var _ = scope.BeginPlatform(item.ActivityId);
+                var applied = await ApplyWithRetryAsync(item.TransactionId, notification, cancellationToken);
+                db.DiscardChanges();
+                var ok = applied.Outcome is ApplyOutcome.Applied or ApplyOutcome.NoChange or ApplyOutcome.AlreadyFinal;
+                await FinishAsync(
+                    item.Id, item.ActivityId, item.TransactionId, true, ok ? WebhookProcessingStatus.Processed : WebhookProcessingStatus.ManualReview,
+                    ok ? "Applied after the Activity became active again." : applied.Detail, ok ? WebhookOutcome.Processed : WebhookOutcome.ManualReview, cancellationToken);
+                handled++;
+            }
+            finally
+            {
+                db.DiscardChanges();
+            }
+        }
+
+        return handled;
+    }
+
+    /// <summary>Keeps a delivery that was not accepted, as evidence, under an id of its own so it can never stand in for a genuine event.</summary>
+    private async Task<WebhookResult> StoreRejectedAsync(
+        Guid gatewayId, string maskedPayload, Guid? activityId, Guid? transactionId, bool signatureValid, string detail, CancellationToken cancellationToken)
+    {
+        db.DiscardChanges();
+        var record = PaymentWebhookEvent.Receive(gatewayId, "rejected:" + Guid.NewGuid().ToString("N"), maskedPayload, clock.UtcNow.UtcDateTime);
+        record.Resolve(activityId, transactionId, signatureValid);
+        record.Finish(WebhookProcessingStatus.Rejected, detail, clock.UtcNow.UtcDateTime);
+        db.Set<PaymentWebhookEvent>().Add(record);
+        await db.SaveChangesAsync(cancellationToken);
+        db.DiscardChanges();
+        return new WebhookResult(WebhookOutcome.Rejected, detail);
     }
 
     private async Task<WebhookResult> FinishAsync(
@@ -336,7 +426,7 @@ public sealed record OnlinePaymentExpiryResult(int Examined, int Paid, int Expir
 /// paid ones are applied, the rest expire. Idempotent: a transaction is only picked while open, and a second run finds it final.
 /// </summary>
 public sealed class OnlinePaymentExpiryJob(
-    IAppDbContext db, ITenantContext tenant, ITenantScope scope, ITransactionRunner transactions, IOnlineTransactionLookup lookup, OnlinePaymentSync sync, IClock clock)
+    IAppDbContext db, ITenantContext tenant, ITenantScope scope, ITransactionRunner transactions, IOnlineTransactionLookup lookup, OnlinePaymentSync sync, PaymentWebhookProcessor webhooks, IClock clock)
 {
     public async Task<OnlinePaymentExpiryResult> RunAsync(CancellationToken cancellationToken = default)
     {
@@ -345,6 +435,7 @@ public sealed class OnlinePaymentExpiryJob(
             throw new InvalidOperationException("The online payment expiry job runs outside any tenant context.");
         }
 
+        await webhooks.ReprocessDeferredAsync(cancellationToken); // OPY-7
         var due = await lookup.FindOpenExpiredAsync(clock.UtcNow.UtcDateTime, 200, cancellationToken);
         int paid = 0, expired = 0, pending = 0;
         foreach (var item in due)
