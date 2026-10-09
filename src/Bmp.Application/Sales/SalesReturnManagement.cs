@@ -65,7 +65,7 @@ internal static class SalesReturnSupport
             return Error.NotFound("INV-1", "Errors.SalesInvoices.NotFound");
         }
 
-        if (invoice.Status != SalesInvoiceStatus.Issued)
+        if (!invoice.Status.IsLive())
         {
             return Error.BusinessRule("RET-1", "Errors.SalesReturns.InvoiceNotIssued");
         }

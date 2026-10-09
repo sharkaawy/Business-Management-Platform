@@ -9,6 +9,7 @@ using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Bmp.Domain.Finance;
 using Bmp.Domain.Platform;
+using Bmp.Domain.Sales;
 using Bmp.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -368,6 +369,105 @@ public sealed class PaymentTests(DbFixture fixture) : IClassFixture<DbFixture>, 
 
     private Task<Result> Void(Scene s, Guid payment, string? reason) =>
         _host.Run<VoidPaymentCommand, Result>(s.Owner, new VoidPaymentCommand(payment, reason), s.Activity);
+
+    [Fact]
+    public async Task Payment_posting_keeps_the_invoice_status_in_step_in_both_directions()
+    {
+        var s = await Setup();
+        var invoice = await IssuedInvoice(s, 2m); // 31.500
+        (await Invoice(s, invoice)).Value.Status.ShouldBe(SalesInvoiceStatus.Issued);
+
+        var id = (await Receive(s, 31.5m, [new AllocationInput(invoice, 10m)])).Value;
+        (await Invoice(s, invoice)).Value.Status.ShouldBe(SalesInvoiceStatus.PartiallyPaid);
+
+        (await Allocate(s, id, invoice, 21.5m)).IsSuccess.ShouldBeTrue();
+        (await Invoice(s, invoice)).Value.Status.ShouldBe(SalesInvoiceStatus.Paid);
+        (await _host.Run<CancelSalesInvoiceCommand, Result>(s.Manager, new CancelSalesInvoiceCommand(invoice, "Wrong"), s.Activity)).Error!.Code.ShouldBe("INV-6");
+
+        (await Refund(s, id, 5m, "Part")).IsSuccess.ShouldBeTrue(); // reverses the newest allocation and re-allocates the rest
+        (await Invoice(s, invoice)).Value.Status.ShouldBe(SalesInvoiceStatus.PartiallyPaid);
+
+        (await Void(s, id, "Mistake")).Error!.Code.ShouldBe("PAY-7"); // partly refunded
+        var other = (await Receive(s, 10m, [new AllocationInput(invoice, 5m)])).Value;
+        (await Void(s, other, "Mistake")).IsSuccess.ShouldBeTrue();
+        (await Invoice(s, invoice)).Value.Status.ShouldBe(SalesInvoiceStatus.PartiallyPaid);
+        (await Refund(s, id, 26.5m, "All the rest")).IsSuccess.ShouldBeTrue();
+        (await Invoice(s, invoice)).Value.Status.ShouldBe(SalesInvoiceStatus.Issued);
+    }
+
+    [Fact]
+    public async Task A_partly_paid_invoice_still_takes_returns_and_can_be_overdue()
+    {
+        var s = await Setup();
+        var invoice = await IssuedInvoice(s, 2m);
+        await Receive(s, 10m, [new AllocationInput(invoice, 10m)]);
+
+        var view = (await Invoice(s, invoice)).Value;
+        view.Status.ShouldBe(SalesInvoiceStatus.PartiallyPaid);
+        (await _host.Run<IssuePriceAdjustmentCommand, Result<Guid>>(s.Manager, new IssuePriceAdjustmentCommand(invoice, view.Lines.Single().Id, 1m, "Goodwill", Today), s.Activity)).IsSuccess.ShouldBeTrue();
+        (await _host.Run<ListSalesInvoicesQuery, Result<IReadOnlyList<SalesInvoiceSummary>>>(s.Manager, new ListSalesInvoicesQuery(SalesInvoiceStatus.PartiallyPaid), s.Activity)).Value.Select(i => i.Id).ShouldBe([invoice]);
+    }
+
+    [Fact]
+    public async Task Receivables_ageing_buckets_open_balances_by_days_past_due_and_ignores_paid_invoices()
+    {
+        var s = await Setup();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var old = await IssuedInvoiceDue(s, today.AddDays(-45)); // 31.500, 31-60 days late
+        var future = await IssuedInvoiceDue(s, today.AddDays(10)); // 31.500, not due
+        var paid = await IssuedInvoiceDue(s, today.AddDays(-100));
+        await Receive(s, 10m, [new AllocationInput(old, 10m)]);
+        await Receive(s, 31.5m, [new AllocationInput(paid, 31.5m)]);
+
+        var report = (await _host.Run<AgeingQuery, Result<AgeingReport>>(s.Owner, new AgeingQuery(AgeingKind.Receivables), s.Activity)).Value;
+
+        var row = report.Rows.Single();
+        (row.PartyName, row.InvoiceCount).ShouldBe(("Zed", 2));
+        (row.Buckets.NotDue, row.Buckets.Days1To30, row.Buckets.Days31To60, row.Buckets.Days61To90, row.Buckets.Over90).ShouldBe((31.5m, 0m, 21.5m, 0m, 0m));
+        report.Totals.Total.ShouldBe(53m);
+        (await _host.Run<AgeingQuery, Result<AgeingReport>>(s.Cashier, new AgeingQuery(AgeingKind.Receivables), s.Activity)).Error!.Code.ShouldBe("ROL-6");
+        _ = future;
+    }
+
+    [Fact]
+    public async Task Payables_ageing_shows_what_is_owed_to_suppliers_after_payments()
+    {
+        var s = await Setup();
+        await Receive(s, 500m, null);
+        await _host.Run<DisbursePaymentCommand, Result<Guid>>(
+            s.Manager, new DisbursePaymentCommand(s.Supplier, s.Branch, s.Cash, PaymentMethodKind.Cash, 500m, Today, null, null, null, null, [new AllocationInput(s.PurchaseInvoice, 500m)]), s.Activity);
+
+        var report = (await _host.Run<AgeingQuery, Result<AgeingReport>>(s.Owner, new AgeingQuery(AgeingKind.Payables), s.Activity)).Value;
+
+        report.Rows.Single().PartyName.ShouldBe("Acme");
+        report.Totals.Total.ShouldBe(10000m); // 10 500 less 500
+    }
+
+    [Fact]
+    public async Task The_cash_book_carries_the_opening_balance_and_a_running_balance_with_source_numbers()
+    {
+        var s = await Setup();
+        var d7 = new DateOnly(2026, 10, 7);
+        var d8 = new DateOnly(2026, 10, 8);
+        await _host.Run<ReceivePaymentCommand, Result<Guid>>(s.Manager, new ReceivePaymentCommand(s.Customer, s.Branch, s.Cash, PaymentMethodKind.Cash, 100m, d7, null, null, null, null, null), s.Activity);
+        await _host.Run<ReceivePaymentCommand, Result<Guid>>(s.Manager, new ReceivePaymentCommand(s.Customer, s.Branch, s.Cash, PaymentMethodKind.Cash, 50m, d8, null, null, null, null, null), s.Activity);
+        await _host.Run<DisbursePaymentCommand, Result<Guid>>(s.Manager, new DisbursePaymentCommand(s.Supplier, s.Branch, s.Cash, PaymentMethodKind.Cash, 30m, d8, null, null, null, null, null), s.Activity);
+
+        var report = (await _host.Run<CashBookQuery, Result<CashBookReport>>(s.Owner, new CashBookQuery(s.Cash, d8, d8.AddDays(1)), s.Activity)).Value;
+
+        (report.OpeningBalance, report.TotalIn, report.TotalOut, report.ClosingBalance).ShouldBe((100m, 50m, 30m, 120m));
+        report.Lines.Select(l => (l.SourceNumber, l.In, l.Out, l.Balance)).ShouldBe([("PAY-000002", 50m, 0m, 150m), ("PAY-000003", 0m, 30m, 120m)]);
+        (await _host.Run<CashBookQuery, Result<CashBookReport>>(s.Owner, new CashBookQuery(s.Cash, d8, d7), s.Activity)).Error!.Type.ShouldBe(ErrorType.Validation);
+        (await _host.Run<CashBookQuery, Result<CashBookReport>>(s.Owner, new CashBookQuery(Guid.NewGuid(), d7, d8), s.Activity)).Error!.Type.ShouldBe(ErrorType.NotFound);
+    }
+
+    private async Task<Guid> IssuedInvoiceDue(Scene s, DateOnly due)
+    {
+        var id = (await _host.Run<CreateSalesInvoiceCommand, Result<Guid>>(
+            s.Manager, new CreateSalesInvoiceCommand(s.Branch, s.Customer, due.AddDays(-5), due, s.Warehouse, null, [new SalesInvoiceLine(s.Product, null, await Pcs(s), 2m, null, 0m, s.Vat, null)]), s.Activity)).Value;
+        (await _host.Run<IssueSalesInvoiceCommand, Result>(s.Manager, new IssueSalesInvoiceCommand(id), s.Activity)).IsSuccess.ShouldBeTrue();
+        return id;
+    }
 
     // ---------------------------------------------------------------------------------------------------------------
 

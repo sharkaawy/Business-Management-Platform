@@ -130,7 +130,7 @@ public sealed class SalesScenarioTests(DbFixture fixture) : IClassFixture<DbFixt
         var entries = await db.Set<CustomerCreditEntry>().ToListAsync();
 
         // Stock: 1000 received, less what open invoices sold, plus what restocked returns brought back. A cancelled invoice sold nothing.
-        var live = invoices.Where(i => i.Status == SalesInvoiceStatus.Issued).ToList();
+        var live = invoices.Where(i => i.Status.IsLive()).ToList();
         var restocked = returns.SelectMany(r => r.Items).Where(i => i.Restock).Sum(i => i.BaseQuantity.Value);
         var onHand = (await db.Set<StockBalance>().ToListAsync()).Sum(b => b.Quantity.Value);
         onHand.ShouldBe(2000m - live.SelectMany(i => i.Items).Sum(i => i.BaseQuantity.Value) + restocked, at);

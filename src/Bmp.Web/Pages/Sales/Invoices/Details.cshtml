@@ -87,7 +87,7 @@
         </ul>
     }
 
-    @if (i.Status == SalesInvoiceStatus.Issued && i.Balance > 0 && Model.CustomerCredit > 0 && Model.Can(Permissions.CustomerCredit.Apply))
+    @if (i.Status.IsLive() && i.Balance > 0 && Model.CustomerCredit > 0 && Model.Can(Permissions.CustomerCredit.Apply))
     {
         <form method="post" asp-page-handler="ApplyCredit" asp-route-id="@Model.Id" class="d-flex gap-2 col-md-8 mb-3 align-items-center">
             <span>Customer credit available: <strong>@Model.CustomerCredit.ToString("0.000")</strong></span>
@@ -96,7 +96,7 @@
         </form>
     }
 
-    @if (i.Status == SalesInvoiceStatus.Issued && Model.Can(Permissions.CreditNotes.Issue))
+    @if (i.Status.IsLive() && Model.Can(Permissions.CreditNotes.Issue))
     {
         <h2 class="h5">Price adjustment (credit note without goods)</h2>
         <form method="post" asp-page-handler="Adjust" asp-route-id="@Model.Id" class="row g-2 col-md-11 mb-3">
@@ -114,7 +114,7 @@
         </form>
     }
 
-    @if (i.Status == SalesInvoiceStatus.Issued && Model.Can(Permissions.Invoices.Cancel))
+    @if (i.Status.IsLive() && Model.Can(Permissions.Invoices.Cancel))
     {
         <form method="post" asp-page-handler="Cancel" asp-route-id="@Model.Id" class="d-flex gap-2 col-md-8">
             <input asp-for="Reason" class="form-control form-control-sm" placeholder="Reason for cancelling (required)" />
@@ -146,7 +146,7 @@ else if (Model.Can(Permissions.Invoices.Create))
     </form>
 }
 
-@if (i.Status == SalesInvoiceStatus.Issued && Model.Can(Permissions.Returns.Create))
+@if (i.Status.IsLive() && Model.Can(Permissions.Returns.Create))
 {
     <a class="btn btn-outline-secondary mt-3" asp-page="/Sales/Returns/Index" asp-route-invoiceId="@i.Id"><i class="bi bi-arrow-return-left"></i> Return goods</a>
 }

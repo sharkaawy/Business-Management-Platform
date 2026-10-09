@@ -109,9 +109,9 @@ public sealed class DetailsModel(
 
         if (p.PartyType == PaymentPartyType.Customer && p.PaymentType == PaymentType.Receipt)
         {
-            var invoices = await listSales.HandleAsync(new ListSalesInvoicesQuery(SalesInvoiceStatus.Issued, p.PartyId), Ct);
+            var invoices = await listSales.HandleAsync(new ListSalesInvoicesQuery(null, p.PartyId), Ct);
             OpenInvoices = invoices.IsSuccess
-                ? [.. invoices.Value.Where(i => i.Balance > 0).Select(i => new OpenInvoice(i.Id, $"{i.DisplayNumber} ({i.InvoiceDate:yyyy-MM-dd})", i.Balance!.Value))]
+                ? [.. invoices.Value.Where(i => i.Status.IsOpen() && i.Balance > 0).Select(i => new OpenInvoice(i.Id, $"{i.DisplayNumber} ({i.InvoiceDate:yyyy-MM-dd})", i.Balance!.Value))]
                 : [];
         }
         else if (p.PartyType == PaymentPartyType.Supplier)

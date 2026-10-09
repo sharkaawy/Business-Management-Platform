@@ -165,7 +165,7 @@ public sealed class DetailsModel(
             return;
         }
 
-        if (Invoice.Status == SalesInvoiceStatus.Issued && Can(Permissions.CreditNotes.View))
+        if (Invoice.Status.IsLive() && Can(Permissions.CreditNotes.View))
         {
             var notes = await listNotes.HandleAsync(new ListCreditNotesQuery(null, Id), Ct);
             CreditNotes = notes.IsSuccess ? notes.Value : [];

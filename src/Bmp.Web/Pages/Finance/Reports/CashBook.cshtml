@@ -1,0 +1,59 @@
+@page
+@model Bmp.Web.Pages.Finance.Reports.CashBookModel
+@{
+    ViewData["Title"] = "Cash book";
+}
+
+<div class="page-head">
+    <h1>Cash book</h1>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="get" class="row g-2 col-md-9 mb-3">
+    <div class="col-md-4">
+        <select asp-for="AccountId" class="form-select form-select-sm">
+            <option value="">Choose an account</option>
+            @foreach (var a in Model.Accounts) { <option value="@a.Id" selected="@(a.Id == Model.AccountId)">@a.Name (@a.AccountType)</option> }
+        </select>
+    </div>
+    <div class="col-md-3"><input asp-for="From" type="date" class="form-control form-control-sm" /></div>
+    <div class="col-md-3"><input asp-for="To" type="date" class="form-control form-control-sm" /></div>
+    <div class="col-md-2"><button class="btn btn-sm btn-primary">Show</button></div>
+</form>
+
+@if (Model.Report is { } r)
+{
+    <table class="table table-sm">
+        <thead><tr><th>Date</th><th>Source</th><th>Number</th><th class="text-end">In</th><th class="text-end">Out</th><th class="text-end">Balance</th></tr></thead>
+        <tbody>
+            <tr class="text-muted"><td colspan="5">Balance brought forward</td><td class="text-end">@r.OpeningBalance.ToString("0.000")</td></tr>
+            @foreach (var l in r.Lines)
+            {
+                <tr>
+                    <td>@l.Date.ToString("yyyy-MM-dd")</td>
+                    <td>@l.SourceType</td>
+                    <td>
+                        @if (l.SourceType == Bmp.Domain.Finance.AccountSourceType.Payment)
+                        {
+                            <a asp-page="/Finance/Payments/Details" asp-route-id="@l.SourceId">@l.SourceNumber</a>
+                        }
+                        else if (l.SourceType == Bmp.Domain.Finance.AccountSourceType.Expense)
+                        {
+                            <a asp-page="/Finance/Expenses/Details" asp-route-id="@l.SourceId">@l.SourceNumber</a>
+                        }
+                        else if (l.SourceType == Bmp.Domain.Finance.AccountSourceType.Income)
+                        {
+                            <a asp-page="/Finance/Income/Details" asp-route-id="@l.SourceId">@l.SourceNumber</a>
+                        }
+                    </td>
+                    <td class="text-end">@(l.In == 0 ? "" : l.In.ToString("0.000"))</td>
+                    <td class="text-end">@(l.Out == 0 ? "" : l.Out.ToString("0.000"))</td>
+                    <td class="text-end">@l.Balance.ToString("0.000")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="fw-bold"><td colspan="3">Total and closing balance</td><td class="text-end">@r.TotalIn.ToString("0.000")</td><td class="text-end">@r.TotalOut.ToString("0.000")</td><td class="text-end">@r.ClosingBalance.ToString("0.000")</td></tr>
+        </tfoot>
+    </table>
+}

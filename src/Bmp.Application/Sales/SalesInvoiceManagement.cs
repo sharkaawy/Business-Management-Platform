@@ -170,14 +170,14 @@ internal static class SalesInvoiceSupport
     public static async Task<Money> OutstandingAsync(IAppDbContext db, Guid customerId, Guid exceptInvoiceId, CancellationToken cancellationToken)
     {
         var rows = await db.Set<SalesInvoice>().AsNoTracking()
-            .Where(i => i.CustomerId == customerId && i.Status == SalesInvoiceStatus.Issued && i.Id != exceptInvoiceId)
+            .Where(i => i.CustomerId == customerId && (i.Status == SalesInvoiceStatus.Issued || i.Status == SalesInvoiceStatus.PartiallyPaid) && i.Id != exceptInvoiceId)
             .Select(i => new { i.Total, i.PaidAmount, i.CreditedAmount })
             .ToListAsync(cancellationToken);
         return Money.Sum(rows.Select(r => r.Total - r.PaidAmount - r.CreditedAmount));
     }
 
     public static bool IsOverdue(SalesInvoiceStatus status, Money balance, DateOnly due, DateOnly today) =>
-        status == SalesInvoiceStatus.Issued && balance.Amount > 0 && due < today;
+        status.IsOpen() && balance.Amount > 0 && due < today;
 }
 
 [RequiresPermission(Permissions.Invoices.View)]

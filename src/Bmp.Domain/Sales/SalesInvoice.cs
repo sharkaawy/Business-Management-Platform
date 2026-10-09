@@ -10,7 +10,18 @@ public enum SalesInvoiceStatus
 {
     Draft,
     Issued,
+    PartiallyPaid,
+    Paid,
     Cancelled,
+}
+
+public static class SalesInvoiceStatuses
+{
+    /// <summary>An invoice that was issued and not cancelled: it still takes returns, credit and (while it owes) payments.</summary>
+    public static bool IsLive(this SalesInvoiceStatus status) => status is SalesInvoiceStatus.Issued or SalesInvoiceStatus.PartiallyPaid or SalesInvoiceStatus.Paid;
+
+    /// <summary>Issued or partly paid: the states in which an invoice can be overdue (INV-10, derived).</summary>
+    public static bool IsOpen(this SalesInvoiceStatus status) => status is SalesInvoiceStatus.Issued or SalesInvoiceStatus.PartiallyPaid;
 }
 
 /// <summary>
@@ -203,7 +214,7 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBran
     /// </summary>
     public Result Cancel(string? reason, Guid userId, DateTime utcNow)
     {
-        if (Status != SalesInvoiceStatus.Issued)
+        if (!Status.IsLive())
         {
             return Error.BusinessRule("INV-6", "Errors.SalesInvoices.NotIssued");
         }
@@ -233,7 +244,7 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBran
     public Result<Money> RegisterReturn(IReadOnlyList<(Guid ItemId, Quantity BaseQuantity)> lines, Money total)
     {
         ArgumentNullException.ThrowIfNull(lines);
-        if (Status != SalesInvoiceStatus.Issued)
+        if (!Status.IsLive())
         {
             return Error.BusinessRule("RET-1", "Errors.SalesReturns.InvoiceNotIssued");
         }
@@ -261,6 +272,7 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBran
         var owed = Money.Max(Balance, Money.Zero);
         var applied = Money.Min(total, owed);
         CreditedAmount += applied;
+        RefreshPaymentStatus();
         ReturnedTotal += total;
         ReturnCount++;
         return total - applied;
@@ -272,7 +284,7 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBran
     /// </summary>
     public Result<Money> RegisterAdjustment(Money total)
     {
-        if (Status != SalesInvoiceStatus.Issued)
+        if (!Status.IsLive())
         {
             return Error.BusinessRule("RET-1", "Errors.SalesReturns.InvoiceNotIssued");
         }
@@ -289,6 +301,7 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBran
 
         var applied = Money.Min(total, Money.Max(Balance, Money.Zero));
         CreditedAmount += applied;
+        RefreshPaymentStatus();
         AdjustedTotal += total;
         return total - applied;
     }
@@ -296,7 +309,7 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBran
     /// <summary>RET-5: settles part of the balance with the customer's own credit. It cannot exceed what is still owed.</summary>
     public Result ApplyCredit(Money amount)
     {
-        if (Status != SalesInvoiceStatus.Issued)
+        if (!Status.IsLive())
         {
             return Error.BusinessRule("RET-5", "Errors.CustomerCredit.InvoiceNotIssued");
         }
@@ -307,6 +320,7 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBran
         }
 
         CreditedAmount += amount;
+        RefreshPaymentStatus();
         return Result.Success();
     }
 
@@ -319,13 +333,14 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBran
         }
 
         PaidAmount -= amount;
+        RefreshPaymentStatus();
         return Result.Success();
     }
 
     /// <summary>PAY-4, PAY-6, INV-10: a payment allocation settles part of the balance. It cannot exceed what is still owed; only payment posting calls this.</summary>
     public Result ApplyPayment(Money amount)
     {
-        if (Status != SalesInvoiceStatus.Issued)
+        if (!Status.IsLive())
         {
             return Error.BusinessRule("PAY-6", "Errors.Payments.InvoiceNotOpen");
         }
@@ -336,6 +351,7 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBran
         }
 
         PaidAmount += amount;
+        RefreshPaymentStatus();
         return Result.Success();
     }
 
@@ -349,6 +365,17 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBran
 
         Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
         return Result.Success();
+    }
+
+    /// <summary>INV-10: keeps the stored status in step with what payment posting and credits did. Paid when nothing is owed, PartiallyPaid when some money was paid, else Issued.</summary>
+    private void RefreshPaymentStatus()
+    {
+        if (!Status.IsLive())
+        {
+            return;
+        }
+
+        Status = Balance.Amount <= 0 ? SalesInvoiceStatus.Paid : PaidAmount.Amount > 0 ? SalesInvoiceStatus.PartiallyPaid : SalesInvoiceStatus.Issued;
     }
 
     private Result SetContent(DateOnly invoiceDate, DateOnly dueDate, Guid? warehouseId, string? notes, IReadOnlyList<SalesInvoiceLineInput> lines)
