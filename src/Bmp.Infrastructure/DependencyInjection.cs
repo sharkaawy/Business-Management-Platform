@@ -9,6 +9,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
 using Bmp.Infrastructure.Identity;
 using Bmp.Infrastructure.Numbering;
+using Bmp.Infrastructure.Payments;
+using Bmp.Application.Finance;
+using Microsoft.AspNetCore.DataProtection;
 using Bmp.Infrastructure.Persistence;
 using Bmp.Infrastructure.Tenancy;
 using Bmp.Infrastructure.Time;
@@ -60,6 +63,23 @@ public static class DependencyInjection
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<ITransactionRunner, TransactionRunner>();
+
+        // OPY-1, AR-30: gateway secrets are encrypted with Data Protection; the key ring is in the database so every host shares it.
+        var protection = services.AddDataProtection().SetApplicationName("BMP").PersistKeysToDbContext<AppDbContext>();
+        if (configuration["DataProtection:CertificateThumbprint"] is { Length: > 0 } thumbprint)
+        {
+            using var store = new System.Security.Cryptography.X509Certificates.X509Store(System.Security.Cryptography.X509Certificates.StoreName.My, System.Security.Cryptography.X509Certificates.StoreLocation.LocalMachine);
+            store.Open(System.Security.Cryptography.X509Certificates.OpenFlags.ReadOnly);
+            var certificate = store.Certificates.Find(System.Security.Cryptography.X509Certificates.X509FindType.FindByThumbprint, thumbprint, validOnly: false).OfType<System.Security.Cryptography.X509Certificates.X509Certificate2>().FirstOrDefault()
+                ?? throw new InvalidOperationException("The Data Protection certificate was not found in the machine store.");
+            protection.ProtectKeysWithCertificate(certificate);
+        }
+
+        services.AddScoped<ISecretProtector, DataProtectionSecretProtector>();
+        services.AddHttpClient(ThawaniProvider.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddScoped<IPaymentProvider, ThawaniProvider>();
+        services.AddScoped<IPaymentProviderFactory, PaymentProviderFactory>();
+        services.AddScoped<IOnlineTransactionLookup, OnlineTransactionLookup>();
 
         return services;
     }

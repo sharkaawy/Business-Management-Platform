@@ -27,6 +27,9 @@ public static class Actors
 {
     /// <summary>The user id stamped on rows written by jobs and webhooks.</summary>
     public static readonly Guid SystemUserId = new("00000000-0000-0000-0000-000000000001");
+
+    /// <summary>A host puts this key in the request items to act as the system user on an anonymous route that is verified another way (a provider webhook).</summary>
+    public const string SystemRequestItem = "bmp.system-actor";
 }
 
 /// <summary>Request metadata copied into audit entries (ERD §9).</summary>

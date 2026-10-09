@@ -103,6 +103,9 @@ public sealed class Payment : TenantEntity, IHasRowVersion, IAudited, IBranchSco
     /// <summary>Why a refund was made or a payment voided (PAY-7, PAY-8).</summary>
     public string? Reason { get; private set; }
 
+    /// <summary>Set on a payment that an online transaction confirmed (OPY-5); filtered unique, so one success makes one payment.</summary>
+    public Guid? OnlinePaymentTransactionId { get; private set; }
+
     public byte[] RowVersion { get; private set; } = [];
 
     /// <summary>What is left to allocate: the party's credit with us (receipt) or our credit with them (disbursement).</summary>
@@ -173,6 +176,36 @@ public sealed class Payment : TenantEntity, IHasRowVersion, IAudited, IBranchSco
             ChequeNumber = method == PaymentMethodKind.Cheque ? chequeNumber!.Trim() : null,
             ChequeDueDate = method == PaymentMethodKind.Cheque ? chequeDueDate : null,
             Notes = Clean(notes),
+        };
+    }
+
+    /// <summary>
+    /// OPY-5: the receipt a confirmed online transaction creates. Always a successful receipt from the customer by the
+    /// <c>Online</c> method, posted to the gateway's account; the provider's transaction id is its reference.
+    /// </summary>
+    public static Result<Payment> CreateOnline(
+        Guid customerId, Guid branchId, Guid accountId, Money amount, DateOnly date, string providerTransactionId, Guid onlineTransactionId, long number, string displayNumber)
+    {
+        if (amount.Amount <= 0)
+        {
+            return Error.Validation("OPY-5", "Errors.Validation", new Dictionary<string, string[]> { ["Amount"] = ["Errors.Payments.AmountInvalid"] });
+        }
+
+        return new Payment
+        {
+            BranchId = branchId,
+            Number = number,
+            DisplayNumber = displayNumber,
+            PaymentType = PaymentType.Receipt,
+            MethodKind = PaymentMethodKind.Online,
+            PartyType = PaymentPartyType.Customer,
+            CustomerId = customerId,
+            FinancialAccountId = accountId,
+            Amount = amount,
+            Status = PaymentStatus.Successful,
+            PaymentDate = date,
+            Reference = providerTransactionId.Length > 100 ? providerTransactionId[..100] : providerTransactionId,
+            OnlinePaymentTransactionId = onlineTransactionId,
         };
     }
 
@@ -293,7 +326,7 @@ public sealed class Payment : TenantEntity, IHasRowVersion, IAudited, IBranchSco
     /// <summary>PAY-8: the refund is its own payment in the opposite direction, linked to the original, with the same party.</summary>
     public Result<Payment> CreateRefundPayment(Money amount, PaymentMethodKind method, Guid accountId, DateOnly date, DateOnly today, string? reason, long number, string displayNumber)
     {
-        if (method is PaymentMethodKind.Online or PaymentMethodKind.Cheque)
+        if (method == PaymentMethodKind.Cheque || (method == PaymentMethodKind.Online && MethodKind != PaymentMethodKind.Online))
         {
             return Error.Validation("PAY-8", "Errors.Validation", new Dictionary<string, string[]> { ["Method"] = ["Errors.Payments.RefundMethodInvalid"] });
         }

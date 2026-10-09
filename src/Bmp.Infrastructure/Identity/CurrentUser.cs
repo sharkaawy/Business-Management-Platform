@@ -16,7 +16,7 @@ internal sealed class CurrentUser(IHttpContextAccessor httpContextAccessor) : IC
         get
         {
             var http = httpContextAccessor.HttpContext;
-            if (http is null)
+            if (http is null || http.Items.ContainsKey(Actors.SystemRequestItem))
             {
                 return Actors.SystemUserId;
             }
@@ -37,7 +37,7 @@ internal sealed class CurrentUser(IHttpContextAccessor httpContextAccessor) : IC
     public string? Email => httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.Email);
 
     public string Actor =>
-        httpContextAccessor.HttpContext is null ? "system:jobs" : IsAuthenticated ? $"user:{UserId}" : "anonymous";
+        httpContextAccessor.HttpContext is null ? "system:jobs" : httpContextAccessor.HttpContext.Items.ContainsKey(Actors.SystemRequestItem) ? "system:webhook" : IsAuthenticated ? $"user:{UserId}" : "anonymous";
 }
 
 internal sealed class RequestContext(IHttpContextAccessor httpContextAccessor) : IRequestContext

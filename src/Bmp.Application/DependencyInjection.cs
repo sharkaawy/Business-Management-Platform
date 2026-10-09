@@ -1,6 +1,7 @@
 using Bmp.Application.Activities;
 using Bmp.Application.Branches;
 using Bmp.Application.Catalog;
+using Bmp.Application.Finance;
 using Bmp.Application.Inventory;
 using Bmp.Application.Limits;
 using Bmp.Application.Pipeline;
@@ -27,6 +28,10 @@ public static class DependencyInjection
         services.AddScoped<IBranchAccess, BranchAccess>();
         services.AddScoped<SubscriptionJob>();
         services.AddScoped<StockReconciliationJob>();
+        services.AddScoped<OnlinePaymentApplier>();
+        services.AddScoped<OnlinePaymentSync>();
+        services.AddScoped<PaymentWebhookProcessor>();
+        services.AddScoped<OnlinePaymentExpiryJob>();
         services.AddHandlers(typeof(DependencyInjection).Assembly);
         return services;
     }

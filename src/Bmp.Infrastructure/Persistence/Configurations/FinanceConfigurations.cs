@@ -87,6 +87,7 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.HasOne<Supplier>().WithMany().HasForeignKey(x => x.SupplierId);
         builder.HasOne<FinancialAccount>().WithMany().HasForeignKey(x => x.FinancialAccountId);
         builder.HasIndex(x => x.RefundOfPaymentId).HasFilter("[RefundOfPaymentId] IS NOT NULL");
+        builder.HasIndex(x => x.OnlinePaymentTransactionId).IsUnique().HasFilter("[OnlinePaymentTransactionId] IS NOT NULL"); // OPY-5: one payment per online success
         builder.HasOne<Payment>().WithMany().HasForeignKey(x => x.RefundOfPaymentId).OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -20,10 +20,13 @@ namespace Bmp.Infrastructure.Persistence;
 /// tenant filtering and stamping (ISO-1, GEN-1, D4), audit fields (GEN-8), and audit entries written in
 /// the same SaveChanges as the change (AUD-2).
 /// </summary>
-internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>, IAppDbContext, IUnitOfWork
+internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>, IAppDbContext, IUnitOfWork, Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.IDataProtectionKeyContext
 {
     /// <summary>Arabic-aware sorting and search; accent-insensitive so tashkeel and hamza forms match.</summary>
     public const string DatabaseCollation = "Arabic_100_CI_AI";
+
+    /// <summary>AR-30: the shared Data Protection key ring (gateway secrets). Not tenant data.</summary>
+    public DbSet<Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey> DataProtectionKeys { get; set; } = null!;
 
     public const string TenantFilter = "Tenant";
 
@@ -168,6 +171,7 @@ internal class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Gui
         base.OnModelCreating(modelBuilder);
         modelBuilder.UseCollation(DatabaseCollation);
         ConfigureIdentity(modelBuilder);
+        modelBuilder.Entity<Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey>().ToTable("DataProtectionKeys", Schemas.Ops);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         ApplyEntityConventions(modelBuilder);
     }

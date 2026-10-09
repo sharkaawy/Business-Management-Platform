@@ -74,6 +74,42 @@ internal static class PaymentReversalSupport
         return remaining.Amount > 0 ? Error.BusinessRule("PAY-8", "Errors.Payments.ExceedsRefundable") : Result.Success();
     }
 
+    /// <summary>
+    /// PAY-8: the refund itself, shared by the staff refund and the online refund (OPY-8). Frees what is allocated if needed, registers the
+    /// refund on the payment, makes the opposite payment and moves the account. Does not save.
+    /// </summary>
+    public static async Task<Result<Payment>> RefundAsync(
+        IAppDbContext db, IClock clock, ITenantContext tenant, IDocumentNumbers numbers, IAuditWriter audit, Payment payment, FinancialAccount account,
+        PaymentMethodKind method, Money amount, string? reason, DateOnly? date, CancellationToken cancellationToken)
+    {
+        var freed = await FreeAsync(db, payment, Money.Max(amount - payment.Unallocated, Money.Zero), clock.UtcNow.UtcDateTime, cancellationToken);
+        if (freed.IsFailure)
+        {
+            return freed.Error;
+        }
+
+        var refunded = payment.Refund(amount, reason);
+        if (refunded.IsFailure)
+        {
+            return refunded.Error;
+        }
+
+        var today = await InventorySupport.TodayAsync(db, tenant, clock, cancellationToken);
+        var display = await numbers.NextAsync(DocumentType.Payment, payment.BranchId, cancellationToken: cancellationToken);
+        var refund = payment.CreateRefundPayment(amount, method, account.Id, date ?? today, today, reason, PurchaseInvoiceSupport.CounterOf(display), display);
+        if (refund.IsFailure)
+        {
+            return refund.Error;
+        }
+
+        db.Set<Payment>().Add(refund.Value);
+        PaymentSupport.PostToAccount(db, account, refund.Value, refund.Value.PaymentDate);
+        audit.Record(
+            "Payment.Refunded", nameof(Payment), payment.Id.ToString(),
+            newValues: new { Refund = display, Amount = amount.Amount, Status = payment.Status.ToString() }, reason: reason);
+        return refund.Value;
+    }
+
     private static async Task<Result> GiveBackAsync(IAppDbContext db, PaymentAllocation allocation, CancellationToken cancellationToken)
     {
         if (allocation.TargetType == AllocationTarget.SalesInvoice)
@@ -118,34 +154,13 @@ public sealed class RefundPaymentHandler(IAppDbContext db, IClock clock, ITenant
             return Error.BusinessRule("PAY-2", "Errors.Payments.AccountNotAllowed");
         }
 
-        var amount = Money.Of(request.Amount);
-        var now = clock.UtcNow.UtcDateTime;
-        var freed = await PaymentReversalSupport.FreeAsync(db, payment, Money.Max(amount - payment.Unallocated, Money.Zero), now, cancellationToken);
-        if (freed.IsFailure)
-        {
-            return freed.Error;
-        }
-
-        var refunded = payment.Refund(amount, request.Reason);
-        if (refunded.IsFailure)
-        {
-            return refunded.Error;
-        }
-
-        var today = await InventorySupport.TodayAsync(db, tenant, clock, cancellationToken);
-        var display = await numbers.NextAsync(DocumentType.Payment, payment.BranchId, cancellationToken: cancellationToken);
-        var refund = payment.CreateRefundPayment(
-            amount, request.Method, account.Id, request.PaymentDate ?? today, today, request.Reason, PurchaseInvoiceSupport.CounterOf(display), display);
+        var refund = await PaymentReversalSupport.RefundAsync(
+            db, clock, tenant, numbers, audit, payment, account, request.Method, Money.Of(request.Amount), request.Reason, request.PaymentDate, cancellationToken);
         if (refund.IsFailure)
         {
             return refund.Error;
         }
 
-        db.Set<Payment>().Add(refund.Value);
-        PaymentSupport.PostToAccount(db, account, refund.Value, refund.Value.PaymentDate);
-        audit.Record(
-            "Payment.Refunded", nameof(Payment), payment.Id.ToString(),
-            newValues: new { Refund = display, request.Amount, Status = payment.Status.ToString() }, reason: request.Reason);
         return await PaymentSupport.SaveAsync(db, () => refund.Value.Id, cancellationToken);
     }
 }
