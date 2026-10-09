@@ -1389,9 +1389,16 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("Reference")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid?>("RefundOfPaymentId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("RefundedAmount")
                         .HasPrecision(18, 3)
@@ -1425,10 +1432,15 @@ namespace Bmp.Infrastructure.Persistence.Migrations
 
                     SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
 
+                    b.HasIndex("RefundOfPaymentId")
+                        .HasFilter("[RefundOfPaymentId] IS NOT NULL");
+
                     b.HasIndex("ActivityId", "BranchId");
 
                     b.HasIndex("ActivityId", "Number")
                         .IsUnique();
+
+                    b.HasIndex("ActivityId", "RefundOfPaymentId");
 
                     b.HasIndex("ActivityId", "CustomerId", "Status");
 
@@ -1448,11 +1460,15 @@ namespace Bmp.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_Payment_ChequeWaits", "[MethodKind] <> 'Cheque' OR [Status] <> 'Pending' OR [AllocatedAmount] = 0");
 
-                            t.HasCheckConstraint("CK_Payment_Direction", "[PaymentType] = 'Disbursement' OR [PartyType] = 'Customer'");
+                            t.HasCheckConstraint("CK_Payment_Direction", "[PaymentType] = 'Disbursement' OR [PartyType] = 'Customer' OR [RefundOfPaymentId] IS NOT NULL");
 
                             t.HasCheckConstraint("CK_Payment_Party", "([PartyType] = 'Customer' AND [CustomerId] IS NOT NULL AND [SupplierId] IS NULL) OR ([PartyType] = 'Supplier' AND [SupplierId] IS NOT NULL AND [CustomerId] IS NULL)");
 
+                            t.HasCheckConstraint("CK_Payment_Reason", "([RefundOfPaymentId] IS NULL AND [Status] <> 'Voided') OR [Reason] IS NOT NULL");
+
                             t.HasCheckConstraint("CK_Payment_Refunded", "[RefundedAmount] >= 0 AND [RefundedAmount] <= [Amount]");
+
+                            t.HasCheckConstraint("CK_Payment_Settled", "[AllocatedAmount] + [RefundedAmount] <= [Amount]");
                         });
                 });
 
@@ -8462,6 +8478,12 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ActivityId", "FinancialAccountId")
                         .HasPrincipalKey("ActivityId", "Id")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Bmp.Domain.Finance.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "RefundOfPaymentId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Bmp.Domain.Core.Supplier", null)
                         .WithMany()

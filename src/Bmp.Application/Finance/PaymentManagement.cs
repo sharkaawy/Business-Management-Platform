@@ -43,7 +43,7 @@ public sealed record PaymentSummary(
 public sealed record PaymentView(
     Guid Id, string DisplayNumber, PaymentType PaymentType, PaymentMethodKind MethodKind, PaymentPartyType PartyType, Guid PartyId, string PartyName, Guid BranchId,
     Guid? FinancialAccountId, PaymentStatus Status, DateOnly PaymentDate, decimal Amount, decimal AllocatedAmount, decimal RefundedAmount, decimal Unallocated,
-    string? Reference, string? ChequeNumber, DateOnly? ChequeDueDate, string? Notes, IReadOnlyList<PaymentAllocationView> Allocations);
+    string? Reference, string? ChequeNumber, DateOnly? ChequeDueDate, string? Notes, Guid? RefundOfPaymentId, string? Reason, IReadOnlyList<PaymentAllocationView> Allocations);
 
 public sealed record PaymentAllocationView(Guid Id, AllocationTarget TargetType, Guid InvoiceId, string? InvoiceNumber, decimal Amount, DateTime AllocatedAtUtc);
 
@@ -336,7 +336,7 @@ public sealed class ListPaymentsHandler(IAppDbContext db) : IHandler<ListPayment
         var rows = await db.Set<Payment>().AsNoTracking()
             .Where(p => (partyType == null || p.PartyType == partyType)
                 && (partyId == null || p.CustomerId == partyId || p.SupplierId == partyId)
-                && (!onlyUnallocated || (p.Amount > p.AllocatedAmount && (p.Status == PaymentStatus.Successful || p.Status == PaymentStatus.PartiallyRefunded))))
+                && (!onlyUnallocated || (p.RefundOfPaymentId == null && p.Amount > p.AllocatedAmount + p.RefundedAmount && (p.Status == PaymentStatus.Successful || p.Status == PaymentStatus.PartiallyRefunded))))
             .OrderByDescending(p => p.Number)
             .ToListAsync(cancellationToken);
         var names = await PartyNamesAsync(db, cancellationToken);
@@ -379,7 +379,7 @@ public sealed class GetPaymentHandler(IAppDbContext db) : IHandler<GetPaymentQue
         return new PaymentView(
             p.Id, p.DisplayNumber, p.PaymentType, p.MethodKind, p.PartyType, p.PartyId, names.GetValueOrDefault(p.PartyId, string.Empty), p.BranchId, p.FinancialAccountId,
             p.Status, p.PaymentDate, p.Amount.Amount, p.AllocatedAmount.Amount, p.RefundedAmount.Amount, p.Unallocated.Amount, p.Reference, p.ChequeNumber, p.ChequeDueDate,
-            p.Notes,
+            p.Notes, p.RefundOfPaymentId, p.Reason,
             [.. allocations.Select(a =>
             {
                 var invoiceId = (a.SalesInvoiceId ?? a.PurchaseInvoiceId)!.Value;

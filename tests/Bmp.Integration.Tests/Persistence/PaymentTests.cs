@@ -249,6 +249,126 @@ public sealed class PaymentTests(DbFixture fixture) : IClassFixture<DbFixture>, 
         accounts.Select(a => a.Code).ShouldBe(["BANK", "CASH"]);
     }
 
+    [Fact]
+    public async Task A_refund_comes_out_of_the_unallocated_part_first_and_is_its_own_opposite_payment()
+    {
+        var s = await Setup();
+        var invoice = await IssuedInvoice(s, 2m); // 31.500
+        var id = (await Receive(s, 50m, [new AllocationInput(invoice, 31.5m)])).Value; // 18.5 unallocated
+
+        (await Refund(s, id, 5m, null)).Error!.Type.ShouldBe(ErrorType.Validation); // a reason is mandatory
+        var refundId = (await Refund(s, id, 10m, "Overpaid")).Value;
+
+        var original = (await Payment(s, id)).Value;
+        (original.Status, original.RefundedAmount, original.AllocatedAmount, original.Unallocated).ShouldBe((PaymentStatus.PartiallyRefunded, 10m, 31.5m, 8.5m));
+        var refund = (await Payment(s, refundId)).Value;
+        (refund.PaymentType, refund.Amount, refund.RefundOfPaymentId, refund.Reason).ShouldBe((PaymentType.Disbursement, 10m, id, "Overpaid"));
+        (await Invoice(s, invoice)).Value.Balance.ShouldBe(0m);
+        (await Account(s, s.Cash)).CurrentBalance.ShouldBe(40m); // 50 in, 10 out
+        (await Allocate(s, refundId, invoice, 1m)).Error!.Code.ShouldBe("PAY-6"); // a refund settles nothing
+        (await Refund(s, refundId, 1m, "Again")).Error!.Code.ShouldBe("PAY-8"); // and cannot itself be refunded
+    }
+
+    [Fact]
+    public async Task A_refund_past_the_unallocated_part_reverses_allocations_and_the_invoice_owes_again()
+    {
+        var s = await Setup();
+        var invoice = await IssuedInvoice(s, 2m); // 31.500
+        var id = (await Receive(s, 40m, [new AllocationInput(invoice, 31.5m)])).Value; // 8.5 unallocated
+
+        (await Refund(s, id, 41m, "Too much")).Error!.Code.ShouldBe("PAY-8"); // more than the payment
+        (await Refund(s, id, 20m, "Customer returned goods")).IsSuccess.ShouldBeTrue(); // 8.5 free + 11.5 from the allocation
+
+        var original = (await Payment(s, id)).Value;
+        (original.RefundedAmount, original.AllocatedAmount, original.Unallocated).ShouldBe((20m, 20m, 0m));
+        (await Invoice(s, invoice)).Value.Balance.ShouldBe(11.5m);
+        await using var db = fixture.Create(s.Activity).Db;
+        var allocations = await db.Set<PaymentAllocation>().Where(a => a.PaymentId == id).ToListAsync();
+        allocations.Sum(a => a.Amount.Amount).ShouldBe(20m); // 31.5 - 31.5 (reversal) + 20 (re-allocated)
+        allocations.Count(a => a.ReversalOfAllocationId != null).ShouldBe(1);
+
+        (await Refund(s, id, 20.001m, "Rest")).Error!.Code.ShouldBe("PAY-8");
+        (await Refund(s, id, 20m, "Rest")).IsSuccess.ShouldBeTrue();
+        (await Payment(s, id)).Value.Status.ShouldBe(PaymentStatus.Refunded);
+        (await Invoice(s, invoice)).Value.Balance.ShouldBe(31.5m);
+        (await Allocate(s, id, invoice, 1m)).Error!.Code.ShouldBe("PAY-4");
+    }
+
+    [Fact]
+    public async Task Refunding_a_supplier_payment_is_a_receipt_from_the_supplier()
+    {
+        var s = await Setup();
+        await Receive(s, 500m, null);
+        var id = (await _host.Run<DisbursePaymentCommand, Result<Guid>>(
+            s.Manager, new DisbursePaymentCommand(s.Supplier, s.Branch, s.Cash, PaymentMethodKind.Cash, 300m, Today, null, null, null, null, [new AllocationInput(s.PurchaseInvoice, 300m)]), s.Activity)).Value;
+
+        var refundId = (await Refund(s, id, 100m, "Supplier credit note")).Value;
+
+        var refund = (await Payment(s, refundId)).Value;
+        (refund.PaymentType, refund.PartyType).ShouldBe((PaymentType.Receipt, PaymentPartyType.Supplier));
+        (await Account(s, s.Cash)).CurrentBalance.ShouldBe(300m); // 500 - 300 + 100
+        await using var db = fixture.Create(s.Activity).Db;
+        (await db.Set<Bmp.Domain.Purchasing.PurchaseInvoice>().SingleAsync(i => i.Id == s.PurchaseInvoice)).PaidAmount.Amount.ShouldBe(200m);
+    }
+
+    [Fact]
+    public async Task Voiding_reverses_the_allocations_and_the_account_and_needs_a_reason()
+    {
+        var s = await Setup();
+        var invoice = await IssuedInvoice(s, 2m);
+        var id = (await Receive(s, 40m, [new AllocationInput(invoice, 31.5m)])).Value;
+
+        (await Void(s, id, " ")).Error!.Type.ShouldBe(ErrorType.Validation);
+        (await Void(s, id, "Entered twice")).IsSuccess.ShouldBeTrue();
+
+        var payment = (await Payment(s, id)).Value;
+        (payment.Status, payment.AllocatedAmount, payment.Reason).ShouldBe((PaymentStatus.Voided, 0m, "Entered twice"));
+        (await Invoice(s, invoice)).Value.Balance.ShouldBe(31.5m);
+        (await Account(s, s.Cash)).CurrentBalance.ShouldBe(0m);
+        (await Void(s, id, "Again")).Error!.Code.ShouldBe("PAY-7");
+        (await Refund(s, id, 1m, "No")).Error!.Code.ShouldBe("PAY-8");
+        (await Allocate(s, id, invoice, 1m)).Error!.Code.ShouldBe("PAY-4");
+    }
+
+    [Fact]
+    public async Task A_partly_refunded_payment_cannot_be_voided_and_a_pending_cheque_cannot_be_reversed()
+    {
+        var s = await Setup();
+        var id = (await Receive(s, 40m, null)).Value;
+        await Refund(s, id, 5m, "Part");
+        var cheque = (await Receive(s, 20m, null, PaymentMethodKind.Cheque, s.Bank, "CH-1", Today)).Value;
+
+        (await Void(s, id, "Wrong")).Error!.Code.ShouldBe("PAY-7");
+        (await Void(s, cheque, "Wrong")).Error!.Code.ShouldBe("PAY-7");
+        (await Refund(s, cheque, 5m, "Wrong")).Error!.Code.ShouldBe("PAY-8");
+    }
+
+    [Fact]
+    public async Task Refund_and_void_have_their_own_permissions_and_a_cashier_has_neither()
+    {
+        var s = await Setup();
+        var id = (await Receive(s, 40m, null)).Value;
+
+        (await _host.Run<RefundPaymentCommand, Result<Guid>>(s.Cashier, new RefundPaymentCommand(id, 1m, "x", s.Cash, PaymentMethodKind.Cash, null), s.Activity)).Error!.Code.ShouldBe("ROL-6");
+        (await _host.Run<VoidPaymentCommand, Result>(s.Cashier, new VoidPaymentCommand(id, "x"), s.Activity)).Error!.Code.ShouldBe("ROL-6");
+    }
+
+    [Fact]
+    public async Task The_database_refuses_allocations_plus_refunds_past_the_payment_and_a_reasonless_void()
+    {
+        var s = await Setup();
+        var id = (await Receive(s, 10m, null)).Value;
+
+        await Should.ThrowAsync<Microsoft.Data.SqlClient.SqlException>(() => Sql(s, "UPDATE [finance].[Payment] SET [AllocatedAmount] = 6, [RefundedAmount] = 5 WHERE [Id] = {0}", id));
+        await Should.ThrowAsync<Microsoft.Data.SqlClient.SqlException>(() => Sql(s, "UPDATE [finance].[Payment] SET [Status] = 'Voided' WHERE [Id] = {0}", id));
+    }
+
+    private Task<Result<Guid>> Refund(Scene s, Guid payment, decimal amount, string? reason) =>
+        _host.Run<RefundPaymentCommand, Result<Guid>>(s.Manager, new RefundPaymentCommand(payment, amount, reason, s.Cash, PaymentMethodKind.Cash, null), s.Activity);
+
+    private Task<Result> Void(Scene s, Guid payment, string? reason) =>
+        _host.Run<VoidPaymentCommand, Result>(s.Owner, new VoidPaymentCommand(payment, reason), s.Activity);
+
     // ---------------------------------------------------------------------------------------------------------------
 
     private sealed record Scene(

@@ -201,6 +201,18 @@ public sealed class PurchaseInvoice : TenantEntity, IHasRowVersion, IAudited, IB
         return Result.Success();
     }
 
+    /// <summary>PAY-7, PAY-8: gives back money a reversed allocation had settled. Only payment reversal calls this.</summary>
+    public Result ReversePayment(Money amount)
+    {
+        if (amount.Amount <= 0 || amount > PaidAmount)
+        {
+            return Error.BusinessRule("PAY-7", "Errors.Payments.ExceedsPaid");
+        }
+
+        PaidAmount -= amount;
+        return Result.Success();
+    }
+
     /// <summary>PAY-4, PAY-6, INV-10: a payment allocation settles part of what is owed to the supplier. It cannot exceed the balance; only payment posting calls this.</summary>
     public Result ApplyPayment(Money amount)
     {

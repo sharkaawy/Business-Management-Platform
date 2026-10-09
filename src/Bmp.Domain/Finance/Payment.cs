@@ -34,6 +34,9 @@ public enum PaymentStatus
     Cancelled,
     Refunded,
     PartiallyRefunded,
+
+    /// <summary>PAY-7: reversed in full with a reason; its allocations and its account posting were undone.</summary>
+    Voided,
 }
 
 public enum AllocationTarget
@@ -94,10 +97,16 @@ public sealed class Payment : TenantEntity, IHasRowVersion, IAudited, IBranchSco
 
     public string? Notes { get; private set; }
 
+    /// <summary>A refund is its own payment in the opposite direction, linked to the original (PAY-8).</summary>
+    public Guid? RefundOfPaymentId { get; private set; }
+
+    /// <summary>Why a refund was made or a payment voided (PAY-7, PAY-8).</summary>
+    public string? Reason { get; private set; }
+
     public byte[] RowVersion { get; private set; } = [];
 
     /// <summary>What is left to allocate: the party's credit with us (receipt) or our credit with them (disbursement).</summary>
-    public Money Unallocated => Amount - AllocatedAmount;
+    public Money Unallocated => Amount - AllocatedAmount - RefundedAmount;
 
     /// <summary>The party this payment belongs to, whichever side it is.</summary>
     public Guid PartyId => PartyType == PaymentPartyType.Customer ? CustomerId!.Value : SupplierId!.Value;
@@ -208,20 +217,109 @@ public sealed class Payment : TenantEntity, IHasRowVersion, IAudited, IBranchSco
             return Error.Validation("PAY-6", "Errors.Validation", new Dictionary<string, string[]> { ["Amount"] = ["Errors.Payments.AmountInvalid"] });
         }
 
-        if (amount > Unallocated - RefundedAmount)
+        if (amount > Unallocated)
         {
             return Error.BusinessRule("PAY-6", "Errors.Payments.ExceedsUnallocated");
         }
 
-        // A receipt settles sales invoices, a payment to a supplier settles purchase invoices; money handed back to a customer settles nothing.
+        // A receipt settles sales invoices, a payment to a supplier settles purchase invoices; money handed back to a party (a refund) settles nothing.
         var expected = PartyType == PaymentPartyType.Customer ? AllocationTarget.SalesInvoice : AllocationTarget.PurchaseInvoice;
-        if (target != expected || (PaymentType == PaymentType.Disbursement && PartyType == PaymentPartyType.Customer))
+        if (target != expected || RefundOfPaymentId is not null || (PaymentType == PaymentType.Disbursement && PartyType == PaymentPartyType.Customer))
         {
             return Error.BusinessRule("PAY-6", "Errors.Payments.TargetMismatch");
         }
 
         AllocatedAmount += amount;
         return PaymentAllocation.Create(Id, target, invoiceId, amount, utcNow);
+    }
+
+    /// <summary>PAY-7: undoes one allocation with a negative entry. The handler gives the invoice its money back.</summary>
+    public PaymentAllocation ReverseAllocation(PaymentAllocation original, DateTime utcNow)
+    {
+        ArgumentNullException.ThrowIfNull(original);
+        AllocatedAmount -= original.Amount;
+        return PaymentAllocation.Reversal(original, utcNow);
+    }
+
+    /// <summary>
+    /// PAY-8: takes back part of the payment. The refund can only come out of what is not allocated (the handler reverses
+    /// allocations first when more is needed), and never passes amount − already refunded.
+    /// </summary>
+    public Result Refund(Money amount, string? reason)
+    {
+        if (Status is not (PaymentStatus.Successful or PaymentStatus.PartiallyRefunded) || RefundOfPaymentId is not null)
+        {
+            return Error.BusinessRule("PAY-8", "Errors.Payments.NotRefundable");
+        }
+
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length > 500)
+        {
+            return Error.Validation("PAY-8", "Errors.Validation", new Dictionary<string, string[]> { ["Reason"] = ["Errors.Payments.ReasonRequired"] });
+        }
+
+        if (amount.Amount <= 0 || amount > Amount - RefundedAmount || amount > Unallocated)
+        {
+            return Error.BusinessRule("PAY-8", "Errors.Payments.ExceedsRefundable");
+        }
+
+        RefundedAmount += amount;
+        Status = RefundedAmount == Amount ? PaymentStatus.Refunded : PaymentStatus.PartiallyRefunded;
+        return Result.Success();
+    }
+
+    /// <summary>PAY-7: a wrong payment is reversed in full with a reason, only while nothing has been refunded and nothing is still allocated.</summary>
+    public Result Void(string? reason)
+    {
+        if (Status != PaymentStatus.Successful || RefundOfPaymentId is not null || RefundedAmount.Amount > 0)
+        {
+            return Error.BusinessRule("PAY-7", "Errors.Payments.NotVoidable");
+        }
+
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length > 500)
+        {
+            return Error.Validation("PAY-7", "Errors.Validation", new Dictionary<string, string[]> { ["Reason"] = ["Errors.Payments.ReasonRequired"] });
+        }
+
+        if (AllocatedAmount.Amount != 0)
+        {
+            return Error.BusinessRule("PAY-7", "Errors.Payments.StillAllocated");
+        }
+
+        Status = PaymentStatus.Voided;
+        Reason = reason.Trim();
+        return Result.Success();
+    }
+
+    /// <summary>PAY-8: the refund is its own payment in the opposite direction, linked to the original, with the same party.</summary>
+    public Result<Payment> CreateRefundPayment(Money amount, PaymentMethodKind method, Guid accountId, DateOnly date, DateOnly today, string? reason, long number, string displayNumber)
+    {
+        if (method is PaymentMethodKind.Online or PaymentMethodKind.Cheque)
+        {
+            return Error.Validation("PAY-8", "Errors.Validation", new Dictionary<string, string[]> { ["Method"] = ["Errors.Payments.RefundMethodInvalid"] });
+        }
+
+        if (date > today)
+        {
+            return Error.Validation("PAY-9", "Errors.Validation", new Dictionary<string, string[]> { ["PaymentDate"] = ["Errors.Payments.DateInFuture"] });
+        }
+
+        return new Payment
+        {
+            BranchId = BranchId,
+            Number = number,
+            DisplayNumber = displayNumber,
+            PaymentType = PaymentType == PaymentType.Receipt ? PaymentType.Disbursement : PaymentType.Receipt,
+            MethodKind = method,
+            PartyType = PartyType,
+            CustomerId = CustomerId,
+            SupplierId = SupplierId,
+            FinancialAccountId = accountId,
+            Amount = amount,
+            Status = PaymentStatus.Successful,
+            PaymentDate = date,
+            RefundOfPaymentId = Id,
+            Reason = reason?.Trim(),
+        };
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -247,6 +345,17 @@ public sealed class PaymentAllocation : TenantEntity
     public Guid? ReversalOfAllocationId { get; private set; }
 
     public DateTime AllocatedAtUtc { get; private set; }
+
+    internal static PaymentAllocation Reversal(PaymentAllocation original, DateTime utcNow) => new()
+    {
+        PaymentId = original.PaymentId,
+        TargetType = original.TargetType,
+        SalesInvoiceId = original.SalesInvoiceId,
+        PurchaseInvoiceId = original.PurchaseInvoiceId,
+        Amount = Money.Zero - original.Amount,
+        ReversalOfAllocationId = original.Id,
+        AllocatedAtUtc = utcNow,
+    };
 
     internal static PaymentAllocation Create(Guid paymentId, AllocationTarget target, Guid invoiceId, Money amount, DateTime utcNow) => new()
     {

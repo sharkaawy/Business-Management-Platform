@@ -86,3 +86,43 @@
         <button class="btn btn-sm btn-outline-primary">Allocate</button>
     </form>
 }
+
+@if (p.RefundOfPaymentId is not null)
+{
+    <p class="text-muted">This is a refund of <a asp-page="Details" asp-route-id="@p.RefundOfPaymentId">another payment</a>. Reason: @p.Reason</p>
+}
+else if (p.Status == PaymentStatus.Voided)
+{
+    <p class="text-muted">Voided. Reason: @p.Reason</p>
+}
+
+@if (p.RefundOfPaymentId is null && p.Status is PaymentStatus.Successful or PaymentStatus.PartiallyRefunded)
+{
+    <h2 class="h5 mt-4">Reverse</h2>
+    <p class="text-muted small">A successful payment is never edited. A refund pays money back (from what is not allocated first, then by reversing the newest allocations); a void reverses the whole payment while nothing has been refunded. Both need a reason.</p>
+    @if (Model.Can(Permissions.Payments.Refund))
+    {
+        <form method="post" asp-page-handler="Refund" asp-route-id="@Model.Id" class="row g-2 col-md-11 mb-3">
+            <div class="col-md-2"><input asp-for="RefundAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="Amount" /></div>
+            <div class="col-md-3">
+                <select asp-for="RefundAccountId" class="form-select form-select-sm">
+                    @foreach (var a in Model.Accounts) { <option value="@a.Id">@a.Name (@a.AccountType)</option> }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select asp-for="RefundMethod" class="form-select form-select-sm">
+                    @foreach (var m in Enum.GetValues<PaymentMethodKind>().Where(m => m is not (PaymentMethodKind.Online or PaymentMethodKind.Cheque))) { <option value="@m">@m</option> }
+                </select>
+            </div>
+            <div class="col-md-3"><input asp-for="ReversalReason" class="form-control form-control-sm" placeholder="Reason" /></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-outline-danger">Refund</button></div>
+        </form>
+    }
+    @if (Model.Can(Permissions.Payments.Void) && p.Status == PaymentStatus.Successful)
+    {
+        <form method="post" asp-page-handler="Void" asp-route-id="@Model.Id" class="d-flex gap-2 col-md-8">
+            <input asp-for="ReversalReason" class="form-control form-control-sm" placeholder="Reason for voiding" />
+            <button class="btn btn-sm btn-outline-danger">Void payment</button>
+        </form>
+    }
+}

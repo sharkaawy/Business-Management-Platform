@@ -59,7 +59,9 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             t.HasCheckConstraint(
                 "CK_Payment_Party",
                 "([PartyType] = 'Customer' AND [CustomerId] IS NOT NULL AND [SupplierId] IS NULL) OR ([PartyType] = 'Supplier' AND [SupplierId] IS NOT NULL AND [CustomerId] IS NULL)");
-            t.HasCheckConstraint("CK_Payment_Direction", "[PaymentType] = 'Disbursement' OR [PartyType] = 'Customer'"); // PAY-1
+            t.HasCheckConstraint("CK_Payment_Direction", "[PaymentType] = 'Disbursement' OR [PartyType] = 'Customer' OR [RefundOfPaymentId] IS NOT NULL"); // PAY-1: only a refund of a supplier payment is a receipt from a supplier
+            t.HasCheckConstraint("CK_Payment_Settled", "[AllocatedAmount] + [RefundedAmount] <= [Amount]"); // PAY-6, PAY-8
+            t.HasCheckConstraint("CK_Payment_Reason", "([RefundOfPaymentId] IS NULL AND [Status] <> 'Voided') OR [Reason] IS NOT NULL"); // PAY-7, PAY-8
             t.HasCheckConstraint("CK_Payment_Account", "[FinancialAccountId] IS NOT NULL OR [Status] IN ('Pending','Failed','Cancelled')"); // PAY-2
             t.HasCheckConstraint("CK_Payment_Cheque", "[MethodKind] <> 'Cheque' OR ([ChequeNumber] IS NOT NULL AND [ChequeDueDate] IS NOT NULL)");
             t.HasCheckConstraint("CK_Payment_ChequeWaits", "[MethodKind] <> 'Cheque' OR [Status] <> 'Pending' OR [AllocatedAmount] = 0"); // PAY-4
@@ -72,6 +74,7 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(x => x.Reference).HasMaxLength(100);
         builder.Property(x => x.ChequeNumber).HasMaxLength(30);
         builder.Property(x => x.Notes).HasMaxLength(500);
+        builder.Property(x => x.Reason).HasMaxLength(500);
         builder.Ignore(x => x.Unallocated);
         builder.Ignore(x => x.PartyId);
 
@@ -83,6 +86,8 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.HasOne<Customer>().WithMany().HasForeignKey(x => x.CustomerId);
         builder.HasOne<Supplier>().WithMany().HasForeignKey(x => x.SupplierId);
         builder.HasOne<FinancialAccount>().WithMany().HasForeignKey(x => x.FinancialAccountId);
+        builder.HasIndex(x => x.RefundOfPaymentId).HasFilter("[RefundOfPaymentId] IS NOT NULL");
+        builder.HasOne<Payment>().WithMany().HasForeignKey(x => x.RefundOfPaymentId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

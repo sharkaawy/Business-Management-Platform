@@ -17,7 +17,10 @@ public sealed class DetailsModel(
     IHandler<ListSalesInvoicesQuery, Result<IReadOnlyList<SalesInvoiceSummary>>> listSales,
     IHandler<ListPurchaseInvoicesQuery, Result<IReadOnlyList<PurchaseInvoiceSummary>>> listPurchases,
     IHandler<AllocatePaymentCommand, Result> allocate,
-    IHandler<ClearChequeCommand, Result> clear) : BmpPageModel(permissions)
+    IHandler<ClearChequeCommand, Result> clear,
+    IHandler<ListFinancialAccountsQuery, Result<IReadOnlyList<FinancialAccountSummary>>> listAccounts,
+    IHandler<RefundPaymentCommand, Result<Guid>> refund,
+    IHandler<VoidPaymentCommand, Result> voidPayment) : BmpPageModel(permissions)
 {
     public PaymentView? Payment { get; private set; }
 
@@ -32,6 +35,20 @@ public sealed class DetailsModel(
 
     [BindProperty]
     public decimal AllocateAmount { get; set; }
+
+    public IReadOnlyList<FinancialAccountSummary> Accounts { get; private set; } = [];
+
+    [BindProperty]
+    public decimal RefundAmount { get; set; }
+
+    [BindProperty]
+    public string? ReversalReason { get; set; }
+
+    [BindProperty]
+    public Guid RefundAccountId { get; set; }
+
+    [BindProperty]
+    public PaymentMethodKind RefundMethod { get; set; }
 
     public sealed record OpenInvoice(Guid Id, string Label, decimal Balance);
 
@@ -53,6 +70,24 @@ public sealed class DetailsModel(
         return await ActAsync(await clear.HandleAsync(new ClearChequeCommand(Id, cleared, null), Ct), cleared ? "Cheque cleared." : "Cheque marked as bounced.");
     }
 
+    public async Task<IActionResult> OnPostRefundAsync()
+    {
+        await LoadAccessAsync();
+        var result = await refund.HandleAsync(new RefundPaymentCommand(Id, RefundAmount, ReversalReason, RefundAccountId, RefundMethod, null), Ct);
+        if (result.IsSuccess)
+        {
+            return RedirectToPage("Details", new { id = result.Value });
+        }
+
+        return await ActAsync(result, string.Empty);
+    }
+
+    public async Task<IActionResult> OnPostVoidAsync()
+    {
+        await LoadAccessAsync();
+        return await ActAsync(await voidPayment.HandleAsync(new VoidPaymentCommand(Id, ReversalReason), Ct), "Payment voided.");
+    }
+
     private async Task<IActionResult> ActAsync(Result result, string success)
     {
         Show(result, success);
@@ -65,6 +100,8 @@ public sealed class DetailsModel(
         await LoadAccessAsync();
         var result = await get.HandleAsync(new GetPaymentQuery(Id), Ct);
         Payment = result.IsSuccess ? result.Value : null;
+        var accounts = await listAccounts.HandleAsync(new ListFinancialAccountsQuery(ActiveOnly: true), Ct);
+        Accounts = accounts.IsSuccess ? accounts.Value : [];
         if (Payment is not { } p || p.Unallocated <= 0 || p.Status is not (PaymentStatus.Successful or PaymentStatus.PartiallyRefunded))
         {
             return;
