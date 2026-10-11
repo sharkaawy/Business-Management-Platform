@@ -23,7 +23,7 @@
             {
                 <a class="btn btn-outline-secondary" asp-page-handler="Export" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")" asp-route-branchId="@Model.BranchId"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> @L["Excel"]</a>
             }
-            <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i> @L["Print / Save as PDF"]</button>
+            <button type="button" class="btn btn-outline-secondary" data-print><i class="bi bi-printer" aria-hidden="true"></i> @L["Print / Save as PDF"]</button>
         }
     </div>
 </div>

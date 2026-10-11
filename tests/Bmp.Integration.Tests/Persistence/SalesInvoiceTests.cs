@@ -100,6 +100,34 @@ public sealed class SalesInvoiceTests(DbFixture fixture) : IClassFixture<DbFixtu
     }
 
     [Fact]
+    public async Task The_monthly_invoice_limit_counts_issued_invoices_and_blocks_the_next_issue()
+    {
+        // PLN-9: drafts do not count; the limit is judged before a number is spent.
+        var s = await Setup();
+        await using (var db = fixture.Create(s.Activity).Db)
+        {
+            db.Add(ActivityLimitOverride.Create(LimitKeys.MaxInvoicesMonth, 1, "Agreed with the customer", null));
+            await db.SaveChangesAsync();
+        }
+
+        var first = (await Create(s, Line(s, 1m))).Value;
+        var second = (await Create(s, Line(s, 1m))).Value;
+        var third = (await Create(s, Line(s, 1m))).Value;
+
+        (await Issue(s, first)).IsSuccess.ShouldBeTrue();
+        var refused = await Issue(s, second);
+
+        refused.Error!.Code.ShouldBe("PLN-8");
+        refused.Error.Details!["Limit"].ShouldBe([LimitKeys.MaxInvoicesMonth]);
+        (await Get(s, second)).Value.Status.ShouldBe(SalesInvoiceStatus.Draft);
+        (await Get(s, third)).Value.Status.ShouldBe(SalesInvoiceStatus.Draft); // drafts were not counted
+
+        // cancelling the issued one does not give the slot back: it was issued in the month
+        (await _host.Run<CancelSalesInvoiceCommand, Result>(s.Owner, new CancelSalesInvoiceCommand(first, "Test"), s.Activity)).IsSuccess.ShouldBeTrue();
+        (await Issue(s, third)).Error!.Code.ShouldBe("PLN-8");
+    }
+
+    [Fact]
     public async Task A_stocked_line_needs_a_warehouse_and_a_refused_issue_leaves_the_draft_alone()
     {
         var s = await Setup();

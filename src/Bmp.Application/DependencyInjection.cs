@@ -6,6 +6,7 @@ using Bmp.Application.Finance;
 using Bmp.Application.Inventory;
 using Bmp.Application.Limits;
 using Bmp.Application.Pipeline;
+using Bmp.Application.Sales;
 using Bmp.Application.Subscriptions;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -21,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<ILimitCounter, WarehouseLimitCounter>();
         services.AddScoped<ILimitCounter, ProductLimitCounter>();
         services.AddScoped<ILimitCounter, AttachmentStorageCounter>();
+        services.AddScoped<ILimitCounter, InvoiceMonthLimitCounter>();
         services.AddScoped<IActivitySeeder, DefaultBranchSeeder>();
         services.AddScoped<IActivitySeeder, DefaultUnitSeeder>();
         services.AddScoped<IActivitySeeder, DefaultTaxSeeder>();

@@ -28,6 +28,10 @@
 
   });
 
+  // ----- no inline handlers (the content policy forbids them): data-print prints the page, data-autosubmit submits its form when a select changes
+  document.addEventListener("click", (event) => { if (event.target.closest("[data-print]")) { window.print(); } });
+  document.addEventListener("change", (event) => { const el = event.target.closest("[data-autosubmit]"); if (el && el.form) { el.form.submit(); } });
+
   // ----- status words become pills (the pages print plain text so they stay simple)
   const pills = {
     neutral: ["Draft", "Inactive", "Cancelled", "Closed", "Archived", "Pending", "PendingApproval"],

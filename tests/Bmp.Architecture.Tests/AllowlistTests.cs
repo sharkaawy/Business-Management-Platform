@@ -22,6 +22,7 @@ public sealed class AllowlistTests
         "Bmp.Infrastructure.Numbering.DocumentNumberService",
         "Bmp.Infrastructure.Inventory.StockPostingService", // D3: the guarded balance and valuation statements
         "Bmp.Infrastructure.Inventory.StockReconciliationService", // R7: read-only ledger sums, tenant named in every subquery
+        "Bmp.Application.Sales.InvoiceMonthLimitCounter", // PLN-9: the whole Activity's invoices of the month, whatever the issuing member's branch scope; names the tenant itself
         "Bmp.Application.Subscriptions.SubscriptionJob", // the one cross-tenant read: which Activities have a due subscription
         "Bmp.Infrastructure.Identity.UserActivities", // which Activities one user belongs to, before any tenant is chosen
         "Bmp.Infrastructure.Payments.OnlineTransactionLookup", // OPY-3, OPY-6: which Activity owns a webhook reference; which open transactions are due (ids only)

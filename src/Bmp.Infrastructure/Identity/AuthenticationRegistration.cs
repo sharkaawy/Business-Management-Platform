@@ -50,7 +50,8 @@ public static class AuthenticationRegistration
         {
             options.Cookie.Name = "bmp.auth";
             options.Cookie.HttpOnly = true;
-            options.Cookie.SecurePolicy = Microsoft.AspNetCore.Http.CookieSecurePolicy.SameAsRequest;
+            // Always, so a TLS-terminating proxy that talks plain HTTP to the app cannot make the cookie travel unprotected; "Auth:SecureCookies": false is for plain-HTTP development only.
+            options.Cookie.SecurePolicy = configuration.GetValue("Auth:SecureCookies", true) ? Microsoft.AspNetCore.Http.CookieSecurePolicy.Always : Microsoft.AspNetCore.Http.CookieSecurePolicy.SameAsRequest;
             options.Cookie.SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax;
             options.LoginPath = "/Account/Login";
             options.AccessDeniedPath = "/Account/Denied";

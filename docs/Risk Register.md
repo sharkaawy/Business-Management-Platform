@@ -26,7 +26,7 @@
 | R17 | Module disable breaks dependants | 2 | Dependency validation (M-1, M-2) | `ModuleDependencyTests` | G2 | Open |
 | R18 | Over-engineered repositories | 1 | D2, no generic repository | Code review at G1 | G1 | Open |
 | R19 | Logic in UI; Web ≠ Api | 1 | Thin hosts (AR-6, AR-7) | `ArchitectureTests.Hosts_DoNotUseInfrastructure`; shared handler tests | G1 | Open |
-| R20 | N+1, heavy aggregates in lists | 1, 9 | Query services with projections | `ReportTests.Every_report_runs_a_fixed_number_of_queries_however_many_documents_there_are` (tax report, dashboard, ageing, cash book); `QueryCountTests` on every list endpoint in Phase 12 | Phase 12 | Built (reports verified; list endpoints in Phase 12) |
+| R20 | N+1, heavy aggregates in lists | 1, 9 | Query services with projections | `ReportTests.Every_report_runs_a_fixed_number_of_queries_however_many_documents_there_are` (tax report, dashboard, ageing, cash book); `QueryCountTests` on every list endpoint in Phase 12 | Phase 12 | Verified (reports and every list handler have fixed query counts) |
 | R21 | Arabic/RTL print issues | 6, 11 | Print templates, localization | Visual check of every print template in ar and en (checklist) | Phase 12 | Partly built (localization tests green; visual check of print templates open) |
 | R22 | Over-allocation / over-refund | 7, 8 | Row versions on payment and invoice + CHECK constraints | `PaymentTests.Parallel_allocations_of_the_same_payment_cannot_pass_its_amount`, `Parallel_payments_against_one_invoice_cannot_pay_it_twice`, `The_database_itself_refuses_over_allocation_and_over_payment_whatever_wrote_it`, `A_refund_past_the_unallocated_part_reverses_allocations_and_the_invoice_owes_again` | G5 | Verified (green locally) |
 | R23 | Trusting the browser redirect | 8 | Webhook-only state changes; the return page reads our own record | `OnlinePaymentTests.Initiating_creates_a_pending_transaction_and_sends_the_provider_the_amount_in_baisa` (the return page changes nothing) | G5 | Verified (green locally) |
@@ -36,4 +36,4 @@
 | R27 | Unsafe production migration | 13 | Backup before bundle, restore drill | Staging rehearsal record | v1.0 | Open |
 | R28 | Scope creep | all | Scope fence (Plan §D.4), `Backlog.md` | Backlog review at each gate | each gate | Open |
 | R29 | Decision churn | all | Change control (Plan §D.3) | Every change has an entry in `Change Notes.md` | each gate | Open |
-| R30 | Rules without tests | all | `Rules.csv` | Phase 12 check: no `Unmapped` rows (CFG-3 excepted) | Phase 12 | Open |
+| R30 | Rules without tests | all | `Rules.csv` | Phase 12 check: no `Unmapped` rows (CFG-3 excepted) | Phase 12 | Verified (`TraceabilityTests`; 168 covered, 2 not applicable, 2 deferred with backlog items) |

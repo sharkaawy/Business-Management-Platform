@@ -6,7 +6,7 @@ Items that cannot be closed in code. Each one is owned by a person and checked o
 |---|---|---|---|---|
 | RC-1 | Run `deploy/stock-ledger-permissions.sql` on every environment with the application's database user (second guard for STK-3; the trigger is the first) | First deploy (Phase 13) | DBA / developer | Open |
 | RC-2 | Accountant signs off the golden files and the review sheet from task 6.7 | Beta (after Phase 9) | Accountant | Open |
-| RC-3 | Rehearse restore from backup before the first migration bundle runs in production (R27) | v1.0 (Phase 13) | Developer | Open |
+| RC-3 | Rehearse restore from backup before the first migration bundle runs in production (R27) | v1.0 (Phase 13) | Developer | Runbook ready (`deploy/backup-restore.md`); the drill is run by a person before the first production migration |
 | RC-4 | Run `deploy/ledger-permissions-finance.sql` on every environment with the application's database user (second guard for the cash book and payment allocations; the triggers are the first) | First deploy (Phase 13) | DBA / developer | Runbook ready (deploy/first-deploy.md, step 1); run at first deploy |
 | RC-5 | Owner approves CN-006 (payments, refunds, voids, expenses, income, invoice status) | Gate G5 | Owner | Done 2026-10-09 |
 | RC-6 | Check the Thawani adapter (`ThawaniProvider`: field names, amounts in baisa, webhook signature scheme, refund call) against the current Thawani documentation and one real test-mode payment, refund and webhook | Before any live gateway (Phase 13) | Developer | Partly done 2026-10-09: checked against a working integration; the real test-mode payment is left (deploy/first-deploy.md, step 4) |
@@ -17,6 +17,7 @@ Items that cannot be closed in code. Each one is owned by a person and checked o
 | RC-11 | Production API: a JWT signing certificate in the machine store (`Jwt__CertificateThumbprint`), `Forwarded__Enabled` with `Forwarded__KnownProxies` when behind a proxy, and `OpenApi__Enabled` left off unless the document should be public | First deploy (Phase 13) | DBA / developer | Runbook ready (deploy/first-deploy.md, step 5) |
 | RC-12 | Owner approves CN-010 (localization and UI) and a native Arabic reader checks the Arabic texts (the first translation was written by the developer) | Beta | Owner | CN-010 approved 2026-10-09; Arabic proofreading open |
 | RC-13 | Visual check of every print template in Arabic and English (`docs/UI Checklist.md`, R21) | Phase 12 | Developer / owner | Open |
+| RC-14 | Owner approves CN-011; moves the database password out of `src/Bmp.Web/appsettings*.json` (working copy, not committed) into user secrets and rotates it; runs `deploy/audit-log-permissions.sql` at first deploy; repeats `dotnet list package --vulnerable --include-transitive` before each release | Before the first push of that file, and Phase 13 | Owner / developer | Open |
 
 ## Design notes carried into later phases
 

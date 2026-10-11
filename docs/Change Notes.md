@@ -245,6 +245,39 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 **Impact.** New: `SharedResource` (class and two resource files), `CultureSetup`, the `/Culture` page, `LocalizationTests`. The layout, the dashboard tiles and about 70 views changed. No database change.
 
 ---
+
+## CN-011: Hardening decisions (interprets AUD-1, PLN-9, SUB-1, R30; Plan phase 12)
+
+| Field | Value |
+|---|---|
+| Date | 2026-10-11 |
+| Status | Proposed (built in Phase 12, awaiting owner approval) |
+| Changes | Three behaviours made to match their rules (AUD-1, PLN-9, secure cookie); two rules recorded as deferred (CFG-1, TAX-3); no rule text changed |
+| Source | Phase 12 |
+
+**1. Every rule has a test, or says why not.** `docs/Rules.csv` maps all 172 rules to the tests that prove them: 168 are covered, 2 are not applicable (CFG-3 is a list of fixed decisions, INV-12 says multi-currency is out of scope), and 2 are deferred to the backlog (below). `TraceabilityTests` fails the build on an unmapped rule, on a test name that no longer exists, on a rule the document has and the map lacks, and on a deferred rule whose backlog item is missing. Adding a rule to the document now forces a row and a test.
+
+**2. Two rules are deferred, not met.** CFG-1 (a `PlatformSetting` table with minimum and maximum checks): grace days, trial length and similar are constants in code today (B-29). TAX-3 (an exempt line carries an exemption reason): the reasons exist but no document line stores one, so an exempt sale can be issued without a reason (B-30). Both need an owner decision on when to build them; neither changes money.
+
+**3. The monthly invoice limit is enforced (PLN-9).** `MAX_INVOICES_MONTH` was defined in every plan but nothing counted it. Issuing an invoice now counts the invoices issued in the Activity's calendar month (drafts do not count, cancelled ones do, because they were issued) across all branches, whatever the issuing member's branch scope, and refuses the issue with `PLN-8` / `Errors.Limits.Reached` before a number is spent. Trial 100 a month, the higher plans per the plan table.
+
+**4. The audit log is append-only in the database (AUD-1).** A trigger rejects UPDATE and DELETE on `audit.AuditLog` for everyone; `deploy/audit-log-permissions.sql` denies them to the application user as the second guard, like the stock and cash ledgers. The archive step after an export window never touched audit rows, so nothing else changes.
+
+**5. Browser hardening.** Web answers with a content policy (scripts from the site and from a per-request nonce only, no framing, no plugins), `nosniff`, `X-Frame-Options: DENY`, a referrer policy and a permissions policy. The Api answers with `nosniff`, `no-store`, `no-referrer` and a closed content policy. The three inline event handlers became data attributes handled by `site.js`; the two inline scripts carry the nonce.
+
+**6. The sign-in cookie is always `Secure`.** Before, it followed the request, so behind a proxy that talks plain HTTP to the app it would have been sent unprotected. `Auth:SecureCookies: false` turns it off for plain-HTTP development only.
+
+**7. No credential in a committed settings file.** `SecretScanTests` fails the build when a committed settings file holds a password, key or token. Credentials come from user secrets, environment variables or the machine certificate store. A working copy of `appsettings.json` held a real database password; the owner moves it to user secrets and rotates it (RC-14).
+
+**8. Penetration-style tests through the public API.** Another business's ids, forged tenant fields in the query, headers and body, and tampered, unsigned and foreign-key tokens all fail: 404 for ids, the token's own business for forged fields, 401 for bad tokens. Nothing was created on either side.
+
+**9. N+1 and volume.** One test runs every `List*Handler` that can be built from the database context against a few rows and against many and fails if the number of SQL commands changes (more than 20 handlers, all fixed counts). A load test issues 100 invoices with 8 parallel workers: the numbers are gapless, stock moves once per invoice, and the four reports over that volume answer within 20 seconds.
+
+**10. Backup and restore drill.** `deploy/backup-restore.md` is the runbook (what to back up, the restore under another name, the checks, the point-in-time step, targets of 15 minutes of data and 2 hours to recover). The drill itself is run by a person before the first production migration (RC-3).
+
+**Impact.** One migration (`AuditLogAppendOnly`, a trigger, no table change). New files: `deploy/audit-log-permissions.sql`, `deploy/backup-restore.md`, `docs/Security Review.md`. No change to any contract. Existing databases get the trigger from the migration; the production permission script is run at first deploy (RC-4 list).
+
+---
 ## Approvals recorded without a change note
 
 These were decided while documents were still drafts, before freezing, so no change note is needed. They are listed for traceability.

@@ -7,7 +7,7 @@
 <h1>@L["Activities"]</h1>
 <form method="get" class="row g-2 mb-3">
     <div class="col-auto">
-        <select name="status" class="form-select" onchange="this.form.submit()">
+        <select name="status" class="form-select" data-autosubmit>
             <option value="">@L["All statuses"]</option>
             @foreach (var status in Enum.GetValues<Bmp.Domain.Platform.ActivityStatus>())
             {

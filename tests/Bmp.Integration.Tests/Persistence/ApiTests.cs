@@ -458,6 +458,137 @@ public sealed class ApiTests(DbFixture fixture) : IClassFixture<DbFixture>, IDis
         theirs.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
+    // ---- penetration-style attempts across businesses (plan 12) -------------------------------------------------------
+
+    [Fact]
+    public async Task A_member_of_one_business_cannot_read_or_change_anything_of_another_through_any_route()
+    {
+        var api = Api();
+        var a = await Setup(api);
+        var b = await Setup(api);
+        var tokenA = (await SignIn(api, a.OwnerEmail)).AccessToken;
+        var tokenB = (await SignIn(api, b.OwnerEmail)).AccessToken;
+        var issued = await IssuedInvoice(api, a, tokenA);
+        var draft = await Draft(api, a, tokenA);
+        var payment = (await Json(await Post(api, "/api/v1/payments/receipts", new ReceivePaymentRequest(a.Customer, a.Branch, a.Cash, "Cash", 5m, Day, Allocations: [new AllocationRequest(issued, 5m)]), tokenA, Guid.NewGuid().ToString("N"))))["id"]!.GetValue<Guid>();
+
+        // by id: another business's records do not exist
+        foreach (var url in new[] { $"/api/v1/sales-invoices/{issued}", $"/api/v1/products/{a.Product}", $"/api/v1/payments/{payment}" })
+        {
+            (await Get(api, url, tokenB)).StatusCode.ShouldBe(HttpStatusCode.NotFound, url);
+        }
+
+        // lists: only their own
+        (await Json(await Get(api, "/api/v1/customers", tokenB))).ToJsonString().ShouldNotContain(a.Customer.ToString());
+        (await Json(await Get(api, "/api/v1/sales-invoices", tokenB))).ToJsonString().ShouldNotContain(issued.ToString());
+        (await Json(await Get(api, "/api/v1/payments", tokenB))).ToJsonString().ShouldNotContain(payment.ToString());
+
+        // actions on their ids change nothing
+        (await Post(api, $"/api/v1/sales-invoices/{draft}/issue", new { }, tokenB, Guid.NewGuid().ToString("N"))).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await Post(api, "/api/v1/payments/receipts", new ReceivePaymentRequest(b.Customer, b.Branch, b.Cash, "Cash", 5m, Day, Allocations: [new AllocationRequest(issued, 5m)]), tokenB, Guid.NewGuid().ToString("N")))
+            .IsSuccessStatusCode.ShouldBeFalse();
+
+        // building a document from their ids is refused whichever field carries them
+        foreach (var request in new[]
+        {
+            new CreateSalesInvoiceRequest(b.Branch, a.Customer, [new SalesInvoiceLineRequest(b.Product, null, b.Unit, 1m, TaxId: b.Vat)], Day, WarehouseId: b.Warehouse),
+            new CreateSalesInvoiceRequest(a.Branch, b.Customer, [new SalesInvoiceLineRequest(b.Product, null, b.Unit, 1m, TaxId: b.Vat)], Day, WarehouseId: b.Warehouse),
+            new CreateSalesInvoiceRequest(b.Branch, b.Customer, [new SalesInvoiceLineRequest(a.Product, null, b.Unit, 1m, TaxId: b.Vat)], Day, WarehouseId: b.Warehouse),
+            new CreateSalesInvoiceRequest(b.Branch, b.Customer, [new SalesInvoiceLineRequest(b.Product, null, b.Unit, 1m, TaxId: a.Vat)], Day, WarehouseId: b.Warehouse),
+            new CreateSalesInvoiceRequest(b.Branch, b.Customer, [new SalesInvoiceLineRequest(b.Product, null, b.Unit, 1m, TaxId: b.Vat)], Day, WarehouseId: a.Warehouse),
+        })
+        {
+            (await Post(api, "/api/v1/sales-invoices", request, tokenB)).IsSuccessStatusCode.ShouldBeFalse();
+        }
+
+        await using var db = fixture.Create(a.Activity).Db;
+        (await db.Set<Bmp.Domain.Sales.SalesInvoice>().SingleAsync(i => i.Id == draft)).Status.ShouldBe(Bmp.Domain.Sales.SalesInvoiceStatus.Draft);
+        await using var dbB = fixture.Create(b.Activity).Db;
+        (await dbB.Set<Bmp.Domain.Sales.SalesInvoice>().CountAsync()).ShouldBe(0); // nothing was created on the other side
+    }
+
+    [Fact]
+    public async Task The_business_comes_from_the_token_never_from_the_request()
+    {
+        var api = Api();
+        var a = await Setup(api);
+        var b = await Setup(api);
+        var tokenB = (await SignIn(api, b.OwnerEmail)).AccessToken;
+
+        foreach (var url in new[] { $"/api/v1/me?activityId={a.Activity}&businessId={a.Activity}&ActivityId={a.Activity}", "/api/v1/me" })
+        {
+            var request = new HttpRequestMessage(HttpMethod.Get, url);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", tokenB);
+            request.Headers.Add("X-Activity-Id", a.Activity.ToString());
+            request.Headers.Add("X-Business-Id", a.Activity.ToString());
+            var response = await api.CreateClient().SendAsync(request);
+            (await Json(response))["businessId"]!.GetValue<Guid>().ShouldBe(b.Activity);
+        }
+
+        // a body field named after the tenant is not part of any contract and changes nothing
+        var body = $$"""{"activityId":"{{a.Activity}}","businessId":"{{a.Activity}}","branchId":"{{b.Branch}}","customerId":"{{b.Customer}}","warehouseId":"{{b.Warehouse}}","lines":[{"productId":"{{b.Product}}","unitId":"{{b.Unit}}","quantity":1,"taxId":"{{b.Vat}}"}]}""";
+        var forged = new HttpRequestMessage(HttpMethod.Post, "/api/v1/sales-invoices") { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") };
+        forged.Headers.Authorization = new AuthenticationHeaderValue("Bearer", tokenB);
+        (await api.CreateClient().SendAsync(forged)).StatusCode.ShouldBe(HttpStatusCode.Created);
+        await using var dbA = fixture.Create(a.Activity).Db;
+        (await dbA.Set<Bmp.Domain.Sales.SalesInvoice>().CountAsync()).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task A_tampered_unsigned_or_foreign_token_opens_nothing()
+    {
+        var api = Api();
+        var a = await Setup(api);
+        var b = await Setup(api);
+        var tokenA = (await SignIn(api, a.OwnerEmail)).AccessToken;
+        var tokenB = (await SignIn(api, b.OwnerEmail)).AccessToken;
+
+        static string B64(string json) => Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(json)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        var parts = tokenB.Split('.');
+        var payload = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(parts[1].Replace('-', '+').Replace('_', '/').PadRight((parts[1].Length + 3) / 4 * 4, '=')));
+        var swapped = payload.Replace(b.Activity.ToString(), a.Activity.ToString(), StringComparison.OrdinalIgnoreCase);
+        swapped.ShouldNotBe(payload); // the business id really is in the token
+
+        var none = B64("""{"alg":"none","typ":"JWT"}""");
+        var forgeries = new[]
+        {
+            $"{parts[0]}.{B64(swapped)}.{parts[2]}", // another business in the payload, the old signature
+            $"{none}.{parts[1]}.", // alg none
+            $"{none}.{B64(swapped)}.",
+            tokenA[..^4] + (tokenA[^4..] == "AAAA" ? "BBBB" : "AAAA"), // damaged signature
+            "not.a.token",
+            string.Empty,
+        };
+        foreach (var token in forgeries)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/me");
+            if (token.Length > 0)
+            {
+                request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + token);
+            }
+
+            (await api.CreateClient().SendAsync(request)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized, token);
+        }
+
+        // a token signed with a different key is refused by this host
+        var elsewhere = Api(("Jwt:SigningKey", "another-signing-key-another-signing-key-2"));
+        var s = await Setup(elsewhere);
+        var foreign = (await SignIn(elsewhere, s.OwnerEmail)).AccessToken;
+        (await Get(api, "/api/v1/me", foreign)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Every_response_is_marked_nosniff_unframed_and_uncached()
+    {
+        var api = Api();
+        var response = await api.CreateClient().GetAsync("/health/live");
+
+        response.Headers.GetValues("X-Content-Type-Options").ShouldBe(["nosniff"]);
+        response.Headers.GetValues("Cache-Control").Single().ShouldContain("no-store");
+        response.Headers.GetValues("Content-Security-Policy").Single().ShouldContain("frame-ancestors 'none'");
+        response.Headers.GetValues("Referrer-Policy").ShouldBe(["no-referrer"]);
+    }
+
     [Fact]
     public async Task Sign_in_is_rate_limited_per_address_with_a_retry_after()
     {

@@ -23,6 +23,20 @@ public sealed class PlatformPersistenceTests(DbFixture fixture) : IClassFixture<
     }
 
     [Fact]
+    public async Task An_Activity_has_at_most_one_current_subscription()
+    {
+        // SUB-1: a second Trial, Active or GracePeriod subscription is refused by the database; an ended one is fine.
+        await using var db = fixture.Create(_tenant).Db;
+        var plan = await db.Set<Plan>().FirstAsync();
+        var start = fixture.Clock.UtcNow.UtcDateTime;
+        db.Add(Subscription.Start(plan.Id, isTrial: false, start, start.AddDays(30), autoRenew: false));
+        await db.SaveChangesAsync();
+
+        db.Add(Subscription.Start(plan.Id, isTrial: false, start, start.AddDays(30), autoRenew: false));
+        await Should.ThrowAsync<DbUpdateException>(() => db.SaveChangesAsync());
+    }
+
+    [Fact]
     public async Task Membership_roles_and_history_round_trip()
     {
         var userId = await NewUser();

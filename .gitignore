@@ -480,3 +480,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# local settings that may hold credentials; use user secrets or environment variables instead
+appsettings.Local.json
+secrets.json

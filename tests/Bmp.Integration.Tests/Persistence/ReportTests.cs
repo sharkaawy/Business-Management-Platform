@@ -194,6 +194,116 @@ public sealed class ReportTests(DbFixture fixture) : IClassFixture<DbFixture>, I
         few.Values.ShouldAllBe(c => c <= 12, string.Join(", ", few.Select(p => $"{p.Key}={p.Value}")));
     }
 
+    [Fact]
+    public async Task Every_list_runs_a_fixed_number_of_queries_however_many_rows_there_are()
+    {
+        // R20, plan 12: an N+1 shows up here as a count that grows with the rows. Every List*Handler that can be built
+        // from the database context, the tenant and the clock is run against a few rows and against many.
+        var s = await Setup();
+        var invoice = await Invoice(s, s.Vat, 1m, DateOnly.FromDateTime(DateTime.UtcNow));
+        await Receive(s, 1m, invoice);
+        var few = await ListCounts(s);
+
+        for (var n = 0; n < 6; n++)
+        {
+            var more = await Invoice(s, s.Vat, 1m, DateOnly.FromDateTime(DateTime.UtcNow));
+            await Receive(s, 1m, more);
+            await _host.Run<CreateCustomerCommand, Result<Guid>>(
+                s.Owner, new CreateCustomerCommand(new PartyInput($"EXTRA{n}", $"Extra {n}", null, null, null, null, null, null, null, null), CustomerType.Individual, null), s.Activity);
+        }
+
+        var many = await ListCounts(s);
+
+        few.Count.ShouldBeGreaterThanOrEqualTo(20, "most list handlers should have been measured: " + string.Join(", ", few.Keys));
+        many.ShouldBe(few);
+        few.Where(p => p.Value > 8).Select(p => $"{p.Key}={p.Value}").ShouldBeEmpty();
+    }
+
+    private async Task<SortedDictionary<string, int>> ListCounts(Scene s)
+    {
+        var counts = new SortedDictionary<string, int>();
+        var handlers = typeof(Bmp.Application.DependencyInjection).Assembly.GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false, IsPublic: true } && t.Name.StartsWith("List", StringComparison.Ordinal) && t.Name.EndsWith("Handler", StringComparison.Ordinal))
+            .OrderBy(t => t.Name, StringComparer.Ordinal);
+
+        foreach (var handler in handlers)
+        {
+            var counter = new QueryCounter();
+            var tenant = new TenantContext();
+            using var scope = tenant.Begin(s.Activity);
+            await using var db = fixture.CreateWith(tenant, counter).Db;
+
+            var constructor = handler.GetConstructors().Single();
+            var arguments = new List<object>();
+            foreach (var parameter in constructor.GetParameters())
+            {
+                if (parameter.ParameterType == typeof(Bmp.Application.Abstractions.IAppDbContext)) { arguments.Add(db); }
+                else if (parameter.ParameterType == typeof(Bmp.Application.Abstractions.ITenantContext)) { arguments.Add(tenant); }
+                else if (parameter.ParameterType == typeof(Bmp.Application.Abstractions.IClock)) { arguments.Add(fixture.Clock); }
+                else { arguments.Clear(); break; } // needs a service this test does not build
+            }
+
+            if (arguments.Count != constructor.GetParameters().Length)
+            {
+                continue;
+            }
+
+            var contract = handler.GetInterfaces().Single(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(Bmp.Application.Abstractions.Messaging.IHandler<,>));
+            var queryType = contract.GetGenericArguments()[0];
+            var queryConstructor = queryType.GetConstructors().OrderBy(c => c.GetParameters().Length).First();
+            if (queryConstructor.GetParameters().Any(p => !p.IsOptional && !(Nullable.GetUnderlyingType(p.ParameterType) is not null || !p.ParameterType.IsValueType)))
+            {
+                continue; // a query with required values needs real input
+            }
+
+            var queryArguments = queryConstructor.GetParameters().Select(p => p.IsOptional ? p.DefaultValue : null).ToArray();
+            if (queryArguments.Zip(queryConstructor.GetParameters()).Any(x => x.First is null && x.Second.ParameterType.IsValueType && Nullable.GetUnderlyingType(x.Second.ParameterType) is null))
+            {
+                continue;
+            }
+
+            var query = queryConstructor.Invoke(queryArguments);
+            var instance = constructor.Invoke([.. arguments]);
+            var task = (Task)contract.GetMethod("HandleAsync")!.Invoke(instance, [query, CancellationToken.None])!;
+            await task;
+            counts[handler.Name] = counter.Count;
+        }
+
+        return counts;
+    }
+
+    [Fact]
+    public async Task A_hundred_invoices_issued_by_parallel_workers_stay_gapless_and_the_reports_stay_fast()
+    {
+        // Plan 12 load test (issue, stock posting, reports): eight workers issue invoices at once against one stock line and one numbering series.
+        var s = await Setup();
+        var day = DateOnly.FromDateTime(DateTime.UtcNow);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        var drafts = new List<Guid>();
+        for (var n = 0; n < 100; n++)
+        {
+            drafts.Add(await Draft(s, s.Vat, 1m, day));
+        }
+
+        var created = watch.Elapsed;
+        var results = new System.Collections.Concurrent.ConcurrentBag<Result>();
+        await Parallel.ForEachAsync(drafts, new ParallelOptions { MaxDegreeOfParallelism = 8 }, async (id, _) =>
+            results.Add(await _host.Run<IssueSalesInvoiceCommand, Result>(s.Owner, new IssueSalesInvoiceCommand(id), s.Activity)));
+        var issued = watch.Elapsed - created;
+
+        results.Count(r => r.IsSuccess).ShouldBe(100, string.Join(", ", results.Where(r => r.IsFailure).Select(r => r.Error!.Code).Distinct()));
+        await using var db = fixture.Create(s.Activity).Db;
+        var numbers = (await db.Set<SalesInvoice>().Where(i => i.Status != SalesInvoiceStatus.Draft).Select(i => i.Number!.Value).ToListAsync()).Order().ToList();
+        numbers.ShouldBe(Enumerable.Range((int)numbers[0], 100).Select(x => (long)x)); // no gap and no duplicate under contention (INV-3)
+        (await db.Set<Bmp.Domain.Inventory.StockBalance>().ToListAsync()).Sum(b => b.Quantity.Value).ShouldBe(1000m - 100m); // each invoice took one unit, none twice
+
+        var reports = System.Diagnostics.Stopwatch.StartNew();
+        await Counts(s);
+        reports.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(20), "four reports over 100 invoices");
+        issued.ShouldBeLessThan(TimeSpan.FromMinutes(3), $"100 issues by 8 workers took {issued}");
+    }
+
     private async Task<Dictionary<string, int>> Counts(Scene s)
     {
         var counts = new Dictionary<string, int>();

@@ -5,6 +5,7 @@ using Bmp.Infrastructure.Identity;
 using Bmp.Infrastructure.Persistence;
 using Bmp.Web;
 using Bmp.Web.Localization;
+using Bmp.Web.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -60,6 +61,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.UseBmpSecurityHeaders();
 app.UseHttpsRedirection();
 
 app.UseRouting();

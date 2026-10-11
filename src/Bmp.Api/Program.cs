@@ -16,6 +16,20 @@ if (builder.Configuration.GetValue<bool>("Forwarded:Enabled"))
     app.UseForwardedHeaders();
 }
 
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        // A JSON API: nothing to sniff, frame or cache (OWASP A05); tokens and personal data must not sit in a shared cache.
+        context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        context.Response.Headers["Cache-Control"] = "no-store";
+        context.Response.Headers["Referrer-Policy"] = "no-referrer";
+        context.Response.Headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+        return Task.CompletedTask;
+    });
+    await next();
+});
+
 app.UseExceptionHandler(); // a 500 is a problem with the trace id and nothing else
 app.UseStatusCodePages(); // 401, 403, 404 and 405 without a body become problem details too
 

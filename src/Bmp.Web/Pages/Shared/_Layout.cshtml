@@ -42,7 +42,7 @@
     <link id="bs-rtl" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" media="@(isRtl ? "all" : "not all")" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <script>
+    <script nonce="@Context.Items[Bmp.Web.Security.SecurityHeaders.NonceKey]">
         // Applied before first paint, so there is no flash of the wrong theme. The direction comes from the server.
         (function () {
             try {

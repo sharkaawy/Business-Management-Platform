@@ -369,7 +369,7 @@ else if (view.StatusReason is not null || view.ExportWindowEndsAtUtc is not null
 }
 
 @section Scripts {
-    <script>
+    <script nonce="@ViewContext.HttpContext.Items[Bmp.Web.Security.SecurityHeaders.NonceKey]">
         // The module dialog is shared: the row's button says which module and whether to enable or disable it.
         document.addEventListener("show.bs.modal", (event) => {
             if (event.target.id !== "moduleModal" || !event.relatedTarget) { return; }

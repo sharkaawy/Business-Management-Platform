@@ -32,3 +32,7 @@ Scope fence per Project Plan §D.4. New ideas land here, not in the current phas
 | B-26 | Blazor for the POS, invoice editor and stock count (plan 11) once the MAUI/API shape is settled; the Razor pages stay until then | Plan 11 | 2026-10-09 |
 | B-27 | Mirror direction arrows (back and next) in Arabic | CN-010 item 7 | 2026-10-09 |
 | B-28 | Translate status words (Draft, Posted, Paid, ...) shown from enums; the status pills in `site.js` match the English word today, so they need a code attribute first | CN-010 item 6 | 2026-10-09 |
+| B-29 | Platform settings table (`PlatformSetting`, CFG-1): grace days, trial length and the like are constants in code today; move them to settings with min/max validation when the Platform Admin needs to change them | CFG-1 | 2026-10-11 |
+| B-30 | Tax exemption reason on document lines (TAX-3): an exempt line should carry a `TaxExemptionReason`; the reasons exist, the line field and its validation do not | TAX-3 | 2026-10-11 |
+| B-31 | Per-address rate limit on the Web sign-in page (the Api has one; lockout covers the Web today) | Security Review | 2026-10-11 |
+| B-32 | Build-server step for `dotnet list package --vulnerable` and automatic dependency updates | Security Review | 2026-10-11 |

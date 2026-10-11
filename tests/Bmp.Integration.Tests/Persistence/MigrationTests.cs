@@ -59,6 +59,20 @@ public sealed class MigrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_audit_log_is_append_only_in_a_database_built_from_the_migrations()
+    {
+        // AUD-1
+        await using var db = Create();
+        await db.Database.MigrateAsync();
+
+        foreach (var statement in new[] { "UPDATE [audit].[AuditLog] SET [Action] = N'x' WHERE 1 = 0", "DELETE FROM [audit].[AuditLog] WHERE 1 = 0" })
+        {
+            var error = await Should.ThrowAsync<Exception>(() => db.Database.ExecuteSqlRawAsync(statement));
+            error.Message.ShouldContain("append-only");
+        }
+    }
+
+    [Fact]
     public async Task The_cash_book_and_the_payment_allocations_are_append_only_in_a_database_built_from_the_migrations()
     {
         await using var db = Create();

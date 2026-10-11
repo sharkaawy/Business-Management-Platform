@@ -3,6 +3,7 @@ using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Authorization;
 using Bmp.Application.Catalog;
 using Bmp.Application.Inventory;
+using Bmp.Application.Limits;
 using Bmp.Application.Purchasing;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
@@ -381,11 +382,28 @@ public sealed class UpdateSalesInvoiceNotesHandler(IAppDbContext db, IAuditWrite
     }
 }
 
+/// <summary>
+/// MAX_INVOICES_MONTH counts the invoices issued in the Activity's calendar month, drafts excluded and cancelled ones included (PLN-9).
+/// Whole-Activity count: the branch scope of the member who issues must not lower it, so it names the tenant itself (AllowlistTests).
+/// </summary>
+internal sealed class InvoiceMonthLimitCounter(IAppDbContext db, ITenantContext tenant, IClock clock) : ILimitCounter
+{
+    public string LimitKey => LimitKeys.MaxInvoicesMonth;
+
+    public async Task<long> CountAsync(CancellationToken cancellationToken)
+    {
+        var today = await InventorySupport.TodayAsync(db, tenant, clock, cancellationToken);
+        var monthStart = new DateOnly(today.Year, today.Month, 1);
+        return await db.Set<SalesInvoice>().IgnoreQueryFilters()
+            .LongCountAsync(i => i.ActivityId == tenant.ActivityId && i.Status != SalesInvoiceStatus.Draft && i.InvoiceDate >= monthStart, cancellationToken);
+    }
+}
+
 [RequiresPermission(Permissions.Invoices.Issue)]
 [RequiresModule(ModuleCodes.Sales)]
 public sealed class IssueSalesInvoiceHandler(
     IAppDbContext db, ICurrentUser user, IClock clock, IBranchAccess branches, IPermissionService permissions, IDocumentNumbers numbers,
-    ITaxRateResolver taxRates, IStockPostingService stock, IAuditWriter audit) : IHandler<IssueSalesInvoiceCommand, Result>
+    ITaxRateResolver taxRates, IStockPostingService stock, ILimitGuard limits, IAuditWriter audit) : IHandler<IssueSalesInvoiceCommand, Result>
 {
     public async Task<Result> HandleAsync(IssueSalesInvoiceCommand request, CancellationToken cancellationToken = default)
     {
@@ -424,6 +442,13 @@ public sealed class IssueSalesInvoiceHandler(
         if (taxes.IsFailure)
         {
             return taxes.Error;
+        }
+
+        // The monthly plan limit is judged inside this transaction, before a number is spent (PLN-9).
+        var room = await limits.EnsureCanAddAsync(LimitKeys.MaxInvoicesMonth, 1, cancellationToken);
+        if (room.IsFailure)
+        {
+            return room.Error;
         }
 
         var settings = await db.Set<ActivitySettings>().AsNoTracking().SingleAsync(cancellationToken);

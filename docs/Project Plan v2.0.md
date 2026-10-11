@@ -163,6 +163,8 @@ A per-screen checklist: server-side validation shown, permission-driven buttons 
 
 ### Phase 12: Hardening (8 days)
 
+**Status: built 2026-10-11 (rule traceability gate, security review with fixes, tenant penetration tests through the API, query-count test over every list, load test, backup and restore runbook); decisions recorded in CN-011. The restore drill itself is run by a person (RC-3); two rules are deferred (B-29, B-30).**
+
 Full traceability review (**every rule ID has a test**; unmapped rules block release), load tests (issue, stock posting, reports), backup/restore drill, security review (OWASP top 10 pass, secrets scan, dependency audit), N+1 audit with query-count tests, authZ matrix re-run, penetration-style tenant-isolation attempts through the public API.
 
 ### Phase 13: IIS deployment (5 days)
