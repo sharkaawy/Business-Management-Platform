@@ -1,9 +1,13 @@
 using Bmp.Api;
 using Bmp.Application;
 using Bmp.Infrastructure;
+using Bmp.Infrastructure.Health;
+using Bmp.Infrastructure.Logging;
 using Bmp.Infrastructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddBmpLogging("api");
+builder.Services.AddBmpHealthChecks();
 
 builder.Services.AddApplication().AddInfrastructure(builder.Configuration).AddBmpIdentity(builder.Configuration).AddBmpTokens(builder.Configuration);
 builder.Services.AddBmpBearerAuthentication(requireHttps: !builder.Environment.IsDevelopment());
@@ -43,7 +47,7 @@ app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
 
-app.MapGet("/health/live", () => Results.Ok()).AllowAnonymous();
+app.MapBmpHealth();
 app.MapWebhooks();
 app.MapApiV1();
 

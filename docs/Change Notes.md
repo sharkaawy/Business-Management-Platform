@@ -278,6 +278,35 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 **Impact.** One migration (`AuditLogAppendOnly`, a trigger, no table change). New files: `deploy/audit-log-permissions.sql`, `deploy/backup-restore.md`, `docs/Security Review.md`. No change to any contract. Existing databases get the trigger from the migration; the production permission script is run at first deploy (RC-4 list).
 
 ---
+
+## CN-012: Deployment decisions (interprets R27; Plan phase 13)
+
+| Field | Value |
+|---|---|
+| Date | 2026-10-11 |
+| Status | Proposed (built in Phase 13, awaiting owner approval) |
+| Changes | Operational; no rule or behaviour of the business changes |
+| Source | Phase 13 |
+
+**1. What was built, and what was not.** The files and scripts to put the system on IIS: `Publish-Release.ps1`, `Deploy-Release.ps1`, `Rollback-Release.ps1`, `Backup-Database.ps1`, `web.config` for Web and Api, `appsettings.Staging.json` and `appsettings.Production.json` for the three hosts, and the runbooks `iis-setup.md` and `rollback.md`. **Nothing was installed or deployed on any server** by this phase: there is no server in the build environment. The first real deploy, to Staging, is the owner's step (RC-15), and the rollback rehearsal on it is RC-16.
+
+**2. One release folder, built once.** `Publish-Release.ps1` runs the tests (a red build produces no release), publishes the three hosts and builds the EF migration bundle into `artifacts\<version>`. A version is built once. The same folder goes to Staging and then to Production.
+
+**3. The deploy order is fixed and the backup cannot be skipped (R27).** Verified full backup → sites offline and Jobs stopped → copy of the current files → migration bundle → new files → sites back → `/health/ready` of both sites. The script has no option to skip the backup, and a test checks the order. If the migration fails, nothing is replaced and the sites stay offline for a person to decide (`rollback.md` section 2). If the sites do not become ready, the previous files are put back automatically and the sites stay offline, because the database is then at the new schema and only a person should decide between fixing forward and restoring the backup.
+
+**4. Rollback.** Migrations go forward only. Files can always go back (`Rollback-Release.ps1 -Snapshot`); the database goes back only from the pre-deploy backup, with `-RestoreDatabase`, which asks for confirmation and throws away what was entered after the backup.
+
+**5. Settings and secrets.** Environment variables of the application pool (or of the Jobs service) carry the connection string, certificate thumbprints and host names; no secret is in a file in the site folder (the secret-scan test and a web.config test enforce it). `AllowedHosts` is set per site.
+
+**6. Logs.** Serilog writes a daily file per host (30 kept, 50 MB each) to the folder in `Logging:File:Path`. Before a line is written, passwords, keys, tokens, bearer and JWT strings, authorization headers and connection-string credentials are masked in every property and in exception text (`LogRedaction`, tested). Outside Development the console provider is removed so nothing unmasked goes anywhere else.
+
+**7. Health.** `/health/live` (the process) and `/health/ready` (database reachable and no pending migration, 503 otherwise) on Web and Api; each answers one word. The Jobs service is watched as a Windows service and by its log.
+
+**8. Backups.** Full nightly (30 days kept), differential every 4 hours (7 days), log every 15 minutes (7 days), each verified, as scheduled tasks. This gives the 15-minute recovery point of `backup-restore.md`. A copy off the server is the owner's routine.
+
+**Impact.** New package: Serilog.Extensions.Hosting and Serilog.Sinks.File (Infrastructure). The Api's `/health/live` now answers the word `Healthy` (it answered an empty 200). No database change.
+
+---
 ## Approvals recorded without a change note
 
 These were decided while documents were still drafts, before freezing, so no change note is needed. They are listed for traceability.

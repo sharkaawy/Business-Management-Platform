@@ -169,6 +169,8 @@ Full traceability review (**every rule ID has a test**; unmapped rules block rel
 
 ### Phase 13: IIS deployment (5 days)
 
+**Status: built 2026-10-11 (publish, deploy, rollback and backup scripts, web.config, per-environment settings, Serilog with redaction, health checks, IIS runbook); decisions recorded in CN-012. Nothing has been installed on a server: the Staging build-out and the rollback rehearsal are RC-15 and RC-16.**
+
 Hosting Bundle, HTTPS, per-environment config, secrets store, **EF migration bundle with a mandatory pre-deploy backup and a verified restore path** (**R27**), health checks, Serilog with redaction, background jobs hosted and monitored, scheduled DB backups, staging → production, rollback runbook rehearsed once on staging.
 
 ### Phase 14: MAUI (15 days)

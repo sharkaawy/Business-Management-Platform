@@ -177,7 +177,7 @@ public sealed class ApiTests(DbFixture fixture) : IClassFixture<DbFixture>, IDis
     {
         var api = Api();
         await Setup(api);
-        var anonymous = new[] { "/health/live", "/openapi/{documentName}.json", "/webhooks/{gateway}", "/api/v1/auth/token", "/api/v1/auth/refresh", "/api/v1/auth/logout" };
+        var anonymous = new[] { "/health/live", "/health/ready", "/openapi/{documentName}.json", "/webhooks/{gateway}", "/api/v1/auth/token", "/api/v1/auth/refresh", "/api/v1/auth/logout" };
         var endpoints = api.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().ToList();
         endpoints.ShouldNotBeEmpty();
 
@@ -575,6 +575,21 @@ public sealed class ApiTests(DbFixture fixture) : IClassFixture<DbFixture>, IDis
         var s = await Setup(elsewhere);
         var foreign = (await SignIn(elsewhere, s.OwnerEmail)).AccessToken;
         (await Get(api, "/api/v1/me", foreign)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Live_answers_without_the_database_and_ready_says_unhealthy_while_migrations_are_pending()
+    {
+        var api = Api();
+        await Setup(api); // a migrated, seeded database
+
+        var live = await api.CreateClient().GetAsync("/health/live");
+        var ready = await api.CreateClient().GetAsync("/health/ready");
+
+        live.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await live.Content.ReadAsStringAsync()).ShouldBe("Healthy");
+        ready.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable, "this database was built from the model: it has no migration history, so every migration counts as pending");
+        (await ready.Content.ReadAsStringAsync()).ShouldBe("Unhealthy");
     }
 
     [Fact]

@@ -59,6 +59,23 @@ public sealed class MigrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_ready_check_is_healthy_on_a_migrated_database_and_unhealthy_when_a_migration_is_missing()
+    {
+        // Plan 13: the health check that decides whether a site is "ready" after a deploy.
+        await using var db = Create();
+        var type = typeof(Bmp.Infrastructure.Health.HealthRegistration).Assembly.GetType("Bmp.Infrastructure.Health.DatabaseHealthCheck")!;
+        var check = (Microsoft.Extensions.Diagnostics.HealthChecks.IHealthCheck)Activator.CreateInstance(type, db)!;
+        var context = new Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckContext();
+
+        await db.Database.MigrateAsync();
+        (await check.CheckHealthAsync(context)).Status.ShouldBe(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Healthy);
+
+        var last = (await db.Database.GetAppliedMigrationsAsync()).Last();
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM [dbo].[__EFMigrationsHistory] WHERE [MigrationId] = {0}", last);
+        (await check.CheckHealthAsync(context)).Status.ShouldBe(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy);
+    }
+
+    [Fact]
     public async Task The_audit_log_is_append_only_in_a_database_built_from_the_migrations()
     {
         // AUD-1

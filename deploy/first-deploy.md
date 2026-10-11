@@ -1,5 +1,7 @@
 # First deploy runbook (RC-1, RC-4, RC-6, RC-8)
 
+The server itself (IIS, pools, HTTPS, environment variables, logs, backups) is `iis-setup.md`; do that first. The audit log's second guard (RC-14) is `audit-log-permissions.sql`, run with the two scripts in step 1.
+
 Run once per environment, in this order, by the person who owns the database and the server. Nothing here changes code. Each step says how to check it worked.
 
 ## 1. Database permissions (RC-1, RC-4)
@@ -9,6 +11,7 @@ The application's login must never be able to change a ledger row. The migration
 ```bash
 sqlcmd -S <server> -d <database> -v AppUser="<application database user>" -i deploy/stock-ledger-permissions.sql
 sqlcmd -S <server> -d <database> -v AppUser="<application database user>" -i deploy/ledger-permissions-finance.sql
+sqlcmd -S <server> -d <database> -v AppUser="<application database user>" -i deploy/audit-log-permissions.sql
 ```
 
 Check: each script ends with a query. The stock script must list `DENY` for `UPDATE` and `DELETE`; the finance script must list four lines (`UPDATE` and `DELETE` on `AccountTransaction` and on `PaymentAllocation`), all `DENY`.

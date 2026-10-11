@@ -18,6 +18,9 @@ Items that cannot be closed in code. Each one is owned by a person and checked o
 | RC-12 | Owner approves CN-010 (localization and UI) and a native Arabic reader checks the Arabic texts (the first translation was written by the developer) | Beta | Owner | CN-010 approved 2026-10-09; Arabic proofreading open |
 | RC-13 | Visual check of every print template in Arabic and English (`docs/UI Checklist.md`, R21) | Phase 12 | Developer / owner | Open |
 | RC-14 | Owner approves CN-011; moves the database password out of `src/Bmp.Web/appsettings*.json` (working copy, not committed) into user secrets and rotates it; runs `deploy/audit-log-permissions.sql` at first deploy; repeats `dotnet list package --vulnerable --include-transitive` before each release | Before the first push of that file, and Phase 13 | Owner / developer | Open |
+| RC-15 | Owner approves CN-012; builds the Staging server as `deploy/iis-setup.md` says and runs the first deploy there with `Deploy-Release.ps1` | Before Production | Owner / developer | Open |
+| RC-16 | Rehearse the rollback once on Staging with a deliberately broken release (`deploy/rollback.md`), and write the times in its log | Before the first production release | Developer | Open |
+| RC-17 | Register the three scheduled backup tasks on Production (`deploy/iis-setup.md` section 8), copy the backup folder off the server daily, and point the monitor at `/health/ready` of both sites | First deploy | DBA / developer | Open |
 
 ## Design notes carried into later phases
 

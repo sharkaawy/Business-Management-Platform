@@ -1,6 +1,8 @@
 using Bmp.Application;
 using Bmp.Application.Authorization;
 using Bmp.Infrastructure;
+using Bmp.Infrastructure.Health;
+using Bmp.Infrastructure.Logging;
 using Bmp.Infrastructure.Identity;
 using Bmp.Infrastructure.Persistence;
 using Bmp.Web;
@@ -8,6 +10,8 @@ using Bmp.Web.Localization;
 using Bmp.Web.Security;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddBmpLogging("web");
+builder.Services.AddBmpHealthChecks();
 
 builder.Services.AddRazorPages(options =>
 {
@@ -70,6 +74,7 @@ app.UseAuthentication();
 app.UseRequestLocalization(CultureSetup.Options());
 app.UseAuthorization();
 
+app.MapBmpHealth();
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
