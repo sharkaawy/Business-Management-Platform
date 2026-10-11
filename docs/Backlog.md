@@ -36,3 +36,5 @@ Scope fence per Project Plan §D.4. New ideas land here, not in the current phas
 | B-30 | Tax exemption reason on document lines (TAX-3): an exempt line should carry a `TaxExemptionReason`; the reasons exist, the line field and its validation do not | TAX-3 | 2026-10-11 |
 | B-31 | Per-address rate limit on the Web sign-in page (the Api has one; lockout covers the Web today) | Security Review | 2026-10-11 |
 | B-32 | Build-server step for `dotnet list package --vulnerable` and automatic dependency updates | Security Review | 2026-10-11 |
+| B-33 | Platform Admin pages show dates as `d MMM yyyy` with English month names in Arabic; use the ISO format or Arabic month names | RC-13 check | 2026-10-11 |
+| B-34 | Role names from the database (Owner, Cashier...) show in English in the Activities list in Arabic; map system role keys to the `Roles.*` texts (same family as B-24) | RC-13 check | 2026-10-11 |

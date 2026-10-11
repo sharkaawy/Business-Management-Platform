@@ -71,7 +71,7 @@ public sealed class PrintModel(
 
     public string Number(decimal value, string format = "0.000") => Digitize(value.ToString(format, CultureInfo.InvariantCulture));
 
-    public string Date(DateOnly date) => Digitize(date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture));
+    public string Date(DateOnly date) => Digitize(date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
     public string Digitize(string text) =>
         string.Equals(Digits, "ar", StringComparison.OrdinalIgnoreCase)

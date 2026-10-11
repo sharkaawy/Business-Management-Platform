@@ -21,12 +21,12 @@
   <data name="A credit note is issued when a return is posted, or from an issued invoice as a price adjustment. Once issued it cannot be changed or cancelled." xml:space="preserve"><value>يصدر الإشعار الدائن عند ترحيل مرتجع، أو من فاتورة صادرة كتعديل في السعر. وبعد إصداره لا يمكن تعديله أو إلغاؤه.</value></data>
   <data name="A module that others depend on cannot be disabled until they are. No data is deleted." xml:space="preserve"><value>لا يمكن إيقاف وحدة تعتمد عليها وحدات أخرى قبل إيقاف تلك الوحدات. لا تُحذف أي بيانات.</value></data>
   <data name="A positive quantity adds stock (and needs a unit cost); a negative one removes it. It is applied once approved." xml:space="preserve"><value>الكمية الموجبة تضيف إلى المخزون (وتحتاج إلى تكلفة الوحدة)، والسالبة تخصم منه. تُطبّق بعد الموافقة.</value></data>
-  <data name="A posted expense cannot be edited. A mistake is reversed with a void and a reason." xml:space="preserve"><value>لا يمكن تعديل مصروف مرحَّل. يُصحَّح الخطأ بالإلغاء مع ذكر السبب.</value></data>
-  <data name="A posted income cannot be edited. A mistake is reversed with a void and a reason." xml:space="preserve"><value>لا يمكن تعديل إيراد مرحَّل. يُصحَّح الخطأ بالإلغاء مع ذكر السبب.</value></data>
+  <data name="A posted expense cannot be edited. A mistake is reversed with a void and a reason." xml:space="preserve"><value>لا يمكن تعديل مصروف مرحَّل. يُصحَّح الخطأ بالإبطال مع ذكر السبب.</value></data>
+  <data name="A posted income cannot be edited. A mistake is reversed with a void and a reason." xml:space="preserve"><value>لا يمكن تعديل إيراد مرحَّل. يُصحَّح الخطأ بالإبطال مع ذكر السبب.</value></data>
   <data name="A receipt is money from a customer; a payment out goes to a supplier. Cash, bank and card are recorded at once; a cheque stays pending until it clears. Allocate it to invoices from its page." xml:space="preserve"><value>سند القبض مبلغ وارد من عميل، والدفع الصادر يذهب إلى مورد. النقد والبنك والبطاقة تُسجَّل فورًا، والشيك يبقى معلّقًا حتى يُحصَّل. خصّصه للفواتير من صفحته.</value></data>
   <data name="A reverse transfer was created as a draft." xml:space="preserve"><value>تم إنشاء تحويل عكسي كمسودة.</value></data>
   <data name="A successful payment cannot be edited. What is not allocated stays as the party's balance until it is used on an invoice." xml:space="preserve"><value>لا يمكن تعديل دفعة ناجحة. ما لم يُخصَّص يبقى رصيدًا للطرف حتى يُستخدم على فاتورة.</value></data>
-  <data name="A successful payment is never edited. A refund pays money back (from what is not allocated first, then by reversing the newest allocations); a void reverses the whole payment while nothing has been refunded. Both need a reason." xml:space="preserve"><value>لا تُعدَّل الدفعة الناجحة أبدًا. الاسترداد يعيد المال (من غير المخصَّص أولًا ثم بعكس أحدث التخصيصات)، والإلغاء يعكس الدفعة كلها ما دام لم يُسترد شيء. كلاهما يحتاج إلى سبب.</value></data>
+  <data name="A successful payment is never edited. A refund pays money back (from what is not allocated first, then by reversing the newest allocations); a void reverses the whole payment while nothing has been refunded. Both need a reason." xml:space="preserve"><value>لا تُعدَّل الدفعة الناجحة أبدًا. الاسترداد يعيد المال (من غير المخصَّص أولًا ثم بعكس أحدث التخصيصات)، والإبطال يعكس الدفعة كلها ما دام لم يُسترد شيء. كلاهما يحتاج إلى سبب.</value></data>
   <data name="Accept invitation" xml:space="preserve"><value>قبول الدعوة</value></data>
   <data name="Access denied" xml:space="preserve"><value>تم رفض الوصول</value></data>
   <data name="Account" xml:space="preserve"><value>الحساب</value></data>
@@ -204,7 +204,7 @@
   <data name="Credit notes (reduce output tax)" xml:space="preserve"><value>الإشعارات الدائنة (تخفض ضريبة المخرجات)</value></data>
   <data name="Credit owed to the customer (invoice already settled)" xml:space="preserve"><value>رصيد مستحق للعميل (الفاتورة مسددة بالفعل)</value></data>
   <data name="Credit with the supplier (invoice already settled)" xml:space="preserve"><value>رصيد لدى المورد (الفاتورة مسددة بالفعل)</value></data>
-  <data name="Credited" xml:space="preserve"><value>المخصوم دائنًا</value></data>
+  <data name="Credited" xml:space="preserve"><value>المخصوم</value></data>
   <data name="Current" xml:space="preserve"><value>الحالي</value></data>
   <data name="Customer" xml:space="preserve"><value>العميل</value></data>
   <data name="Customer (optional)" xml:space="preserve"><value>العميل (اختياري)</value></data>
@@ -233,7 +233,7 @@
   <data name="Documents" xml:space="preserve"><value>المستندات</value></data>
   <data name="Downgrade scheduled for the end of the cycle." xml:space="preserve"><value>تمت جدولة التخفيض في نهاية الدورة.</value></data>
   <data name="Draft" xml:space="preserve"><value>مسودة</value></data>
-  <data name="Draft invoice" xml:space="preserve"><value>فاتورة مسودة</value></data>
+  <data name="Draft invoice" xml:space="preserve"><value>مسودة فاتورة</value></data>
   <data name="Draft saved." xml:space="preserve"><value>تم حفظ المسودة.</value></data>
   <data name="Due" xml:space="preserve"><value>المستحق</value></data>
   <data name="Due date" xml:space="preserve"><value>تاريخ الاستحقاق</value></data>
@@ -320,10 +320,10 @@
   <data name="Errors.CashDocuments.Changed" xml:space="preserve"><value>قام شخص آخر بتعديل هذا المستند. أعد التحميل وحاول مرة أخرى.</value></data>
   <data name="Errors.CashDocuments.DateInFuture" xml:space="preserve"><value>لا يمكن أن يكون التاريخ في المستقبل.</value></data>
   <data name="Errors.CashDocuments.DescriptionInvalid" xml:space="preserve"><value>الوصف مطلوب ولا يزيد على 500 حرف.</value></data>
-  <data name="Errors.CashDocuments.Immutable" xml:space="preserve"><value>لا يمكن تعديل أو حذف مستند مرحَّل. ألغِه مع ذكر السبب بدلًا من ذلك.</value></data>
+  <data name="Errors.CashDocuments.Immutable" xml:space="preserve"><value>لا يمكن تعديل أو حذف مستند مرحَّل. أبطِله مع ذكر السبب بدلًا من ذلك.</value></data>
   <data name="Errors.CashDocuments.NotDraft" xml:space="preserve"><value>لا يمكن ترحيل إلا المسودة.</value></data>
   <data name="Errors.CashDocuments.NotFound" xml:space="preserve"><value>لم يتم العثور على المستند.</value></data>
-  <data name="Errors.CashDocuments.NotPosted" xml:space="preserve"><value>لا يمكن إلغاء إلا المستند المرحَّل.</value></data>
+  <data name="Errors.CashDocuments.NotPosted" xml:space="preserve"><value>لا يمكن إبطال إلا المستند المرحَّل.</value></data>
   <data name="Errors.CashDocuments.ReasonRequired" xml:space="preserve"><value>السبب مطلوب.</value></data>
   <data name="Errors.CashDocuments.TaxInactive" xml:space="preserve"><value>الضريبة المختارة معطّلة.</value></data>
   <data name="Errors.Categories.CodeInvalid" xml:space="preserve"><value>رمز الفئة مطلوب ولا يزيد على 30 حرفًا.</value></data>
@@ -416,7 +416,7 @@
   <data name="Errors.Payments.NotPending" xml:space="preserve"><value>لا يمكن تحصيل أو إفشال إلا الدفعة المعلّقة.</value></data>
   <data name="Errors.Payments.NotRefundable" xml:space="preserve"><value>لا يمكن استرداد هذه الدفعة.</value></data>
   <data name="Errors.Payments.NotSuccessful" xml:space="preserve"><value>لا يمكن تخصيص إلا الدفعة الناجحة.</value></data>
-  <data name="Errors.Payments.NotVoidable" xml:space="preserve"><value>لا يمكن إلغاء هذه الدفعة: يجب أن تكون ناجحة وغير مستردة وليست استردادًا بحد ذاتها.</value></data>
+  <data name="Errors.Payments.NotVoidable" xml:space="preserve"><value>لا يمكن إبطال هذه الدفعة: يجب أن تكون ناجحة وغير مستردة وليست استردادًا بحد ذاتها.</value></data>
   <data name="Errors.Payments.OnlineNotManual" xml:space="preserve"><value>الدفعات الإلكترونية ينشئها مزوّد الدفع ولا تُدخل يدويًا.</value></data>
   <data name="Errors.Payments.PartyInvalid" xml:space="preserve"><value>لا يمكن أن يأتي سند القبض إلا من عميل.</value></data>
   <data name="Errors.Payments.PartyMismatch" xml:space="preserve"><value>الفاتورة تخص طرفًا آخر.</value></data>
@@ -598,9 +598,9 @@
   <data name="Exempt" xml:space="preserve"><value>معفى</value></data>
   <data name="Exemption reasons" xml:space="preserve"><value>أسباب الإعفاء</value></data>
   <data name="Expected" xml:space="preserve"><value>المتوقع</value></data>
-  <data name="Expense draft" xml:space="preserve"><value>مصروف مسودة</value></data>
+  <data name="Expense draft" xml:space="preserve"><value>مسودة مصروف</value></data>
   <data name="Expense posted." xml:space="preserve"><value>تم ترحيل المصروف.</value></data>
-  <data name="Expense voided." xml:space="preserve"><value>تم إلغاء المصروف.</value></data>
+  <data name="Expense voided." xml:space="preserve"><value>تم إبطال المصروف.</value></data>
   <data name="Expenses" xml:space="preserve"><value>المصروفات</value></data>
   <data name="Expires" xml:space="preserve"><value>ينتهي</value></data>
   <data name="Extend" xml:space="preserve"><value>تمديد</value></data>
@@ -628,9 +628,9 @@
   <data name="In" xml:space="preserve"><value>وارد</value></data>
   <data name="In base unit" xml:space="preserve"><value>بالوحدة الأساسية</value></data>
   <data name="Income" xml:space="preserve"><value>الإيرادات</value></data>
-  <data name="Income draft" xml:space="preserve"><value>إيراد مسودة</value></data>
+  <data name="Income draft" xml:space="preserve"><value>مسودة إيراد</value></data>
   <data name="Income posted." xml:space="preserve"><value>تم ترحيل الإيراد.</value></data>
-  <data name="Income voided." xml:space="preserve"><value>تم إلغاء الإيراد.</value></data>
+  <data name="Income voided." xml:space="preserve"><value>تم إبطال الإيراد.</value></data>
   <data name="Input tax" xml:space="preserve"><value>ضريبة المدخلات</value></data>
   <data name="Input tax reversed" xml:space="preserve"><value>ضريبة المدخلات المعكوسة</value></data>
   <data name="Inventory" xml:space="preserve"><value>المخزون</value></data>
@@ -654,7 +654,7 @@
   <data name="Join the Activity" xml:space="preserve"><value>الانضمام إلى النشاط</value></data>
   <data name="Kind" xml:space="preserve"><value>النوع</value></data>
   <data name="Kuwait" xml:space="preserve"><value>الكويت</value></data>
-  <data name="Ledger says" xml:space="preserve"><value>السجل يقول</value></data>
+  <data name="Ledger says" xml:space="preserve"><value>حسب السجل</value></data>
   <data name="Less credit notes" xml:space="preserve"><value>ناقصًا الإشعارات الدائنة</value></data>
   <data name="Less purchase returns" xml:space="preserve"><value>ناقصًا مرتجعات المشتريات</value></data>
   <data name="Light or dark" xml:space="preserve"><value>فاتح أو داكن</value></data>
@@ -797,7 +797,7 @@
   <data name="Payment out" xml:space="preserve"><value>دفع صادر</value></data>
   <data name="Payment out (to supplier)" xml:space="preserve"><value>دفع صادر (إلى مورد)</value></data>
   <data name="Payment terms (days)" xml:space="preserve"><value>مدة السداد (أيام)</value></data>
-  <data name="Payment voided." xml:space="preserve"><value>تم إلغاء الدفعة.</value></data>
+  <data name="Payment voided." xml:space="preserve"><value>تم إبطال الدفعة.</value></data>
   <data name="Payments" xml:space="preserve"><value>المدفوعات</value></data>
   <data name="Period ended" xml:space="preserve"><value>نهاية الفترة</value></data>
   <data name="Period used" xml:space="preserve"><value>الفترة المستخدمة</value></data>
@@ -814,7 +814,7 @@
   <data name="Posted" xml:space="preserve"><value>مرحَّل</value></data>
   <data name="Posted: the goods left stock and the invoice was credited." xml:space="preserve"><value>تم الترحيل: خرجت البضاعة من المخزون وخُصم من الفاتورة.</value></data>
   <data name="Posted: the invoice is numbered and the stock received." xml:space="preserve"><value>تم الترحيل: رُقّمت الفاتورة واستُلم المخزون.</value></data>
-  <data name="Posted: the invoice was credited and restocked goods went back to the shelf." xml:space="preserve"><value>تم الترحيل: خُصم من الفاتورة وعادت البضاعة المعاد تخزينها إلى الرف.</value></data>
+  <data name="Posted: the invoice was credited and restocked goods went back to the shelf." xml:space="preserve"><value>تم الترحيل: خُصم من الفاتورة وأُعيدت البضاعة الصالحة إلى المخزون.</value></data>
   <data name="Posted: the stock has moved." xml:space="preserve"><value>تم الترحيل: تحرك المخزون.</value></data>
   <data name="Previous" xml:space="preserve"><value>السابق</value></data>
   <data name="Price" xml:space="preserve"><value>السعر</value></data>
@@ -854,7 +854,7 @@
   <data name="Reason (required)" xml:space="preserve"><value>السبب (مطلوب)</value></data>
   <data name="Reason created." xml:space="preserve"><value>تم إنشاء السبب.</value></data>
   <data name="Reason for cancelling (required)" xml:space="preserve"><value>سبب الإلغاء (مطلوب)</value></data>
-  <data name="Reason for voiding" xml:space="preserve"><value>سبب الإلغاء</value></data>
+  <data name="Reason for voiding" xml:space="preserve"><value>سبب الإبطال</value></data>
   <data name="Reason updated." xml:space="preserve"><value>تم تحديث السبب.</value></data>
   <data name="Reason:" xml:space="preserve"><value>السبب:</value></data>
   <data name="Receipt" xml:space="preserve"><value>سند قبض</value></data>
@@ -1041,11 +1041,11 @@
   <data name="Value" xml:space="preserve"><value>القيمة</value></data>
   <data name="View" xml:space="preserve"><value>عرض</value></data>
   <data name="View return" xml:space="preserve"><value>عرض المرتجع</value></data>
-  <data name="Void expense" xml:space="preserve"><value>إلغاء المصروف</value></data>
-  <data name="Void income" xml:space="preserve"><value>إلغاء الإيراد</value></data>
-  <data name="Void payment" xml:space="preserve"><value>إلغاء الدفعة</value></data>
-  <data name="Void reason" xml:space="preserve"><value>سبب الإلغاء</value></data>
-  <data name="Voided. Reason: {0}" xml:space="preserve"><value>ملغاة. السبب: {0}</value></data>
+  <data name="Void expense" xml:space="preserve"><value>إبطال المصروف</value></data>
+  <data name="Void income" xml:space="preserve"><value>إبطال الإيراد</value></data>
+  <data name="Void payment" xml:space="preserve"><value>إبطال الدفعة</value></data>
+  <data name="Void reason" xml:space="preserve"><value>سبب الإبطال</value></data>
+  <data name="Voided. Reason: {0}" xml:space="preserve"><value>مُبطَلة. السبب: {0}</value></data>
   <data name="Waiting for the provider to confirm the payment. This page does not mark anything as paid; it can take a minute." xml:space="preserve"><value>بانتظار تأكيد المزوّد للدفعة. هذه الصفحة لا تعتبر شيئًا مدفوعًا؛ وقد يستغرق الأمر دقيقة.</value></data>
   <data name="Waiting for your approval" xml:space="preserve"><value>بانتظار موافقتك</value></data>
   <data name="Waiting for your review" xml:space="preserve"><value>بانتظار مراجعتك</value></data>
@@ -1081,7 +1081,16 @@
   <data name="posted as an adjustment" xml:space="preserve"><value>رُحِّل كتسوية</value></data>
   <data name="the original transfer" xml:space="preserve"><value>التحويل الأصلي</value></data>
   <data name="{0} days left" xml:space="preserve"><value>متبقي {0} يومًا</value></data>
-  <data name="{0} figure(s) disagree with the ledger. Do not edit stock by hand: report this." xml:space="preserve"><value>{0} رقم/أرقام لا تطابق السجل. لا تعدّل المخزون يدويًا: أبلغ عن هذا.</value></data>
+  <data name="{0} figure(s) disagree with the ledger. Do not edit stock by hand: report this." xml:space="preserve"><value>يوجد {0} رقم لا يطابق السجل. لا تعدّل المخزون يدويًا: أبلغ عن هذا.</value></data>
   <data name="{0} movements." xml:space="preserve"><value>{0} حركة.</value></data>
   <data name="{0} of {1} enabled" xml:space="preserve"><value>{0} من {1} مفعّلة</value></data>
+  <data name="Input tax by rate" xml:space="preserve"><value>ضريبة المدخلات حسب النسبة</value></data>
+  <data name="Issued and posted documents only; cancelled and voided ones, and drafts, are left out." xml:space="preserve"><value>المستندات الصادرة والمرحَّلة فقط؛ تُستبعد الملغاة والمُبطَلة والمسودات.</value></data>
+  <data name="Output tax by rate" xml:space="preserve"><value>ضريبة المخرجات حسب النسبة</value></data>
+  <data name="Output tax covers sales invoices and income; input tax covers purchase invoices and expenses." xml:space="preserve"><value>ضريبة المخرجات تشمل فواتير البيع والإيرادات؛ وضريبة المدخلات تشمل فواتير الشراء والمصروفات.</value></data>
+  <data name="Payable to the tax authority" xml:space="preserve"><value>مستحق للهيئة الضريبية</value></data>
+  <data name="Refundable" xml:space="preserve"><value>مستردّ</value></data>
+  <data name="Standard" xml:space="preserve"><value>قياسية</value></data>
+  <data name="ZeroRated" xml:space="preserve"><value>نسبة صفرية</value></data>
+  <data name="to" xml:space="preserve"><value>إلى</value></data>
 </root>

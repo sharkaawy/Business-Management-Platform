@@ -32,12 +32,12 @@ Plan phase 11, risks R19 and R21. A screen is done when every line below is true
 
 ## Print templates (R21)
 
-For each of the sales invoice, credit note, payment receipt, purchase order, stock count sheet and the tax report: print preview (or Save as PDF) **in Arabic and in English**, and check
+There are two print layouts today: the sales invoice (`/Sales/Invoices/Print`, Arabic or English with its own switch, and Western or Arabic-Indic digits) and the tax report page (print stylesheet). Other documents (credit note, receipt, purchase order, count sheet) get a layout when they are asked for; add each to this list then. For each: print preview (or Save as PDF) **in Arabic and in English**, and check
 
 - right-to-left layout in Arabic, with the table columns in reading order;
 - the Arabic font renders without broken letters, and mixed Arabic and Latin text (names with numbers) keeps its order;
 - amounts are right-aligned with three decimals and the currency code;
-- dates are `yyyy-MM-dd`;
+- dates are `yyyy-MM-dd` (never day/month order, which an English reader takes the other way);
 - the page breaks do not split a line or the totals from their table;
 - the footer text of the Activity (Arabic or English) is the one that matches the document language.
 

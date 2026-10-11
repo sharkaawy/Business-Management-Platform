@@ -45,8 +45,8 @@
 @if (Model.Report is { } r)
 {
     <p class="text-muted">
-        @r.From.ToString("yyyy-MM-dd") to @r.To.ToString("yyyy-MM-dd"). Issued and posted documents only; cancelled and voided ones, and drafts, are left out.
-        Output tax covers sales invoices and income; input tax covers purchase invoices and expenses.
+        <bdi>@r.From.ToString("yyyy-MM-dd")</bdi> @L["to"] <bdi>@r.To.ToString("yyyy-MM-dd")</bdi>. @L["Issued and posted documents only; cancelled and voided ones, and drafts, are left out."]
+        @L["Output tax covers sales invoices and income; input tax covers purchase invoices and expenses."]
     </p>
 
     <h2 class="h5">@L["Net payable"]</h2>
@@ -57,10 +57,10 @@
         <tr><td>@L["Input tax"]</td><td class="text-end">@r.Input.Tax.ToString("0.000")</td></tr>
         <tr><td>@L["Less purchase returns"]</td><td class="text-end">@r.PurchaseReturns.Tax.ToString("0.000")</td></tr>
         <tr class="fw-bold"><td>@L["Net input tax"]</td><td class="text-end">@r.NetInputTax.ToString("0.000")</td></tr>
-        <tr class="fw-bold table-active"><td>@(r.NetPayable >= 0 ? "Payable to the tax authority" : "Refundable")</td><td class="text-end">@r.NetPayable.ToString("0.000")</td></tr>
+        <tr class="fw-bold table-active"><td>@(r.NetPayable >= 0 ? L["Payable to the tax authority"].Value : L["Refundable"].Value)</td><td class="text-end">@r.NetPayable.ToString("0.000")</td></tr>
     </table>
 
-    @foreach (var (title, side) in new[] { ("Output tax by rate", r.Output), ("Input tax by rate", r.Input) })
+    @foreach (var (title, side) in new[] { (L["Output tax by rate"].Value, r.Output), (L["Input tax by rate"].Value, r.Input) })
     {
         <h2 class="h5 mt-4">@title</h2>
         <table class="table table-sm">
@@ -69,7 +69,7 @@
             @foreach (var row in side.Rows)
             {
                 <tr>
-                    <td>@row.TaxType</td>
+                    <td>@L[row.TaxType.ToString()]</td>
                     <td class="text-end">@(row.TaxType == TaxType.Standard ? row.Rate.ToString("0.##") : "")</td>
                     <td class="text-end">@row.Lines</td>
                     <td class="text-end">@row.Net.ToString("0.000")</td>
