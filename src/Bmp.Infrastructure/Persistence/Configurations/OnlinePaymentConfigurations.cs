@@ -29,6 +29,7 @@ internal sealed class ActivityPaymentGatewayConfiguration : IEntityTypeConfigura
         builder.Property(x => x.Mode).HasConversion<string>().HasMaxLength(10);
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(10);
         builder.Property(x => x.PublishableKey).HasMaxLength(200);
+        builder.Property(x => x.ReturnHosts).HasMaxLength(1000);
         builder.Property(x => x.SecretKeyProtected).HasColumnType("nvarchar(max)");
         builder.Property(x => x.WebhookSecretProtected).HasColumnType("nvarchar(max)");
         builder.Ignore(x => x.IsActive);

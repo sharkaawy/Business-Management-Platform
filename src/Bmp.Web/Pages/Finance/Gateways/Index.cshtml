@@ -43,6 +43,11 @@
             }
         </select>
     </div>
+    <div class="col-12">
+        <label class="form-label" asp-for="ReturnHosts">@L["Return hosts"]</label>
+        <input asp-for="ReturnHosts" class="form-control" placeholder="@Model.SiteHost" />
+        <div class="form-text">@L["The sites a customer may be sent back to after paying, separated by commas (host names only, over https). This system's own address is"] <code>@Model.SiteHost</code>. @L["Without any, nobody can pay online."]</div>
+    </div>
     <div class="col-md-4 d-flex align-items-end">
         <div class="form-check"><input asp-for="Active" class="form-check-input" /><label asp-for="Active" class="form-check-label">@L["Active"]</label></div>
     </div>

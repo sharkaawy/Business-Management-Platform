@@ -23,6 +23,7 @@ Items that cannot be closed in code. Each one is owned by a person and checked o
 | RC-17 | Register the three scheduled backup tasks on Production (`deploy/iis-setup.md` section 8), copy the backup folder off the server daily, and point the monitor at `/health/ready` of both sites | First deploy | DBA / developer | Open |
 | RC-18 | Owner approves CN-013 (exemption reason on sales invoice lines) and answers its open question (old invoices issued without a reason). The Arabic wording on the print was confirmed 2026-11-13 | Before the next release | Owner | Open |
 | RC-19 | Owner approves CN-014 (the rest of the API surface) before an app is built on it, together with CN-009 (RC-10) | Before MAUI starts (Phase 14) | Owner | Open |
+| RC-20 | Owner approves CN-015 and, for every business that pays online, lists its return hosts on the gateway page before the release (online payment is closed until then) | Before the release that contains it | Owner | Open |
 
 ## Design notes carried into later phases
 

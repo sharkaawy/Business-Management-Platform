@@ -327,6 +327,8 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 
 **Tests.** Domain: refused without a reason, refused with an unknown reason, wording kept and non-exempt lines keep none; the golden files give their exempt lines a reason and every figure is unchanged. Integration: the full path through the handlers (refused, unknown reason, issued with wording, switched-off reason). Rule TAX-3 in `Rules.csv` is now Covered.
 
+**5. The accountant's list (owner's choice, 2026-11-13).** A report lists the exempt lines issued before a reason was required (Reports > "Exempt lines without a reason", and `GET /api/v1/reports/exempt-without-reason`), with invoice, date, customer, line and net amount, so the accountant can decide what to do with them. It changes no invoice. It needs the same permission as the tax report.
+
 **Impact.** One migration, no data loss. Files: `SalesInvoice.cs`, `SalesInvoiceManagement.cs`, `SalesConfigurations.cs`, the sales invoice pages and print, `LineEditor.cs`, `ApiContracts.cs`, `Endpoints.cs`, two resource files. Production: the migration bundle applies it; nothing else to run.
 
 ---
@@ -336,7 +338,7 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 |---|---|
 | Date | 2026-11-13 |
 | Status | Proposed (built, awaiting owner approval) |
-| Changes | 103 new endpoints on `/api/v1`; no rule, table or existing endpoint changes |
+| Changes | 119 new endpoints on `/api/v1`; no rule, table or existing endpoint changes |
 | Source | CN-009 item 8, backlog B-21 |
 
 **1. What was added.** Every operation the apps need to run the business day, one endpoint per handler, under the same rules as CN-009 (JWT, ProblemDetails, paging, rate limits):
@@ -354,15 +356,37 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 
 **2. Same rules, no new ones.** An endpoint only maps a request to one command or query and the result to a body or a problem. The permission on each endpoint is the one on its handler (a test now reads it from the endpoint's own signature for every endpoint, instead of a hand-kept table), and the permission matrix test sends every endpoint to every system role. `Idempotency-Key` is required on the operations that move money or stock or cannot safely be repeated: cancel, return and purchase postings, transfers, count and adjustment approval, opening balance, refunds, voids, allocations, price adjustments, applying credit, expense and income posting and voiding, starting and refunding an online payment. An enum travels as its name; a number or an unknown name is a 400 that names the field.
 
-**3. Left out on purpose.** Administration and configuration: creating or changing branches, warehouses, products, units, categories, taxes, financial accounts, expense and income categories, activity settings, roles, users, subscriptions and the Platform Admin. The online-payment gateway settings (they hold secrets, never through the API). File operations: attachment upload and download and the Excel export (B-36). The apps can read all reference data but change it only on the web.
+**3. Left out on purpose.** Administration and configuration: creating or changing branches, warehouses, taxes, financial accounts, expense and income categories, activity settings, roles, users, subscriptions and the Platform Admin. **Added at the owner's request (2026-11-13):** creating and changing products (with their units, barcodes and prices), categories and units, and switching customers, suppliers, products, categories and units on and off (15 endpoints). The online-payment gateway settings (they hold secrets, never through the API). File operations: attachment upload and download and the Excel export (B-36). The apps can read all reference data but change it only on the web.
 
 **4. Shapes.** An endpoint answers with the Application view of the thing, as in CN-009 item 8; the shapes move to `Bmp.Contracts` when the MAUI project starts (B-20). Requests are in `Bmp.Contracts` and carry no business id.
 
 **5. Known point.** `online-payments` takes the success and cancel addresses from the caller and checks only that they are absolute (OPY-2). A member of a business could send their customer to any site after paying. Low risk (the member is trusted and signed in) but real: an allowlist per business is B-35.
 
-**Tests.** The permission policy of every endpoint equals its handler's; the matrix runs every endpoint for every role; four new API tests walk the reference lists and the stock check, customer create and change, invoice revise, note, delete and cancel, a sales return from draft to posted with its key, and enum errors. The 103 routes were checked for duplicates.
+**Tests.** The permission policy of every endpoint equals its handler's; the matrix runs every endpoint for every role; four new API tests walk the reference lists and the stock check, customer create and change, invoice revise, note, delete and cancel, a sales return from draft to posted with its key, and enum errors. The routes were checked for duplicates.
 
 **Impact.** `Bmp.Contracts` (new request records), `Bmp.Api` (six endpoint files and one helper file), two resource texts (`Errors.Validation.ValueInvalid`). No database change, no migration, no change to an existing endpoint.
+
+---
+## CN-015: Return hosts for online payments (OPY-2; closes B-35)
+
+| Field | Value |
+|---|---|
+| Date | 2026-11-13 |
+| Status | Proposed (built, awaiting owner approval) |
+| Changes | A business must name the sites a paying customer may be sent back to; one migration (`GatewayReturnHosts`) |
+| Source | CN-014 item 5, backlog B-35 |
+
+**1. The rule.** Starting an online payment needs a success address and a cancel address. Both must now be **https** on a host the business listed in its gateway settings (new field "Return hosts", host names only, at most ten, any letter case). Anything else is refused with `OPY-2` before the provider is called and nothing is saved. In Test mode only, plain `http://localhost` is accepted when `localhost` is listed, for development.
+
+**2. Why.** The address came from whoever started the payment (the web page or the API) and was only checked to be absolute. A member could send a customer to any site right after paying.
+
+**3. What the owner must do.** **Every business that already pays online must list its hosts once** (the web site's own host, for example `app.example.com`, and any app's). Until then nobody can start an online payment: the screen says the return address is not allowed. The gateway page shows this site's own host as a hint. A new business has no hosts, so online payment stays closed until it names one (safe by default). Saving the page with the field left blank keeps the stored list through the API and the code; the page sends what is in the box, so clearing it clears the list.
+
+**4. Not changed.** The webhook route, signatures, amounts and the payment states are as before. The provider receives the same addresses with the reference added.
+
+**Tests.** Domain: host normalisation (case, separators, duplicates, addresses and ports refused, ten at most), https only, longer or look-alike hosts refused, empty list allows nothing, a missing value keeps the list, `localhost` over http in Test mode only. Integration: initiating with a stranger's host in either address, with http, with a look-alike host and with no hosts is refused and creates nothing; a listed host in any letter case works.
+
+**Impact.** One migration (a column with an empty default), `OnlinePayments.cs`, `OnlinePaymentManagement.cs`, the gateway settings page, two resource texts for the errors and four for the page. First deploy and every existing business: set the return hosts (`first-deploy.md` step 4).
 
 ---
 ## Approvals recorded without a change note

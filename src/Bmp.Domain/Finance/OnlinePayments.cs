@@ -62,22 +62,33 @@ public sealed class ActivityPaymentGateway : TenantEntity, IHasRowVersion, IAudi
     /// <summary>Where online receipts post (PAY-2).</summary>
     public Guid FinancialAccountId { get; private set; }
 
+    /// <summary>OPY-2, B-35: the host names the customer may be sent back to after paying, comma separated and lower case. Empty means none: nothing can be started.</summary>
+    public string ReturnHosts { get; private set; } = string.Empty;
+
     public byte[] RowVersion { get; private set; } = [];
 
     public bool IsActive => Status == RecordStatus.Active;
 
     public static Result<ActivityPaymentGateway> Create(
-        Guid gatewayId, GatewayMode mode, string? publishableKey, string protectedSecret, string protectedWebhookSecret, Guid financialAccountId, bool active)
+        Guid gatewayId, GatewayMode mode, string? publishableKey, string protectedSecret, string protectedWebhookSecret, Guid financialAccountId, bool active,
+        string? returnHosts = null)
     {
         var gateway = new ActivityPaymentGateway { PaymentGatewayId = gatewayId };
-        var set = gateway.Update(mode, publishableKey, protectedSecret, protectedWebhookSecret, financialAccountId, active);
+        var set = gateway.Update(mode, publishableKey, protectedSecret, protectedWebhookSecret, financialAccountId, active, returnHosts);
         return set.IsFailure ? set.Error : gateway;
     }
 
     /// <summary>A null or empty protected secret keeps the one already stored, so the owner never has to read a secret back to edit the rest.</summary>
-    public Result Update(GatewayMode mode, string? publishableKey, string? protectedSecret, string? protectedWebhookSecret, Guid financialAccountId, bool active)
+    public Result Update(
+        GatewayMode mode, string? publishableKey, string? protectedSecret, string? protectedWebhookSecret, Guid financialAccountId, bool active, string? returnHosts = null)
     {
         var errors = new Dictionary<string, string[]>();
+        var hosts = ReturnHosts;
+        if (returnHosts is not null && !TryNormalizeHosts(returnHosts, out hosts))
+        {
+            errors["ReturnHosts"] = ["Errors.Gateways.ReturnHostInvalid"];
+        }
+
         if (publishableKey is { Length: > 200 })
         {
             errors["PublishableKey"] = ["Errors.Gateways.KeyTooLong"];
@@ -105,8 +116,45 @@ public sealed class ActivityPaymentGateway : TenantEntity, IHasRowVersion, IAudi
         SecretKeyProtected = secret;
         WebhookSecretProtected = webhook;
         FinancialAccountId = financialAccountId;
+        ReturnHosts = hosts;
         Status = active ? RecordStatus.Active : RecordStatus.Inactive;
         return Result.Success();
+    }
+
+    /// <summary>
+    /// Host names only (no scheme, port or path), separated by commas, spaces or new lines; at most ten. Lower-cased, de-duplicated and stored comma separated.
+    /// An empty text clears the list.
+    /// </summary>
+    public static bool TryNormalizeHosts(string text, out string normalized)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        normalized = string.Empty;
+        var hosts = text.Split([',', ';', ' ', '\n', '\r', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(h => h.ToLowerInvariant()).Distinct(StringComparer.Ordinal).ToList();
+        if (hosts.Count > 10 || hosts.Any(h => h.Length > 253 || !System.Text.RegularExpressions.Regex.IsMatch(h, "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromMilliseconds(100))))
+        {
+            return false;
+        }
+
+        normalized = string.Join(',', hosts);
+        return true;
+    }
+
+    /// <summary>OPY-2, B-35: a return address must be https on one of this business's hosts. In Test mode plain http is accepted for <c>localhost</c> only, for development.</summary>
+    public bool AllowsReturnTo(Uri? address)
+    {
+        if (address is null || !address.IsAbsoluteUri || ReturnHosts.Length == 0)
+        {
+            return false;
+        }
+
+        var host = address.IdnHost.ToLowerInvariant();
+        if (!ReturnHosts.Split(',').Contains(host, StringComparer.Ordinal))
+        {
+            return false;
+        }
+
+        return address.Scheme == Uri.UriSchemeHttps || (Mode == GatewayMode.Test && address.Scheme == Uri.UriSchemeHttp && host == "localhost");
     }
 }
 

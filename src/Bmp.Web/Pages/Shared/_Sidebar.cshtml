@@ -122,6 +122,7 @@
                 @if (Show(ModuleCodes.Reports, Permissions.Reports.Tax))
                 {
                     <li><a class="@Cls(Active("/Finance/Reports/Tax"))" asp-page="/Finance/Reports/Tax"><i class="bi bi-percent"></i> @L["Tax report"]</a></li>
+                    <li><a class="@Cls(Active("/Finance/Reports/ExemptWithoutReason"))" asp-page="/Finance/Reports/ExemptWithoutReason"><i class="bi bi-exclamation-triangle"></i> @L["Exempt lines without a reason"]</a></li>
                 }
                 <li><a class="@Cls(Active("/Finance/Reports/Ageing"))" asp-page="/Finance/Reports/Ageing"><i class="bi bi-hourglass-split"></i> @L["Ageing"]</a></li>
             }

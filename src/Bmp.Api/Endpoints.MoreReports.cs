@@ -31,6 +31,11 @@ internal static partial class Endpoints
             .WithTags("Reports")
             .RequireAuthorization(Policy(Permissions.Reports.Finance));
 
+        v1.MapGet("/reports/exempt-without-reason", async (DateOnly? from, DateOnly? to, IHandler<ExemptWithoutReasonQuery, Result<IReadOnlyList<ExemptWithoutReasonRow>>> h, CancellationToken ct) =>
+                ApiOutcome.From(await h.HandleAsync(new ExemptWithoutReasonQuery(from, to), ct), ApiOutcome.Ok))
+            .WithTags("Reports")
+            .RequireAuthorization(Policy(Permissions.Reports.Tax));
+
         v1.MapGet("/dashboard", async (IHandler<FinanceSnapshotQuery, Result<FinanceSnapshot>> h, CancellationToken ct) =>
                 ApiOutcome.From(await h.HandleAsync(new FinanceSnapshotQuery(), ct), ApiOutcome.Ok))
             .WithTags("Reports")

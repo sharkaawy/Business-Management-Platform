@@ -36,6 +36,7 @@ internal static partial class Endpoints
         MapPurchasing(v1);
         MapStock(v1);
         MapMoreReports(v1);
+        MapCatalogueManagement(v1);
     }
 
     private static string Policy(string permission) => PolicyNames.Permission(permission);

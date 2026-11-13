@@ -17,6 +17,9 @@ public sealed class IndexModel(
 
     public GatewaySettingsView? Settings { get; private set; }
 
+    /// <summary>This site's own host, offered as the value to start with.</summary>
+    public string? SiteHost => Request.Host.Host;
+
     public IReadOnlyList<FinancialAccountSummary> Accounts { get; private set; } = [];
 
     [BindProperty]
@@ -39,6 +42,10 @@ public sealed class IndexModel(
     [BindProperty]
     public bool Active { get; set; }
 
+    /// <summary>B-35: host names the customer may return to after paying.</summary>
+    [BindProperty]
+    public string? ReturnHosts { get; set; }
+
     public async Task OnGetAsync()
     {
         await LoadAsync();
@@ -48,13 +55,14 @@ public sealed class IndexModel(
             PublishableKey = Settings.PublishableKey;
             FinancialAccountId = Settings.FinancialAccountId ?? Guid.Empty;
             Active = Settings.Active;
+            ReturnHosts = Settings.ReturnHosts.Replace(",", ", ", StringComparison.Ordinal);
         }
     }
 
     public async Task<IActionResult> OnPostAsync()
     {
         await LoadAccessAsync();
-        var result = await save.HandleAsync(new SaveGatewaySettingsCommand(GatewayCode, Mode, PublishableKey, SecretKey, WebhookSecret, FinancialAccountId, Active), Ct);
+        var result = await save.HandleAsync(new SaveGatewaySettingsCommand(GatewayCode, Mode, PublishableKey, SecretKey, WebhookSecret, FinancialAccountId, Active, ReturnHosts ?? string.Empty), Ct);
         Show(result, "Settings saved.");
         SecretKey = null;
         WebhookSecret = null;

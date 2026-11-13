@@ -50,6 +50,7 @@ Check: a request with no signature must answer `400`, and `GET /webhooks/thawani
 
 Done with a test-mode account (the "Test" mode on the "Online payments" page), before any live key is used.
 
+0. On the "Online payments" page set **Return hosts** to this system's own host (the page shows it). Without it the payment is refused (CN-015).
 1. Pay one small invoice online. Confirm: the customer is sent to Thawani and back, the invoice becomes paid, one payment exists with method Online.
 2. Look at what Thawani actually sent to the webhook (the `PaymentWebhookEvent` row keeps the masked payload and the verdict). Confirm the event was `Processed` and not `Rejected` with "Invalid signature". If it is rejected for the signature, the signing scheme in `ThawaniProvider.Sign` and `VerifyWebhook` needs adjusting (they are the only place that knows it).
 3. Refund part of that payment from the "Online payment" page. Confirm Thawani shows the refund and the local refund appears only after it.

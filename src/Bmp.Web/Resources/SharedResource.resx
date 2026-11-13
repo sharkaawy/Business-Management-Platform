@@ -323,6 +323,8 @@
   <data name="Errors.Taxes.RatesComeFromCatalogue" xml:space="preserve"><value>The rates of this tax come from the tax catalogue and cannot be edited.</value></data>
   <data name="Errors.Taxes.ReasonCodeTaken" xml:space="preserve"><value>Another exemption reason already uses this code.</value></data>
   <data name="Errors.Taxes.ReasonNotFound" xml:space="preserve"><value>The exemption reason was not found.</value></data>
+  <data name="Errors.Gateways.ReturnHostInvalid" xml:space="preserve"><value>Return hosts must be host names only (for example shop.example.com), at most ten.</value></data>
+  <data name="Errors.OnlinePayments.ReturnHostNotAllowed" xml:space="preserve"><value>The return address must be https on one of the hosts listed in the gateway settings.</value></data>
   <data name="Errors.Taxes.ZeroForExemptAndZeroRated" xml:space="preserve"><value>An exempt or zero-rated tax must have a rate of zero.</value></data>
   <data name="Errors.Transfers.AlreadyReversed" xml:space="preserve"><value>This transfer was already reversed.</value></data>
   <data name="Errors.Transfers.CannotCancel" xml:space="preserve"><value>This transfer can no longer be cancelled.</value></data>

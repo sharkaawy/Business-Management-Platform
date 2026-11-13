@@ -568,6 +568,11 @@
   <data name="Errors.Taxes.RatesComeFromCatalogue" xml:space="preserve"><value>نسب هذه الضريبة مأخوذة من دليل الضرائب ولا يمكن تعديلها.</value></data>
   <data name="Errors.Taxes.ReasonCodeTaken" xml:space="preserve"><value>يوجد سبب إعفاء آخر يستخدم هذا الرمز.</value></data>
   <data name="Errors.Taxes.ReasonNotFound" xml:space="preserve"><value>لم يتم العثور على سبب الإعفاء.</value></data>
+  <data name="Errors.Gateways.ReturnHostInvalid" xml:space="preserve"><value>عناوين العودة يجب أن تكون أسماء مضيفين فقط (مثل shop.example.com) وبحد أقصى عشرة.</value></data>
+  <data name="Errors.OnlinePayments.ReturnHostNotAllowed" xml:space="preserve"><value>عنوان العودة يجب أن يكون https على أحد المضيفين المذكورين في إعدادات البوابة.</value></data>
+  <data name="Return hosts" xml:space="preserve"><value>مواقع العودة</value></data>
+  <data name="The sites a customer may be sent back to after paying, separated by commas (host names only, over https). This system's own address is" xml:space="preserve"><value>المواقع التي يمكن إعادة العميل إليها بعد الدفع، مفصولة بفواصل (أسماء مضيفين فقط، عبر https). عنوان هذا النظام هو</value></data>
+  <data name="Without any, nobody can pay online." xml:space="preserve"><value>بدون أي موقع، لا يستطيع أحد الدفع عبر الإنترنت.</value></data>
   <data name="Errors.Taxes.ZeroForExemptAndZeroRated" xml:space="preserve"><value>الضريبة المعفاة أو الصفرية يجب أن تكون نسبتها صفرًا.</value></data>
   <data name="Errors.Transfers.AlreadyReversed" xml:space="preserve"><value>تم عكس هذا التحويل بالفعل.</value></data>
   <data name="Errors.Transfers.CannotCancel" xml:space="preserve"><value>لم يعد بالإمكان إلغاء هذا التحويل.</value></data>
@@ -994,6 +999,9 @@
   <data name="Tax no." xml:space="preserve"><value>الرقم الضريبي</value></data>
   <data name="Tax number" xml:space="preserve"><value>الرقم الضريبي</value></data>
   <data name="Tax report" xml:space="preserve"><value>التقرير الضريبي</value></data>
+  <data name="Exempt lines without a reason" xml:space="preserve"><value>سطور معفاة بدون سبب</value></data>
+  <data name="Exempt invoice lines issued before an exemption reason was required. Nothing on these invoices has been changed; this list is for the accountant's review." xml:space="preserve"><value>سطور فواتير معفاة صدرت قبل أن يصبح سبب الإعفاء مطلوبًا. لم يتغير شيء في هذه الفواتير؛ القائمة لمراجعة المحاسب.</value></data>
+  <data name="No exempt lines without a reason." xml:space="preserve"><value>لا توجد سطور معفاة بدون سبب.</value></data>
   <data name="Tax type" xml:space="preserve"><value>نوع الضريبة</value></data>
   <data name="Tax updated." xml:space="preserve"><value>تم تحديث الضريبة.</value></data>
   <data name="Taxable" xml:space="preserve"><value>الخاضع للضريبة</value></data>

@@ -143,6 +143,34 @@ public sealed class OnlinePaymentTests : IClassFixture<DbFixture>, IDisposable
     }
 
     [Fact]
+    public async Task B_35_the_customer_is_only_sent_back_to_a_host_the_business_named_over_https()
+    {
+        var s = await Setup();
+        var invoice = await IssuedInvoice(s, 1m);
+        _provider.Answer("checkout/session", """{"success":true,"code":2004,"data":{"session_id":"sess_b35"}}""", HttpMethod.Post);
+
+        async Task<Result<InitiatedOnlinePayment>> Try(string success, string cancel) =>
+            await Host.Run<InitiateOnlinePaymentCommand, Result<InitiatedOnlinePayment>>(s.Owner, new InitiateOnlinePaymentCommand(invoice, "THAWANI", new Uri(success), new Uri(cancel)), s.Activity);
+
+        (await Try("https://evil.example/pay", "https://shop.example/pay/cancel")).Error!.Code.ShouldBe("OPY-2"); // either address on a stranger's host
+        (await Try("https://shop.example/pay", "https://evil.example/cancel")).Error!.Code.ShouldBe("OPY-2");
+        (await Try("http://shop.example/pay", "http://shop.example/cancel")).Error!.Code.ShouldBe("OPY-2"); // plain http is refused
+        (await Try("https://shop.example.evil.example/pay", "https://shop.example/cancel")).Error!.Code.ShouldBe("OPY-2"); // a longer host is a different host
+        await using (var db = _fixture.Create(s.Activity).Db)
+        {
+            (await db.Set<OnlinePaymentTransaction>().CountAsync()).ShouldBe(0); // nothing was started
+        }
+
+        (await Try("https://SHOP.example/pay/return", "https://shop.example/pay/cancel")).IsSuccess.ShouldBeTrue(); // the host's case does not matter
+
+        // No hosts at all: nobody can pay online until the business names one.
+        (await Host.Run<SaveGatewaySettingsCommand, Result>(s.Owner, new SaveGatewaySettingsCommand("THAWANI", GatewayMode.Test, PublishableKey, null, null, s.Bank, true, string.Empty), s.Activity)).IsSuccess.ShouldBeTrue();
+        (await Initiate(s, invoice)).Error!.Code.ShouldBe("OPY-2");
+        (await Host.Run<SaveGatewaySettingsCommand, Result>(s.Owner, new SaveGatewaySettingsCommand("THAWANI", GatewayMode.Test, PublishableKey, null, null, s.Bank, true, "https://shop.example/"), s.Activity))
+            .Error!.Type.ShouldBe(ErrorType.Validation); // host names only, not addresses
+    }
+
+    [Fact]
     public async Task A_valid_paid_webhook_creates_the_payment_allocates_it_and_moves_the_account_once()
     {
         var s = await Setup();
@@ -507,7 +535,7 @@ public sealed class OnlinePaymentTests : IClassFixture<DbFixture>, IDisposable
     }
 
     private Task<Result> Save(Scene s, Guid account, string? secret, string? webhook, GatewayMode mode = GatewayMode.Test) =>
-        Host.Run<SaveGatewaySettingsCommand, Result>(s.Owner, new SaveGatewaySettingsCommand("THAWANI", mode, PublishableKey, secret, webhook, account, true), s.Activity);
+        Host.Run<SaveGatewaySettingsCommand, Result>(s.Owner, new SaveGatewaySettingsCommand("THAWANI", mode, PublishableKey, secret, webhook, account, true, "shop.example"), s.Activity);
 
     private async Task<Guid> IssuedInvoice(Scene s, decimal quantity)
     {

@@ -15,16 +15,17 @@ namespace Bmp.Application.Finance;
 
 /// <summary>What an owner may see of a gateway. There is no secret in it, only whether one is set (OPY-1, R25).</summary>
 public sealed record GatewaySettingsView(
-    string GatewayCode, bool Configured, GatewayMode Mode, string? PublishableKey, bool HasSecretKey, bool HasWebhookSecret, Guid? FinancialAccountId, bool Active);
+    string GatewayCode, bool Configured, GatewayMode Mode, string? PublishableKey, bool HasSecretKey, bool HasWebhookSecret, Guid? FinancialAccountId, bool Active,
+    string ReturnHosts = "");
 
 public sealed record GetGatewaySettingsQuery(string GatewayCode) : IQuery<Result<GatewaySettingsView>>;
 
 /// <summary>
 /// Saves the Activity's own credentials with a provider. The secrets are write-only: a blank value keeps the stored one, and nothing
-/// that is stored is ever sent back.
+/// that is stored is ever sent back. <c>ReturnHosts</c> (B-35) lists the hosts a customer may be sent back to after paying; null keeps the stored list.
 /// </summary>
 public sealed record SaveGatewaySettingsCommand(
-    string GatewayCode, GatewayMode Mode, string? PublishableKey, string? SecretKey, string? WebhookSecret, Guid FinancialAccountId, bool Active) : ICommand<Result>
+    string GatewayCode, GatewayMode Mode, string? PublishableKey, string? SecretKey, string? WebhookSecret, Guid FinancialAccountId, bool Active, string? ReturnHosts = null) : ICommand<Result>
 {
     public override string ToString() => $"SaveGatewaySettingsCommand({GatewayCode}, {Mode})"; // the record's default would print the secrets
 }
@@ -46,7 +47,7 @@ public sealed class GetGatewaySettingsHandler(IAppDbContext db) : IHandler<GetGa
         var own = await db.Set<ActivityPaymentGateway>().AsNoTracking().SingleOrDefaultAsync(g => g.PaymentGatewayId == gateway.Id, cancellationToken);
         return own is null
             ? new GatewaySettingsView(gateway.Code, false, GatewayMode.Test, null, false, false, null, false)
-            : new GatewaySettingsView(gateway.Code, true, own.Mode, own.PublishableKey, own.SecretKeyProtected.Length > 0, own.WebhookSecretProtected.Length > 0, own.FinancialAccountId, own.IsActive);
+            : new GatewaySettingsView(gateway.Code, true, own.Mode, own.PublishableKey, own.SecretKeyProtected.Length > 0, own.WebhookSecretProtected.Length > 0, own.FinancialAccountId, own.IsActive, own.ReturnHosts);
     }
 }
 
@@ -76,7 +77,7 @@ public sealed class SaveGatewaySettingsHandler(IAppDbContext db, ITenantContext 
         var own = await db.Set<ActivityPaymentGateway>().SingleOrDefaultAsync(g => g.PaymentGatewayId == gateway.Id, cancellationToken);
         if (own is null)
         {
-            var created = ActivityPaymentGateway.Create(gateway.Id, request.Mode, request.PublishableKey, secret ?? string.Empty, webhook ?? string.Empty, accountId, request.Active);
+            var created = ActivityPaymentGateway.Create(gateway.Id, request.Mode, request.PublishableKey, secret ?? string.Empty, webhook ?? string.Empty, accountId, request.Active, request.ReturnHosts);
             if (created.IsFailure)
             {
                 return created.Error;
@@ -86,7 +87,7 @@ public sealed class SaveGatewaySettingsHandler(IAppDbContext db, ITenantContext 
         }
         else
         {
-            var updated = own.Update(request.Mode, request.PublishableKey, secret, webhook, accountId, request.Active);
+            var updated = own.Update(request.Mode, request.PublishableKey, secret, webhook, accountId, request.Active, request.ReturnHosts);
             if (updated.IsFailure)
             {
                 return updated;
@@ -96,7 +97,7 @@ public sealed class SaveGatewaySettingsHandler(IAppDbContext db, ITenantContext 
         // Only facts, never values: whether a secret was replaced is recorded, the secret is not.
         audit.Record(
             "Gateway.Saved", nameof(ActivityPaymentGateway), gateway.Code,
-            newValues: new { request.Mode, request.Active, SecretChanged = secret is not null, WebhookSecretChanged = webhook is not null });
+            newValues: new { request.Mode, request.Active, SecretChanged = secret is not null, WebhookSecretChanged = webhook is not null, ReturnHosts = request.ReturnHosts is null ? null : "changed" });
         await db.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }
@@ -128,7 +129,7 @@ public sealed class InitiateOnlinePaymentHandler(
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        if (!request.SuccessUrl.IsAbsoluteUri || !request.CancelUrl.IsAbsoluteUri)
+        if (request.SuccessUrl is null || request.CancelUrl is null || !request.SuccessUrl.IsAbsoluteUri || !request.CancelUrl.IsAbsoluteUri)
         {
             return Error.Validation("OPY-2", "Errors.Validation", new Dictionary<string, string[]> { ["SuccessUrl"] = ["Errors.OnlinePayments.UrlInvalid"] });
         }
@@ -154,6 +155,12 @@ public sealed class InitiateOnlinePaymentHandler(
         if (gateway is null || own is null || !own.IsActive)
         {
             return Error.BusinessRule("OPY-1", "Errors.OnlinePayments.GatewayNotActive"); // OPY-1: needs an active gateway of this Activity
+        }
+
+        // B-35: the customer is only sent back to a host this business named, over https.
+        if (!own.AllowsReturnTo(request.SuccessUrl) || !own.AllowsReturnTo(request.CancelUrl))
+        {
+            return Error.BusinessRule("OPY-2", "Errors.OnlinePayments.ReturnHostNotAllowed");
         }
 
         var currency = await db.Set<Activity>().AsNoTracking().Where(a => a.Id == tenant.ActivityId).Select(a => a.CurrencyCode).SingleAsync(cancellationToken);

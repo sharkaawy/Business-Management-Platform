@@ -5,6 +5,7 @@ using Bmp.Application.Purchasing;
 using Bmp.Application.Sales;
 using Bmp.Contracts;
 using Bmp.Domain.Common;
+using Bmp.Domain.Core;
 
 namespace Bmp.Api;
 
@@ -32,6 +33,9 @@ internal static partial class Endpoints
         p ??= new PartyRequest(string.Empty, string.Empty);
         return new(p.Code, p.Name, p.NameAr, p.TaxNumber, p.Phone, p.Email, p.AddressLine, p.City, p.Notes, p.PaymentTermDays);
     }
+
+    private static ProductInput ProductOf(SaveProductRequest r, ProductType type) =>
+        new(r.Sku, r.Name, r.NameAr, type, r.CategoryId, r.BaseUnitId, r.TaxId, r.TrackInventory, r.ReorderLevel);
 
     private static List<SalesInvoiceLine> SaleLines(IReadOnlyList<SalesInvoiceLineRequest>? lines) =>
         [.. (lines ?? []).Select(l => new SalesInvoiceLine(l.ProductId, l.Description, l.UnitId, l.Quantity, l.UnitPrice, l.DiscountAmount, l.TaxId, l.WarehouseId, l.TaxExemptionReasonId))];

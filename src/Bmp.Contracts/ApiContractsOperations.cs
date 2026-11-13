@@ -111,3 +111,22 @@ public sealed record CreateCountRequest(Guid WarehouseId);
 public sealed record CountedLineRequest(Guid ProductId, decimal Counted, Guid? LocationId = null);
 
 public sealed record RecordCountRequest(IReadOnlyList<CountedLineRequest> Lines);
+
+// ---- Catalogue management (products, categories, units, status) -------------------------------------------------------
+
+public sealed record ActiveRequest(bool Active);
+
+/// <summary><see cref="ProductType"/> is Goods or Service. <see cref="Barcode"/>, <see cref="Price"/> and <see cref="MinPrice"/> belong to the base unit.</summary>
+public sealed record SaveProductRequest(
+    string Name, Guid BaseUnitId, string ProductType = "Goods", string? Sku = null, string? NameAr = null, Guid? CategoryId = null, Guid? TaxId = null,
+    bool TrackInventory = true, decimal? ReorderLevel = null, string? Barcode = null, decimal? Price = null, decimal? MinPrice = null);
+
+public sealed record AddProductUnitRequest(Guid UnitId, decimal ConversionFactor, string? Barcode = null);
+
+public sealed record BarcodeRequest(string? Barcode);
+
+public sealed record PriceRequest(decimal Price, decimal? MinPrice = null);
+
+public sealed record SaveCategoryRequest(string Name, string? Code = null, string? NameAr = null, Guid? ParentId = null);
+
+public sealed record SaveUnitRequest(string Code, string Name, bool AllowsFraction = false, string? NameAr = null);
