@@ -42,7 +42,10 @@ public sealed record SalesInvoiceIssueContext(
     string? CustomerAddress,
     bool PricesIncludeTax,
     IReadOnlyDictionary<Guid, ResolvedTaxRate> Taxes,
-    IReadOnlyDictionary<Guid, string>? ExemptionReasons = null);
+    IReadOnlyDictionary<Guid, ExemptionWording>? ExemptionReasons = null);
+
+/// <summary>TAX-3: an exemption reason's wording in both languages, so a print can show the one it is printed in.</summary>
+public sealed record ExemptionWording(string Text, string? TextAr);
 
 /// <summary>ERD §6 (sales.Invoice), INV-1..12, TAX-4..7. The aggregate owns the document's rules and arithmetic; the handler does the I/O around it.</summary>
 public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBranchScoped
@@ -180,7 +183,7 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBran
             }
 
             // TAX-3: an exempt line says why it is exempt, and the wording is copied onto it (INV-7).
-            string? reason = null;
+            ExemptionWording? reason = null;
             if (tax.Type == TaxType.Exempt
                 && (item.TaxExemptionReasonId is not { } reasonId || context.ExemptionReasons is null || !context.ExemptionReasons.TryGetValue(reasonId, out reason)))
             {
@@ -480,6 +483,9 @@ public sealed class SalesInvoiceItem : TenantEntity, IAudited
     /// <summary>TAX-3, INV-7: the reason's wording at Issue, so a later edit of the reason never changes a printed invoice.</summary>
     public string? TaxExemptionReasonText { get; private set; }
 
+    /// <summary>The Arabic wording of the same reason, when it has one; the Arabic print shows it and falls back to <see cref="TaxExemptionReasonText"/>.</summary>
+    public string? TaxExemptionReasonTextAr { get; private set; }
+
     /// <summary>Quantity × price, before discount, as entered.</summary>
     public Money GrossAmount { get; private set; }
 
@@ -603,7 +609,7 @@ public sealed class SalesInvoiceItem : TenantEntity, IAudited
     }
 
     /// <summary>Works out this line's tax and copies the rate onto it (TAX-5, INV-7).</summary>
-    internal Result<TaxedLine> Freeze(ResolvedTaxRate tax, bool pricesIncludeTax, string? exemptionReasonText)
+    internal Result<TaxedLine> Freeze(ResolvedTaxRate tax, bool pricesIncludeTax, ExemptionWording? exemptionReason)
     {
         var taxed = TaxCalculator.Calculate(GrossAmount - DiscountAmount, tax.Type, tax.Rate, pricesIncludeTax);
         if (taxed.IsFailure)
@@ -613,7 +619,9 @@ public sealed class SalesInvoiceItem : TenantEntity, IAudited
 
         TaxType = tax.Type;
         TaxRate = tax.Rate;
-        TaxExemptionReasonText = tax.Type == Bmp.Domain.Platform.TaxType.Exempt ? exemptionReasonText : null;
+        var exempt = tax.Type == Bmp.Domain.Platform.TaxType.Exempt;
+        TaxExemptionReasonText = exempt ? exemptionReason?.Text : null;
+        TaxExemptionReasonTextAr = exempt ? exemptionReason?.TextAr : null;
         if (tax.Type != Bmp.Domain.Platform.TaxType.Exempt)
         {
             TaxExemptionReasonId = null; // a reason on a line that is not exempt means nothing

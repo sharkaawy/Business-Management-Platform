@@ -31,7 +31,7 @@ public sealed class SalesInvoiceTests
             [Zero] = new(TaxType.ZeroRated, 0m),
             [Exempt] = new(TaxType.Exempt, 0m),
         },
-        new Dictionary<Guid, string> { [ExportReason] = "Export of goods" });
+        new Dictionary<Guid, ExemptionWording> { [ExportReason] = new("Export of goods", "تصدير بضائع") });
 
     private static SalesInvoiceLineInput Exempted(Guid? reason) =>
         new(Guid.NewGuid(), null, Guid.NewGuid(), 1m, 2m, 4m, 0m, Exempt, null, reason);
@@ -91,8 +91,8 @@ public sealed class SalesInvoiceTests
         invoice.Issue(Context(), User, Now).IsSuccess.ShouldBeTrue();
 
         var items = invoice.Items.OrderBy(i => i.LineNo).ToList();
-        (items[0].TaxExemptionReasonId, items[0].TaxExemptionReasonText).ShouldBe((null, null));
-        (items[1].TaxExemptionReasonId, items[1].TaxExemptionReasonText).ShouldBe((ExportReason, "Export of goods"));
+        (items[0].TaxExemptionReasonId, items[0].TaxExemptionReasonText, items[0].TaxExemptionReasonTextAr).ShouldBe((null, null, null));
+        (items[1].TaxExemptionReasonId, items[1].TaxExemptionReasonText, items[1].TaxExemptionReasonTextAr).ShouldBe((ExportReason, "Export of goods", "تصدير بضائع"));
     }
 
     [Fact]

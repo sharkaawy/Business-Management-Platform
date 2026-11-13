@@ -8575,6 +8575,10 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<string>("TaxExemptionReasonTextAr")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<Guid?>("TaxId")
                         .HasColumnType("uniqueidentifier");
 

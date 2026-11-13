@@ -58,7 +58,7 @@ public sealed class GoldenFileTests
 
         var invoice = SalesInvoice.Create(Guid.NewGuid(), Guid.NewGuid(), Day, Day.AddDays(30), null, null, inputs).Value;
         invoice.Issue(new SalesInvoiceIssueContext(1, "INV-000001", "Customer", null, null, c.GetProperty("pricesIncludeTax").GetBoolean(), taxes,
-            new Dictionary<Guid, string> { [reason] = "Export of goods" }), User, Now).IsSuccess.ShouldBeTrue();
+            new Dictionary<Guid, ExemptionWording> { [reason] = new("Export of goods", null) }), User, Now).IsSuccess.ShouldBeTrue();
         return invoice;
     }
 

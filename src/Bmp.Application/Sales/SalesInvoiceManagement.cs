@@ -44,7 +44,7 @@ public sealed record SalesInvoiceView(
 public sealed record SalesInvoiceLineView(
     Guid Id, int LineNo, Guid? ProductId, string Description, Guid? UnitId, string? UnitCode, decimal Quantity, decimal BaseQuantity, decimal UnitPrice,
     decimal DiscountAmount, Guid? TaxId, TaxType? TaxType, decimal? TaxRate, decimal NetAmount, decimal TaxAmount, decimal LineTotal, Guid? WarehouseId,
-    decimal ReturnedBaseQuantity, Guid? TaxExemptionReasonId = null, string? TaxExemptionReasonText = null);
+    decimal ReturnedBaseQuantity, Guid? TaxExemptionReasonId = null, string? TaxExemptionReasonText = null, string? TaxExemptionReasonTextAr = null);
 
 /// <summary>INV-1: a Draft. Dates default to today; the due date to the customer's payment terms (INV-11).</summary>
 public sealed record CreateSalesInvoiceCommand(
@@ -255,7 +255,7 @@ public sealed class GetSalesInvoiceHandler(IAppDbContext db, ITenantContext tena
             [.. i.Items.OrderBy(l => l.LineNo).Select(l => new SalesInvoiceLineView(
                 l.Id, l.LineNo, l.ProductId, l.Description, l.UnitId, l.UnitId is { } u ? units.GetValueOrDefault(u) : null, l.Quantity.Value, l.BaseQuantity.Value,
                 l.UnitPrice.Value, l.DiscountAmount.Amount, l.TaxId, l.TaxType, l.TaxRate, l.NetAmount.Amount, l.TaxAmount.Amount, l.LineTotal.Amount, l.WarehouseId,
-                l.ReturnedQuantity.Value, l.TaxExemptionReasonId, l.TaxExemptionReasonText))],
+                l.ReturnedQuantity.Value, l.TaxExemptionReasonId, l.TaxExemptionReasonText, l.TaxExemptionReasonTextAr))],
             seller?.Name ?? string.Empty, seller?.TaxNumber, seller?.CurrencyCode ?? string.Empty);
     }
 }
@@ -572,13 +572,13 @@ public sealed class IssueSalesInvoiceHandler(
     }
 
     /// <summary>TAX-3: the wording of the reason on each exempt line. A line without a reason, or with one that was switched off, refuses the issue.</summary>
-    private async Task<Result<IReadOnlyDictionary<Guid, string>>> ResolveExemptionReasonsAsync(
+    private async Task<Result<IReadOnlyDictionary<Guid, ExemptionWording>>> ResolveExemptionReasonsAsync(
         SalesInvoice invoice, IReadOnlyDictionary<Guid, ResolvedTaxRate> taxes, CancellationToken cancellationToken)
     {
         var exempt = invoice.Items.Where(i => i.TaxId is { } id && taxes.TryGetValue(id, out var rate) && rate.Type == TaxType.Exempt).ToList();
         var ids = exempt.Where(i => i.TaxExemptionReasonId is not null).Select(i => i.TaxExemptionReasonId!.Value).Distinct().ToList();
         var texts = await db.Set<TaxExemptionReason>().AsNoTracking().Where(r => ids.Contains(r.Id) && r.Status == RecordStatus.Active)
-            .ToDictionaryAsync(r => r.Id, r => r.Text, cancellationToken);
+            .ToDictionaryAsync(r => r.Id, r => new ExemptionWording(r.Text, r.TextAr), cancellationToken);
 
         var missing = exempt.Where(i => i.TaxExemptionReasonId is not { } reason || !texts.ContainsKey(reason)).ToList();
         if (missing.Count > 0)

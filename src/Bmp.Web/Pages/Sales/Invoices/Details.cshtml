@@ -37,7 +37,7 @@
                 <td class="text-end">@line.UnitPrice.ToString("0.000")</td>
                 <td class="text-end">@line.DiscountAmount.ToString("0.000")</td>
                 <td class="text-end">@line.NetAmount.ToString("0.000")</td>
-                <td>@line.TaxType @(line.TaxRate is null ? "" : $"{line.TaxRate:0.####}%")@if (!string.IsNullOrWhiteSpace(line.TaxExemptionReasonText)) { <div class="small text-muted">@line.TaxExemptionReasonText</div> }</td>
+                <td>@line.TaxType @(line.TaxRate is null ? "" : $"{line.TaxRate:0.####}%")@{ var why = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" && !string.IsNullOrWhiteSpace(line.TaxExemptionReasonTextAr) ? line.TaxExemptionReasonTextAr : line.TaxExemptionReasonText; }@if (!string.IsNullOrWhiteSpace(why)) { <div class="small text-muted">@why</div> }</td>
                 <td class="text-end">@line.TaxAmount.ToString("0.000")</td>
                 <td class="text-end">@line.LineTotal.ToString("0.000")</td>
             </tr>

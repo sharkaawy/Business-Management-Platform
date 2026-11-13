@@ -26,6 +26,14 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                 maxLength: 300,
                 nullable: true);
 
+            migrationBuilder.AddColumn<string>(
+                name: "TaxExemptionReasonTextAr",
+                schema: "sales",
+                table: "InvoiceItem",
+                type: "nvarchar(300)",
+                maxLength: 300,
+                nullable: true);
+
             migrationBuilder.CreateIndex(
                 name: "IX_InvoiceItem_ActivityId_TaxExemptionReasonId",
                 schema: "sales",
@@ -77,6 +85,11 @@ namespace Bmp.Infrastructure.Persistence.Migrations
 
             migrationBuilder.DropColumn(
                 name: "TaxExemptionReasonText",
+                schema: "sales",
+                table: "InvoiceItem");
+
+            migrationBuilder.DropColumn(
+                name: "TaxExemptionReasonTextAr",
                 schema: "sales",
                 table: "InvoiceItem");
         }

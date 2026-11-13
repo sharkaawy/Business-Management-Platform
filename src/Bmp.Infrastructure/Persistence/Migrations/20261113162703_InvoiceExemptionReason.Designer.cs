@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Bmp.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261113091710_InvoiceExemptionReason")]
+    [Migration("20261113162703_InvoiceExemptionReason")]
     partial class InvoiceExemptionReason
     {
         /// <inheritdoc />
@@ -8575,6 +8575,10 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("TaxExemptionReasonText")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("TaxExemptionReasonTextAr")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 

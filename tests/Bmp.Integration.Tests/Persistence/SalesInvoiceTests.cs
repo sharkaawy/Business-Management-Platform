@@ -54,7 +54,7 @@ public sealed class SalesInvoiceTests(DbFixture fixture) : IClassFixture<DbFixtu
     public async Task TAX_3_an_exempt_line_needs_an_active_reason_and_the_issued_line_keeps_its_wording()
     {
         var s = await Setup();
-        var reason = (await _host.Run<CreateExemptionReasonCommand, Result<Guid>>(s.Owner, new CreateExemptionReasonCommand("EXPORT", "Export of goods", null), s.Activity)).Value;
+        var reason = (await _host.Run<CreateExemptionReasonCommand, Result<Guid>>(s.Owner, new CreateExemptionReasonCommand("EXPORT", "Export of goods", "تصدير بضائع"), s.Activity)).Value;
         var exempt = Line(s, 1m) with { TaxId = s.Exempt };
 
         var bare = (await Create(s, exempt)).Value;
@@ -73,7 +73,7 @@ public sealed class SalesInvoiceTests(DbFixture fixture) : IClassFixture<DbFixtu
         // Editing the reason afterwards does not rewrite the issued invoice (INV-7), and a switched-off reason takes no new invoice.
         (await _host.Run<SetExemptionReasonStatusCommand, Result>(s.Owner, new SetExemptionReasonStatusCommand(reason, false), s.Activity)).IsSuccess.ShouldBeTrue();
         var line = (await Get(s, good)).Value.Lines.Single();
-        (line.TaxExemptionReasonId, line.TaxExemptionReasonText).ShouldBe((reason, "Export of goods"));
+        (line.TaxExemptionReasonId, line.TaxExemptionReasonText, line.TaxExemptionReasonTextAr).ShouldBe((reason, "Export of goods", "تصدير بضائع"));
         (await Create(s, exempt with { TaxExemptionReasonId = reason })).Error!.Code.ShouldBe("TAX-3");
     }
 

@@ -49,6 +49,7 @@ internal sealed class SalesInvoiceItemConfiguration : IEntityTypeConfiguration<S
         });
         builder.Property(x => x.Description).HasMaxLength(300);
         builder.Property(x => x.TaxExemptionReasonText).HasMaxLength(300);
+        builder.Property(x => x.TaxExemptionReasonTextAr).HasMaxLength(300);
         builder.Property(x => x.ConversionFactor).HasColumnType("decimal(18,6)");
         builder.Property(x => x.TaxRate).HasColumnType("decimal(9,4)");
 
