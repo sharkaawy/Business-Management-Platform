@@ -24,7 +24,7 @@ Scope fence per Project Plan §D.4. New ideas land here, not in the current phas
 | B-18 | Sales, purchase and inventory report pages (the permissions exist) | CN-008 item 6 | 2026-10-09 |
 | B-19 | Page the list queries in SQL (today the API cuts the page from the full list) | CN-009 item 7 | 2026-10-09 |
 | B-20 | Move the response shapes of the API into `Bmp.Contracts` when the MAUI app starts | CN-009 item 8 | 2026-10-09 |
-| B-21 | API endpoints for the rest of the handlers (stock, purchasing, returns, credit notes, expenses, online payments, reports) | CN-009 item 8 | 2026-10-09 |
+| B-21 | ~~API endpoints for the rest of the handlers~~ **Done 2026-11-13 (CN-014): 103 endpoints for stock, purchasing, returns, credit notes, payments, online payments, expenses, income, reference data and reports.** Left out on purpose: administration and configuration (CN-014 item 3) | CN-009 item 8 | 2026-10-09 |
 | B-22 | Recover an idempotency key left "in progress" by a crash sooner than the 24 hour cleanup | CN-009 item 6 | 2026-10-09 |
 | B-23 | Arabic-Indic digits as a display option per member | CN-010 item 4 | 2026-10-09 |
 | B-24 | Translate data-driven names (module, role and permission display names, plan names) | CN-010 item 6 | 2026-10-09 |
@@ -38,3 +38,5 @@ Scope fence per Project Plan §D.4. New ideas land here, not in the current phas
 | B-32 | Build-server step for `dotnet list package --vulnerable` and automatic dependency updates | Security Review | 2026-10-11 |
 | B-33 | Platform Admin pages show dates as `d MMM yyyy` with English month names in Arabic; use the ISO format or Arabic month names | RC-13 check | 2026-10-11 |
 | B-34 | Role names from the database (Owner, Cashier...) show in English in the Activities list in Arabic; map system role keys to the `Roles.*` texts (same family as B-24) | RC-13 check | 2026-10-11 |
+| B-35 | Per-business allowlist of return addresses for online payments: the API takes the success and cancel addresses from the caller and only checks that they are absolute (OPY-2); a member could send a customer to any site after paying | CN-014 item 5 | 2026-11-13 |
+| B-36 | Report export (`ExportReportQuery`, Excel file) and attachment upload and download through the API (files, not JSON) | CN-014 item 3 | 2026-11-13 |

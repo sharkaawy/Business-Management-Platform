@@ -588,6 +588,7 @@
   <data name="Errors.Users.OwnerKeepsOwnerRole" xml:space="preserve"><value>المالك يحتفظ بدور المالك.</value></data>
   <data name="Errors.Users.PrimaryOwnerCannotBeDeactivated" xml:space="preserve"><value>لا يمكن إيقاف المالك الأساسي.</value></data>
   <data name="Errors.Validation" xml:space="preserve"><value>يرجى تصحيح الحقول المحددة.</value></data>
+  <data name="Errors.Validation.ValueInvalid" xml:space="preserve"><value>هذه القيمة ليست من القيم المسموح بها.</value></data>
   <data name="Errors.Warehouses.CodeTaken" xml:space="preserve"><value>يوجد مستودع آخر يستخدم هذا الرمز.</value></data>
   <data name="Errors.Warehouses.LastActive" xml:space="preserve"><value>يجب أن يبقى للفرع مستودع نشط واحد على الأقل.</value></data>
   <data name="Errors.Warehouses.LocationCodeTaken" xml:space="preserve"><value>يوجد موقع آخر في هذا المستودع يستخدم هذا الرمز.</value></data>

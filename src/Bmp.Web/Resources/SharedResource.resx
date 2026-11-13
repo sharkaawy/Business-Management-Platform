@@ -343,6 +343,7 @@
   <data name="Errors.Users.OwnerKeepsOwnerRole" xml:space="preserve"><value>An owner keeps the Owner role.</value></data>
   <data name="Errors.Users.PrimaryOwnerCannotBeDeactivated" xml:space="preserve"><value>The primary owner cannot be deactivated.</value></data>
   <data name="Errors.Validation" xml:space="preserve"><value>Please correct the highlighted fields.</value></data>
+  <data name="Errors.Validation.ValueInvalid" xml:space="preserve"><value>This value is not one of the allowed values.</value></data>
   <data name="Errors.Warehouses.CodeTaken" xml:space="preserve"><value>Another warehouse already uses this code.</value></data>
   <data name="Errors.Warehouses.LastActive" xml:space="preserve"><value>A branch needs at least one active warehouse.</value></data>
   <data name="Errors.Warehouses.LocationCodeTaken" xml:space="preserve"><value>Another location in this warehouse already uses this code.</value></data>

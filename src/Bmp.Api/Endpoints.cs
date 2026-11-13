@@ -17,7 +17,7 @@ namespace Bmp.Api;
 /// The v1 surface (Architecture §8). Each endpoint maps a request to one command or query and the result to a problem or a body: no rule lives here.
 /// Every endpoint carries the permission policy of the handler it calls (defence in depth; the handler checks again), or is explicitly anonymous.
 /// </summary>
-internal static class Endpoints
+internal static partial class Endpoints
 {
     public const string Prefix = "/api/v1";
 
@@ -30,6 +30,12 @@ internal static class Endpoints
         MapSales(v1);
         MapPayments(v1);
         MapReports(v1);
+        MapReference(v1);
+        MapSalesDocuments(v1);
+        MapFinance(v1);
+        MapPurchasing(v1);
+        MapStock(v1);
+        MapMoreReports(v1);
     }
 
     private static string Policy(string permission) => PolicyNames.Permission(permission);

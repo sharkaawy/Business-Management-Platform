@@ -255,21 +255,6 @@ public sealed class ApiTests(DbFixture fixture) : IClassFixture<DbFixture>, IDis
     public async Task Each_endpoint_names_the_same_permission_as_the_handler_behind_it()
     {
         // The endpoint policy and the handler attribute are two copies of one rule; they must not drift apart.
-        var expected = new Dictionary<string, Type>
-        {
-            ["GET /api/v1/customers"] = typeof(ListCustomersQuery),
-            ["GET /api/v1/products"] = typeof(ListProductsQuery),
-            ["GET /api/v1/products/{id:guid}"] = typeof(GetProductQuery),
-            ["GET /api/v1/sales-invoices"] = typeof(Bmp.Application.Sales.ListSalesInvoicesQuery),
-            ["GET /api/v1/sales-invoices/{id:guid}"] = typeof(Bmp.Application.Sales.GetSalesInvoiceQuery),
-            ["POST /api/v1/sales-invoices"] = typeof(Bmp.Application.Sales.CreateSalesInvoiceCommand),
-            ["POST /api/v1/sales-invoices/{id:guid}/issue"] = typeof(Bmp.Application.Sales.IssueSalesInvoiceCommand),
-            ["GET /api/v1/payments"] = typeof(ListPaymentsQuery),
-            ["GET /api/v1/payments/{id:guid}"] = typeof(GetPaymentQuery),
-            ["POST /api/v1/payments/receipts"] = typeof(ReceivePaymentCommand),
-            ["POST /api/v1/payments/disbursements"] = typeof(DisbursePaymentCommand),
-            ["GET /api/v1/reports/tax"] = typeof(Bmp.Application.Reports.TaxReportQuery),
-        };
         var handlers = typeof(Bmp.Application.DependencyInjection).Assembly.GetTypes()
             .Where(t => t is { IsClass: true, IsAbstract: false } && t.GetCustomAttributes(typeof(RequiresPermissionAttribute), false).Length > 0)
             .ToDictionary(
@@ -278,17 +263,115 @@ public sealed class ApiTests(DbFixture fixture) : IClassFixture<DbFixture>, IDis
 
         var api = Api();
         await Setup(api);
-        var actual = api.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
-            .Where(e => e.RoutePattern.RawText!.StartsWith("/api/v1/", StringComparison.Ordinal))
-            .ToDictionary(
-                e => $"{e.Metadata.GetMetadata<IHttpMethodMetadata>()!.HttpMethods.First()} {e.RoutePattern.RawText!.TrimEnd('/')}",
-                e => e.Metadata.GetOrderedMetadata<IAuthorizeData>().Select(a => a.Policy).FirstOrDefault(p => p?.StartsWith("perm:", StringComparison.Ordinal) == true));
 
-        foreach (var (route, request) in expected)
+        // Every v1 endpoint takes the handler it calls as a parameter; its request type names the permission the policy must carry (B-21: no hand-kept table).
+        var checkedCount = 0;
+        foreach (var endpoint in api.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
+                     .Where(e => e.RoutePattern.RawText!.StartsWith("/api/v1/", StringComparison.Ordinal)))
         {
-            actual.ShouldContainKey(route);
-            actual[route].ShouldBe("perm:" + handlers[request], route);
+            var route = $"{endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()!.HttpMethods.First()} {endpoint.RoutePattern.RawText!.TrimEnd('/')}";
+            var handler = endpoint.Metadata.GetMetadata<System.Reflection.MethodInfo>()!.GetParameters()
+                .Select(p => p.ParameterType)
+                .FirstOrDefault(t => t.IsGenericType && t.GetGenericTypeDefinition() == typeof(Bmp.Application.Abstractions.Messaging.IHandler<,>));
+            if (handler is null)
+            {
+                continue; // sign-in, /me and the like call no handler
+            }
+
+            var request = handler.GetGenericArguments()[0];
+            handlers.ShouldContainKey(request, route);
+            var policy = endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Select(a => a.Policy).FirstOrDefault(p => p?.StartsWith("perm:", StringComparison.Ordinal) == true);
+            policy.ShouldBe("perm:" + handlers[request], route);
+            checkedCount++;
         }
+
+        checkedCount.ShouldBeGreaterThan(100);
+    }
+
+    // ---- the rest of the surface (backlog B-21) -----------------------------------------------------------------------
+
+    [Fact]
+    public async Task Reference_lists_and_the_stock_check_answer_as_pages_and_a_customer_can_be_created_and_changed()
+    {
+        var api = Api();
+        var s = await Setup(api);
+        var token = (await SignIn(api, s.OwnerEmail)).AccessToken;
+
+        foreach (var url in new[] { "/api/v1/branches", "/api/v1/warehouses", "/api/v1/taxes", "/api/v1/units", "/api/v1/exemption-reasons", "/api/v1/financial-accounts", "/api/v1/categories", $"/api/v1/stock/on-hand?warehouseId={s.Warehouse}" })
+        {
+            var response = await Get(api, url, token);
+            response.StatusCode.ShouldBe(HttpStatusCode.OK, url);
+            (await Json(response))["items"]!.AsArray().ShouldNotBeNull(url);
+        }
+
+        var onHand = await Json(await Get(api, $"/api/v1/stock/on-hand?warehouseId={s.Warehouse}&productId={s.Product}", token));
+        onHand["totalCount"]!.GetValue<int>().ShouldBe(1);
+
+        var created = await Post(api, "/api/v1/customers", new SaveCustomerRequest(new PartyRequest("API-C1", "Api Customer"), "Business", 500m), token);
+        created.StatusCode.ShouldBe(HttpStatusCode.Created, await created.Content.ReadAsStringAsync());
+        var id = (await Json(created))["id"]!.GetValue<Guid>();
+        (await Send(api, HttpMethod.Put, $"/api/v1/customers/{id}", new SaveCustomerRequest(new PartyRequest("API-C1", "Api Customer Renamed"), "Business", 800m), token)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await Json(await Get(api, $"/api/v1/customers/{id}", token)))["name"]!.GetValue<string>().ShouldBe("Api Customer Renamed");
+        (await Post(api, "/api/v1/customers", new SaveCustomerRequest(new PartyRequest("API-C1", "Same code again")), token)).StatusCode.ShouldBe(HttpStatusCode.Conflict); // MST code rule, through the same handler
+    }
+
+    [Fact]
+    public async Task A_draft_invoice_can_be_revised_noted_and_deleted_and_an_issued_one_can_be_cancelled_with_a_reason()
+    {
+        var api = Api();
+        var s = await Setup(api);
+        var token = (await SignIn(api, s.OwnerEmail)).AccessToken;
+
+        var draft = await Draft(api, s, token);
+        var revise = new ReviseSalesInvoiceRequest(Day, Day.AddDays(10), [new SalesInvoiceLineRequest(s.Product, null, s.Unit, 3m, TaxId: s.Vat)], s.Warehouse, "First");
+        (await Send(api, HttpMethod.Put, $"/api/v1/sales-invoices/{draft}", revise, token)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await Json(await Get(api, $"/api/v1/sales-invoices/{draft}", token)))["lines"]!.AsArray()[0]!["quantity"]!.GetValue<decimal>().ShouldBe(3m);
+        (await Send(api, HttpMethod.Delete, $"/api/v1/sales-invoices/{draft}", null, token)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await Get(api, $"/api/v1/sales-invoices/{draft}", token)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        var issued = await IssuedInvoice(api, s, token);
+        (await Send(api, HttpMethod.Put, $"/api/v1/sales-invoices/{issued}/notes", new NotesRequest("Delivered"), token)).StatusCode.ShouldBe(HttpStatusCode.NoContent); // the one change INV-4 allows
+        (await Post(api, $"/api/v1/sales-invoices/{issued}/cancel", new ReasonRequest(null), token, Guid.NewGuid().ToString("N"))).IsSuccessStatusCode.ShouldBeFalse(); // INV-6: a reason is mandatory
+        (await Post(api, $"/api/v1/sales-invoices/{issued}/cancel", new ReasonRequest("Wrong customer"), token, Guid.NewGuid().ToString("N"))).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await Json(await Get(api, $"/api/v1/sales-invoices/{issued}", token)))["status"]!.GetValue<string>().ShouldBe("Cancelled");
+    }
+
+    [Fact]
+    public async Task A_sales_return_goes_from_draft_to_posted_through_the_api_and_the_posting_takes_an_idempotency_key()
+    {
+        var api = Api();
+        var s = await Setup(api);
+        var token = (await SignIn(api, s.OwnerEmail)).AccessToken;
+        var invoice = await IssuedInvoice(api, s, token);
+
+        var lines = await Json(await Get(api, $"/api/v1/sales-invoices/{invoice}/returnable-lines", token));
+        var item = lines.AsArray()[0]!["itemId"]!.GetValue<Guid>();
+        var made = await Post(api, "/api/v1/sales-returns", new CreateSalesReturnRequest(invoice, [new SalesReturnLineRequest(item, 1m)], s.Warehouse, Day, "Customer changed mind"), token);
+        made.StatusCode.ShouldBe(HttpStatusCode.Created, await made.Content.ReadAsStringAsync());
+        var id = (await Json(made))["id"]!.GetValue<Guid>();
+
+        (await Post(api, $"/api/v1/sales-returns/{id}/post", new { }, token)).StatusCode.ShouldBe(HttpStatusCode.BadRequest); // no Idempotency-Key
+        (await Post(api, $"/api/v1/sales-returns/{id}/post", new { }, token, Guid.NewGuid().ToString("N"))).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await Json(await Get(api, $"/api/v1/sales-returns/{id}", token)))["status"]!.GetValue<string>().ShouldBe("Posted");
+    }
+
+    [Fact]
+    public async Task An_enum_that_is_not_one_of_the_names_is_a_400_that_names_the_field()
+    {
+        var api = Api();
+        var s = await Setup(api);
+        var token = (await SignIn(api, s.OwnerEmail)).AccessToken;
+
+        foreach (var reason in new[] { "Nonsense", "7", "" })
+        {
+            var response = await Post(api, "/api/v1/stock-adjustments", new CreateAdjustmentRequest(s.Warehouse, reason, [new StockLineRequest(s.Product, s.Unit, 1m)]), token);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.BadRequest, reason);
+            (await Json(response))["errors"]!["Reason"].ShouldNotBeNull(reason);
+        }
+
+        (await Post(api, "/api/v1/stock-adjustments", new CreateAdjustmentRequest(s.Warehouse, "damage", [new StockLineRequest(s.Product, s.Unit, 1m)]), token))
+            .StatusCode.ShouldBe(HttpStatusCode.Created); // the name is not case sensitive
     }
 
     // ---- paging -------------------------------------------------------------------------------------------------------
@@ -803,6 +886,23 @@ public sealed class ApiTests(DbFixture fixture) : IClassFixture<DbFixture>, IDis
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
+        if (key is not null)
+        {
+            request.Headers.Add("Idempotency-Key", key);
+        }
+
+        return api.CreateClient().SendAsync(request);
+    }
+
+    private static Task<HttpResponseMessage> Send(WebApplicationFactory<Program> api, HttpMethod method, string url, object? body, string token, string? key = null)
+    {
+        var request = new HttpRequestMessage(method, url);
+        if (body is not null)
+        {
+            request.Content = JsonContent.Create(body, options: Options);
+        }
+
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         if (key is not null)
         {
             request.Headers.Add("Idempotency-Key", key);

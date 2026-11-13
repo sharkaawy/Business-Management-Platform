@@ -330,6 +330,41 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 **Impact.** One migration, no data loss. Files: `SalesInvoice.cs`, `SalesInvoiceManagement.cs`, `SalesConfigurations.cs`, the sales invoice pages and print, `LineEditor.cs`, `ApiContracts.cs`, `Endpoints.cs`, two resource files. Production: the migration bundle applies it; nothing else to run.
 
 ---
+## CN-014: The rest of the API surface (closes B-21; extends CN-009)
+
+| Field | Value |
+|---|---|
+| Date | 2026-11-13 |
+| Status | Proposed (built, awaiting owner approval) |
+| Changes | 103 new endpoints on `/api/v1`; no rule, table or existing endpoint changes |
+| Source | CN-009 item 8, backlog B-21 |
+
+**1. What was added.** Every operation the apps need to run the business day, one endpoint per handler, under the same rules as CN-009 (JWT, ProblemDetails, paging, rate limits):
+
+| Area | Routes |
+|---|---|
+| Reference data (read) | `branches`, `warehouses`, `categories`, `units`, `taxes`, `exemption-reasons`, `financial-accounts`, `expense-categories`, `income-categories` |
+| Customers and suppliers | `customers/{id}` and `customers/{id}/credit`, create and change customers; `suppliers` list, get, create, change |
+| Sales | revise, delete, cancel and notes on `sales-invoices/{id}`; `sales-returns` (list, get, create, revise, delete, post) and `sales-invoices/{id}/returnable-lines`; `credit-notes`; `sales-invoices/{id}/price-adjustments` and `/apply-credit` |
+| Payments | refund, void, allocations and cheque clearing on `payments/{id}`; `online-payments` (start, read, refresh, refund) |
+| Expenses and income | list, get, create, post, void, delete for both |
+| Purchasing | `purchase-orders`, `purchase-invoices`, `purchase-returns` (list, get, create, revise, delete, plus approve, cancel, close and post where the rule has them) and `purchase-invoices/{id}/returnable-lines` |
+| Stock | `stock/on-hand`, `stock/ledger`, `stock/valuation`, `stock/reconciliation`, `stock/opening-balance`; `stock-adjustments`, `stock-counts`, `stock-transfers` with every step of their flows |
+| Reports | `reports/ageing`, `reports/cash-book`, `dashboard` (next to the existing `reports/tax`) |
+
+**2. Same rules, no new ones.** An endpoint only maps a request to one command or query and the result to a body or a problem. The permission on each endpoint is the one on its handler (a test now reads it from the endpoint's own signature for every endpoint, instead of a hand-kept table), and the permission matrix test sends every endpoint to every system role. `Idempotency-Key` is required on the operations that move money or stock or cannot safely be repeated: cancel, return and purchase postings, transfers, count and adjustment approval, opening balance, refunds, voids, allocations, price adjustments, applying credit, expense and income posting and voiding, starting and refunding an online payment. An enum travels as its name; a number or an unknown name is a 400 that names the field.
+
+**3. Left out on purpose.** Administration and configuration: creating or changing branches, warehouses, products, units, categories, taxes, financial accounts, expense and income categories, activity settings, roles, users, subscriptions and the Platform Admin. The online-payment gateway settings (they hold secrets, never through the API). File operations: attachment upload and download and the Excel export (B-36). The apps can read all reference data but change it only on the web.
+
+**4. Shapes.** An endpoint answers with the Application view of the thing, as in CN-009 item 8; the shapes move to `Bmp.Contracts` when the MAUI project starts (B-20). Requests are in `Bmp.Contracts` and carry no business id.
+
+**5. Known point.** `online-payments` takes the success and cancel addresses from the caller and checks only that they are absolute (OPY-2). A member of a business could send their customer to any site after paying. Low risk (the member is trusted and signed in) but real: an allowlist per business is B-35.
+
+**Tests.** The permission policy of every endpoint equals its handler's; the matrix runs every endpoint for every role; four new API tests walk the reference lists and the stock check, customer create and change, invoice revise, note, delete and cancel, a sales return from draft to posted with its key, and enum errors. The 103 routes were checked for duplicates.
+
+**Impact.** `Bmp.Contracts` (new request records), `Bmp.Api` (six endpoint files and one helper file), two resource texts (`Errors.Validation.ValueInvalid`). No database change, no migration, no change to an existing endpoint.
+
+---
 ## Approvals recorded without a change note
 
 These were decided while documents were still drafts, before freezing, so no change note is needed. They are listed for traceability.
