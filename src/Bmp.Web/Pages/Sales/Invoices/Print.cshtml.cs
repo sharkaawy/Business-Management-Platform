@@ -37,6 +37,7 @@ public sealed class PrintModel(
         ["taxable"] = ("الخاضع للضريبة", "Taxable"),
         ["zero"] = ("بنسبة صفر", "Zero-rated"),
         ["exempt"] = ("المعفى", "Exempt"),
+        ["exemptreason"] = ("سبب الإعفاء", "Exemption reason"),
         ["taxtotal"] = ("إجمالي الضريبة", "Total tax"),
         ["paid"] = ("المدفوع", "Paid"),
         ["credited"] = ("إشعارات الدائن", "Credited"),

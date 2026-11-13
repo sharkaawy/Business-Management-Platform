@@ -51,12 +51,14 @@ public sealed class GoldenFileTests
     {
         var lines = c.GetProperty("lines").EnumerateArray().ToList();
         var taxIds = lines.Select(_ => Guid.NewGuid()).ToList();
+        var reason = Guid.NewGuid(); // TAX-3: the reason changes no figure, it only has to be there on an exempt line
         var inputs = lines.Select((l, i) => new SalesInvoiceLineInput(
-            Guid.NewGuid(), null, Guid.NewGuid(), 1m, D(l, "qty"), D(l, "price"), D(l, "discount"), taxIds[i], null)).ToList();
+            Guid.NewGuid(), null, Guid.NewGuid(), 1m, D(l, "qty"), D(l, "price"), D(l, "discount"), taxIds[i], null, reason)).ToList();
         var taxes = lines.Select((l, i) => (Id: taxIds[i], Rate: new ResolvedTaxRate(Type(l), D(l, "rate")))).ToDictionary(t => t.Id, t => t.Rate);
 
         var invoice = SalesInvoice.Create(Guid.NewGuid(), Guid.NewGuid(), Day, Day.AddDays(30), null, null, inputs).Value;
-        invoice.Issue(new SalesInvoiceIssueContext(1, "INV-000001", "Customer", null, null, c.GetProperty("pricesIncludeTax").GetBoolean(), taxes), User, Now).IsSuccess.ShouldBeTrue();
+        invoice.Issue(new SalesInvoiceIssueContext(1, "INV-000001", "Customer", null, null, c.GetProperty("pricesIncludeTax").GetBoolean(), taxes,
+            new Dictionary<Guid, string> { [reason] = "Export of goods" }), User, Now).IsSuccess.ShouldBeTrue();
         return invoice;
     }
 

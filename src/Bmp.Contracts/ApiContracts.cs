@@ -30,7 +30,8 @@ public sealed record PagedResponse<T>(IReadOnlyList<T> Items, int Page, int Page
 public sealed record CreatedResponse(Guid Id);
 
 public sealed record SalesInvoiceLineRequest(
-    Guid? ProductId, string? Description, Guid? UnitId, decimal Quantity, decimal? UnitPrice = null, decimal DiscountAmount = 0m, Guid? TaxId = null, Guid? WarehouseId = null);
+    Guid? ProductId, string? Description, Guid? UnitId, decimal Quantity, decimal? UnitPrice = null, decimal DiscountAmount = 0m, Guid? TaxId = null, Guid? WarehouseId = null,
+    Guid? TaxExemptionReasonId = null);
 
 public sealed record CreateSalesInvoiceRequest(
     Guid BranchId, Guid CustomerId, IReadOnlyList<SalesInvoiceLineRequest> Lines, DateOnly? InvoiceDate = null, DateOnly? DueDate = null, Guid? WarehouseId = null, string? Notes = null);

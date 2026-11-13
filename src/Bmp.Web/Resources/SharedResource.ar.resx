@@ -558,6 +558,7 @@
   <data name="Errors.Suppliers.NotFound" xml:space="preserve"><value>لم يتم العثور على المورد.</value></data>
   <data name="Errors.Tax.AmountNegative" xml:space="preserve"><value>المبلغ لا يمكن أن يكون سالبًا.</value></data>
   <data name="Errors.Tax.DiscountExceedsLine" xml:space="preserve"><value>الخصم أكبر من مبلغ السطر.</value></data>
+  <data name="Errors.Tax.ExemptionReasonRequired" xml:space="preserve"><value>السطر المعفى يحتاج إلى سبب إعفاء.</value></data>
   <data name="Errors.Tax.QuantityPositive" xml:space="preserve"><value>الكمية يجب أن تكون أكبر من صفر.</value></data>
   <data name="Errors.Taxes.CodeTaken" xml:space="preserve"><value>توجد ضريبة أخرى تستخدم هذا الرمز.</value></data>
   <data name="Errors.Taxes.NoRateOnDate" xml:space="preserve"><value>لا يوجد للضريبة نسبة في ذلك التاريخ.</value></data>
@@ -597,6 +598,8 @@
   <data name="Excel" xml:space="preserve"><value>Excel</value></data>
   <data name="Exempt" xml:space="preserve"><value>معفى</value></data>
   <data name="Exemption reasons" xml:space="preserve"><value>أسباب الإعفاء</value></data>
+  <data name="Exemption reason" xml:space="preserve"><value>سبب الإعفاء</value></data>
+  <data name="Needed when the line's tax is exempt" xml:space="preserve"><value>مطلوب عندما تكون ضريبة السطر معفاة</value></data>
   <data name="Expected" xml:space="preserve"><value>المتوقع</value></data>
   <data name="Expense draft" xml:space="preserve"><value>مسودة مصروف</value></data>
   <data name="Expense posted." xml:space="preserve"><value>تم ترحيل المصروف.</value></data>

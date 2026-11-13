@@ -20,6 +20,7 @@ public sealed class IndexModel(
     IHandler<ListCustomersQuery, Result<IReadOnlyList<CustomerView>>> listCustomers,
     IHandler<ListProductsQuery, Result<IReadOnlyList<ProductView>>> listProducts,
     IHandler<ListTaxesQuery, Result<IReadOnlyList<TaxView>>> listTaxes,
+    IHandler<ListExemptionReasonsQuery, Result<IReadOnlyList<ExemptionReasonView>>> listReasons,
     IHandler<CreateSalesInvoiceCommand, Result<Guid>> create) : BmpPageModel(permissions)
 {
     public IReadOnlyList<SalesInvoiceSummary> Items { get; private set; } = [];
@@ -33,6 +34,9 @@ public sealed class IndexModel(
     public IReadOnlyList<LineOption> Options { get; private set; } = [];
 
     public IReadOnlyList<TaxOption> Taxes { get; private set; } = [];
+
+    /// <summary>TAX-3: the active exemption reasons, for lines whose tax is exempt.</summary>
+    public IReadOnlyList<TaxOption> Reasons { get; private set; } = [];
 
     [BindProperty(SupportsGet = true)]
     public SalesInvoiceStatus? Status { get; set; }
@@ -108,6 +112,10 @@ public sealed class IndexModel(
             var taxes = await listTaxes.HandleAsync(new ListTaxesQuery(), Ct);
             Taxes = taxes.IsSuccess
                 ? [.. taxes.Value.Where(t => t.Status == RecordStatus.Active).Select(t => new TaxOption(t.Id, t.CurrentRate is null ? t.Code : $"{t.Code} ({t.CurrentRate:0.####}%)"))]
+                : [];
+            var reasons = await listReasons.HandleAsync(new ListExemptionReasonsQuery(), Ct);
+            Reasons = reasons.IsSuccess
+                ? [.. reasons.Value.Where(r => r.Status == RecordStatus.Active).Select(r => new TaxOption(r.Id, r.Text))]
                 : [];
         }
 

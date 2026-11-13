@@ -18,6 +18,7 @@ public sealed class DetailsModel(
     IHandler<ListWarehousesQuery, Result<IReadOnlyList<WarehouseView>>> listWarehouses,
     IHandler<ListProductsQuery, Result<IReadOnlyList<ProductView>>> listProducts,
     IHandler<ListTaxesQuery, Result<IReadOnlyList<TaxView>>> listTaxes,
+    IHandler<ListExemptionReasonsQuery, Result<IReadOnlyList<ExemptionReasonView>>> listReasons,
     IHandler<ReviseSalesInvoiceCommand, Result> revise,
     IHandler<IssueSalesInvoiceCommand, Result> issue,
     IHandler<CancelSalesInvoiceCommand, Result> cancel,
@@ -53,6 +54,9 @@ public sealed class DetailsModel(
     public IReadOnlyList<LineOption> Options { get; private set; } = [];
 
     public IReadOnlyList<TaxOption> Taxes { get; private set; } = [];
+
+    /// <summary>TAX-3: the active exemption reasons, for lines whose tax is exempt.</summary>
+    public IReadOnlyList<TaxOption> Reasons { get; private set; } = [];
 
     [BindProperty(SupportsGet = true)]
     public Guid Id { get; set; }
@@ -173,6 +177,10 @@ public sealed class DetailsModel(
             Taxes = taxes.IsSuccess
                 ? [.. taxes.Value.Where(t => t.Status == RecordStatus.Active).Select(t => new TaxOption(t.Id, t.CurrentRate is null ? t.Code : $"{t.Code} ({t.CurrentRate:0.####}%)"))]
                 : [];
+            var reasons = await listReasons.HandleAsync(new ListExemptionReasonsQuery(), Ct);
+            Reasons = reasons.IsSuccess
+                ? [.. reasons.Value.Where(r => r.Status == RecordStatus.Active).Select(r => new TaxOption(r.Id, r.Text))]
+                : [];
         }
 
         if (Invoice is null)
@@ -204,6 +212,7 @@ public sealed class DetailsModel(
                     Price = l.UnitPrice,
                     Discount = l.DiscountAmount == 0 ? null : l.DiscountAmount,
                     TaxId = l.TaxId,
+                    ExemptionReasonId = l.TaxExemptionReasonId,
                 }), 6)
                 : SaleLineForm.Pad(Lines, 6);
         }

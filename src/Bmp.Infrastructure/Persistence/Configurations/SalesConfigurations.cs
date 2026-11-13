@@ -45,8 +45,10 @@ internal sealed class SalesInvoiceItemConfiguration : IEntityTypeConfiguration<S
             t.HasCheckConstraint("CK_InvoiceItem_Quantity", "[Quantity] > 0 AND [BaseQuantity] > 0");
             t.HasCheckConstraint("CK_InvoiceItem_Returned", "[ReturnedQuantity] >= 0 AND [ReturnedQuantity] <= [BaseQuantity]"); // RET-2
             t.HasCheckConstraint("CK_InvoiceItem_Discount", "[DiscountAmount] >= 0 AND [DiscountAmount] <= [GrossAmount]"); // INV-8
+            t.HasCheckConstraint("CK_InvoiceItem_ExemptReason", "[TaxType] <> 'Exempt' OR [TaxExemptionReasonId] IS NOT NULL OR [TaxExemptionReasonText] IS NOT NULL"); // TAX-3 (the text alone covers lines issued before the rule)
         });
         builder.Property(x => x.Description).HasMaxLength(300);
+        builder.Property(x => x.TaxExemptionReasonText).HasMaxLength(300);
         builder.Property(x => x.ConversionFactor).HasColumnType("decimal(18,6)");
         builder.Property(x => x.TaxRate).HasColumnType("decimal(9,4)");
 
@@ -54,6 +56,7 @@ internal sealed class SalesInvoiceItemConfiguration : IEntityTypeConfiguration<S
         builder.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId);
         builder.HasOne<Unit>().WithMany().HasForeignKey(x => x.UnitId);
         builder.HasOne<Tax>().WithMany().HasForeignKey(x => x.TaxId);
+        builder.HasOne<TaxExemptionReason>().WithMany().HasForeignKey(x => x.TaxExemptionReasonId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.NoAction);
     }
 }

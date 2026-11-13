@@ -76,7 +76,7 @@
                 <td class="num">@Model.Number(line.UnitPrice)</td>
                 <td class="num">@Model.Number(line.DiscountAmount)</td>
                 <td class="num">@Model.Number(line.NetAmount)</td>
-                <td>@Model.TaxLabel(new Bmp.Web.Pages.Sales.Invoices.InvoiceTax(line.TaxType?.ToString() ?? "Exempt", line.TaxRate)) (@Model.Number(line.TaxAmount))</td>
+                <td>@Model.TaxLabel(new Bmp.Web.Pages.Sales.Invoices.InvoiceTax(line.TaxType?.ToString() ?? "Exempt", line.TaxRate)) (@Model.Number(line.TaxAmount))@if (!string.IsNullOrWhiteSpace(line.TaxExemptionReasonText)) { <div class="small">@Model.T("exemptreason"): @line.TaxExemptionReasonText</div> }</td>
                 <td class="num">@Model.Number(line.LineTotal)</td>
             </tr>
         }

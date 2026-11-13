@@ -313,6 +313,7 @@
   <data name="Errors.Suppliers.NotFound" xml:space="preserve"><value>The supplier was not found.</value></data>
   <data name="Errors.Tax.AmountNegative" xml:space="preserve"><value>An amount cannot be negative.</value></data>
   <data name="Errors.Tax.DiscountExceedsLine" xml:space="preserve"><value>The discount is more than the line amount.</value></data>
+  <data name="Errors.Tax.ExemptionReasonRequired" xml:space="preserve"><value>An exempt line needs an exemption reason.</value></data>
   <data name="Errors.Tax.QuantityPositive" xml:space="preserve"><value>The quantity must be greater than zero.</value></data>
   <data name="Errors.Taxes.CodeTaken" xml:space="preserve"><value>Another tax already uses this code.</value></data>
   <data name="Errors.Taxes.NoRateOnDate" xml:space="preserve"><value>The tax has no rate on that date.</value></data>

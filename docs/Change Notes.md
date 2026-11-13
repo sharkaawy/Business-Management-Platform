@@ -306,6 +306,31 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 
 **Impact.** New package: Serilog.Extensions.Hosting and Serilog.Sinks.File (Infrastructure). The Api's `/health/live` now answers the word `Healthy` (it answered an empty 200). No database change.
 
+## CN-013: Exemption reason on sales invoice lines (meets TAX-3; closes the main part of B-30)
+
+| Field | Value |
+|---|---|
+| Date | 2026-11-13 |
+| Status | Proposed (built, awaiting owner approval) |
+| Changes | One deferred rule is now enforced (TAX-3); no rule text changes; no figure changes |
+| Source | CN-011 item 2, backlog B-30 |
+
+**1. What changes for the user.** A sales invoice line whose tax is exempt must name an exemption reason (the reasons managed on the Taxes page). The invoice form has a new "Exemption reason" column. Issuing an invoice with an exempt line that has no reason, or whose reason was switched off, is refused with `TAX-3` before a number is spent, and the draft stays a draft. A reason chosen on a line that is not exempt is ignored and not stored. The API's `SalesInvoiceLineRequest` takes an optional `TaxExemptionReasonId`.
+
+**2. Snapshot (INV-7).** At issue the reason's wording is copied onto the line (`TaxExemptionReasonText`), so changing or switching off a reason later never changes an issued or printed invoice. The invoice page and the print show the reason under the tax of an exempt line, in Arabic and English labels. The wording is the reason's English `Text`; the Arabic text of a reason is not copied (see item 4).
+
+**3. Database.** Migration `InvoiceExemptionReason`: two columns on `sales.InvoiceItem`, a composite foreign key to `core.TaxExemptionReason`, and `CK_InvoiceItem_ExemptReason` (ERD 6.3): an exempt line has a reason id or a reason text. Exempt lines issued before this change have no reason and are never rewritten (INV-4); the migration gives them an empty text so the constraint holds for every row, and the print skips an empty text. No figure and no total changes.
+
+**4. Decisions for the owner.**
+a. Should the printed reason also show the Arabic wording? Today a single wording is stored (English). Storing both is a small follow-up (a wider column, "English / Arabic").
+b. Should an exempt sale to an old invoice be re-issued with reasons? Nothing is changed on old invoices; an accountant may want a list of them (lines with an empty text).
+
+**5. Not covered (stays in B-30).** Purchase invoice lines and credit-note/return lines carry the tax type snapshot but not a reason. ERD 6.3 asks for the reason on sales lines only, so this change follows the ERD; say so if the tax authority needs it on credit notes too.
+
+**Tests.** Domain: refused without a reason, refused with an unknown reason, wording kept and non-exempt lines keep none; the golden files give their exempt lines a reason and every figure is unchanged. Integration: the full path through the handlers (refused, unknown reason, issued with wording, switched-off reason). Rule TAX-3 in `Rules.csv` is now Covered.
+
+**Impact.** One migration, no data loss. Files: `SalesInvoice.cs`, `SalesInvoiceManagement.cs`, `SalesConfigurations.cs`, the sales invoice pages and print, `LineEditor.cs`, `ApiContracts.cs`, `Endpoints.cs`, two resource files. Production: the migration bundle applies it; nothing else to run.
+
 ---
 ## Approvals recorded without a change note
 

@@ -359,9 +359,15 @@ public sealed class ReportTests(DbFixture fixture) : IClassFixture<DbFixture>, I
         return scene with { PurchaseInvoice = purchase };
     }
 
-    private async Task<Guid> Draft(Scene s, Guid tax, decimal quantity, DateOnly day) =>
-        (await _host.Run<CreateSalesInvoiceCommand, Result<Guid>>(
-            s.Owner, new CreateSalesInvoiceCommand(s.Branch, s.Customer, day, null, s.Warehouse, null, [new SalesInvoiceLine(s.Product, null, await Pcs(s), quantity, null, 0m, tax, null)]), s.Activity)).Value;
+    private async Task<Guid> Draft(Scene s, Guid tax, decimal quantity, DateOnly day)
+    {
+        // TAX-3: an exempt line names why. The reason changes no figure.
+        Guid? reason = tax == s.Exempt
+            ? (await _host.Run<CreateExemptionReasonCommand, Result<Guid>>(s.Owner, new CreateExemptionReasonCommand($"R{Guid.NewGuid():N}"[..12], "Exported goods", null), s.Activity)).Value
+            : null;
+        return (await _host.Run<CreateSalesInvoiceCommand, Result<Guid>>(
+            s.Owner, new CreateSalesInvoiceCommand(s.Branch, s.Customer, day, null, s.Warehouse, null, [new SalesInvoiceLine(s.Product, null, await Pcs(s), quantity, null, 0m, tax, null, reason)]), s.Activity)).Value;
+    }
 
     private async Task<Guid> Invoice(Scene s, Guid tax, decimal quantity, DateOnly day)
     {

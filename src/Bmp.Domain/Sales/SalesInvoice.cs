@@ -31,7 +31,7 @@ public static class SalesInvoiceStatuses
 /// </summary>
 public sealed record SalesInvoiceLineInput(
     Guid? ProductId, string? Description, Guid? UnitId, decimal ConversionFactor, decimal Quantity, decimal UnitPrice, decimal DiscountAmount,
-    Guid? TaxId, Guid? WarehouseId);
+    Guid? TaxId, Guid? WarehouseId, Guid? TaxExemptionReasonId = null);
 
 /// <summary>Everything Issue needs from outside the aggregate, resolved by the handler before it asks (INV-2: validate, number, snapshot, stock).</summary>
 public sealed record SalesInvoiceIssueContext(
@@ -41,7 +41,8 @@ public sealed record SalesInvoiceIssueContext(
     string? CustomerTaxNumber,
     string? CustomerAddress,
     bool PricesIncludeTax,
-    IReadOnlyDictionary<Guid, ResolvedTaxRate> Taxes);
+    IReadOnlyDictionary<Guid, ResolvedTaxRate> Taxes,
+    IReadOnlyDictionary<Guid, string>? ExemptionReasons = null);
 
 /// <summary>ERD §6 (sales.Invoice), INV-1..12, TAX-4..7. The aggregate owns the document's rules and arithmetic; the handler does the I/O around it.</summary>
 public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBranchScoped
@@ -178,7 +179,17 @@ public sealed class SalesInvoice : TenantEntity, IHasRowVersion, IAudited, IBran
                 return Error.BusinessRule("TAX-1", "Errors.SalesInvoices.TaxRequired");
             }
 
-            var line = item.Freeze(tax, context.PricesIncludeTax);
+            // TAX-3: an exempt line says why it is exempt, and the wording is copied onto it (INV-7).
+            string? reason = null;
+            if (tax.Type == TaxType.Exempt
+                && (item.TaxExemptionReasonId is not { } reasonId || context.ExemptionReasons is null || !context.ExemptionReasons.TryGetValue(reasonId, out reason)))
+            {
+                return Error.Validation(
+                    "TAX-3", "Errors.Validation",
+                    new Dictionary<string, string[]> { [$"Lines[{item.LineNo}].ExemptionReason"] = ["Errors.Tax.ExemptionReasonRequired"] });
+            }
+
+            var line = item.Freeze(tax, context.PricesIncludeTax, reason);
             if (line.IsFailure)
             {
                 return line.Error;
@@ -458,10 +469,16 @@ public sealed class SalesInvoiceItem : TenantEntity, IAudited
 
     public Guid? TaxId { get; private set; }
 
+    /// <summary>TAX-3: why an exempt line is exempt, chosen while the invoice is a draft. Kept only when the line turns out exempt.</summary>
+    public Guid? TaxExemptionReasonId { get; private set; }
+
     // Snapshot at Issue (INV-7).
     public TaxType? TaxType { get; private set; }
 
     public decimal? TaxRate { get; private set; }
+
+    /// <summary>TAX-3, INV-7: the reason's wording at Issue, so a later edit of the reason never changes a printed invoice.</summary>
+    public string? TaxExemptionReasonText { get; private set; }
 
     /// <summary>Quantity × price, before discount, as entered.</summary>
     public Money GrossAmount { get; private set; }
@@ -543,6 +560,7 @@ public sealed class SalesInvoiceItem : TenantEntity, IAudited
             UnitPrice = price,
             DiscountAmount = discount,
             TaxId = line.TaxId,
+            TaxExemptionReasonId = line.TaxExemptionReasonId,
             GrossAmount = gross,
         };
     }
@@ -585,7 +603,7 @@ public sealed class SalesInvoiceItem : TenantEntity, IAudited
     }
 
     /// <summary>Works out this line's tax and copies the rate onto it (TAX-5, INV-7).</summary>
-    internal Result<TaxedLine> Freeze(ResolvedTaxRate tax, bool pricesIncludeTax)
+    internal Result<TaxedLine> Freeze(ResolvedTaxRate tax, bool pricesIncludeTax, string? exemptionReasonText)
     {
         var taxed = TaxCalculator.Calculate(GrossAmount - DiscountAmount, tax.Type, tax.Rate, pricesIncludeTax);
         if (taxed.IsFailure)
@@ -595,6 +613,12 @@ public sealed class SalesInvoiceItem : TenantEntity, IAudited
 
         TaxType = tax.Type;
         TaxRate = tax.Rate;
+        TaxExemptionReasonText = tax.Type == Bmp.Domain.Platform.TaxType.Exempt ? exemptionReasonText : null;
+        if (tax.Type != Bmp.Domain.Platform.TaxType.Exempt)
+        {
+            TaxExemptionReasonId = null; // a reason on a line that is not exempt means nothing
+        }
+
         NetAmount = taxed.Value.Net;
         TaxAmount = taxed.Value.Tax;
         LineTotal = taxed.Value.Total;

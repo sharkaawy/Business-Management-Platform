@@ -51,6 +51,33 @@ public sealed class SalesInvoiceTests(DbFixture fixture) : IClassFixture<DbFixtu
     }
 
     [Fact]
+    public async Task TAX_3_an_exempt_line_needs_an_active_reason_and_the_issued_line_keeps_its_wording()
+    {
+        var s = await Setup();
+        var reason = (await _host.Run<CreateExemptionReasonCommand, Result<Guid>>(s.Owner, new CreateExemptionReasonCommand("EXPORT", "Export of goods", null), s.Activity)).Value;
+        var exempt = Line(s, 1m) with { TaxId = s.Exempt };
+
+        var bare = (await Create(s, exempt)).Value;
+        var refused = await Issue(s, bare);
+        refused.Error!.Code.ShouldBe("TAX-3");
+        refused.Error.Details!.Keys.ShouldContain("Lines[1].ExemptionReason");
+        (await Get(s, bare)).Value.Status.ShouldBe(SalesInvoiceStatus.Draft);
+        (await Balance(s)).ShouldBe(100m); // nothing left the shelf and no number was kept
+
+        (await Create(s, exempt with { TaxExemptionReasonId = Guid.NewGuid() })).Error!.Code.ShouldBe("TAX-3"); // not one of this business's reasons
+
+        var good = (await Create(s, exempt with { TaxExemptionReasonId = reason })).Value;
+        (await Issue(s, good)).IsSuccess.ShouldBeTrue();
+        (await Get(s, good)).Value.DisplayNumber.ShouldBe("INV-000001");
+
+        // Editing the reason afterwards does not rewrite the issued invoice (INV-7), and a switched-off reason takes no new invoice.
+        (await _host.Run<SetExemptionReasonStatusCommand, Result>(s.Owner, new SetExemptionReasonStatusCommand(reason, false), s.Activity)).IsSuccess.ShouldBeTrue();
+        var line = (await Get(s, good)).Value.Lines.Single();
+        (line.TaxExemptionReasonId, line.TaxExemptionReasonText).ShouldBe((reason, "Export of goods"));
+        (await Create(s, exempt with { TaxExemptionReasonId = reason })).Error!.Code.ShouldBe("TAX-3");
+    }
+
+    [Fact]
     public async Task The_first_issued_invoice_locks_whether_prices_include_tax()
     {
         var s = await Setup();
@@ -294,7 +321,7 @@ public sealed class SalesInvoiceTests(DbFixture fixture) : IClassFixture<DbFixtu
 
     private sealed record Scene(
         Guid Activity, Guid Owner, Guid Manager, Guid Sales, Guid Cashier, Guid Accountant, Guid Storekeeper, Guid Branch, Guid Warehouse, Guid Customer,
-        Guid Product, Guid Vat, Guid ZeroRated);
+        Guid Product, Guid Vat, Guid ZeroRated, Guid Exempt);
 
     /// <summary>An Activity with 100 pieces of "Item" at cost 10.000 in stock, sold at a list price of 15.000 with 5% VAT.</summary>
     private async Task<Scene> Setup(decimal? creditLimit = null, int? terms = null)
@@ -309,7 +336,7 @@ public sealed class SalesInvoiceTests(DbFixture fixture) : IClassFixture<DbFixtu
         var scene = new Scene(
             activity, owner, await AddMember(activity, SystemRoles.Manager), await AddMember(activity, SystemRoles.Sales), await AddMember(activity, SystemRoles.Cashier),
             await AddMember(activity, SystemRoles.Accountant), await AddMember(activity, SystemRoles.Storekeeper), warehouse.BranchId, warehouse.Id, customer, Guid.Empty,
-            taxes.Single(t => t.Code == "VAT-STD").Id, taxes.Single(t => t.Code == "VAT-ZERO").Id);
+            taxes.Single(t => t.Code == "VAT-STD").Id, taxes.Single(t => t.Code == "VAT-ZERO").Id, taxes.Single(t => t.Code == "VAT-EXEMPT").Id);
         scene = scene with { Product = await NewProduct(scene, price: 15m) };
 
         var pcs = await Pcs(scene);

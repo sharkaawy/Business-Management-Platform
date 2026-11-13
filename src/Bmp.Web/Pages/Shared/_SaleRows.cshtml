@@ -1,7 +1,7 @@
 @model Bmp.Web.Pages.Shared.SaleRows
-@* Rows named Lines[i].Option / Description / Quantity / Price / Discount / TaxId. A blank price takes the product's list price. *@
+@* Rows named Lines[i].Option / Description / Quantity / Price / Discount / TaxId / ExemptionReasonId. A blank price takes the product's list price. *@
 <table class="table table-sm align-middle">
-    <thead><tr><th style="width:30%">@L["Product"]</th><th>@L["or description"]</th><th>@L["Quantity"]</th><th>@L["Unit price"]</th><th>@L["Discount"]</th><th>@L["Tax"]</th></tr></thead>
+    <thead><tr><th style="width:30%">@L["Product"]</th><th>@L["or description"]</th><th>@L["Quantity"]</th><th>@L["Unit price"]</th><th>@L["Discount"]</th><th>@L["Tax"]</th><th>@L["Exemption reason"]</th></tr></thead>
     <tbody>
     @for (var i = 0; i < Model.Rows.Count; i++)
     {
@@ -26,6 +26,15 @@
                     @foreach (var tax in Model.Taxes)
                     {
                         <option value="@tax.Id" selected="@(tax.Id == row.TaxId)">@tax.Label</option>
+                    }
+                </select>
+            </td>
+            <td>
+                <select name="Lines[@i].ExemptionReasonId" class="form-select form-select-sm" title="@L["Needed when the line's tax is exempt"]">
+                    <option value="">@L["(none)"]</option>
+                    @foreach (var reason in Model.Reasons ?? [])
+                    {
+                        <option value="@reason.Id" selected="@(reason.Id == row.ExemptionReasonId)">@reason.Label</option>
                     }
                 </select>
             </td>

@@ -8568,6 +8568,13 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
 
+                    b.Property<Guid?>("TaxExemptionReasonId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TaxExemptionReasonText")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<Guid?>("TaxId")
                         .HasColumnType("uniqueidentifier");
 
@@ -8605,6 +8612,8 @@ namespace Bmp.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ActivityId", "ProductId");
 
+                    b.HasIndex("ActivityId", "TaxExemptionReasonId");
+
                     b.HasIndex("ActivityId", "TaxId");
 
                     b.HasIndex("ActivityId", "UnitId");
@@ -8617,6 +8626,8 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                     b.ToTable("InvoiceItem", "sales", t =>
                         {
                             t.HasCheckConstraint("CK_InvoiceItem_Discount", "[DiscountAmount] >= 0 AND [DiscountAmount] <= [GrossAmount]");
+
+                            t.HasCheckConstraint("CK_InvoiceItem_ExemptReason", "[TaxType] <> 'Exempt' OR [TaxExemptionReasonId] IS NOT NULL OR [TaxExemptionReasonText] IS NOT NULL");
 
                             t.HasCheckConstraint("CK_InvoiceItem_Quantity", "[Quantity] > 0 AND [BaseQuantity] > 0");
 
@@ -10538,6 +10549,12 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         .HasPrincipalKey("ActivityId", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Core.TaxExemptionReason", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "TaxExemptionReasonId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("Bmp.Domain.Core.Tax", null)
                         .WithMany()

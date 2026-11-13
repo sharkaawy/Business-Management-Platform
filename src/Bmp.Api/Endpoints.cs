@@ -113,7 +113,7 @@ internal static class Endpoints
 
         invoices.MapPost(string.Empty, async (CreateSalesInvoiceRequest request, IHandler<CreateSalesInvoiceCommand, Result<Guid>> handler, CancellationToken ct) =>
             {
-                var lines = (request.Lines ?? []).Select(l => new SalesInvoiceLine(l.ProductId, l.Description, l.UnitId, l.Quantity, l.UnitPrice, l.DiscountAmount, l.TaxId, l.WarehouseId)).ToList();
+                var lines = (request.Lines ?? []).Select(l => new SalesInvoiceLine(l.ProductId, l.Description, l.UnitId, l.Quantity, l.UnitPrice, l.DiscountAmount, l.TaxId, l.WarehouseId, l.TaxExemptionReasonId)).ToList();
                 var result = await handler.HandleAsync(new CreateSalesInvoiceCommand(request.BranchId, request.CustomerId, request.InvoiceDate, request.DueDate, request.WarehouseId, request.Notes, lines), ct);
                 return ApiOutcome.From(result, id => ApiOutcome.Created($"{Prefix}/sales-invoices/{id}", new CreatedResponse(id)));
             })

@@ -21,6 +21,8 @@ public sealed class SalesInvoiceTests
     private static SalesInvoice NewInvoice(params SalesInvoiceLineInput[] lines) =>
         SalesInvoice.Create(Guid.NewGuid(), Guid.NewGuid(), Day, Day.AddDays(30), null, null, lines.Length == 0 ? [Product(1m, 1m)] : lines).Value;
 
+    private static readonly Guid ExportReason = Guid.NewGuid();
+
     private static SalesInvoiceIssueContext Context(bool inclusive = false) => new(
         42, "INV-000042", "Zed Trading", "OM7654321", "Muscat", inclusive,
         new Dictionary<Guid, ResolvedTaxRate>
@@ -28,7 +30,11 @@ public sealed class SalesInvoiceTests
             [Vat] = new(TaxType.Standard, 5m),
             [Zero] = new(TaxType.ZeroRated, 0m),
             [Exempt] = new(TaxType.Exempt, 0m),
-        });
+        },
+        new Dictionary<Guid, string> { [ExportReason] = "Export of goods" });
+
+    private static SalesInvoiceLineInput Exempted(Guid? reason) =>
+        new(Guid.NewGuid(), null, Guid.NewGuid(), 1m, 2m, 4m, 0m, Exempt, null, reason);
 
     [Fact]
     public void A_new_invoice_is_a_draft_without_a_number_or_totals()
@@ -42,7 +48,7 @@ public sealed class SalesInvoiceTests
     [Fact]
     public void Issuing_works_tax_out_per_line_and_snapshots_the_customer()
     {
-        var invoice = NewInvoice(Product(3m, 10m, discount: 2m), Product(1m, 7.5m, tax: Zero), Product(2m, 4m, tax: Exempt));
+        var invoice = NewInvoice(Product(3m, 10m, discount: 2m), Product(1m, 7.5m, tax: Zero), Exempted(ExportReason));
 
         invoice.Issue(Context(), User, Now).IsSuccess.ShouldBeTrue();
 
@@ -51,6 +57,42 @@ public sealed class SalesInvoiceTests
             .ShouldBe((Money.Of(45.5m), Money.Of(2m), Money.Of(28m), Money.Of(7.5m), Money.Of(8m), Money.Of(1.4m), Money.Of(44.9m)));
         invoice.Items.First().TaxRate.ShouldBe(5m);
         invoice.Balance.ShouldBe(invoice.Total);
+    }
+
+    [Fact]
+    public void TAX_3_an_exempt_line_without_a_reason_is_refused_and_the_draft_stays_a_draft()
+    {
+        var invoice = NewInvoice(Product(1m, 10m), Exempted(null));
+
+        var issued = invoice.Issue(Context(), User, Now);
+
+        issued.Error!.Code.ShouldBe("TAX-3");
+        issued.Error.Type.ShouldBe(ErrorType.Validation);
+        issued.Error.Details!.Keys.ShouldContain("Lines[2].ExemptionReason");
+        invoice.Status.ShouldBe(SalesInvoiceStatus.Draft);
+    }
+
+    [Fact]
+    public void TAX_3_a_reason_the_context_does_not_know_is_refused()
+    {
+        var invoice = NewInvoice(Exempted(Guid.NewGuid()));
+
+        invoice.Issue(Context(), User, Now).Error!.Code.ShouldBe("TAX-3");
+    }
+
+    [Fact]
+    public void TAX_3_an_exempt_line_keeps_the_wording_of_its_reason_and_other_lines_keep_none()
+    {
+        // A reason typed on a standard-rated line means nothing: it is dropped, not stored.
+        var invoice = NewInvoice(
+            new SalesInvoiceLineInput(Guid.NewGuid(), null, Guid.NewGuid(), 1m, 1m, 10m, 0m, Vat, null, ExportReason),
+            Exempted(ExportReason));
+
+        invoice.Issue(Context(), User, Now).IsSuccess.ShouldBeTrue();
+
+        var items = invoice.Items.OrderBy(i => i.LineNo).ToList();
+        (items[0].TaxExemptionReasonId, items[0].TaxExemptionReasonText).ShouldBe((null, null));
+        (items[1].TaxExemptionReasonId, items[1].TaxExemptionReasonText).ShouldBe((ExportReason, "Export of goods"));
     }
 
     [Fact]

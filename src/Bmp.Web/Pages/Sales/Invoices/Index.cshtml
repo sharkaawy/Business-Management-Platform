@@ -97,7 +97,7 @@
             </div>
             <div class="col-md-12"><label class="form-label">@L["Notes"]</label><input asp-for="Notes" class="form-control" /></div>
         </div>
-        @await Html.PartialAsync("_SaleRows", new SaleRows(Model.Options, Model.Taxes, Model.Lines))
+        @await Html.PartialAsync("_SaleRows", new SaleRows(Model.Options, Model.Taxes, Model.Lines, Model.Reasons))
         
     
             </div>

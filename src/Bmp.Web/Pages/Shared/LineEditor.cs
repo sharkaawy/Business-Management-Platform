@@ -164,6 +164,9 @@ public sealed class SaleLineForm
 
     public Guid? TaxId { get; set; }
 
+    /// <summary>TAX-3: the reason a line is exempt. Needed only when the line's tax turns out to be exempt.</summary>
+    public Guid? ExemptionReasonId { get; set; }
+
     public bool IsBlank => string.IsNullOrWhiteSpace(Option) && string.IsNullOrWhiteSpace(Description) && Quantity is null && Price is null;
 
     public static List<SaleLineForm> Pad(IEnumerable<SaleLineForm>? rows, int total)
@@ -193,7 +196,7 @@ public sealed class SaleLineForm
             }
 
             lines.Add(new Bmp.Application.Sales.SalesInvoiceLine(
-                hasProduct ? productId : null, row.Description, hasProduct ? unitId : null, row.Quantity.Value, row.Price, row.Discount ?? 0m, row.TaxId, null));
+                hasProduct ? productId : null, row.Description, hasProduct ? unitId : null, row.Quantity.Value, row.Price, row.Discount ?? 0m, row.TaxId, null, row.ExemptionReasonId));
         }
 
         return lines.Count == 0
@@ -203,4 +206,4 @@ public sealed class SaleLineForm
 }
 
 /// <summary>What the sales line partial needs.</summary>
-public sealed record SaleRows(IReadOnlyList<LineOption> Options, IReadOnlyList<TaxOption> Taxes, IReadOnlyList<SaleLineForm> Rows);
+public sealed record SaleRows(IReadOnlyList<LineOption> Options, IReadOnlyList<TaxOption> Taxes, IReadOnlyList<SaleLineForm> Rows, IReadOnlyList<TaxOption>? Reasons = null);

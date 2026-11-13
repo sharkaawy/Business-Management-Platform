@@ -21,6 +21,7 @@ Items that cannot be closed in code. Each one is owned by a person and checked o
 | RC-15 | Owner approves CN-012; builds the Staging server as `deploy/iis-setup.md` says and runs the first deploy there with `Deploy-Release.ps1` | Before Production | Owner / developer | Open |
 | RC-16 | Rehearse the rollback once on Staging with a deliberately broken release (`deploy/rollback.md`), and write the times in its log | Before the first production release | Developer | Open |
 | RC-17 | Register the three scheduled backup tasks on Production (`deploy/iis-setup.md` section 8), copy the backup folder off the server daily, and point the monitor at `/health/ready` of both sites | First deploy | DBA / developer | Open |
+| RC-18 | Owner approves CN-013 (exemption reason on sales invoice lines) and answers its two questions (Arabic wording of the reason; old invoices) | Before the next release | Owner | Open |
 
 ## Design notes carried into later phases
 

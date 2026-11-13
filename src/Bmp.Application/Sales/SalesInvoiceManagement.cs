@@ -19,9 +19,11 @@ namespace Bmp.Application.Sales;
 /// <summary>
 /// A line as the user sends it. A product line names the product and the unit; the price is per that unit and defaults to the
 /// product's list price. A line with no product is free text (delivery, a service). <c>TaxId</c> defaults to the product's tax.
+/// <c>TaxExemptionReasonId</c> is required, at issue, on a line whose tax is exempt (TAX-3); on any other line it is ignored.
 /// </summary>
 public sealed record SalesInvoiceLine(
-    Guid? ProductId, string? Description, Guid? UnitId, decimal Quantity, decimal? UnitPrice, decimal DiscountAmount, Guid? TaxId, Guid? WarehouseId);
+    Guid? ProductId, string? Description, Guid? UnitId, decimal Quantity, decimal? UnitPrice, decimal DiscountAmount, Guid? TaxId, Guid? WarehouseId,
+    Guid? TaxExemptionReasonId = null);
 
 public sealed record ListSalesInvoicesQuery(SalesInvoiceStatus? Status = null, Guid? CustomerId = null, string? Search = null)
     : IQuery<Result<IReadOnlyList<SalesInvoiceSummary>>>;
@@ -42,7 +44,7 @@ public sealed record SalesInvoiceView(
 public sealed record SalesInvoiceLineView(
     Guid Id, int LineNo, Guid? ProductId, string Description, Guid? UnitId, string? UnitCode, decimal Quantity, decimal BaseQuantity, decimal UnitPrice,
     decimal DiscountAmount, Guid? TaxId, TaxType? TaxType, decimal? TaxRate, decimal NetAmount, decimal TaxAmount, decimal LineTotal, Guid? WarehouseId,
-    decimal ReturnedBaseQuantity);
+    decimal ReturnedBaseQuantity, Guid? TaxExemptionReasonId = null, string? TaxExemptionReasonText = null);
 
 /// <summary>INV-1: a Draft. Dates default to today; the due date to the customer's payment terms (INV-11).</summary>
 public sealed record CreateSalesInvoiceCommand(
@@ -91,6 +93,18 @@ internal static class SalesInvoiceSupport
             return Error.NotFound("TAX-1", "Errors.Taxes.NotFound");
         }
 
+        // TAX-3: a reason that is not one of this business's active reasons is refused while the invoice is still a draft.
+        var reasonIds = lines.Where(l => l.TaxExemptionReasonId is not null).Select(l => l.TaxExemptionReasonId!.Value).Distinct().ToList();
+        if (reasonIds.Count > 0)
+        {
+            var knownReasons = await db.Set<TaxExemptionReason>().AsNoTracking()
+                .Where(r => reasonIds.Contains(r.Id) && r.Status == RecordStatus.Active).Select(r => r.Id).ToListAsync(cancellationToken);
+            if (reasonIds.Except(knownReasons).Any())
+            {
+                return Error.NotFound("TAX-3", "Errors.Taxes.ReasonNotFound");
+            }
+        }
+
         var access = await permissions.GetAccessAsync(cancellationToken);
         var inputs = new List<SalesInvoiceLineInput>();
         foreach (var line in lines)
@@ -107,7 +121,7 @@ internal static class SalesInvoiceSupport
                     return Error.Validation("INV-2", "Errors.Validation", new Dictionary<string, string[]> { ["UnitPrice"] = ["Errors.SalesInvoices.PriceInvalid"] });
                 }
 
-                inputs.Add(new SalesInvoiceLineInput(null, line.Description, null, 1m, line.Quantity, line.UnitPrice.Value, line.DiscountAmount, line.TaxId, line.WarehouseId));
+                inputs.Add(new SalesInvoiceLineInput(null, line.Description, null, 1m, line.Quantity, line.UnitPrice.Value, line.DiscountAmount, line.TaxId, line.WarehouseId, line.TaxExemptionReasonId));
                 continue;
             }
 
@@ -141,7 +155,7 @@ internal static class SalesInvoiceSupport
 
             inputs.Add(new SalesInvoiceLineInput(
                 productId, line.Description, unit.UnitId, unit.ConversionFactor, line.Quantity, line.UnitPrice ?? list!.Value.Amount, line.DiscountAmount,
-                line.TaxId ?? product.TaxId, line.WarehouseId));
+                line.TaxId ?? product.TaxId, line.WarehouseId, line.TaxExemptionReasonId));
         }
 
         return (inputs, products.ToDictionary(p => p.Key, p => p.Value.Name));
@@ -241,7 +255,7 @@ public sealed class GetSalesInvoiceHandler(IAppDbContext db, ITenantContext tena
             [.. i.Items.OrderBy(l => l.LineNo).Select(l => new SalesInvoiceLineView(
                 l.Id, l.LineNo, l.ProductId, l.Description, l.UnitId, l.UnitId is { } u ? units.GetValueOrDefault(u) : null, l.Quantity.Value, l.BaseQuantity.Value,
                 l.UnitPrice.Value, l.DiscountAmount.Amount, l.TaxId, l.TaxType, l.TaxRate, l.NetAmount.Amount, l.TaxAmount.Amount, l.LineTotal.Amount, l.WarehouseId,
-                l.ReturnedQuantity.Value))],
+                l.ReturnedQuantity.Value, l.TaxExemptionReasonId, l.TaxExemptionReasonText))],
             seller?.Name ?? string.Empty, seller?.TaxNumber, seller?.CurrencyCode ?? string.Empty);
     }
 }
@@ -444,6 +458,13 @@ public sealed class IssueSalesInvoiceHandler(
             return taxes.Error;
         }
 
+        // TAX-3: every exempt line names an active reason, checked before a number is spent.
+        var reasons = await ResolveExemptionReasonsAsync(invoice, taxes.Value, cancellationToken);
+        if (reasons.IsFailure)
+        {
+            return reasons.Error;
+        }
+
         // The monthly plan limit is judged inside this transaction, before a number is spent (PLN-9).
         var room = await limits.EnsureCanAddAsync(LimitKeys.MaxInvoicesMonth, 1, cancellationToken);
         if (room.IsFailure)
@@ -461,7 +482,7 @@ public sealed class IssueSalesInvoiceHandler(
             new SalesInvoiceIssueContext(
                 PurchaseInvoiceSupport.CounterOf(displayNumber), displayNumber, customer.Name, customer.TaxNumber,
                 string.Join(", ", new[] { customer.AddressLine, customer.City }.Where(s => !string.IsNullOrWhiteSpace(s))),
-                settings.PricesIncludeTax, taxes.Value),
+                settings.PricesIncludeTax, taxes.Value, reasons.Value),
             user.UserId, clock.UtcNow.UtcDateTime);
         if (issued.IsFailure)
         {
@@ -548,6 +569,26 @@ public sealed class IssueSalesInvoiceHandler(
         }
 
         return lines;
+    }
+
+    /// <summary>TAX-3: the wording of the reason on each exempt line. A line without a reason, or with one that was switched off, refuses the issue.</summary>
+    private async Task<Result<IReadOnlyDictionary<Guid, string>>> ResolveExemptionReasonsAsync(
+        SalesInvoice invoice, IReadOnlyDictionary<Guid, ResolvedTaxRate> taxes, CancellationToken cancellationToken)
+    {
+        var exempt = invoice.Items.Where(i => i.TaxId is { } id && taxes.TryGetValue(id, out var rate) && rate.Type == TaxType.Exempt).ToList();
+        var ids = exempt.Where(i => i.TaxExemptionReasonId is not null).Select(i => i.TaxExemptionReasonId!.Value).Distinct().ToList();
+        var texts = await db.Set<TaxExemptionReason>().AsNoTracking().Where(r => ids.Contains(r.Id) && r.Status == RecordStatus.Active)
+            .ToDictionaryAsync(r => r.Id, r => r.Text, cancellationToken);
+
+        var missing = exempt.Where(i => i.TaxExemptionReasonId is not { } reason || !texts.ContainsKey(reason)).ToList();
+        if (missing.Count > 0)
+        {
+            return Error.Validation(
+                "TAX-3", "Errors.Validation",
+                missing.ToDictionary(i => $"Lines[{i.LineNo}].ExemptionReason", _ => new[] { "Errors.Tax.ExemptionReasonRequired" }));
+        }
+
+        return texts;
     }
 
     private async Task<Result<IReadOnlyDictionary<Guid, ResolvedTaxRate>>> ResolveTaxesAsync(SalesInvoice invoice, CancellationToken cancellationToken)
