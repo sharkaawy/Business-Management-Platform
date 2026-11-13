@@ -48,7 +48,7 @@ internal static partial class Endpoints
             .RequireAuthorization(Policy(Permissions.Inventory.OpeningBalance));
 
         v1.MapGet("/stock-adjustments", async (AdjustmentStatus? status, int? page, int? pageSize, IHandler<ListAdjustmentsQuery, Result<IReadOnlyList<AdjustmentSummary>>> h, CancellationToken ct) =>
-                ApiOutcome.From(await h.HandleAsync(new ListAdjustmentsQuery(status), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await h.HandleAsync(new ListAdjustmentsQuery(status, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .WithTags("Stock adjustments")
             .RequireAuthorization(Policy(Permissions.Inventory.View));
 
@@ -90,7 +90,7 @@ internal static partial class Endpoints
             .RequireAuthorization(Policy(Permissions.Inventory.Approve));
 
         v1.MapGet("/stock-counts", async (StockCountStatus? status, int? page, int? pageSize, IHandler<ListCountsQuery, Result<IReadOnlyList<CountSummary>>> h, CancellationToken ct) =>
-                ApiOutcome.From(await h.HandleAsync(new ListCountsQuery(status), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await h.HandleAsync(new ListCountsQuery(status, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .WithTags("Stock counts")
             .RequireAuthorization(Policy(Permissions.Inventory.View));
 
@@ -131,7 +131,7 @@ internal static partial class Endpoints
             .RequireAuthorization(Policy(Permissions.Inventory.Count));
 
         v1.MapGet("/stock-transfers", async (TransferStatus? status, int? page, int? pageSize, IHandler<ListTransfersQuery, Result<IReadOnlyList<TransferSummary>>> h, CancellationToken ct) =>
-                ApiOutcome.From(await h.HandleAsync(new ListTransfersQuery(status), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await h.HandleAsync(new ListTransfersQuery(status, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .WithTags("Stock transfers")
             .RequireAuthorization(Policy(Permissions.Inventory.View));
 

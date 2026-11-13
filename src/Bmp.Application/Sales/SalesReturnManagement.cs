@@ -2,6 +2,7 @@ using Bmp.Application.Abstractions;
 using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Authorization;
 using Bmp.Application.Inventory;
+using Bmp.Application.Querying;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Bmp.Domain.Inventory;
@@ -15,7 +16,7 @@ namespace Bmp.Application.Sales;
 /// <summary>What the user sends back: an invoice line and how much, in that line's unit. <c>Restock</c> is false for damaged goods (RET-3).</summary>
 public sealed record SalesReturnLine(Guid SalesInvoiceItemId, decimal Quantity, bool Restock, Guid? LocationId);
 
-public sealed record ListSalesReturnsQuery(SalesReturnStatus? Status = null, Guid? InvoiceId = null) : IQuery<Result<IReadOnlyList<SalesReturnSummary>>>;
+public sealed record ListSalesReturnsQuery(SalesReturnStatus? Status = null, Guid? InvoiceId = null, PageRequest? Page = null) : IQuery<Result<IReadOnlyList<SalesReturnSummary>>>;
 
 public sealed record GetSalesReturnQuery(Guid Id) : IQuery<Result<SalesReturnView>>;
 
@@ -113,17 +114,17 @@ public sealed class ListSalesReturnsHandler(IAppDbContext db) : IHandler<ListSal
 
         var status = request.Status;
         var invoiceId = request.InvoiceId;
-        var customers = await db.Set<Customer>().AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
-        var numbers = await db.Set<SalesInvoice>().AsNoTracking().ToDictionaryAsync(i => i.Id, i => i.DisplayNumber, cancellationToken);
         var rows = await db.Set<SalesReturn>().AsNoTracking()
             .Where(r => (status == null || r.Status == status) && (invoiceId == null || r.SalesInvoiceId == invoiceId))
-            .OrderByDescending(r => r.CreatedAtUtc)
-            .Select(r => new { r.Id, r.Number, r.SalesInvoiceId, r.CustomerId, r.Status, r.ReturnDate, r.Total, Lines = r.Items.Count })
-            .ToListAsync(cancellationToken);
-        return Result.Success<IReadOnlyList<SalesReturnSummary>>(
-            [.. rows.Select(r => new SalesReturnSummary(
-                r.Id, r.Number, r.SalesInvoiceId, numbers.GetValueOrDefault(r.SalesInvoiceId), customers.GetValueOrDefault(r.CustomerId, string.Empty), r.Status, r.ReturnDate,
-                r.Status == SalesReturnStatus.Posted ? r.Total.Amount : null, r.Lines))]);
+            .OrderByDescending(r => r.CreatedAtUtc).ThenByDescending(r => r.Id)
+            .SliceAsync(r => new { r.Id, r.Number, r.SalesInvoiceId, r.CustomerId, r.Status, r.ReturnDate, r.Total, Lines = r.Items.Count }, request.Page, cancellationToken);
+        var customerIds = rows.Rows.Select(r => r.CustomerId).Distinct().ToList();
+        var invoiceIds = rows.Rows.Select(r => r.SalesInvoiceId).Distinct().ToList();
+        var customers = await db.Set<Customer>().AsNoTracking().Where(c => customerIds.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
+        var numbers = await db.Set<SalesInvoice>().AsNoTracking().Where(i => invoiceIds.Contains(i.Id)).ToDictionaryAsync(i => i.Id, i => i.DisplayNumber, cancellationToken);
+        return Result.Success(rows.Map(r => new SalesReturnSummary(
+            r.Id, r.Number, r.SalesInvoiceId, numbers.GetValueOrDefault(r.SalesInvoiceId), customers.GetValueOrDefault(r.CustomerId, string.Empty), r.Status, r.ReturnDate,
+            r.Status == SalesReturnStatus.Posted ? r.Total.Amount : null, r.Lines)));
     }
 }
 

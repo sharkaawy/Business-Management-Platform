@@ -3,6 +3,7 @@ using Bmp.Application.Abstractions;
 using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Authorization;
 using Bmp.Application.Branches;
+using Bmp.Application.Querying;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,7 @@ public sealed record PartyInput(
     internal PartyDetails Details => new(Name, NameAr, TaxNumber, Phone, Email, AddressLine, City, Notes);
 }
 
-public sealed record ListCustomersQuery(string? Search = null) : IQuery<Result<IReadOnlyList<CustomerView>>>;
+public sealed record ListCustomersQuery(string? Search = null, PageRequest? Page = null) : IQuery<Result<IReadOnlyList<CustomerView>>>;
 
 public sealed record CustomerView(
     Guid Id, string Code, string Name, string? NameAr, CustomerType CustomerType, string? TaxNumber, string? Phone, string? Email,
@@ -30,7 +31,7 @@ public sealed record UpdateCustomerCommand(Guid Id, PartyInput Party, CustomerTy
 
 public sealed record SetCustomerStatusCommand(Guid Id, bool Active) : ICommand<Result>;
 
-public sealed record ListSuppliersQuery(string? Search = null) : IQuery<Result<IReadOnlyList<SupplierView>>>;
+public sealed record ListSuppliersQuery(string? Search = null, PageRequest? Page = null) : IQuery<Result<IReadOnlyList<SupplierView>>>;
 
 public sealed record SupplierView(
     Guid Id, string Code, string Name, string? NameAr, string? TaxNumber, string? Phone, string? Email, string? AddressLine,
@@ -103,10 +104,10 @@ public sealed class ListCustomersHandler(IAppDbContext db) : IHandler<ListCustom
             query = query.Where(c => c.Name.Contains(term) || c.Code.Contains(term) || (c.Phone != null && c.Phone.Contains(term)));
         }
 
-        var customers = await query.OrderBy(c => c.Name).ToListAsync(cancellationToken);
-        return Result.Success<IReadOnlyList<CustomerView>>([.. customers.Select(c => new CustomerView(
+        var customers = await query.OrderBy(c => c.Name).ThenBy(c => c.Id).SliceAsync(request.Page, cancellationToken);
+        return Result.Success(customers.Map(c => new CustomerView(
             c.Id, c.Code, c.Name, c.NameAr, c.CustomerType, c.TaxNumber, c.Phone, c.Email, c.AddressLine, c.City,
-            c.CreditLimit?.Amount, c.PaymentTermDays, c.Status, c.Notes))]);
+            c.CreditLimit?.Amount, c.PaymentTermDays, c.Status, c.Notes)));
     }
 }
 
@@ -220,9 +221,9 @@ public sealed class ListSuppliersHandler(IAppDbContext db) : IHandler<ListSuppli
             query = query.Where(s => s.Name.Contains(term) || s.Code.Contains(term) || (s.Phone != null && s.Phone.Contains(term)));
         }
 
-        var suppliers = await query.OrderBy(s => s.Name).ToListAsync(cancellationToken);
-        return Result.Success<IReadOnlyList<SupplierView>>([.. suppliers.Select(s => new SupplierView(
-            s.Id, s.Code, s.Name, s.NameAr, s.TaxNumber, s.Phone, s.Email, s.AddressLine, s.City, s.PaymentTermDays, s.BankDetails, s.Status, s.Notes))]);
+        var suppliers = await query.OrderBy(s => s.Name).ThenBy(s => s.Id).SliceAsync(request.Page, cancellationToken);
+        return Result.Success(suppliers.Map(s => new SupplierView(
+            s.Id, s.Code, s.Name, s.NameAr, s.TaxNumber, s.Phone, s.Email, s.AddressLine, s.City, s.PaymentTermDays, s.BankDetails, s.Status, s.Notes)));
     }
 }
 

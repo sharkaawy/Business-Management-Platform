@@ -2,6 +2,7 @@ using Bmp.Application.Abstractions;
 using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Authorization;
 using Bmp.Application.Inventory;
+using Bmp.Application.Querying;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Bmp.Domain.Inventory;
@@ -14,7 +15,7 @@ namespace Bmp.Application.Purchasing;
 /// <summary>What the user sends back: an invoice line and how much, in that line's unit.</summary>
 public sealed record PurchaseReturnLine(Guid PurchaseInvoiceItemId, decimal Quantity, Guid? LocationId);
 
-public sealed record ListPurchaseReturnsQuery(PurchaseReturnStatus? Status = null, Guid? InvoiceId = null) : IQuery<Result<IReadOnlyList<PurchaseReturnSummary>>>;
+public sealed record ListPurchaseReturnsQuery(PurchaseReturnStatus? Status = null, Guid? InvoiceId = null, PageRequest? Page = null) : IQuery<Result<IReadOnlyList<PurchaseReturnSummary>>>;
 
 public sealed record GetPurchaseReturnQuery(Guid Id) : IQuery<Result<PurchaseReturnView>>;
 
@@ -105,17 +106,17 @@ public sealed class ListPurchaseReturnsHandler(IAppDbContext db) : IHandler<List
 
         var status = request.Status;
         var invoiceId = request.InvoiceId;
-        var suppliers = await db.Set<Supplier>().AsNoTracking().ToDictionaryAsync(s => s.Id, s => s.Name, cancellationToken);
-        var numbers = await db.Set<PurchaseInvoice>().AsNoTracking().ToDictionaryAsync(i => i.Id, i => i.DisplayNumber, cancellationToken);
         var rows = await db.Set<PurchaseReturn>().AsNoTracking()
             .Where(r => (status == null || r.Status == status) && (invoiceId == null || r.PurchaseInvoiceId == invoiceId))
-            .OrderByDescending(r => r.CreatedAtUtc)
-            .Select(r => new { r.Id, r.Number, r.PurchaseInvoiceId, r.SupplierId, r.Status, r.ReturnDate, r.Total, Lines = r.Items.Count })
-            .ToListAsync(cancellationToken);
-        return Result.Success<IReadOnlyList<PurchaseReturnSummary>>(
-            [.. rows.Select(r => new PurchaseReturnSummary(
-                r.Id, r.Number, r.PurchaseInvoiceId, numbers.GetValueOrDefault(r.PurchaseInvoiceId), suppliers.GetValueOrDefault(r.SupplierId, string.Empty), r.Status, r.ReturnDate,
-                r.Status == PurchaseReturnStatus.Posted ? r.Total.Amount : null, r.Lines))]);
+            .OrderByDescending(r => r.CreatedAtUtc).ThenByDescending(r => r.Id)
+            .SliceAsync(r => new { r.Id, r.Number, r.PurchaseInvoiceId, r.SupplierId, r.Status, r.ReturnDate, r.Total, Lines = r.Items.Count }, request.Page, cancellationToken);
+        var supplierIds = rows.Rows.Select(r => r.SupplierId).Distinct().ToList();
+        var invoiceIds = rows.Rows.Select(r => r.PurchaseInvoiceId).Distinct().ToList();
+        var suppliers = await db.Set<Supplier>().AsNoTracking().Where(s => supplierIds.Contains(s.Id)).ToDictionaryAsync(s => s.Id, s => s.Name, cancellationToken);
+        var numbers = await db.Set<PurchaseInvoice>().AsNoTracking().Where(i => invoiceIds.Contains(i.Id)).ToDictionaryAsync(i => i.Id, i => i.DisplayNumber, cancellationToken);
+        return Result.Success(rows.Map(r => new PurchaseReturnSummary(
+            r.Id, r.Number, r.PurchaseInvoiceId, numbers.GetValueOrDefault(r.PurchaseInvoiceId), suppliers.GetValueOrDefault(r.SupplierId, string.Empty), r.Status, r.ReturnDate,
+            r.Status == PurchaseReturnStatus.Posted ? r.Total.Amount : null, r.Lines)));
     }
 }
 

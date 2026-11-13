@@ -22,7 +22,7 @@ internal static partial class Endpoints
     private static void MapPurchasing(RouteGroupBuilder v1)
     {
         v1.MapGet("/purchase-orders", async (PurchaseOrderStatus? status, Guid? supplierId, int? page, int? pageSize, IHandler<ListPurchaseOrdersQuery, Result<IReadOnlyList<PurchaseOrderSummary>>> h, CancellationToken ct) =>
-                ApiOutcome.From(await h.HandleAsync(new ListPurchaseOrdersQuery(status, supplierId), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await h.HandleAsync(new ListPurchaseOrdersQuery(status, supplierId, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .WithTags("Purchase orders")
             .RequireAuthorization(Policy(Permissions.PurchaseOrders.View));
 
@@ -57,7 +57,7 @@ internal static partial class Endpoints
             .RequireAuthorization(Policy(Permissions.PurchaseOrders.Manage));
 
         v1.MapGet("/purchase-invoices", async (PurchaseInvoiceStatus? status, Guid? supplierId, string? search, int? page, int? pageSize, IHandler<ListPurchaseInvoicesQuery, Result<IReadOnlyList<PurchaseInvoiceSummary>>> h, CancellationToken ct) =>
-                ApiOutcome.From(await h.HandleAsync(new ListPurchaseInvoicesQuery(status, supplierId, search), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await h.HandleAsync(new ListPurchaseInvoicesQuery(status, supplierId, search, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .WithTags("Purchase invoices")
             .RequireAuthorization(Policy(Permissions.PurchaseInvoices.View));
 
@@ -93,7 +93,7 @@ internal static partial class Endpoints
             .RequireAuthorization(Policy(Permissions.PurchaseInvoices.View));
 
         v1.MapGet("/purchase-returns", async (PurchaseReturnStatus? status, Guid? invoiceId, int? page, int? pageSize, IHandler<ListPurchaseReturnsQuery, Result<IReadOnlyList<PurchaseReturnSummary>>> h, CancellationToken ct) =>
-                ApiOutcome.From(await h.HandleAsync(new ListPurchaseReturnsQuery(status, invoiceId), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await h.HandleAsync(new ListPurchaseReturnsQuery(status, invoiceId, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .WithTags("Purchase returns")
             .RequireAuthorization(Policy(Permissions.PurchaseInvoices.View));
 

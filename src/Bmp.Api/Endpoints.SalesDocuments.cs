@@ -60,7 +60,7 @@ internal static partial class Endpoints
             .RequireAuthorization(Policy(Permissions.CustomerCredit.Apply));
 
         v1.MapGet("/sales-returns", async (SalesReturnStatus? status, Guid? invoiceId, int? page, int? pageSize, IHandler<ListSalesReturnsQuery, Result<IReadOnlyList<SalesReturnSummary>>> h, CancellationToken ct) =>
-                ApiOutcome.From(await h.HandleAsync(new ListSalesReturnsQuery(status, invoiceId), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await h.HandleAsync(new ListSalesReturnsQuery(status, invoiceId, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .WithTags("Sales returns")
             .RequireAuthorization(Policy(Permissions.Invoices.View));
 
@@ -91,7 +91,7 @@ internal static partial class Endpoints
             .RequireAuthorization(Policy(Permissions.Returns.Post));
 
         v1.MapGet("/credit-notes", async (Guid? customerId, Guid? invoiceId, int? page, int? pageSize, IHandler<ListCreditNotesQuery, Result<IReadOnlyList<CreditNoteSummary>>> h, CancellationToken ct) =>
-                ApiOutcome.From(await h.HandleAsync(new ListCreditNotesQuery(customerId, invoiceId), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await h.HandleAsync(new ListCreditNotesQuery(customerId, invoiceId, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .WithTags("Credit notes")
             .RequireAuthorization(Policy(Permissions.CreditNotes.View));
 

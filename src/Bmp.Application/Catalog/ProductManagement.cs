@@ -3,6 +3,7 @@ using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Authorization;
 using Bmp.Application.Branches;
 using Bmp.Application.Limits;
+using Bmp.Application.Querying;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,7 @@ public sealed record ProductInput(
     internal ProductDetails Details => new(Sku, Name, NameAr, ProductType, CategoryId, TaxId, TrackInventory, ReorderLevel);
 }
 
-public sealed record ListProductsQuery(string? Search = null, Guid? CategoryId = null, RecordStatus? Status = null) : IQuery<Result<IReadOnlyList<ProductView>>>;
+public sealed record ListProductsQuery(string? Search = null, Guid? CategoryId = null, RecordStatus? Status = null, PageRequest? Page = null) : IQuery<Result<IReadOnlyList<ProductView>>>;
 
 public sealed record GetProductQuery(Guid Id) : IQuery<Result<ProductView>>;
 
@@ -109,13 +110,15 @@ internal static class ProductRules
         return views.Count == 0 ? Error.NotFound("MST-3", "Errors.Products.NotFound") : views[0];
     }
 
-    public static async Task<IReadOnlyList<ProductView>> ViewsAsync(IAppDbContext db, System.Linq.Expressions.Expression<Func<Product, bool>> filter, CancellationToken cancellationToken)
+    public static async Task<IReadOnlyList<ProductView>> ViewsAsync(
+        IAppDbContext db, System.Linq.Expressions.Expression<Func<Product, bool>> filter, CancellationToken cancellationToken, PageRequest? page = null)
     {
-        var products = await db.Set<Product>().AsNoTracking().Include(p => p.Units).Include(p => p.Prices).Where(filter).OrderBy(p => p.Name).ToListAsync(cancellationToken);
+        var products = await db.Set<Product>().AsNoTracking().Include(p => p.Units).Include(p => p.Prices).Where(filter).OrderBy(p => p.Name).ThenBy(p => p.Id)
+            .SliceAsync(page, cancellationToken);
         var units = await db.Set<Unit>().AsNoTracking().ToDictionaryAsync(u => u.Id, u => u.Code, cancellationToken);
         var categories = await db.Set<Category>().AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
 
-        return [.. products.Select(p => new ProductView(
+        return products.Map(p => new ProductView(
             p.Id, p.Sku, p.Name, p.NameAr, p.ProductType, p.CategoryId, p.CategoryId is { } c ? categories.GetValueOrDefault(c) : null,
             p.BaseUnitId, units.GetValueOrDefault(p.BaseUnitId, string.Empty), p.TaxId, p.TrackInventory, p.ReorderLevel?.Value, p.Status,
             [.. p.Units.OrderByDescending(u => u.UnitId == p.BaseUnitId).ThenBy(u => u.ConversionFactor).Select(u =>
@@ -124,7 +127,7 @@ internal static class ProductRules
                 return new ProductUnitView(
                     u.UnitId, units.GetValueOrDefault(u.UnitId, string.Empty), u.ConversionFactor, u.Barcode, u.UnitId == p.BaseUnitId,
                     price?.Price.Amount, price?.MinPrice?.Amount);
-            })]))];
+            })]));
     }
 
     public static async Task<bool> HasPermissionAsync(IPermissionService permissions, string permission, CancellationToken cancellationToken) =>
@@ -147,7 +150,8 @@ public sealed class ListProductsHandler(IAppDbContext db) : IHandler<ListProduct
             p => (term == null || p.Name.Contains(term) || (p.Sku != null && p.Sku.Contains(term)) || p.Units.Any(u => u.Barcode == term))
                 && (category == null || p.CategoryId == category)
                 && (status == null || p.Status == status),
-            cancellationToken);
+            cancellationToken,
+            request.Page);
         return Result.Success(views);
     }
 }

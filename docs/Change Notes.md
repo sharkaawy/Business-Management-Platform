@@ -389,6 +389,29 @@ Change control per Project Plan §D.3: each change to a frozen decision or Busin
 **Impact.** One migration (a column with an empty default), `OnlinePayments.cs`, `OnlinePaymentManagement.cs`, the gateway settings page, two resource texts for the errors and four for the page. First deploy and every existing business: set the return hosts (`first-deploy.md` step 4).
 
 ---
+## CN-016: Lists are paged in SQL (closes B-19; extends CN-009 item 7)
+
+| Field | Value |
+|---|---|
+| Date | 2026-11-13 |
+| Status | Proposed (built, awaiting owner approval) |
+| Changes | 15 list queries cut their page in the database; no rule, table, route or response shape changes |
+| Source | CN-009 item 7, backlog B-19 |
+
+**1. The problem.** The API read a whole list, then cut the page out of it in memory. With thousands of invoices every page request read thousands of rows, and the names of every customer or supplier of the business.
+
+**2. What changed.** A list query takes an optional `Page` (a `PageRequest`). When it is given, the handler asks the database for a count and for one page (`OFFSET`/`FETCH`), reads only the names of the parties on that page, and answers with a `PagedList<T>`: still an `IReadOnlyList<T>`, so no handler signature changed, and it carries the page, the size and the total. When it is not given (the web pages) the list comes back whole, as before. The API passes the page and reads the numbers from the answer; its `page`, `pageSize`, `totalCount`, `totalPages` and `hasNext` are what they were.
+Lists done: customers, suppliers, products, sales invoices, sales returns, credit notes, payments, expenses, income, purchase orders, purchase invoices, purchase returns, stock adjustments, stock counts, stock transfers.
+
+**3. Left as it was.** The small reference lists (branches, warehouses, categories, units, taxes, exemption reasons, accounts, expense and income categories) are still cut in memory: they are short by nature. The stock on-hand list groups balances by warehouse and product in memory and is not paged in SQL yet, and the web list pages still read whole lists (B-37).
+
+**4. Stable pages.** Every ordering now ends with the row's id, so rows with the same creation time cannot appear on two pages or on none.
+
+**Tests.** `SlicingTests` runs on a real (SQLite) database in the build, with rows that share one creation time: an unpaged list is a plain list; a page knows the whole count; pages cover every row once; a page past the end is empty with the total; a projection reads only the page and the shaped rows keep the paging; a page request is clamped. An API test pages invoices and checks the totals, no overlap, and that a filter applies before the page is cut (needs SQL Server). The existing query-count test over every list still holds: the number of commands does not grow with the rows.
+
+**Impact.** `Querying/Paging.cs` (new types), 15 handlers, the API's `Paged` helper and the list routes. No database change. Test project: `Microsoft.EntityFrameworkCore.Sqlite` (tests only).
+
+---
 ## Approvals recorded without a change note
 
 These were decided while documents were still drafts, before freezing, so no change note is needed. They are listed for traceability.

@@ -3,6 +3,7 @@ using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Authorization;
 using Bmp.Application.Inventory;
 using Bmp.Application.Purchasing;
+using Bmp.Application.Querying;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Bmp.Domain.Finance;
@@ -32,7 +33,7 @@ public sealed record AllocatePaymentCommand(Guid PaymentId, Guid InvoiceId, deci
 /// <summary>PAY-5: the cheque cleared (or bounced). Clearing posts the money to the account.</summary>
 public sealed record ClearChequeCommand(Guid PaymentId, bool Cleared, DateOnly? ClearedOn) : ICommand<Result>;
 
-public sealed record ListPaymentsQuery(PaymentPartyType? PartyType = null, Guid? PartyId = null, bool OnlyUnallocated = false) : IQuery<Result<IReadOnlyList<PaymentSummary>>>;
+public sealed record ListPaymentsQuery(PaymentPartyType? PartyType = null, Guid? PartyId = null, bool OnlyUnallocated = false, PageRequest? Page = null) : IQuery<Result<IReadOnlyList<PaymentSummary>>>;
 
 public sealed record GetPaymentQuery(Guid Id) : IQuery<Result<PaymentView>>;
 
@@ -337,13 +338,24 @@ public sealed class ListPaymentsHandler(IAppDbContext db) : IHandler<ListPayment
             .Where(p => (partyType == null || p.PartyType == partyType)
                 && (partyId == null || p.CustomerId == partyId || p.SupplierId == partyId)
                 && (!onlyUnallocated || (p.RefundOfPaymentId == null && p.Amount > p.AllocatedAmount + p.RefundedAmount && (p.Status == PaymentStatus.Successful || p.Status == PaymentStatus.PartiallyRefunded))))
-            .OrderByDescending(p => p.Number)
-            .ToListAsync(cancellationToken);
-        var names = await PartyNamesAsync(db, cancellationToken);
-        return Result.Success<IReadOnlyList<PaymentSummary>>(
-            [.. rows.Select(p => new PaymentSummary(
-                p.Id, p.DisplayNumber, p.PaymentType, p.MethodKind, p.PartyType, p.PartyId, names.GetValueOrDefault(p.PartyId, string.Empty), p.Status, p.PaymentDate,
-                p.Amount.Amount, p.AllocatedAmount.Amount, p.Unallocated.Amount))]);
+            .OrderByDescending(p => p.Number).ThenByDescending(p => p.Id)
+            .SliceAsync(request.Page, cancellationToken);
+        var names = await PartyNamesAsync(db, rows.Rows.Select(p => p.PartyId).Distinct().ToList(), cancellationToken);
+        return Result.Success(rows.Map(p => new PaymentSummary(
+            p.Id, p.DisplayNumber, p.PaymentType, p.MethodKind, p.PartyType, p.PartyId, names.GetValueOrDefault(p.PartyId, string.Empty), p.Status, p.PaymentDate,
+            p.Amount.Amount, p.AllocatedAmount.Amount, p.Unallocated.Amount)));
+    }
+
+    /// <summary>Only the parties named by one page of payments (B-19), not every customer and supplier of the business.</summary>
+    internal static async Task<Dictionary<Guid, string>> PartyNamesAsync(IAppDbContext db, List<Guid> ids, CancellationToken cancellationToken)
+    {
+        var names = await db.Set<Customer>().AsNoTracking().Where(c => ids.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
+        foreach (var supplier in await db.Set<Supplier>().AsNoTracking().Where(s => ids.Contains(s.Id)).Select(s => new { s.Id, s.Name }).ToListAsync(cancellationToken))
+        {
+            names[supplier.Id] = supplier.Name;
+        }
+
+        return names;
     }
 
     internal static async Task<Dictionary<Guid, string>> PartyNamesAsync(IAppDbContext db, CancellationToken cancellationToken)

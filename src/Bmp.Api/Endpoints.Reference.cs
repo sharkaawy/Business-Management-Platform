@@ -88,7 +88,7 @@ internal static partial class Endpoints
             .RequireAuthorization(Policy(Permissions.Customers.Manage));
 
         v1.MapGet("/suppliers", async (string? search, int? page, int? pageSize, IHandler<ListSuppliersQuery, Result<IReadOnlyList<SupplierView>>> h, CancellationToken ct) =>
-                ApiOutcome.From(await h.HandleAsync(new ListSuppliersQuery(search), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await h.HandleAsync(new ListSuppliersQuery(search, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .WithTags("Suppliers")
             .RequireAuthorization(Policy(Permissions.Suppliers.View));
 

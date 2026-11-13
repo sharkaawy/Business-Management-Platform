@@ -374,6 +374,46 @@ public sealed class ApiTests(DbFixture fixture) : IClassFixture<DbFixture>, IDis
             .StatusCode.ShouldBe(HttpStatusCode.Created); // the name is not case sensitive
     }
 
+    [Fact]
+    public async Task B_19_documents_are_paged_in_sql_so_pages_never_overlap_and_the_total_is_the_whole_list()
+    {
+        var api = Api();
+        var s = await Setup(api);
+        var token = (await SignIn(api, s.OwnerEmail)).AccessToken;
+        var made = new List<Guid>();
+        for (var i = 0; i < 5; i++)
+        {
+            made.Add(await Draft(api, s, token)); // five drafts created one after another
+        }
+
+        var seen = new List<Guid>();
+        var sizes = new List<int>();
+        var flags = new List<bool>();
+        foreach (var number in new[] { 1, 2, 3 })
+        {
+            var page = await Json(await Get(api, $"/api/v1/sales-invoices?page={number}&pageSize=2", token));
+            var items = page["items"]!.AsArray();
+            sizes.Add(items.Count);
+            flags.Add(page["hasNext"]!.GetValue<bool>());
+            seen.AddRange(items.Select(i => i!["id"]!.GetValue<Guid>()));
+            page["totalCount"]!.GetValue<int>().ShouldBe(5);
+            page["totalPages"]!.GetValue<int>().ShouldBe(3);
+        }
+
+        sizes.ShouldBe([2, 2, 1]);
+        flags.ShouldBe([true, true, false]);
+        seen.Distinct().Count().ShouldBe(5); // no invoice twice, none skipped
+        seen.OrderBy(x => x).ShouldBe(made.OrderBy(x => x));
+
+        var beyond = await Json(await Get(api, "/api/v1/sales-invoices?page=9&pageSize=2", token));
+        (beyond["items"]!.AsArray().Count, beyond["totalCount"]!.GetValue<int>()).ShouldBe((0, 5));
+
+        // The filter is applied before the page is cut: only issued ones, one per page.
+        await Post(api, $"/api/v1/sales-invoices/{made[0]}/issue", new { }, token, Guid.NewGuid().ToString("N"));
+        var issued = await Json(await Get(api, "/api/v1/sales-invoices?status=Issued&pageSize=1", token));
+        (issued["items"]!.AsArray().Count, issued["totalCount"]!.GetValue<int>()).ShouldBe((1, 1));
+    }
+
     // ---- paging -------------------------------------------------------------------------------------------------------
 
     [Fact]

@@ -3,6 +3,7 @@ using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Authorization;
 using Bmp.Application.Inventory;
 using Bmp.Application.Purchasing;
+using Bmp.Application.Querying;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Bmp.Domain.Numbering;
@@ -12,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bmp.Application.Sales;
 
-public sealed record ListCreditNotesQuery(Guid? CustomerId = null, Guid? InvoiceId = null) : IQuery<Result<IReadOnlyList<CreditNoteSummary>>>;
+public sealed record ListCreditNotesQuery(Guid? CustomerId = null, Guid? InvoiceId = null, PageRequest? Page = null) : IQuery<Result<IReadOnlyList<CreditNoteSummary>>>;
 
 public sealed record GetCreditNoteQuery(Guid Id) : IQuery<Result<CreditNoteView>>;
 
@@ -62,17 +63,17 @@ public sealed class ListCreditNotesHandler(IAppDbContext db) : IHandler<ListCred
 
         var customerId = request.CustomerId;
         var invoiceId = request.InvoiceId;
-        var customers = await db.Set<Customer>().AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
-        var invoices = await db.Set<SalesInvoice>().AsNoTracking().ToDictionaryAsync(i => i.Id, i => i.DisplayNumber, cancellationToken);
         var rows = await db.Set<CreditNote>().AsNoTracking()
             .Where(n => (customerId == null || n.CustomerId == customerId) && (invoiceId == null || n.SalesInvoiceId == invoiceId))
-            .OrderByDescending(n => n.Number)
-            .Select(n => new { n.Id, n.DisplayNumber, n.Kind, n.CustomerId, n.SalesInvoiceId, n.IssueDate, n.Total })
-            .ToListAsync(cancellationToken);
-        return Result.Success<IReadOnlyList<CreditNoteSummary>>(
-            [.. rows.Select(n => new CreditNoteSummary(
-                n.Id, n.DisplayNumber, n.Kind, n.CustomerId, customers.GetValueOrDefault(n.CustomerId, string.Empty), n.SalesInvoiceId,
-                invoices.GetValueOrDefault(n.SalesInvoiceId), n.IssueDate, n.Total.Amount))]);
+            .OrderByDescending(n => n.Number).ThenByDescending(n => n.Id)
+            .SliceAsync(n => new { n.Id, n.DisplayNumber, n.Kind, n.CustomerId, n.SalesInvoiceId, n.IssueDate, n.Total }, request.Page, cancellationToken);
+        var customerIds = rows.Rows.Select(n => n.CustomerId).Distinct().ToList();
+        var invoiceIds = rows.Rows.Select(n => n.SalesInvoiceId).Distinct().ToList();
+        var customers = await db.Set<Customer>().AsNoTracking().Where(c => customerIds.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
+        var invoices = await db.Set<SalesInvoice>().AsNoTracking().Where(i => invoiceIds.Contains(i.Id)).ToDictionaryAsync(i => i.Id, i => i.DisplayNumber, cancellationToken);
+        return Result.Success(rows.Map(n => new CreditNoteSummary(
+            n.Id, n.DisplayNumber, n.Kind, n.CustomerId, customers.GetValueOrDefault(n.CustomerId, string.Empty), n.SalesInvoiceId,
+            invoices.GetValueOrDefault(n.SalesInvoiceId), n.IssueDate, n.Total.Amount)));
     }
 }
 

@@ -1,6 +1,7 @@
 using Bmp.Application.Abstractions;
 using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Authorization;
+using Bmp.Application.Querying;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Bmp.Domain.Inventory;
@@ -9,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bmp.Application.Inventory;
 
-public sealed record ListCountsQuery(StockCountStatus? Status = null) : IQuery<Result<IReadOnlyList<CountSummary>>>;
+public sealed record ListCountsQuery(StockCountStatus? Status = null, PageRequest? Page = null) : IQuery<Result<IReadOnlyList<CountSummary>>>;
 
 public sealed record GetCountQuery(Guid Id) : IQuery<Result<CountView>>;
 
@@ -52,11 +53,11 @@ public sealed class ListCountsHandler(IAppDbContext db) : IHandler<ListCountsQue
         var names = await db.Set<Warehouse>().AsNoTracking().ToDictionaryAsync(w => w.Id, w => w.Name, cancellationToken);
         var rows = await db.Set<StockCount>().AsNoTracking()
             .Where(c => status == null || c.Status == status)
-            .OrderByDescending(c => c.CreatedAtUtc)
-            .Select(c => new { c.Id, c.Number, c.WarehouseId, c.Mode, c.Status, c.StartedAtUtc, Lines = c.Items.Count, Counted = c.Items.Count(i => i.CountedQuantity != null) })
-            .ToListAsync(cancellationToken);
-        return Result.Success<IReadOnlyList<CountSummary>>(
-            [.. rows.Select(c => new CountSummary(c.Id, c.Number, c.WarehouseId, names.GetValueOrDefault(c.WarehouseId, string.Empty), c.Mode, c.Status, c.StartedAtUtc, c.Lines, c.Counted))]);
+            .OrderByDescending(c => c.CreatedAtUtc).ThenByDescending(c => c.Id)
+            .SliceAsync(
+                c => new { c.Id, c.Number, c.WarehouseId, c.Mode, c.Status, c.StartedAtUtc, Lines = c.Items.Count, Counted = c.Items.Count(i => i.CountedQuantity != null) },
+                request.Page, cancellationToken);
+        return Result.Success(rows.Map(c => new CountSummary(c.Id, c.Number, c.WarehouseId, names.GetValueOrDefault(c.WarehouseId, string.Empty), c.Mode, c.Status, c.StartedAtUtc, c.Lines, c.Counted)));
     }
 }
 

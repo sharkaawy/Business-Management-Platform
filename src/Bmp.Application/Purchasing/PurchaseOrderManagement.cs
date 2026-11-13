@@ -2,6 +2,7 @@ using Bmp.Application.Abstractions;
 using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Authorization;
 using Bmp.Application.Inventory;
+using Bmp.Application.Querying;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Bmp.Domain.Numbering;
@@ -13,7 +14,7 @@ namespace Bmp.Application.Purchasing;
 /// <summary>A purchase line as the user sends it. <c>UnitCost</c> is per document unit.</summary>
 public sealed record PurchaseLine(Guid ProductId, Guid UnitId, decimal Quantity, decimal UnitCost);
 
-public sealed record ListPurchaseOrdersQuery(PurchaseOrderStatus? Status = null, Guid? SupplierId = null) : IQuery<Result<IReadOnlyList<PurchaseOrderSummary>>>;
+public sealed record ListPurchaseOrdersQuery(PurchaseOrderStatus? Status = null, Guid? SupplierId = null, PageRequest? Page = null) : IQuery<Result<IReadOnlyList<PurchaseOrderSummary>>>;
 
 public sealed record GetPurchaseOrderQuery(Guid Id) : IQuery<Result<PurchaseOrderView>>;
 
@@ -109,14 +110,13 @@ public sealed class ListPurchaseOrdersHandler(IAppDbContext db) : IHandler<ListP
 
         var status = request.Status;
         var supplier = request.SupplierId;
-        var suppliers = await db.Set<Supplier>().AsNoTracking().ToDictionaryAsync(s => s.Id, s => s.Name, cancellationToken);
         var rows = await db.Set<PurchaseOrder>().AsNoTracking()
             .Where(o => (status == null || o.Status == status) && (supplier == null || o.SupplierId == supplier))
-            .OrderByDescending(o => o.CreatedAtUtc)
-            .Select(o => new { o.Id, o.Number, o.SupplierId, o.Status, o.OrderDate, o.ExpectedDate, o.Subtotal, Lines = o.Items.Count })
-            .ToListAsync(cancellationToken);
-        return Result.Success<IReadOnlyList<PurchaseOrderSummary>>(
-            [.. rows.Select(o => new PurchaseOrderSummary(o.Id, o.Number, o.SupplierId, suppliers.GetValueOrDefault(o.SupplierId, string.Empty), o.Status, o.OrderDate, o.ExpectedDate, o.Subtotal.Amount, o.Lines))]);
+            .OrderByDescending(o => o.CreatedAtUtc).ThenByDescending(o => o.Id)
+            .SliceAsync(o => new { o.Id, o.Number, o.SupplierId, o.Status, o.OrderDate, o.ExpectedDate, o.Subtotal, Lines = o.Items.Count }, request.Page, cancellationToken);
+        var supplierIds = rows.Rows.Select(r => r.SupplierId).Distinct().ToList();
+        var suppliers = await db.Set<Supplier>().AsNoTracking().Where(s => supplierIds.Contains(s.Id)).ToDictionaryAsync(s => s.Id, s => s.Name, cancellationToken);
+        return Result.Success(rows.Map(o => new PurchaseOrderSummary(o.Id, o.Number, o.SupplierId, suppliers.GetValueOrDefault(o.SupplierId, string.Empty), o.Status, o.OrderDate, o.ExpectedDate, o.Subtotal.Amount, o.Lines)));
     }
 }
 

@@ -1,6 +1,7 @@
 using Bmp.Application.Abstractions;
 using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Authorization;
+using Bmp.Application.Querying;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Bmp.Domain.Inventory;
@@ -11,7 +12,7 @@ namespace Bmp.Application.Inventory;
 
 public sealed record TransferLine(Guid ProductId, Guid UnitId, decimal Quantity, Guid? SourceLocationId, Guid? DestinationLocationId);
 
-public sealed record ListTransfersQuery(TransferStatus? Status = null) : IQuery<Result<IReadOnlyList<TransferSummary>>>;
+public sealed record ListTransfersQuery(TransferStatus? Status = null, PageRequest? Page = null) : IQuery<Result<IReadOnlyList<TransferSummary>>>;
 
 public sealed record GetTransferQuery(Guid Id) : IQuery<Result<TransferView>>;
 
@@ -96,11 +97,9 @@ public sealed class ListTransfersHandler(IAppDbContext db) : IHandler<ListTransf
         var names = await db.Set<Warehouse>().AsNoTracking().ToDictionaryAsync(w => w.Id, w => w.Name, cancellationToken);
         var rows = await db.Set<StockTransfer>().AsNoTracking()
             .Where(t => status == null || t.Status == status)
-            .OrderByDescending(t => t.CreatedAtUtc)
-            .Select(t => new { t.Id, t.Number, t.SourceWarehouseId, t.DestinationWarehouseId, t.Status, t.TransferDate, Lines = t.Items.Count })
-            .ToListAsync(cancellationToken);
-        return Result.Success<IReadOnlyList<TransferSummary>>(
-            [.. rows.Select(t => new TransferSummary(t.Id, t.Number, names.GetValueOrDefault(t.SourceWarehouseId, string.Empty), names.GetValueOrDefault(t.DestinationWarehouseId, string.Empty), t.Status, t.TransferDate, t.Lines))]);
+            .OrderByDescending(t => t.CreatedAtUtc).ThenByDescending(t => t.Id)
+            .SliceAsync(t => new { t.Id, t.Number, t.SourceWarehouseId, t.DestinationWarehouseId, t.Status, t.TransferDate, Lines = t.Items.Count }, request.Page, cancellationToken);
+        return Result.Success(rows.Map(t => new TransferSummary(t.Id, t.Number, names.GetValueOrDefault(t.SourceWarehouseId, string.Empty), names.GetValueOrDefault(t.DestinationWarehouseId, string.Empty), t.Status, t.TransferDate, t.Lines)));
     }
 }
 

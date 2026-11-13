@@ -5,6 +5,7 @@ using Bmp.Application.Catalog;
 using Bmp.Application.Inventory;
 using Bmp.Application.Limits;
 using Bmp.Application.Purchasing;
+using Bmp.Application.Querying;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Bmp.Domain.Inventory;
@@ -25,7 +26,7 @@ public sealed record SalesInvoiceLine(
     Guid? ProductId, string? Description, Guid? UnitId, decimal Quantity, decimal? UnitPrice, decimal DiscountAmount, Guid? TaxId, Guid? WarehouseId,
     Guid? TaxExemptionReasonId = null);
 
-public sealed record ListSalesInvoicesQuery(SalesInvoiceStatus? Status = null, Guid? CustomerId = null, string? Search = null)
+public sealed record ListSalesInvoicesQuery(SalesInvoiceStatus? Status = null, Guid? CustomerId = null, string? Search = null, PageRequest? Page = null)
     : IQuery<Result<IReadOnlyList<SalesInvoiceSummary>>>;
 
 public sealed record GetSalesInvoiceQuery(Guid Id) : IQuery<Result<SalesInvoiceView>>;
@@ -208,23 +209,24 @@ public sealed class ListSalesInvoicesHandler(IAppDbContext db, ITenantContext te
         var customer = request.CustomerId;
         var term = string.IsNullOrWhiteSpace(request.Search) ? null : request.Search.Trim();
         var today = await InventorySupport.TodayAsync(db, tenant, clock, cancellationToken);
-        var customers = await db.Set<Customer>().AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
         var rows = await db.Set<SalesInvoice>().AsNoTracking()
             .Where(i => (status == null || i.Status == status) && (customer == null || i.CustomerId == customer)
                 && (term == null || (i.DisplayNumber != null && i.DisplayNumber.Contains(term))))
-            .OrderByDescending(i => i.CreatedAtUtc)
-            .Select(i => new { i.Id, i.DisplayNumber, i.CustomerId, i.Status, i.InvoiceDate, i.DueDate, i.Total, i.PaidAmount, i.CreditedAmount, Lines = i.Items.Count })
-            .ToListAsync(cancellationToken);
+            .OrderByDescending(i => i.CreatedAtUtc).ThenByDescending(i => i.Id)
+            .SliceAsync(
+                i => new { i.Id, i.DisplayNumber, i.CustomerId, i.Status, i.InvoiceDate, i.DueDate, i.Total, i.PaidAmount, i.CreditedAmount, Lines = i.Items.Count },
+                request.Page, cancellationToken);
+        var customerIds = rows.Rows.Select(r => r.CustomerId).Distinct().ToList();
+        var customers = await db.Set<Customer>().AsNoTracking().Where(c => customerIds.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
 
-        return Result.Success<IReadOnlyList<SalesInvoiceSummary>>(
-            [.. rows.Select(i =>
-            {
-                var balance = i.Total - i.PaidAmount - i.CreditedAmount;
-                var financial = i.Status != SalesInvoiceStatus.Draft;
-                return new SalesInvoiceSummary(
-                    i.Id, i.DisplayNumber, i.CustomerId, customers.GetValueOrDefault(i.CustomerId, string.Empty), i.Status, i.InvoiceDate, i.DueDate,
-                    financial ? i.Total.Amount : null, financial ? balance.Amount : null, SalesInvoiceSupport.IsOverdue(i.Status, balance, i.DueDate, today), i.Lines);
-            })]);
+        return Result.Success(rows.Map(i =>
+        {
+            var balance = i.Total - i.PaidAmount - i.CreditedAmount;
+            var financial = i.Status != SalesInvoiceStatus.Draft;
+            return new SalesInvoiceSummary(
+                i.Id, i.DisplayNumber, i.CustomerId, customers.GetValueOrDefault(i.CustomerId, string.Empty), i.Status, i.InvoiceDate, i.DueDate,
+                financial ? i.Total.Amount : null, financial ? balance.Amount : null, SalesInvoiceSupport.IsOverdue(i.Status, balance, i.DueDate, today), i.Lines);
+        }));
     }
 }
 

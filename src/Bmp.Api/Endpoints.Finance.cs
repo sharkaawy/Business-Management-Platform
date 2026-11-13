@@ -73,7 +73,7 @@ internal static partial class Endpoints
             .RequireAuthorization(Policy(Permissions.OnlinePayments.Refund));
 
         v1.MapGet("/expenses", async (CashDocumentStatus? status, int? page, int? pageSize, IHandler<ListExpensesQuery, Result<IReadOnlyList<CashDocumentView>>> h, CancellationToken ct) =>
-                ApiOutcome.From(await h.HandleAsync(new ListExpensesQuery(status), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await h.HandleAsync(new ListExpensesQuery(status, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .WithTags("Expenses")
             .RequireAuthorization(Policy(Permissions.Expenses.View));
 
@@ -105,7 +105,7 @@ internal static partial class Endpoints
             .RequireAuthorization(Policy(Permissions.Expenses.Manage));
 
         v1.MapGet("/income", async (CashDocumentStatus? status, int? page, int? pageSize, IHandler<ListIncomeQuery, Result<IReadOnlyList<CashDocumentView>>> h, CancellationToken ct) =>
-                ApiOutcome.From(await h.HandleAsync(new ListIncomeQuery(status), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await h.HandleAsync(new ListIncomeQuery(status, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .WithTags("Income")
             .RequireAuthorization(Policy(Permissions.Income.View));
 

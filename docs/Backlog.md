@@ -22,7 +22,7 @@ Scope fence per Project Plan §D.4. New ideas land here, not in the current phas
 | B-16 | Tax report on a cash basis (by payment date) if the tax authority asks for it | CN-008 item 2 | 2026-10-09 |
 | B-17 | Move the tax report grouping into SQL for very large periods | CN-008 item 3 | 2026-10-09 |
 | B-18 | Sales, purchase and inventory report pages (the permissions exist) | CN-008 item 6 | 2026-10-09 |
-| B-19 | Page the list queries in SQL (today the API cuts the page from the full list) | CN-009 item 7 | 2026-10-09 |
+| B-19 | ~~Page the list queries in SQL~~ **Done 2026-11-13 for 15 lists (CN-016).** Still open: B-37 | CN-009 item 7 | 2026-10-09 |
 | B-20 | Move the response shapes of the API into `Bmp.Contracts` when the MAUI app starts | CN-009 item 8 | 2026-10-09 |
 | B-21 | ~~API endpoints for the rest of the handlers~~ **Done 2026-11-13 (CN-014): 119 endpoints for stock, purchasing, returns, credit notes, payments, online payments, expenses, income, reference data, reports, and products, categories and units.** Left out on purpose: the rest of the administration and configuration (CN-014 item 3) | CN-009 item 8 | 2026-10-09 |
 | B-22 | Recover an idempotency key left "in progress" by a crash sooner than the 24 hour cleanup | CN-009 item 6 | 2026-10-09 |
@@ -40,3 +40,4 @@ Scope fence per Project Plan §D.4. New ideas land here, not in the current phas
 | B-34 | Role names from the database (Owner, Cashier...) show in English in the Activities list in Arabic; map system role keys to the `Roles.*` texts (same family as B-24) | RC-13 check | 2026-10-11 |
 | B-35 | ~~Per-business allowlist of return addresses for online payments~~ **Done 2026-11-13 (CN-015).** | CN-014 item 5 | 2026-11-13 |
 | B-36 | Report export (`ExportReportQuery`, Excel file) and attachment upload and download through the API (files, not JSON) | CN-014 item 3 | 2026-11-13 |
+| B-37 | Page the stock on-hand list in SQL (it groups balances by warehouse and product in memory), and use the SQL paging in the web list pages (they still read whole lists) | CN-016 item 3 | 2026-11-13 |

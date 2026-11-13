@@ -1,6 +1,7 @@
 using Bmp.Application.Abstractions;
 using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Authorization;
+using Bmp.Application.Querying;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Bmp.Domain.Inventory;
@@ -9,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bmp.Application.Inventory;
 
-public sealed record ListAdjustmentsQuery(AdjustmentStatus? Status = null) : IQuery<Result<IReadOnlyList<AdjustmentSummary>>>;
+public sealed record ListAdjustmentsQuery(AdjustmentStatus? Status = null, PageRequest? Page = null) : IQuery<Result<IReadOnlyList<AdjustmentSummary>>>;
 
 public sealed record GetAdjustmentQuery(Guid Id) : IQuery<Result<AdjustmentView>>;
 
@@ -118,10 +119,12 @@ public sealed class ListAdjustmentsHandler(IAppDbContext db) : IHandler<ListAdju
             from a in db.Set<StockAdjustment>().AsNoTracking()
             join w in db.Set<Warehouse>().AsNoTracking() on a.WarehouseId equals w.Id
             where status == null || a.Status == status
-            orderby a.CreatedAtUtc descending
-            select new AdjustmentSummary(a.Id, a.Number, a.WarehouseId, w.Name, a.Kind, a.Reason, a.Status, a.CreatedAtUtc, a.Items.Count))
-            .ToListAsync(cancellationToken);
-        return Result.Success<IReadOnlyList<AdjustmentSummary>>(rows);
+            select new { a, w })
+            .OrderByDescending(x => x.a.CreatedAtUtc).ThenByDescending(x => x.a.Id)
+            .SliceAsync(
+                x => new AdjustmentSummary(x.a.Id, x.a.Number, x.a.WarehouseId, x.w.Name, x.a.Kind, x.a.Reason, x.a.Status, x.a.CreatedAtUtc, x.a.Items.Count),
+                request.Page, cancellationToken);
+        return Result.Success(rows.Map(r => r));
     }
 }
 

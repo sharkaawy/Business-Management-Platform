@@ -4,6 +4,7 @@ using Bmp.Application.Authorization;
 using Bmp.Application.Catalog;
 using Bmp.Application.Inventory;
 using Bmp.Application.Purchasing;
+using Bmp.Application.Querying;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Bmp.Domain.Finance;
@@ -45,7 +46,7 @@ public sealed record VoidExpenseCommand(Guid Id, string? Reason) : ICommand<Resu
 
 public sealed record DeleteExpenseCommand(Guid Id) : ICommand<Result>;
 
-public sealed record ListExpensesQuery(CashDocumentStatus? Status = null) : IQuery<Result<IReadOnlyList<CashDocumentView>>>;
+public sealed record ListExpensesQuery(CashDocumentStatus? Status = null, PageRequest? Page = null) : IQuery<Result<IReadOnlyList<CashDocumentView>>>;
 
 public sealed record GetExpenseQuery(Guid Id) : IQuery<Result<CashDocumentView>>;
 
@@ -59,7 +60,7 @@ public sealed record VoidIncomeCommand(Guid Id, string? Reason) : ICommand<Resul
 
 public sealed record DeleteIncomeCommand(Guid Id) : ICommand<Result>;
 
-public sealed record ListIncomeQuery(CashDocumentStatus? Status = null) : IQuery<Result<IReadOnlyList<CashDocumentView>>>;
+public sealed record ListIncomeQuery(CashDocumentStatus? Status = null, PageRequest? Page = null) : IQuery<Result<IReadOnlyList<CashDocumentView>>>;
 
 public sealed record GetIncomeQuery(Guid Id) : IQuery<Result<CashDocumentView>>;
 
@@ -273,12 +274,15 @@ internal static class CashDocumentSupport
     }
 
     public static async Task<Result<IReadOnlyList<CashDocumentView>>> ListAsync<TDoc, TCat>(
-        IAppDbContext db, CashDocumentStatus? status, Func<TDoc, Guid?> party, Func<Task<Dictionary<Guid, string>>> partyNames, CancellationToken cancellationToken)
+        IAppDbContext db, CashDocumentStatus? status, Func<TDoc, Guid?> party, Func<Task<Dictionary<Guid, string>>> partyNames, CancellationToken cancellationToken,
+        PageRequest? page = null)
         where TDoc : CashDocument
         where TCat : CashCategory
     {
-        var rows = await db.Set<TDoc>().AsNoTracking().Where(d => status == null || d.Status == status).OrderByDescending(d => d.DocumentDate).ThenByDescending(d => d.CreatedAtUtc).ToListAsync(cancellationToken);
-        return Result.Success<IReadOnlyList<CashDocumentView>>(await ToViewsAsync<TDoc, TCat>(db, rows, party, await partyNames(), cancellationToken));
+        var rows = await db.Set<TDoc>().AsNoTracking().Where(d => status == null || d.Status == status)
+            .OrderByDescending(d => d.DocumentDate).ThenByDescending(d => d.CreatedAtUtc).ThenByDescending(d => d.Id)
+            .SliceAsync(page, cancellationToken);
+        return Result.Success(rows.Wrap(await ToViewsAsync<TDoc, TCat>(db, [.. rows.Rows], party, await partyNames(), cancellationToken)));
     }
 
     public static async Task<Result<CashDocumentView>> GetAsync<TDoc, TCat>(
@@ -424,7 +428,7 @@ public sealed class ListExpensesHandler(IAppDbContext db) : IHandler<ListExpense
     public Task<Result<IReadOnlyList<CashDocumentView>>> HandleAsync(ListExpensesQuery request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return CashDocumentSupport.ListAsync<Expense, ExpenseCategory>(db, request.Status, d => d.SupplierId, () => ExpensePartyNames(db, cancellationToken), cancellationToken);
+        return CashDocumentSupport.ListAsync<Expense, ExpenseCategory>(db, request.Status, d => d.SupplierId, () => ExpensePartyNames(db, cancellationToken), cancellationToken, request.Page);
     }
 
     internal static Task<Dictionary<Guid, string>> ExpensePartyNames(IAppDbContext db, CancellationToken cancellationToken) =>
@@ -536,7 +540,7 @@ public sealed class ListIncomeHandler(IAppDbContext db) : IHandler<ListIncomeQue
     public Task<Result<IReadOnlyList<CashDocumentView>>> HandleAsync(ListIncomeQuery request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return CashDocumentSupport.ListAsync<Income, IncomeCategory>(db, request.Status, d => d.CustomerId, () => IncomePartyNames(db, cancellationToken), cancellationToken);
+        return CashDocumentSupport.ListAsync<Income, IncomeCategory>(db, request.Status, d => d.CustomerId, () => IncomePartyNames(db, cancellationToken), cancellationToken, request.Page);
     }
 
     internal static Task<Dictionary<Guid, string>> IncomePartyNames(IAppDbContext db, CancellationToken cancellationToken) =>

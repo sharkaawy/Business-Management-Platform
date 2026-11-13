@@ -43,8 +43,14 @@ internal static partial class Endpoints
 
     private static PageRequest PageOf(int? page, int? pageSize) => new(page ?? 1, pageSize ?? 25);
 
+    /// <summary>
+    /// A list as a page. A handler asked for a page (B-19) answers with <see cref="PagedList{T}"/>, already cut in SQL, and the envelope only reads its
+    /// numbers. A list that was not (the small reference lists) is cut here.
+    /// </summary>
     private static PagedResponse<T> Paged<T>(IReadOnlyList<T> all, PageRequest page) =>
-        new([.. all.Skip((page.Page - 1) * page.PageSize).Take(page.PageSize)], page.Page, page.PageSize, all.Count, all.Count == 0 ? 0 : (int)Math.Ceiling(all.Count / (double)page.PageSize), page.Page * page.PageSize < all.Count);
+        all is PagedList<T> cut
+            ? new([.. cut], cut.Page, cut.PageSize, cut.TotalCount, cut.TotalCount == 0 ? 0 : (int)Math.Ceiling(cut.TotalCount / (double)cut.PageSize), cut.Page * cut.PageSize < cut.TotalCount)
+            : new([.. all.Skip((page.Page - 1) * page.PageSize).Take(page.PageSize)], page.Page, page.PageSize, all.Count, all.Count == 0 ? 0 : (int)Math.Ceiling(all.Count / (double)page.PageSize), page.Page * page.PageSize < all.Count);
 
     // ---- Authentication -----------------------------------------------------------------------------------------------
 
@@ -90,12 +96,12 @@ internal static partial class Endpoints
     {
         var customers = v1.MapGroup("/customers").WithTags("Customers");
         customers.MapGet(string.Empty, async (string? search, int? page, int? pageSize, IHandler<ListCustomersQuery, Result<IReadOnlyList<CustomerView>>> handler, CancellationToken ct) =>
-                ApiOutcome.From(await handler.HandleAsync(new ListCustomersQuery(search), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await handler.HandleAsync(new ListCustomersQuery(search, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .RequireAuthorization(Policy(Permissions.Customers.View));
 
         var products = v1.MapGroup("/products").WithTags("Products");
         products.MapGet(string.Empty, async (string? search, int? page, int? pageSize, IHandler<ListProductsQuery, Result<IReadOnlyList<ProductView>>> handler, CancellationToken ct) =>
-                ApiOutcome.From(await handler.HandleAsync(new ListProductsQuery(search), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await handler.HandleAsync(new ListProductsQuery(search, null, null, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .RequireAuthorization(Policy(Permissions.Products.View));
         products.MapGet("/{id:guid}", async (Guid id, IHandler<GetProductQuery, Result<ProductView>> handler, CancellationToken ct) =>
                 ApiOutcome.From(await handler.HandleAsync(new GetProductQuery(id), ct), ApiOutcome.Ok))
@@ -111,7 +117,7 @@ internal static partial class Endpoints
         invoices.MapGet(string.Empty, async (
                 SalesInvoiceStatus? status, Guid? customerId, string? search, int? page, int? pageSize,
                 IHandler<ListSalesInvoicesQuery, Result<IReadOnlyList<SalesInvoiceSummary>>> handler, CancellationToken ct) =>
-                ApiOutcome.From(await handler.HandleAsync(new ListSalesInvoicesQuery(status, customerId, search), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await handler.HandleAsync(new ListSalesInvoicesQuery(status, customerId, search, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .RequireAuthorization(Policy(Permissions.Invoices.View));
 
         invoices.MapGet("/{id:guid}", async (Guid id, IHandler<GetSalesInvoiceQuery, Result<SalesInvoiceView>> handler, CancellationToken ct) =>
@@ -142,7 +148,7 @@ internal static partial class Endpoints
         payments.MapGet(string.Empty, async (
                 PaymentPartyType? partyType, Guid? partyId, bool? onlyUnallocated, int? page, int? pageSize,
                 IHandler<ListPaymentsQuery, Result<IReadOnlyList<PaymentSummary>>> handler, CancellationToken ct) =>
-                ApiOutcome.From(await handler.HandleAsync(new ListPaymentsQuery(partyType, partyId, onlyUnallocated ?? false), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
+                ApiOutcome.From(await handler.HandleAsync(new ListPaymentsQuery(partyType, partyId, onlyUnallocated ?? false, PageOf(page, pageSize)), ct), list => ApiOutcome.Ok(Paged(list, PageOf(page, pageSize)))))
             .RequireAuthorization(Policy(Permissions.Payments.View));
 
         payments.MapGet("/{id:guid}", async (Guid id, IHandler<GetPaymentQuery, Result<PaymentView>> handler, CancellationToken ct) =>
