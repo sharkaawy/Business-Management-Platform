@@ -1,3 +1,4 @@
+using Bmp.Application.Abstractions;
 using Bmp.Application.Activities;
 using Bmp.Application.Authorization;
 using Bmp.Application.Branches;
@@ -12,6 +13,7 @@ using Bmp.Domain.Platform;
 using Bmp.Domain.Sales;
 using Bmp.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Bmp.Integration.Tests.Persistence;
 
@@ -20,7 +22,11 @@ public sealed class SalesInvoiceTests(DbFixture fixture) : IClassFixture<DbFixtu
 {
     private static readonly DateOnly Today = new(2026, 10, 7);
 
-    private readonly HostHarness _host = new(fixture.ConnectionString);
+    // The scenarios are dated on a fixed day (Today, 2026-10-07) and the monthly invoice limit counts "this month" on the host's clock.
+    // A fixed clock in the same month keeps them together, whatever the real date and even when a run crosses midnight.
+    private readonly HostHarness _host = new(
+        fixture.ConnectionString,
+        services => services.AddSingleton<IClock>(new FakeClock { UtcNow = new DateTimeOffset(2026, 10, 15, 9, 30, 0, TimeSpan.Zero) }));
 
     public void Dispose() => _host.Dispose();
 
@@ -137,11 +143,9 @@ public sealed class SalesInvoiceTests(DbFixture fixture) : IClassFixture<DbFixtu
             await db.SaveChangesAsync();
         }
 
-        // The counter judges "this month" on the host's clock, which is the real one, so these invoices are dated today and not on the fixed scenario day.
-        var thisMonth = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime);
-        var first = (await Create(s, Line(s, 1m), date: thisMonth)).Value;
-        var second = (await Create(s, Line(s, 1m), date: thisMonth)).Value;
-        var third = (await Create(s, Line(s, 1m), date: thisMonth)).Value;
+        var first = (await Create(s, Line(s, 1m))).Value;
+        var second = (await Create(s, Line(s, 1m))).Value;
+        var third = (await Create(s, Line(s, 1m))).Value;
 
         (await Issue(s, first)).IsSuccess.ShouldBeTrue();
         var refused = await Issue(s, second);
@@ -368,11 +372,11 @@ public sealed class SalesInvoiceTests(DbFixture fixture) : IClassFixture<DbFixtu
     private SalesInvoiceLine Line(Scene s, decimal quantity) =>
         new(s.Product, null, _pcs[s.Activity], quantity, null, 0m, s.Vat, null);
 
-    private Task<Result<Guid>> Create(Scene s, SalesInvoiceLine line, Guid? seller = null, DateOnly? date = null) => Create(s, [line], seller: seller, date: date);
+    private Task<Result<Guid>> Create(Scene s, SalesInvoiceLine line, Guid? seller = null) => Create(s, [line], seller: seller);
 
-    private Task<Result<Guid>> Create(Scene s, IReadOnlyList<SalesInvoiceLine> lines, bool warehouse = true, Guid? seller = null, DateOnly? date = null) =>
+    private Task<Result<Guid>> Create(Scene s, IReadOnlyList<SalesInvoiceLine> lines, bool warehouse = true, Guid? seller = null) =>
         _host.Run<CreateSalesInvoiceCommand, Result<Guid>>(
-            seller ?? s.Manager, new CreateSalesInvoiceCommand(s.Branch, s.Customer, date ?? Today, null, warehouse ? s.Warehouse : null, null, lines), s.Activity);
+            seller ?? s.Manager, new CreateSalesInvoiceCommand(s.Branch, s.Customer, Today, null, warehouse ? s.Warehouse : null, null, lines), s.Activity);
 
     private Task<Result> Revise(Scene s, Guid id) =>
         _host.Run<ReviseSalesInvoiceCommand, Result>(s.Manager, new ReviseSalesInvoiceCommand(id, Today, Today.AddDays(30), s.Warehouse, "revised", [Line(s, 2m)]), s.Activity);
