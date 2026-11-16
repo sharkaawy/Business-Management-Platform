@@ -32,6 +32,8 @@ jobs:
       - run: dotnet test --no-build -c Release --logger trx --results-directory TestResults
       - uses: actions/upload-artifact@v4
         if: always()
+        # The trx files are a convenience for reading a failure. A problem with GitHub's artifact storage must not turn a green test run red.
+        continue-on-error: true
         with:
           name: test-results
           path: TestResults
