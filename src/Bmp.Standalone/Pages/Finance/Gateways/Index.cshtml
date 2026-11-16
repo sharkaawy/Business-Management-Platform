@@ -1,0 +1,55 @@
+@page
+@model Bmp.Web.Pages.Finance.Gateways.IndexModel
+@using Bmp.Domain.Finance
+@{
+    ViewData["Title"] = L["Online payments (Thawani)"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Online payments (Thawani)"]</h1>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<p class="text-muted">
+    @L["Enter your own Thawani account here. The secret key and the webhook secret are encrypted when saved and are never shown again; leave a field blank to keep what is stored. In your Thawani dashboard, point the webhook at"] <code>/webhooks/thawani</code> @L["on this system's API address and use the same webhook secret."]
+</p>
+
+@if (Model.Settings is { Configured: true } s)
+{
+    <p>
+        @L["Status:"] <strong>@(s.Active ? "Active" : "Switched off")</strong> &middot;
+        Secret key: <strong>@(s.HasSecretKey ? "saved" : "missing")</strong> &middot;
+        Webhook secret: <strong>@(s.HasWebhookSecret ? "saved" : "missing")</strong>
+    </p>
+}
+
+<form method="post" class="row g-3 col-md-8" autocomplete="off">
+    <div class="col-md-4">
+        <label class="form-label">@L["Mode"]</label>
+        <select asp-for="Mode" class="form-select">
+            <option value="@GatewayMode.Test">@L["Test"]</option>
+            <option value="@GatewayMode.Live">@L["Live"]</option>
+        </select>
+    </div>
+    <div class="col-md-8"><label class="form-label">@L["Publishable key"]</label><input asp-for="PublishableKey" class="form-control" /></div>
+    <div class="col-md-6"><label class="form-label">@L["Secret key"]</label><input asp-for="SecretKey" type="password" class="form-control" autocomplete="new-password" placeholder="@(Model.Settings?.HasSecretKey == true ? "Saved. Leave blank to keep." : "")" /></div>
+    <div class="col-md-6"><label class="form-label">@L["Webhook secret"]</label><input asp-for="WebhookSecret" type="password" class="form-control" autocomplete="new-password" placeholder="@(Model.Settings?.HasWebhookSecret == true ? "Saved. Leave blank to keep." : "")" /></div>
+    <div class="col-md-8">
+        <label class="form-label">@L["Online receipts post to"]</label>
+        <select asp-for="FinancialAccountId" class="form-select">
+            @foreach (var a in Model.Accounts)
+            {
+                <option value="@a.Id">@a.Name (@a.AccountType)</option>
+            }
+        </select>
+    </div>
+    <div class="col-12">
+        <label class="form-label" asp-for="ReturnHosts">@L["Return hosts"]</label>
+        <input asp-for="ReturnHosts" class="form-control" placeholder="@Model.SiteHost" />
+        <div class="form-text">@L["The sites a customer may be sent back to after paying, separated by commas (host names only, over https). This system's own address is"] <code>@Model.SiteHost</code>. @L["Without any, nobody can pay online."]</div>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <div class="form-check"><input asp-for="Active" class="form-check-input" /><label asp-for="Active" class="form-check-label">@L["Active"]</label></div>
+    </div>
+    <div class="col-12"><button class="btn btn-primary">@L["Save"]</button></div>
+</form>

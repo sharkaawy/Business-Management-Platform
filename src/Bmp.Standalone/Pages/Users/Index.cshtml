@@ -1,0 +1,154 @@
+@page
+@model Bmp.Web.Pages.Users.IndexModel
+@using Bmp.Domain.Platform
+@{
+    ViewData["Title"] = L["Members"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Members"]</h1>
+    @if (Model.CanManage)
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#inviteModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["Invite member"]</button>
+    }
+</div>
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">
+        @L[Model.Message ?? string.Empty]
+        @foreach (var detail in Model.Details) { <div>@detail</div> }
+    </div>
+}
+@if (Model.InviteLink is not null)
+{
+    <div class="alert alert-info" role="alert">
+        Share this link with the invitee. It is shown only once and expires on @Model.InviteLink.ExpiresAtUtc.ToString("yyyy-MM-dd").
+        <div class="mt-2"><code>@(Request.Scheme)://@(Request.Host)/Invitations/Accept?token=@Model.InviteLink.Token</code></div>
+    </div>
+}
+
+<table class="table table-sm">
+    <thead><tr><th>@L["Name"]</th><th>@L["Email"]</th><th>@L["Roles"]</th><th>@L["Branches"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var member in Model.Members)
+    {
+        <tr>
+            <td>@member.FullName @(member.IsPrimaryOwner ? L["(primary owner)"].Value : member.IsOwner ? L["(owner)"].Value : "")</td>
+            <td>@member.Email</td>
+            <td>@string.Join(", ", member.Roles)</td>
+            <td>@(member.BranchScope == BranchScope.All ? "All" : string.Join(", ", member.Branches))</td>
+            <td>@member.Status</td>
+            <td>
+                @if (Model.CanManage)
+                {
+                    <details>
+                        <summary>@L["Manage"]</summary>
+                        <form method="post" asp-page-handler="Roles" class="mb-2">
+                            <input type="hidden" name="membershipId" value="@member.MembershipId" />
+                            @foreach (var role in Model.Roles)
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="roleIds" value="@role.Id" id="r-@member.MembershipId-@role.Id" checked="@member.Roles.Contains(role.Name)" />
+                                    <label class="form-check-label" for="r-@member.MembershipId-@role.Id">@role.Name</label>
+                                </div>
+                            }
+                            <button class="btn btn-sm btn-outline-primary mt-1">@L["Save roles"]</button>
+                        </form>
+                        <form method="post" asp-page-handler="Scope" class="d-flex gap-2 mb-2">
+                            <input type="hidden" name="membershipId" value="@member.MembershipId" />
+                            <select name="scope" class="form-select form-select-sm">
+                                <option value="All" selected="@(member.BranchScope == BranchScope.All)">@L["All branches"]</option>
+                                <option value="Assigned" selected="@(member.BranchScope == BranchScope.Assigned)">@L["Assigned branches"]</option>
+                            </select>
+                            <button class="btn btn-sm btn-outline-primary">@L["Set"]</button>
+                        </form>
+                        @if (Model.Branches.Count > 0 && !member.IsOwner)
+                        {
+                            <form method="post" asp-page-handler="Branches" class="mb-2">
+                                <input type="hidden" name="membershipId" value="@member.MembershipId" />
+                                @foreach (var branch in Model.Branches)
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="branchIds" value="@branch.Id" id="b-@member.MembershipId-@branch.Id" checked="@member.Branches.Contains(branch.Name)" />
+                                        <label class="form-check-label" for="b-@member.MembershipId-@branch.Id">@branch.Name</label>
+                                    </div>
+                                }
+                                <button class="btn btn-sm btn-outline-primary mt-1">@L["Save assigned branches"]</button>
+                            </form>
+                        }
+                        <form method="post" asp-page-handler="@(member.Status == MembershipStatus.Active ? "Deactivate" : "Reactivate")">
+                            <input type="hidden" name="membershipId" value="@member.MembershipId" />
+                            <button class="btn btn-sm @(member.Status == MembershipStatus.Active ? "btn-outline-danger" : "btn-outline-success")">
+                                @(member.Status == MembershipStatus.Active ? "Deactivate" : "Reactivate")
+                            </button>
+                        </form>
+                    </details>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@if (Model.CanManage)
+{
+    <div class="modal fade" id="inviteModal" tabindex="-1" aria-labelledby="inviteModal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ">
+        <form method="post" asp-page-handler="Invite" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="inviteModal-title">@L["Invite a member"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="form-label" for="inv-email">@L["Email"]</label><input id="inv-email" name="email" type="email" class="form-control" /></div>
+                <div class="mb-3">
+                    <label class="form-label d-block">@L["Roles"]</label>
+                    @foreach (var role in Model.Roles.Where(r => r.SystemRoleKey != "Owner"))
+                    {
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" name="roleIds" value="@role.Id" id="inv-@role.Id" />
+                            <label class="form-check-label" for="inv-@role.Id">@role.Name</label>
+                        </div>
+                    }
+                </div>
+                <div>
+                    <label class="form-label" for="inv-scope">@L["Branch access"]</label>
+                    <select id="inv-scope" name="scope" class="form-select">
+                        <option value="All">@L["All branches"]</option>
+                        <option value="Assigned">@L["Assigned branches"]</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create invitation"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+}
+
+<h2>@L["Invitations"]</h2>
+<table class="table table-sm">
+    <thead><tr><th>@L["Email"]</th><th>@L["Roles"]</th><th>@L["Status"]</th><th>@L["Expires"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var invitation in Model.Invitations)
+    {
+        <tr>
+            <td>@invitation.Email</td>
+            <td>@string.Join(", ", invitation.Roles)</td>
+            <td>@invitation.Status</td>
+            <td>@invitation.ExpiresAtUtc.ToString("yyyy-MM-dd")</td>
+            <td>
+                @if (Model.CanManage && invitation.Status == InvitationStatus.Pending)
+                {
+                    <form method="post" asp-page-handler="Revoke">
+                        <input type="hidden" name="id" value="@invitation.Id" />
+                        <button class="btn btn-sm btn-outline-danger">@L["Revoke"]</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

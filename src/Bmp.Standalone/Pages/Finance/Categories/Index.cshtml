@@ -1,0 +1,53 @@
+@page
+@model Bmp.Web.Pages.Finance.Categories.IndexModel
+@{
+    var title = Model.IsIncome ? "Income categories" : "Expense categories";
+    ViewData["Title"] = title;
+}
+
+<div class="page-head">
+    <h1>@title</h1>
+    <div class="d-flex gap-2">
+        <a asp-page="/Finance/Categories/Index" asp-route-kind="@(Model.IsIncome ? "expense" : "income")" class="btn btn-outline-secondary">@(Model.IsIncome ? "Expense categories" : "Income categories")</a>
+        <a asp-page="/Finance/@(Model.IsIncome ? "Income" : "Expenses")/Index" class="btn btn-outline-secondary">@L["Back"]</a>
+    </div>
+</div>
+@await Html.PartialAsync("_Message", Model)
+<p class="text-muted">@L["Categories group documents in reports. A category that was used is switched off, never deleted."]</p>
+
+<table class="table table-sm">
+    <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Arabic name"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var c in Model.Items)
+    {
+        <tr>
+            <td>@c.Code</td>
+            <td>@c.Name</td>
+            <td>@c.NameAr</td>
+            <td>@(c.IsActive ? "Active" : "Inactive")</td>
+            <td class="text-end">
+                @if (Model.CanManage)
+                {
+                    <form method="post" asp-page-handler="Status" asp-route-kind="@Model.Kind" asp-route-id="@c.Id" asp-route-active="@(!c.IsActive)">
+                        <button class="btn btn-sm btn-outline-secondary">@(c.IsActive ? "Deactivate" : "Activate")</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">@L["No categories yet."]</p>
+}
+
+@if (Model.CanManage)
+{
+    <form method="post" asp-page-handler="Create" asp-route-kind="@Model.Kind" class="row g-2 col-md-9">
+        <div class="col-md-3"><input asp-for="Code" class="form-control form-control-sm" placeholder="@L["Code"]" /></div>
+        <div class="col-md-4"><input asp-for="Name" class="form-control form-control-sm" placeholder="@L["Name"]" /></div>
+        <div class="col-md-3"><input asp-for="NameAr" class="form-control form-control-sm" placeholder="@L["Name (Arabic)"]" /></div>
+        <div class="col-md-2"><button class="btn btn-sm btn-primary">@L["Add"]</button></div>
+    </form>
+}

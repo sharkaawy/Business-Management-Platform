@@ -1,0 +1,14 @@
+@model Bmp.Web.Pages.BmpPageModel
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="@(Model.Failed ? "alert" : "status")">
+        <i class="bi @(Model.Failed ? "bi-exclamation-octagon" : "bi-check-circle")" aria-hidden="true"></i>
+        <div>
+            @L[Model.Message ?? string.Empty]
+            @foreach (var detail in Model.Details)
+            {
+                <div>@detail</div>
+            }
+        </div>
+    </div>
+}

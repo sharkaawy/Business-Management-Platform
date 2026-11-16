@@ -1,0 +1,53 @@
+@page
+@model Bmp.Web.Pages.Finance.Reports.ExemptWithoutReasonModel
+@{
+    ViewData["Title"] = L["Exempt lines without a reason"].Value;
+}
+
+<style>
+    @@media print {
+        .no-print, .sidebar, nav, header { display: none !important; }
+        body { background: white !important; }
+        .table { font-size: 11px; }
+    }
+</style>
+
+<div class="page-head">
+    <h1>@L["Exempt lines without a reason"]</h1>
+    <div class="d-flex gap-2 no-print">
+        <button type="button" class="btn btn-outline-secondary" data-print><i class="bi bi-printer" aria-hidden="true"></i> @L["Print / Save as PDF"]</button>
+    </div>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<p class="text-muted">@L["Exempt invoice lines issued before an exemption reason was required. Nothing on these invoices has been changed; this list is for the accountant's review."]</p>
+
+<form method="get" class="row g-2 mb-3 no-print">
+    <div class="col-auto"><label class="form-label" for="from">@L["From"]</label><input id="from" name="from" type="date" class="form-control" value="@Model.From?.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-auto"><label class="form-label" for="to">@L["To"]</label><input id="to" name="to" type="date" class="form-control" value="@Model.To?.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary" type="submit">@L["Show"]</button></div>
+</form>
+
+@if (Model.Rows.Count == 0)
+{
+    <p>@L["No exempt lines without a reason."]</p>
+}
+else
+{
+    <table class="table table-sm">
+        <thead><tr><th>@L["Invoice"]</th><th>@L["Date"]</th><th>@L["Customer"]</th><th>#</th><th>@L["Item"]</th><th class="text-end">@L["Net"]</th></tr></thead>
+        <tbody>
+        @foreach (var row in Model.Rows)
+        {
+            <tr>
+                <td><a asp-page="/Sales/Invoices/Details" asp-route-id="@row.InvoiceId">@(row.DisplayNumber ?? row.InvoiceId.ToString())</a> <small class="text-muted">@row.Status</small></td>
+                <td>@row.InvoiceDate.ToString("yyyy-MM-dd")</td>
+                <td>@row.CustomerName</td>
+                <td>@row.LineNo</td>
+                <td>@row.Description</td>
+                <td class="text-end">@row.NetAmount.ToString("0.000")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

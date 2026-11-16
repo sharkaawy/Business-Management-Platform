@@ -1,0 +1,90 @@
+@page
+@model Bmp.Web.Pages.Customers.IndexModel
+@using Bmp.Domain.Core
+@{
+    ViewData["Title"] = L["Customers"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Customers"]</h1>
+    @if (Model.CanManage)
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newCustomerModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New customer"]</button>
+    }
+</div>
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@L[Model.Message ?? string.Empty] @foreach (var d in Model.Details) { <div>@L[d]</div> }</div>
+}
+<form method="get" class="d-flex gap-2 mb-3 col-md-5">
+    <input name="search" value="@Model.Search" class="form-control" placeholder="@L["Name, code or phone"]" />
+    <button class="btn btn-outline-secondary">@L["Search"]</button>
+</form>
+<table class="table table-sm">
+    <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Type"]</th><th>@L["Phone"]</th><th>@L["Credit limit"]</th><th>@L["Terms"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var customer in Model.Customers)
+    {
+        <tr>
+            <td>@customer.Code</td>
+            <td>@customer.Name <a asp-page="Edit" asp-route-id="@customer.Id">@L["Edit"]</a> <a asp-page="/Attachments/Index" asp-route-ownerType="Customer" asp-route-ownerId="@customer.Id">@L["Files"]</a></td>
+            <td>@customer.CustomerType</td>
+            <td>@customer.Phone</td>
+            <td>@(customer.CreditLimit is null ? "No limit" : $"{customer.CreditLimit:0.000}")</td>
+            <td>@(customer.PaymentTermDays is null ? "Default" : $"{customer.PaymentTermDays} days")</td>
+            <td>@customer.Status</td>
+            <td>
+                @if (Model.CanManage)
+                {
+                    <form method="post" asp-page-handler="Status">
+                        <input type="hidden" name="id" value="@customer.Id" />
+                        <input type="hidden" name="active" value="@((customer.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
+                        <button class="btn btn-sm btn-link">@(customer.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (Model.CanManage)
+{
+    <div class="modal fade" id="newCustomerModal" tabindex="-1" aria-labelledby="newCustomerModal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <form method="post" asp-page-handler="Create" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="newCustomerModal-title">@L["New customer"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+            <div class="col-sm-6"><label class="form-label" for="newCustomerModal-code">@L["Code"]</label><input id="newCustomerModal-code" name="code" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newCustomerModal-name">@L["Name"]</label><input id="newCustomerModal-name" name="name" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newCustomerModal-nameAr">@L["Arabic name"]</label><input id="newCustomerModal-nameAr" name="nameAr" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newCustomerModal-customerType">@L["Customer type"]</label>
+                <select id="newCustomerModal-customerType" name="customerType" class="form-select">
+                    @foreach (var type in Enum.GetValues<CustomerType>())
+                    {
+                        <option value="@type">@type</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6"><label class="form-label" for="newCustomerModal-taxNumber">@L["Tax number"]</label><input id="newCustomerModal-taxNumber" name="taxNumber" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newCustomerModal-phone">@L["Phone"]</label><input id="newCustomerModal-phone" name="phone" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newCustomerModal-email">@L["Email"]</label><input id="newCustomerModal-email" name="email" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newCustomerModal-city">@L["City"]</label><input id="newCustomerModal-city" name="city" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newCustomerModal-paymentTermDays">@L["Terms (days)"]</label><input id="newCustomerModal-paymentTermDays" name="paymentTermDays" type="number" min="0" class="form-control" /></div>
+            @if (Model.CanSetCreditLimit)
+            {
+                <div class="col-sm-6"><label class="form-label" for="newCustomerModal-creditLimit">@L["Credit limit"]</label><input id="newCustomerModal-creditLimit" name="creditLimit" type="number" step="0.001" min="0" class="form-control" /></div>
+            }
+                        </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+}

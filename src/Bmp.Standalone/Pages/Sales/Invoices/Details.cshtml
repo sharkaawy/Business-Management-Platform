@@ -1,0 +1,170 @@
+@page "{id:guid}"
+@model Bmp.Web.Pages.Sales.Invoices.DetailsModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Sales
+@using Bmp.Web.Pages.Shared
+@{
+    ViewData["Title"] = Model.Invoice?.DisplayNumber ?? "Sales invoice";
+    var i = Model.Invoice!;
+    var draft = i.Status == SalesInvoiceStatus.Draft;
+}
+
+<p><a asp-page="Index">&larr; Sales invoices</a></p>
+<h1>@(i.DisplayNumber ?? L["Draft invoice"].Value) <small class="text-muted">@(i.IsOverdue ? L["Overdue"].Value : i.Status.ToString())</small></h1>
+@await Html.PartialAsync("_Message", Model)
+
+<dl class="row">
+    <dt class="col-sm-2">@L["Customer"]</dt><dd class="col-sm-4">@i.CustomerName @i.CustomerTaxNumber</dd>
+    <dt class="col-sm-2">@L["Invoice date"]</dt><dd class="col-sm-4">@i.InvoiceDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-2">@L["Due"]</dt><dd class="col-sm-4">@i.DueDate.ToString("yyyy-MM-dd")</dd>
+    @if (i.Notes is not null) { <dt class="col-sm-2">@L["Notes"]</dt><dd class="col-sm-10">@i.Notes</dd> }
+    @if (i.CancelReason is not null) { <dt class="col-sm-2">@L["Cancelled because"]</dt><dd class="col-sm-10">@i.CancelReason</dd> }
+</dl>
+
+@if (!draft)
+{
+    <table class="table table-sm">
+        <thead>
+            <tr><th>#</th><th>@L["Item"]</th><th class="text-end">@L["Quantity"]</th><th class="text-end">@L["Unit price"]</th><th class="text-end">@L["Discount"]</th><th class="text-end">@L["Net"]</th><th>@L["Tax"]</th><th class="text-end">@L["Tax amount"]</th><th class="text-end">@L["Total"]</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var line in i.Lines)
+        {
+            <tr>
+                <td>@line.LineNo</td>
+                <td>@line.Description</td>
+                <td class="text-end">@line.Quantity.ToString("0.###") @line.UnitCode</td>
+                <td class="text-end">@line.UnitPrice.ToString("0.000")</td>
+                <td class="text-end">@line.DiscountAmount.ToString("0.000")</td>
+                <td class="text-end">@line.NetAmount.ToString("0.000")</td>
+                <td>@line.TaxType @(line.TaxRate is null ? "" : $"{line.TaxRate:0.####}%")@{ var why = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" && !string.IsNullOrWhiteSpace(line.TaxExemptionReasonTextAr) ? line.TaxExemptionReasonTextAr : line.TaxExemptionReasonText; }@if (!string.IsNullOrWhiteSpace(why)) { <div class="small text-muted">@why</div> }</td>
+                <td class="text-end">@line.TaxAmount.ToString("0.000")</td>
+                <td class="text-end">@line.LineTotal.ToString("0.000")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <div class="row justify-content-end">
+        <div class="col-md-5">
+            <table class="table table-sm">
+                <tr><td>@L["Subtotal"]</td><td class="text-end">@i.Subtotal.ToString("0.000")</td></tr>
+                <tr><td>@L["Discount"]</td><td class="text-end">@i.DiscountTotal.ToString("0.000")</td></tr>
+                <tr><td>@L["Taxable"]</td><td class="text-end">@i.TaxableTotal.ToString("0.000")</td></tr>
+                <tr><td>@L["Zero-rated"]</td><td class="text-end">@i.ZeroRatedTotal.ToString("0.000")</td></tr>
+                <tr><td>@L["Exempt"]</td><td class="text-end">@i.ExemptTotal.ToString("0.000")</td></tr>
+                <tr><td>@L["Output tax"]</td><td class="text-end">@i.TaxTotal.ToString("0.000")</td></tr>
+                <tr class="fw-bold"><td>@L["Total"]</td><td class="text-end">@i.Total.ToString("0.000")</td></tr>
+                <tr><td>@L["Paid"]</td><td class="text-end">@i.PaidAmount.ToString("0.000")</td></tr>
+                <tr><td>@L["Credited"]</td><td class="text-end">@i.CreditedAmount.ToString("0.000")</td></tr>
+                <tr class="fw-bold"><td>@L["Balance"]</td><td class="text-end">@i.Balance.ToString("0.000")</td></tr>
+            </table>
+            <p class="text-muted small">@(i.PricesIncludeTax ? L["Prices entered include tax."].Value : L["Prices entered exclude tax."].Value) An issued invoice cannot be changed; unpaid ones can be cancelled, others are corrected with a return.</p>
+        </div>
+    </div>
+
+    @if (i.Status != SalesInvoiceStatus.Cancelled && Model.Can(Permissions.Invoices.Create))
+    {
+        <form method="post" asp-page-handler="Notes" asp-route-id="@Model.Id" class="d-flex gap-2 col-md-8 mb-3">
+            <input asp-for="Notes" class="form-control form-control-sm" placeholder="@L["Notes"]" />
+            <button class="btn btn-sm btn-outline-secondary">@L["Save notes"]</button>
+        </form>
+    }
+
+    <p>
+        <a class="btn btn-sm btn-outline-secondary" asp-page="Print" asp-route-id="@Model.Id" asp-route-lang="en" target="_blank"><i class="bi bi-printer"></i> @L["Print (English)"]</a>
+        <a class="btn btn-sm btn-outline-secondary" asp-page="Print" asp-route-id="@Model.Id" asp-route-lang="ar" target="_blank"><i class="bi bi-printer"></i> طباعة (عربي)</a>
+    </p>
+
+    @if (Model.CreditNotes.Count > 0)
+    {
+        <h2 class="h5">@L["Credit notes"]</h2>
+        <ul>
+            @foreach (var note in Model.CreditNotes)
+            {
+                <li><a asp-page="/Sales/CreditNotes/Details" asp-route-id="@note.Id">@note.DisplayNumber</a> &ndash; @note.Total.ToString("0.000")</li>
+            }
+        </ul>
+    }
+
+    @if ((i.Status == SalesInvoiceStatus.Issued || i.Status == SalesInvoiceStatus.PartiallyPaid) && i.Balance > 0 && Model.Can(Permissions.OnlinePayments.Initiate))
+    {
+        <form method="post" asp-page-handler="PayOnline" asp-route-id="@Model.Id" class="mb-3">
+            <button class="btn btn-sm btn-outline-primary"><i class="bi bi-credit-card" aria-hidden="true"></i> Pay online (@i.Balance.ToString("0.000"))</button>
+        </form>
+    }
+
+    @if (i.Status.IsLive() && i.Balance > 0 && Model.CustomerCredit > 0 && Model.Can(Permissions.CustomerCredit.Apply))
+    {
+        <form method="post" asp-page-handler="ApplyCredit" asp-route-id="@Model.Id" class="d-flex gap-2 col-md-8 mb-3 align-items-center">
+            <span>@L["Customer credit available:"] <strong>@Model.CustomerCredit.ToString("0.000")</strong></span>
+            <input asp-for="CreditAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="@L["Amount to apply"]" />
+            <button class="btn btn-sm btn-outline-primary">@L["Apply credit"]</button>
+        </form>
+    }
+
+    @if (i.Status.IsLive() && Model.Can(Permissions.CreditNotes.Issue))
+    {
+        <h2 class="h5">@L["Price adjustment (credit note without goods)"]</h2>
+        <form method="post" asp-page-handler="Adjust" asp-route-id="@Model.Id" class="row g-2 col-md-11 mb-3">
+            <div class="col-md-3">
+                <select asp-for="AdjustItemId" class="form-select form-select-sm">
+                    @foreach (var line in i.Lines)
+                    {
+                        <option value="@line.Id">@line.LineNo. @line.Description</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2"><input asp-for="AdjustAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="Amount (@(i.PricesIncludeTax ? "with" : "without") tax)" /></div>
+            <div class="col-md-5"><input asp-for="AdjustReason" class="form-control form-control-sm" placeholder="@L["Reason (required)"]" /></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-outline-secondary">@L["Issue credit note"]</button></div>
+        </form>
+    }
+
+    @if (i.Status.IsLive() && Model.Can(Permissions.Invoices.Cancel))
+    {
+        <form method="post" asp-page-handler="Cancel" asp-route-id="@Model.Id" class="d-flex gap-2 col-md-8">
+            <input asp-for="Reason" class="form-control form-control-sm" placeholder="@L["Reason for cancelling (required)"]" />
+            <button class="btn btn-sm btn-outline-danger" data-confirm="Cancel this invoice? The stock goes back and the number is kept.">@L["Cancel invoice"]</button>
+        </form>
+    }
+}
+else if (Model.Can(Permissions.Invoices.Create))
+{
+    <h2>@L["Edit draft"]</h2>
+    <form method="post" asp-page-handler="Revise" asp-route-id="@Model.Id">
+        <div class="row g-2 mb-2 col-md-11">
+            <div class="col-md-3"><label class="form-label">@L["Invoice date"]</label><input asp-for="InvoiceDate" type="date" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label">@L["Due date"]</label><input asp-for="DueDate" type="date" class="form-control" /></div>
+            <div class="col-md-3">
+                <label class="form-label">@L["Take stock from"]</label>
+                <select asp-for="WarehouseId" class="form-select">
+                    <option value="">@L["(none, services only)"]</option>
+                    @foreach (var warehouse in Model.Warehouses)
+                    {
+                        <option value="@warehouse.Id" selected="@(warehouse.Id == Model.WarehouseId)">@warehouse.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-12"><label class="form-label">@L["Notes"]</label><input asp-for="Notes" class="form-control" /></div>
+        </div>
+        @await Html.PartialAsync("_SaleRows", new SaleRows(Model.Options, Model.Taxes, Model.Lines, Model.Reasons))
+        <button class="btn btn-primary">@L["Save draft"]</button>
+    </form>
+}
+
+@if (i.Status.IsLive() && Model.Can(Permissions.Returns.Create))
+{
+    <a class="btn btn-outline-secondary mt-3" asp-page="/Sales/Returns/Index" asp-route-invoiceId="@i.Id"><i class="bi bi-arrow-return-left"></i> @L["Return goods"]</a>
+}
+
+<div class="d-flex gap-2 mt-3">
+    @if (draft && Model.Can(Permissions.Invoices.Issue))
+    {
+        <form method="post" asp-page-handler="Issue" asp-route-id="@Model.Id"><button class="btn btn-success"><i class="bi bi-check2-circle"></i> @L["Issue invoice"]</button></form>
+    }
+    @if (draft && Model.Can(Permissions.Invoices.Create))
+    {
+        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id"><button class="btn btn-outline-danger" data-confirm="Delete this draft?">@L["Delete draft"]</button></form>
+    }
+</div>

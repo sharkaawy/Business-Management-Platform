@@ -1,0 +1,152 @@
+@using Bmp.Application.Abstractions
+@using Bmp.Domain.Platform
+@using Microsoft.EntityFrameworkCore
+@inject IPermissionService PermissionService
+@inject IAppDbContext Db
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var activityClaim = signedIn ? User.FindFirst(BmpClaims.ActivityId)?.Value : null;
+    var inActivity = Guid.TryParse(activityClaim, out var activityId);
+    var access = inActivity ? await PermissionService.GetAccessAsync() : null;
+    var activityName = inActivity
+        ? await Db.Set<Activity>().AsNoTracking().Where(a => a.Id == activityId).Select(a => a.Name).FirstOrDefaultAsync()
+        : null;
+    var pageTitle = ViewData["Title"] as string;
+    var ui = System.Globalization.CultureInfo.CurrentUICulture;
+    var isRtl = ui.TextInfo.IsRightToLeft;
+    var otherLanguage = isRtl ? "en" : "ar";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var displayName = User.Identity?.Name ?? string.Empty;
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    // The section of the open page, for the breadcrumb: "/Inventory/Adjustments/Details" is in Inventory.
+    var currentPage = ViewContext.RouteData.Values["page"] as string ?? string.Empty;
+    var section = currentPage.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() switch
+    {
+        "Products" or "Catalog" or "Customers" or "Suppliers" => L["Catalog"].Value,
+        "Inventory" => L["Inventory"].Value,
+        "Purchasing" => L["Purchasing"].Value,
+        "Branches" or "Warehouses" or "Users" or "Roles" or "Settings" or "Audit" => L["Administration"].Value,
+        "Admin" => L["Platform"].Value,
+        _ => null,
+    };
+}
+<!DOCTYPE html>
+<html lang="@ui.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>@(string.IsNullOrWhiteSpace(pageTitle) ? "BMP" : pageTitle + " · BMP")</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link id="bs-ltr" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" media="@(isRtl ? "not all" : "all")" />
+    <link id="bs-rtl" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" media="@(isRtl ? "all" : "not all")" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script nonce="@Context.Items[Bmp.Web.Security.SecurityHeaders.NonceKey]">
+        // Applied before first paint, so there is no flash of the wrong theme. The direction comes from the server.
+        (function () {
+            try {
+                var root = document.documentElement;
+                var theme = localStorage.getItem("bmp-theme") || "light";
+                root.setAttribute("data-bs-theme", theme);
+            } catch (e) { }
+        })();
+    </script>
+</head>
+<body>
+    <a class="skip-link" href="#content">@L["Skip to content"]</a>
+
+@if (signedIn)
+{
+    <div class="app">
+        <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="@L["Main navigation"]">
+            <div class="offcanvas-body">
+                <a class="brand" asp-page="/Index">
+                    <span class="brand-mark">B</span>
+                    <span class="brand-name">BMP<small>@L["Business Management"]</small></span>
+                </a>
+                <a class="activity-chip" asp-page="/Activities/Index" title="@L["Switch Activity"]">
+                    <span class="dot" aria-hidden="true"></span>
+                    <span class="flex-grow-1 text-truncate">
+                        <span class="name d-block">@(activityName ?? L["No Activity selected"].Value)</span>
+                        <span class="hint">@(inActivity ? L["Switch Activity"].Value : L["Choose an Activity"].Value)</span>
+                    </span>
+                    <i class="bi bi-chevron-expand" aria-hidden="true"></i>
+                </a>
+                <partial name="_Sidebar" model="access" />
+                <div class="side-footer">
+                    <span class="avatar" aria-hidden="true">@initials</span>
+                    <span class="who">
+                        <strong>@displayName</strong>
+                        <a asp-page="/Account/Logout"><i class="bi bi-box-arrow-right"></i> @L["Sign out"]</a>
+                    </span>
+                </div>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="app-topbar no-print">
+                <button class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="@L["Open menu"]">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <nav class="flex-grow-1 text-truncate" aria-label="@L["Breadcrumb"]">
+                    <h2 class="topbar-title d-inline">@(section ?? pageTitle)</h2>
+                    @if (section is not null && !string.IsNullOrWhiteSpace(pageTitle))
+                    {
+                        <span class="text-secondary mx-2" aria-hidden="true"><i class="bi bi-chevron-right small"></i></span><span class="text-secondary">@pageTitle</span>
+                    }
+                </nav>
+                <form method="post" asp-page="/Culture" class="d-inline"><input type="hidden" name="culture" value="@otherLanguage" /><input type="hidden" name="returnUrl" value="@returnUrl" /><button class="icon-btn px-2 w-auto fw-semibold small" type="submit" lang="@otherLanguage" title="@L["Switch language"]" aria-label="@L["Switch language"]"><span>@(isRtl ? "English" : "العربية")</span></button></form>
+                <button class="icon-btn" type="button" data-toggle-theme title="@L["Light or dark"]" aria-label="@L["Switch between light and dark"]"><i data-theme-icon class="bi bi-moon-stars"></i></button>
+            </header>
+
+            <main id="content" class="app-content" role="main">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer no-print">@L["BMP · Business Management Platform"]</footer>
+        </div>
+    </div>
+}
+else
+{
+    <div class="public-shell">
+        <div class="public-bar">
+            <a class="brand" asp-page="/Index">
+                <span class="brand-mark">B</span>
+                <span class="brand-name">BMP<small>@L["Business Management"]</small></span>
+            </a>
+            <div class="d-flex gap-2">
+                <form method="post" asp-page="/Culture" class="d-inline"><input type="hidden" name="culture" value="@otherLanguage" /><input type="hidden" name="returnUrl" value="@returnUrl" /><button class="icon-btn px-2 w-auto fw-semibold small" type="submit" lang="@otherLanguage" title="@L["Switch language"]" aria-label="@L["Switch language"]"><span>@(isRtl ? "English" : "العربية")</span></button></form>
+                <button class="icon-btn" type="button" data-toggle-theme aria-label="@L["Switch between light and dark"]"><i data-theme-icon class="bi bi-moon-stars"></i></button>
+            </div>
+        </div>
+        <main id="content" class="flex-grow-1 px-3" role="main">
+            <div class="card public-card">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+}
+
+
+    <div class="modal fade" id="bmpModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title"></h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+                </div>
+                <div class="modal-body"></div>
+                <div class="modal-footer d-none"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

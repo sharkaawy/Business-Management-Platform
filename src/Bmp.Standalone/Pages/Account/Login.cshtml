@@ -1,0 +1,28 @@
+@page
+@model Bmp.Web.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = L["Sign in"].Value;
+}
+
+<h1>@L["Sign in"]</h1>
+<form method="post" class="col-md-5">
+    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+    @if (Model.Error is not null)
+    {
+        <div class="alert alert-danger" role="alert">@L[Model.Error ?? string.Empty]</div>
+    }
+    <div class="mb-3">
+        <label asp-for="Input.Email" class="form-label">@L["Email"]</label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Password" class="form-label">@L["Password"]</label>
+        <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="Input.RememberMe" class="form-check-input" />
+        <label asp-for="Input.RememberMe" class="form-check-label">@L["Remember me"]</label>
+    </div>
+    <button type="submit" class="btn btn-primary">@L["Sign in"]</button>
+    <a class="btn btn-link" asp-page="Register">@L["Create an account"]</a>
+</form>

@@ -1,0 +1,14 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=.\\SQLEXPRESS;Database=BMP_Demo;Trusted_Connection=True;Encrypt=False;TrustServerCertificate=True"
+  },
+  "Kestrel": {
+    "Endpoints": {
+      "Http": { "Url": "http://localhost:5080" }
+    }
+  },
+  "Standalone": {
+    "SeedDemoData": true,
+    "OpenBrowser": true
+  }
+}

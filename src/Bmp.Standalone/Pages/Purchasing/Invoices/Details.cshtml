@@ -1,0 +1,105 @@
+@page "{id:guid}"
+@model Bmp.Web.Pages.Purchasing.Invoices.DetailsModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Purchasing
+@using Bmp.Web.Pages.Shared
+@{
+    ViewData["Title"] = Model.Invoice?.DisplayNumber ?? "Purchase invoice";
+    var i = Model.Invoice!;
+    var posted = i.Status == PurchaseInvoiceStatus.Posted;
+}
+
+<p><a asp-page="Index">&larr; Purchase invoices</a></p>
+<h1>@(i.DisplayNumber ?? L["Draft invoice"].Value) <small class="text-muted">@i.Status</small></h1>
+@await Html.PartialAsync("_Message", Model)
+
+<dl class="row">
+    <dt class="col-sm-2">@L["Supplier"]</dt><dd class="col-sm-4">@i.SupplierName @i.SupplierTaxNumber</dd>
+    <dt class="col-sm-2">@L["Supplier's invoice"]</dt><dd class="col-sm-4">@i.SupplierInvoiceNumber, @i.SupplierInvoiceDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-2">@L["Invoice date"]</dt><dd class="col-sm-4">@i.InvoiceDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-2">@L["Due"]</dt><dd class="col-sm-4">@i.DueDate.ToString("yyyy-MM-dd")</dd>
+    @if (i.Notes is not null) { <dt class="col-sm-2">@L["Notes"]</dt><dd class="col-sm-10">@i.Notes</dd> }
+</dl>
+
+@if (posted)
+{
+    <table class="table table-sm">
+        <thead>
+            <tr><th>#</th><th>@L["Item"]</th><th class="text-end">@L["Quantity"]</th><th class="text-end">@L["Unit cost"]</th><th class="text-end">@L["Discount"]</th><th class="text-end">@L["Net"]</th><th>@L["Tax"]</th><th class="text-end">@L["Tax amount"]</th><th class="text-end">@L["Total"]</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var line in i.Lines)
+        {
+            <tr>
+                <td>@line.LineNo</td>
+                <td>@line.Description</td>
+                <td class="text-end">@line.Quantity.ToString("0.###") @line.UnitCode</td>
+                <td class="text-end">@line.UnitCost.ToString("0.000")</td>
+                <td class="text-end">@line.DiscountAmount.ToString("0.000")</td>
+                <td class="text-end">@line.NetAmount.ToString("0.000")</td>
+                <td>@line.TaxType @(line.TaxRate is null ? "" : $"{line.TaxRate:0.####}%")</td>
+                <td class="text-end">@line.TaxAmount.ToString("0.000")</td>
+                <td class="text-end">@line.LineTotal.ToString("0.000")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <div class="row justify-content-end">
+        <div class="col-md-5">
+            <table class="table table-sm">
+                <tr><td>@L["Subtotal"]</td><td class="text-end">@i.Subtotal.ToString("0.000")</td></tr>
+                <tr><td>@L["Discount"]</td><td class="text-end">@i.DiscountTotal.ToString("0.000")</td></tr>
+                <tr><td>@L["Taxable"]</td><td class="text-end">@i.TaxableTotal.ToString("0.000")</td></tr>
+                <tr><td>@L["Zero-rated"]</td><td class="text-end">@i.ZeroRatedTotal.ToString("0.000")</td></tr>
+                <tr><td>@L["Exempt"]</td><td class="text-end">@i.ExemptTotal.ToString("0.000")</td></tr>
+                <tr><td>@L["Input tax"]</td><td class="text-end">@i.TaxTotal.ToString("0.000")</td></tr>
+                <tr class="fw-bold"><td>@L["Total"]</td><td class="text-end">@i.Total.ToString("0.000")</td></tr>
+                <tr><td>@L["Paid"]</td><td class="text-end">@i.PaidAmount.ToString("0.000")</td></tr>
+                <tr class="fw-bold"><td>@L["Balance"]</td><td class="text-end">@i.Balance.ToString("0.000")</td></tr>
+            </table>
+            <p class="text-muted small">@(i.PricesIncludeTax ? L["Prices entered include tax."].Value : L["Prices entered exclude tax."].Value) A posted invoice cannot be changed; corrections are made with a purchase return.</p>
+        </div>
+    </div>
+}
+else if (Model.Can(Permissions.PurchaseInvoices.Manage))
+{
+    <h2>@L["Edit draft"]</h2>
+    <form method="post" asp-page-handler="Revise" asp-route-id="@Model.Id">
+        <div class="row g-2 mb-2 col-md-11">
+            <div class="col-md-3"><label class="form-label">@L["Supplier's invoice no."]</label><input asp-for="SupplierInvoiceNumber" class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label">@L["Supplier's date"]</label><input asp-for="SupplierInvoiceDate" type="date" class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label">@L["Invoice date"]</label><input asp-for="InvoiceDate" type="date" class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label">@L["Due date"]</label><input asp-for="DueDate" type="date" class="form-control" /></div>
+            <div class="col-md-3">
+                <label class="form-label">@L["Receive stock into"]</label>
+                <select asp-for="WarehouseId" class="form-select">
+                    <option value="">@L["(none, services only)"]</option>
+                    @foreach (var warehouse in Model.Warehouses)
+                    {
+                        <option value="@warehouse.Id" selected="@(warehouse.Id == Model.WarehouseId)">@warehouse.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-12"><label class="form-label">@L["Notes"]</label><input asp-for="Notes" class="form-control" /></div>
+        </div>
+        @await Html.PartialAsync("_InvoiceRows", new InvoiceRows(Model.Options, Model.Taxes, Model.Lines))
+        <button class="btn btn-primary">@L["Save draft"]</button>
+    </form>
+}
+
+@if (posted && Model.Can(Permissions.PurchaseReturns.Manage))
+{
+    <a class="btn btn-outline-secondary mt-3" asp-page="/Purchasing/Returns/Index" asp-route-invoiceId="@i.Id"><i class="bi bi-arrow-return-left"></i> @L["Return goods"]</a>
+}
+
+<div class="d-flex gap-2 mt-3">
+    @if (!posted && Model.Can(Permissions.PurchaseInvoices.Post))
+    {
+        <form method="post" asp-page-handler="Post" asp-route-id="@Model.Id"><button class="btn btn-success"><i class="bi bi-check2-circle"></i> @L["Post invoice"]</button></form>
+    }
+    @if (!posted && Model.Can(Permissions.PurchaseInvoices.Manage))
+    {
+        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id"><button class="btn btn-outline-danger" data-confirm="Delete this draft?">@L["Delete draft"]</button></form>
+    }
+</div>

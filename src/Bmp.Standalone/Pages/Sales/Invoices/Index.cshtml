@@ -1,0 +1,111 @@
+@page
+@model Bmp.Web.Pages.Sales.Invoices.IndexModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Sales
+@using Bmp.Web.Pages.Shared
+@{
+    ViewData["Title"] = L["Sales invoices"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Sales invoices"]</h1>
+    @if (Model.Can(Permissions.Invoices.Create))
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newInvoiceModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New sales invoice"]</button>
+    }
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="get" class="d-flex gap-2 mb-3 col-md-6">
+    <select name="status" class="form-select form-select-sm">
+        <option value="">@L["All"]</option>
+        @foreach (var status in Enum.GetValues<SalesInvoiceStatus>())
+        {
+            <option value="@status" selected="@(Model.Status == status)">@status</option>
+        }
+    </select>
+    <input name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="@L["Invoice number"]" />
+    <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
+</form>
+
+<table class="table table-sm">
+    <thead><tr><th>@L["Number"]</th><th>@L["Customer"]</th><th>@L["Date"]</th><th>@L["Due"]</th><th>@L["Status"]</th><th class="text-end">@L["Total"]</th><th class="text-end">@L["Balance"]</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td><a asp-page="Details" asp-route-id="@item.Id">@(item.DisplayNumber ?? "Draft")</a></td>
+            <td>@item.CustomerName</td>
+            <td>@item.InvoiceDate.ToString("yyyy-MM-dd")</td>
+            <td>@item.DueDate.ToString("yyyy-MM-dd")</td>
+            <td>@(item.IsOverdue ? "Overdue" : item.Status.ToString())</td>
+            <td class="text-end">@(item.Total?.ToString("0.000"))</td>
+            <td class="text-end">@(item.Balance?.ToString("0.000"))</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">@L["No invoices yet."]</p>
+}
+
+@if (Model.Can(Permissions.Invoices.Create))
+{
+    <div class="modal fade" id="newInvoiceModal" tabindex="-1" aria-labelledby="newInvoiceModal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+        <form method="post" asp-page-handler="Create" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="newInvoiceModal-title">@L["New sales invoice"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mb-3">
+        @L["Enter the sale as a draft. Issuing it numbers it, fixes the tax and takes the stock out of the warehouse. Leave the price blank to use the product's list price, and the tax on \"product default\" to use the product's own."]
+    </p>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-3">
+                <label class="form-label">@L["Customer"]</label>
+                <select asp-for="CustomerId" class="form-select">
+                    @foreach (var customer in Model.Customers)
+                    {
+                        <option value="@customer.Id" selected="@(customer.Id == Model.CustomerId)">@customer.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2"><label class="form-label">@L["Invoice date"]</label><input asp-for="InvoiceDate" type="date" class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label">@L["Due date"]</label><input asp-for="DueDate" type="date" class="form-control" /></div>
+            <div class="col-md-2">
+                <label class="form-label">@L["Branch"]</label>
+                <select asp-for="BranchId" class="form-select">
+                    @foreach (var branch in Model.Branches)
+                    {
+                        <option value="@branch.Id" selected="@(branch.Id == Model.BranchId)">@branch.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">@L["Take stock from"]</label>
+                <select asp-for="WarehouseId" class="form-select">
+                    <option value="">@L["(none, services only)"]</option>
+                    @foreach (var warehouse in Model.Warehouses)
+                    {
+                        <option value="@warehouse.Id" selected="@(warehouse.Id == Model.WarehouseId)">@warehouse.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-12"><label class="form-label">@L["Notes"]</label><input asp-for="Notes" class="form-control" /></div>
+        </div>
+        @await Html.PartialAsync("_SaleRows", new SaleRows(Model.Options, Model.Taxes, Model.Lines, Model.Reasons))
+        
+    
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Save draft"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+}

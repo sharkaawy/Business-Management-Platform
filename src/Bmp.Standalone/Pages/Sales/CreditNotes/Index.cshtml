@@ -1,0 +1,30 @@
+@page
+@model Bmp.Web.Pages.Sales.CreditNotes.IndexModel
+@{
+    ViewData["Title"] = L["Credit notes"].Value;
+}
+
+<h1>@L["Credit notes"]</h1>
+@await Html.PartialAsync("_Message", Model)
+<p class="text-muted">@L["A credit note is issued when a return is posted, or from an issued invoice as a price adjustment. Once issued it cannot be changed or cancelled."]</p>
+
+<table class="table table-sm">
+    <thead><tr><th>@L["Number"]</th><th>@L["Kind"]</th><th>@L["Customer"]</th><th>@L["Invoice"]</th><th>@L["Date"]</th><th class="text-end">@L["Total"]</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td><a asp-page="Details" asp-route-id="@item.Id">@item.DisplayNumber</a></td>
+            <td>@(item.Kind == Bmp.Domain.Sales.CreditNoteKind.Return ? L["Return"].Value : L["Price adjustment"].Value)</td>
+            <td>@item.CustomerName</td>
+            <td><a asp-page="/Sales/Invoices/Details" asp-route-id="@item.SalesInvoiceId">@item.InvoiceNumber</a></td>
+            <td>@item.IssueDate.ToString("yyyy-MM-dd")</td>
+            <td class="text-end">@item.Total.ToString("0.000")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">@L["No credit notes yet."]</p>
+}

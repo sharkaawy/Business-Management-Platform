@@ -1,0 +1,27 @@
+@page "{id:guid}"
+@model Bmp.Web.Pages.Suppliers.EditModel
+@{
+    ViewData["Title"] = L["Edit supplier"].Value;
+    var s = Model.Supplier!;
+}
+
+<p><a asp-page="Index">&larr; Suppliers</a></p>
+<h1>@s.Code, @s.Name</h1>
+@await Html.PartialAsync("_Message", Model)
+
+@if (Model.Can(Bmp.Application.Authorization.Permissions.Suppliers.Manage))
+{
+    <form method="post" asp-route-id="@Model.Id" class="row g-2 col-md-9">
+        <div class="col-md-6"><label class="form-label">@L["Name"]</label><input asp-for="Name" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">@L["Arabic name"]</label><input asp-for="NameAr" class="form-control" dir="rtl" /></div>
+        <div class="col-md-4"><label class="form-label">@L["Tax number"]</label><input asp-for="TaxNumber" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label">@L["Phone"]</label><input asp-for="Phone" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label">@L["Email"]</label><input asp-for="Email" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label">@L["Address"]</label><input asp-for="AddressLine" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">@L["City"]</label><input asp-for="City" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label">@L["Payment terms (days)"]</label><input asp-for="PaymentTermDays" type="number" min="0" class="form-control" /></div>
+        <div class="col-md-12"><label class="form-label">@L["Bank details"]</label><input asp-for="BankDetails" class="form-control" /></div>
+        <div class="col-md-12"><label class="form-label">@L["Notes"]</label><input asp-for="Notes" class="form-control" /></div>
+        <div class="col-12"><button class="btn btn-primary">@L["Save"]</button></div>
+    </form>
+}

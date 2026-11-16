@@ -1,0 +1,104 @@
+@page
+@model Bmp.Web.Pages.Warehouses.IndexModel
+@using Bmp.Domain.Core
+@{
+    ViewData["Title"] = L["Warehouses"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Warehouses"]</h1>
+    @if (Model.CanManage)
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newWarehouseModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New warehouse"]</button>
+    }
+</div>
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@L[Model.Message ?? string.Empty] @foreach (var d in Model.Details) { <div>@L[d]</div> }</div>
+}
+@foreach (var warehouse in Model.Warehouses)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">@warehouse.Code, @warehouse.Name <small class="text-muted">@warehouse.BranchName, @warehouse.Status</small></h5>
+            <p class="mb-2">Negative stock: @(warehouse.AllowNegativeStock is null ? "inherits the Activity setting" : warehouse.AllowNegativeStock.Value ? "allowed" : "not allowed")</p>
+            <ul>
+                @foreach (var location in warehouse.Locations)
+                {
+                    <li>
+                        @location.Code, @location.Name (@location.Status)
+                        @if (Model.CanManage)
+                        {
+                            <form method="post" asp-page-handler="Location" class="d-inline">
+                                <input type="hidden" name="warehouseId" value="@warehouse.Id" />
+                                <input type="hidden" name="locationId" value="@location.Id" />
+                                <input type="hidden" name="active" value="@((location.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
+                                <button class="btn btn-sm btn-link">@(location.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                            </form>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (Model.CanManage)
+            {
+                <button type="button" class="btn btn-sm btn-outline-primary mb-2" data-bs-toggle="modal" data-bs-target="#addLocation-@warehouse.Id"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["Add location"]</button>
+                <div class="modal fade" id="addLocation-@warehouse.Id" tabindex="-1" aria-labelledby="addLocation-@warehouse.Id-title" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <form method="post" asp-page-handler="AddLocation" class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title" id="addLocation-@warehouse.Id-title">@L["Add location to {0}", warehouse.Name]</h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="warehouseId" value="@warehouse.Id" />
+                                <div class="row g-3">
+                                    <div class="col-sm-4"><label class="form-label" for="loc-code-@warehouse.Id">@L["Code"]</label><input id="loc-code-@warehouse.Id" name="code" class="form-control" /></div>
+                                    <div class="col-sm-8"><label class="form-label" for="loc-name-@warehouse.Id">@L["Name"]</label><input id="loc-name-@warehouse.Id" name="name" class="form-control" /></div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                                <button type="submit" class="btn btn-primary">@L["Add location"]</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <form method="post" asp-page-handler="@(warehouse.Status == RecordStatus.Active ? "Deactivate" : "Activate")">
+                    <input type="hidden" name="id" value="@warehouse.Id" />
+                    <button class="btn btn-sm @(warehouse.Status == RecordStatus.Active ? "btn-outline-danger" : "btn-outline-success")">@(warehouse.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                </form>
+            }
+        </div>
+    </div>
+}
+@if (Model.CanManage)
+{
+    <div class="modal fade" id="newWarehouseModal" tabindex="-1" aria-labelledby="newWarehouseModal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ">
+        <form method="post" asp-page-handler="Create" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="newWarehouseModal-title">@L["New warehouse"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+            <div class="col-sm-6"><label class="form-label" for="newWarehouseModal-branchId">@L["Branch"]</label>
+                <select id="newWarehouseModal-branchId" name="branchId" class="form-select">
+                    @foreach (var branch in Model.Branches.Where(b => b.Status == RecordStatus.Active))
+                    {
+                        <option value="@branch.Id">@branch.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6"><label class="form-label" for="newWarehouseModal-code">@L["Code"]</label><input id="newWarehouseModal-code" name="code" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newWarehouseModal-name">@L["Name"]</label><input id="newWarehouseModal-name" name="name" class="form-control" /></div>
+                        </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+}

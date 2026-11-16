@@ -1,0 +1,89 @@
+@page
+@model Bmp.Web.Pages.Purchasing.Invoices.IndexModel
+@using Bmp.Domain.Purchasing
+@using Bmp.Web.Pages.Shared
+@{
+    ViewData["Title"] = L["Purchase invoices"].Value;
+}
+
+<h1>@L["Purchase invoices"]</h1>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="get" class="d-flex gap-2 mb-3 col-md-6">
+    <select name="status" class="form-select form-select-sm">
+        <option value="">@L["All"]</option>
+        @foreach (var status in Enum.GetValues<PurchaseInvoiceStatus>())
+        {
+            <option value="@status" selected="@(Model.Status == status)">@status</option>
+        }
+    </select>
+    <input name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="@L["Invoice number"]" />
+    <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
+</form>
+
+<table class="table table-sm">
+    <thead><tr><th>@L["Number"]</th><th>@L["Supplier's number"]</th><th>@L["Supplier"]</th><th>@L["Date"]</th><th>@L["Due"]</th><th>@L["Status"]</th><th class="text-end">@L["Total"]</th><th class="text-end">@L["Balance"]</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td><a asp-page="Details" asp-route-id="@item.Id">@(item.DisplayNumber ?? "Draft")</a></td>
+            <td>@item.SupplierInvoiceNumber</td>
+            <td>@item.SupplierName</td>
+            <td>@item.InvoiceDate.ToString("yyyy-MM-dd")</td>
+            <td>@item.DueDate.ToString("yyyy-MM-dd")</td>
+            <td>@item.Status</td>
+            <td class="text-end">@(item.Total?.ToString("0.000"))</td>
+            <td class="text-end">@(item.Balance?.ToString("0.000"))</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@if (Model.Can(Bmp.Application.Authorization.Permissions.PurchaseInvoices.Manage))
+{
+    <h2>@(Model.FromOrderNumber is null ? "New purchase invoice" : $"Receive order {Model.FromOrderNumber}")</h2>
+    <p class="text-muted">
+        @L["Enter the supplier's invoice as a draft. Posting it numbers it, fixes the tax, and puts the stock lines into the warehouse at their cost after discount and tax. Leave the tax on \"product default\" to use the product's own."]
+    </p>
+    <form method="post" asp-page-handler="Create">
+        <input type="hidden" asp-for="PurchaseOrderId" />
+        <div class="row g-2 mb-2 col-md-11">
+            <div class="col-md-3">
+                <label class="form-label">@L["Supplier"]</label>
+                <select asp-for="SupplierId" class="form-select">
+                    @foreach (var supplier in Model.Suppliers)
+                    {
+                        <option value="@supplier.Id" selected="@(supplier.Id == Model.SupplierId)">@supplier.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2"><label class="form-label">@L["Supplier's invoice no."]</label><input asp-for="SupplierInvoiceNumber" class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label">@L["Supplier's date"]</label><input asp-for="SupplierInvoiceDate" type="date" class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label">@L["Invoice date"]</label><input asp-for="InvoiceDate" type="date" class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label">@L["Due date"]</label><input asp-for="DueDate" type="date" class="form-control" /></div>
+            <div class="col-md-3">
+                <label class="form-label">@L["Branch"]</label>
+                <select asp-for="BranchId" class="form-select">
+                    @foreach (var branch in Model.Branches)
+                    {
+                        <option value="@branch.Id" selected="@(branch.Id == Model.BranchId)">@branch.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">@L["Receive stock into"]</label>
+                <select asp-for="WarehouseId" class="form-select">
+                    <option value="">@L["(none, services only)"]</option>
+                    @foreach (var warehouse in Model.Warehouses)
+                    {
+                        <option value="@warehouse.Id" selected="@(warehouse.Id == Model.WarehouseId)">@warehouse.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6"><label class="form-label">@L["Notes"]</label><input asp-for="Notes" class="form-control" /></div>
+        </div>
+        @await Html.PartialAsync("_InvoiceRows", new InvoiceRows(Model.Options, Model.Taxes, Model.Lines))
+        <button class="btn btn-primary">@L["Save draft"]</button>
+    </form>
+}

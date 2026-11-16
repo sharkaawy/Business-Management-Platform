@@ -1,0 +1,109 @@
+@page
+@model Bmp.Web.Pages.Finance.Income.IndexModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Finance
+@{
+    ViewData["Title"] = L["Income"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Income"]</h1>
+    <div class="d-flex gap-2">
+        <a asp-page="/Finance/Categories/Index" asp-route-kind="income" class="btn btn-outline-secondary">@L["Categories"]</a>
+        @if (Model.Can(Permissions.Income.Manage))
+        {
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newIncomeModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New income"]</button>
+        }
+    </div>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="get" class="d-flex gap-2 mb-3 col-md-4">
+    <select name="status" class="form-select form-select-sm">
+        <option value="">@L["All"]</option>
+        @foreach (var status in Enum.GetValues<CashDocumentStatus>())
+        {
+            <option value="@status" selected="@(Model.Status == status)">@status</option>
+        }
+    </select>
+    <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
+</form>
+
+<table class="table table-sm">
+    <thead><tr><th>@L["Number"]</th><th>@L["Date"]</th><th>@L["Category"]</th><th>@L["Customer"]</th><th>@L["Account"]</th><th>@L["Status"]</th><th class="text-end">@L["Tax"]</th><th class="text-end">@L["Total"]</th></tr></thead>
+    <tbody>
+    @foreach (var e in Model.Items)
+    {
+        <tr>
+            <td><a asp-page="Details" asp-route-id="@e.Id">@(e.DisplayNumber ?? L["Draft"].Value)</a></td>
+            <td>@e.DocumentDate.ToString("yyyy-MM-dd")</td>
+            <td>@e.CategoryName</td>
+            <td>@e.PartyName</td>
+            <td>@e.AccountName</td>
+            <td>@e.Status</td>
+            <td class="text-end">@e.TaxAmount.ToString("0.000")</td>
+            <td class="text-end">@e.Total.ToString("0.000")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">@L["No income yet."]</p>
+}
+
+@if (Model.Can(Permissions.Income.Manage))
+{
+    <div class="modal fade" id="newIncomeModal" tabindex="-1" aria-labelledby="newIncomeModal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <form method="post" asp-page-handler="Create" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="newIncomeModal-title">@L["New income"]</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <p class="text-muted mb-0">@L["Saved as a draft. Posting it numbers it and brings the total (amount plus tax) into the account. The amount is before tax."]</p>
+                    <div class="col-md-4">
+                        <label class="form-label">@L["Branch"]</label>
+                        <select asp-for="BranchId" class="form-select">
+                            @foreach (var b in Model.Branches) { <option value="@b.Id">@b.Name</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">@L["Category"]</label>
+                        <select asp-for="CategoryId" class="form-select">
+                            @foreach (var c in Model.Categories) { <option value="@c.Id">@c.Name</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">@L["Paid into"]</label>
+                        <select asp-for="FinancialAccountId" class="form-select">
+                            @foreach (var a in Model.Accounts) { <option value="@a.Id">@a.Name (@a.AccountType)</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">@L["Customer (optional)"]</label>
+                        <select asp-for="CustomerId" class="form-select">
+                            <option value="">&ndash;</option>
+                            @foreach (var s in Model.Customers) { <option value="@s.Id">@s.Name</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-4"><label class="form-label">@L["Date"]</label><input asp-for="Date" type="date" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">@L["Amount (before tax)"]</label><input asp-for="Amount" type="number" step="0.001" min="0" class="form-control" /></div>
+                    <div class="col-md-4">
+                        <label class="form-label">@L["Tax"]</label>
+                        <select asp-for="TaxId" class="form-select">
+                            <option value="">@L["No tax"]</option>
+                            @foreach (var t in Model.Taxes) { <option value="@t.Id">@t.Name</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-8"><label class="form-label">@L["Description"]</label><input asp-for="Description" class="form-control" /></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                    <button type="submit" class="btn btn-primary">@L["Save draft"]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

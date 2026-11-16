@@ -1,0 +1,84 @@
+@page "{id:guid}"
+@model Bmp.Web.Pages.Inventory.Adjustments.DetailsModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Inventory
+@using Bmp.Web.Pages.Shared
+@{
+    ViewData["Title"] = Model.Adjustment?.Number ?? "Adjustment";
+    var a = Model.Adjustment!;
+}
+
+<p><a asp-page="Index">&larr; Adjustments</a></p>
+<h1>@a.Number <small class="text-muted">@a.Status</small></h1>
+@await Html.PartialAsync("_Message", Model)
+
+<dl class="row">
+    <dt class="col-sm-2">@L["Warehouse"]</dt><dd class="col-sm-10">@a.WarehouseName</dd>
+    <dt class="col-sm-2">@L["Kind"]</dt><dd class="col-sm-10">@a.Kind</dd>
+    <dt class="col-sm-2">@L["Reason"]</dt><dd class="col-sm-10">@a.Reason @a.ReasonNote</dd>
+    @if (a.RejectedReason is not null)
+    {
+        <dt class="col-sm-2">@L["Rejected because"]</dt><dd class="col-sm-10">@a.RejectedReason</dd>
+    }
+    @if (a.PostedAtUtc is not null)
+    {
+        <dt class="col-sm-2">@L["Posted"]</dt><dd class="col-sm-10">@a.PostedAtUtc.Value.ToString("yyyy-MM-dd HH:mm")</dd>
+    }
+</dl>
+
+@if (a.Status != AdjustmentStatus.Draft)
+{
+    <table class="table table-sm">
+        <thead><tr><th>#</th><th>@L["Product"]</th><th>@L["Quantity"]</th><th>@L["In base unit"]</th><th>@L["Unit cost"]</th><th>@L["Notes"]</th></tr></thead>
+        <tbody>
+        @foreach (var line in a.Lines)
+        {
+            <tr>
+                <td>@line.LineNo</td>
+                <td>@line.ProductName</td>
+                <td>@line.Quantity.ToString("+0.###;-0.###") @line.UnitCode</td>
+                <td>@line.BaseQuantity.ToString("+0.###;-0.###")</td>
+                <td>@(line.UnitCost is null ? "" : line.UnitCost.Value.ToString("0.000"))</td>
+                <td>@line.Notes</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@if (a.Status == AdjustmentStatus.Draft && Model.Can(Permissions.Inventory.Adjust))
+{
+    <h2>@L["Edit draft"]</h2>
+    <form method="post" asp-page-handler="Revise" asp-route-id="@Model.Id">
+        <div class="row g-2 mb-2 col-md-9">
+            <div class="col-md-3">
+                <label class="form-label">@L["Reason"]</label>
+                <select asp-for="Reason" class="form-select">
+                    @foreach (var reason in Bmp.Web.Pages.Inventory.Adjustments.IndexModel.ManualReasons)
+                    {
+                        <option value="@reason" selected="@(reason == Model.Reason)">@reason</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-9"><label class="form-label">@L["Note"]</label><input asp-for="ReasonNote" class="form-control" /></div>
+        </div>
+        @await Html.PartialAsync("_LineRows", new LineRows(Model.Options, Model.Lines, "Quantity (+/−)", ShowCost: true))
+        <button class="btn btn-primary">@L["Save draft"]</button>
+    </form>
+    <form method="post" asp-page-handler="Submit" asp-route-id="@Model.Id" class="mt-2">
+        <button class="btn btn-success">@L["Submit for approval"]</button>
+    </form>
+}
+
+@if (a.Status == AdjustmentStatus.Submitted && Model.Can(Permissions.Inventory.Approve))
+{
+    <div class="d-flex gap-3 align-items-start">
+        <form method="post" asp-page-handler="Approve" asp-route-id="@Model.Id">
+            <button class="btn btn-success">@L["Approve and post"]</button>
+        </form>
+        <form method="post" asp-page-handler="Reject" asp-route-id="@Model.Id" class="d-flex gap-2">
+            <input asp-for="RejectReason" class="form-control" placeholder="@L["Reason"]" />
+            <button class="btn btn-outline-danger">@L["Reject"]</button>
+        </form>
+    </div>
+}

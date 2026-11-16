@@ -1,0 +1,161 @@
+@page
+@model Bmp.Web.Pages.Products.IndexModel
+@using Bmp.Domain.Core
+@{
+    ViewData["Title"] = L["Products"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Products"]</h1>
+    @if (Model.CanManage)
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newProductModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New product"]</button>
+    }
+</div>
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@L[Model.Message ?? string.Empty] @foreach (var d in Model.Details) { <div>@L[d]</div> }</div>
+}
+<form method="get" class="d-flex gap-2 mb-3 col-md-5">
+    <input name="search" value="@Model.Search" class="form-control" placeholder="@L["Name, SKU or barcode"]" />
+    <button class="btn btn-outline-secondary">@L["Search"]</button>
+</form>
+@foreach (var product in Model.Products)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">@product.Name <small class="text-muted">@product.Sku @product.ProductType, @product.Status@(product.TrackInventory ? ", tracked" : "")@(product.CategoryName is null ? "" : $", {product.CategoryName}")</small> <a class="btn btn-sm btn-link" asp-page="Edit" asp-route-id="@product.Id">@L["Edit"]</a> <a class="btn btn-sm btn-link" asp-page="/Attachments/Index" asp-route-ownerType="Product" asp-route-ownerId="@product.Id">@L["Files"]</a></h5>
+            <table class="table table-sm mb-2">
+                <thead><tr><th>@L["Unit"]</th><th>@L["Factor"]</th><th>@L["Barcode"]</th><th>@L["Price"]</th><th>@L["Min price"]</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var unit in product.Units)
+                {
+                    <tr>
+                        <td>@unit.UnitCode@(unit.IsBase ? " (base)" : "")</td>
+                        <td>@unit.ConversionFactor.ToString("0.######")</td>
+                        <td>@unit.Barcode</td>
+                        <td>@(unit.Price is null ? "" : $"{unit.Price:0.000}")</td>
+                        <td>@(unit.MinPrice is null ? "" : $"{unit.MinPrice:0.000}")</td>
+                        <td>
+                            @if (Model.CanManagePrices)
+                            {
+                                <form method="post" asp-page-handler="Price" class="d-flex gap-1">
+                                    <input type="hidden" name="productId" value="@product.Id" />
+                                    <input type="hidden" name="unitId" value="@unit.UnitId" />
+                                    <input name="price" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="@L["Price"]" />
+                                    <input name="minPrice" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="@L["Min"]" />
+                                    <button class="btn btn-sm btn-outline-primary">@L["Set"]</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            @if (Model.CanManage)
+            {
+                <button type="button" class="btn btn-sm btn-outline-primary mb-2" data-bs-toggle="modal" data-bs-target="#addUnit-@product.Id"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["Add unit"]</button>
+                <div class="modal fade" id="addUnit-@product.Id" tabindex="-1" aria-labelledby="addUnit-@product.Id-title" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <form method="post" asp-page-handler="AddUnit" class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title" id="addUnit-@product.Id-title">@L["Add unit to {0}", product.Name]</h2>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="productId" value="@product.Id" />
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label" for="au-unit-@product.Id">@L["Unit"]</label>
+                                        <select id="au-unit-@product.Id" name="unitId" class="form-select">
+                                            @foreach (var unit in Model.Units.Where(u => product.Units.All(x => x.UnitId != u.Id)))
+                                            {
+                                                <option value="@unit.Id">@unit.Code, @unit.Name</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-6"><label class="form-label" for="au-factor-@product.Id">@L["Base units per unit"]</label><input id="au-factor-@product.Id" name="conversionFactor" type="number" step="0.000001" min="0" class="form-control" /></div>
+                                    <div class="col-sm-6"><label class="form-label" for="au-barcode-@product.Id">@L["Barcode"]</label><input id="au-barcode-@product.Id" name="barcode" class="form-control" /></div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                                <button type="submit" class="btn btn-primary">@L["Add unit"]</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <form method="post" asp-page-handler="Status">
+                    <input type="hidden" name="id" value="@product.Id" />
+                    <input type="hidden" name="active" value="@((product.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
+                    <button class="btn btn-sm @(product.Status == RecordStatus.Active ? "btn-outline-danger" : "btn-outline-success")">@(product.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                </form>
+            }
+        </div>
+    </div>
+}
+@if (Model.CanManage)
+{
+    <div class="modal fade" id="newProductModal" tabindex="-1" aria-labelledby="newProductModal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <form method="post" asp-page-handler="Create" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="newProductModal-title">@L["New product"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+            <div class="col-sm-6"><label class="form-label" for="newProductModal-sku">SKU</label><input id="newProductModal-sku" name="sku" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newProductModal-name">@L["Name"]</label><input id="newProductModal-name" name="name" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newProductModal-nameAr">@L["Arabic name"]</label><input id="newProductModal-nameAr" name="nameAr" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newProductModal-productType">@L["Product type"]</label>
+                <select id="newProductModal-productType" name="productType" class="form-select">
+                    @foreach (var type in Enum.GetValues<ProductType>())
+                    {
+                        <option value="@type">@type</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6"><label class="form-label" for="newProductModal-baseUnitId">@L["Base unit"]</label>
+                <select id="newProductModal-baseUnitId" name="baseUnitId" class="form-select">
+                    @foreach (var unit in Model.Units)
+                    {
+                        <option value="@unit.Id">@unit.Code, @unit.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6"><label class="form-label" for="newProductModal-categoryId">@L["Category"]</label>
+                <select id="newProductModal-categoryId" name="categoryId" class="form-select">
+                    <option value="">@L["(no category)"]</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id">@category.Path</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6"><label class="form-label" for="newProductModal-taxId">@L["Tax"]</label>
+                <select id="newProductModal-taxId" name="taxId" class="form-select">
+                    <option value="">@L["(no default tax)"]</option>
+                    @foreach (var tax in Model.Taxes)
+                    {
+                        <option value="@tax.Id">@tax.Code@(tax.CurrentRate is null ? "" : $" ({tax.CurrentRate:0.####}%)")</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6"><label class="form-label" for="newProductModal-barcode">@L["Barcode"]</label><input id="newProductModal-barcode" name="barcode" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newProductModal-reorderLevel">@L["Reorder level"]</label><input id="newProductModal-reorderLevel" name="reorderLevel" type="number" step="0.001" min="0" class="form-control" /></div>
+            @if (Model.CanManagePrices)
+            {
+                <div class="col-sm-6"><label class="form-label" for="newProductModal-price">@L["Price"]</label><input id="newProductModal-price" name="price" type="number" step="0.001" min="0" class="form-control" /></div>
+            }
+            <div class="col-12"><div class="form-check"><input type="checkbox" name="trackInventory" value="true" class="form-check-input" id="track" /><label for="track" class="form-check-label">@L["Track inventory"]</label></div></div>
+                        </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+}

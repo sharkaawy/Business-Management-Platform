@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Countries.AE" xml:space="preserve"><value>United Arab Emirates</value></data>
+  <data name="Countries.BH" xml:space="preserve"><value>Bahrain</value></data>
+  <data name="Countries.KW" xml:space="preserve"><value>Kuwait</value></data>
+  <data name="Countries.OM" xml:space="preserve"><value>Oman</value></data>
+  <data name="Countries.QA" xml:space="preserve"><value>Qatar</value></data>
+  <data name="Countries.SA" xml:space="preserve"><value>Saudi Arabia</value></data>
+  <data name="Errors.Accounts.BankDetailsRequired" xml:space="preserve"><value>A bank account needs the bank name and the account number.</value></data>
+  <data name="Errors.Accounts.CodeInvalid" xml:space="preserve"><value>The account code is required and can be at most 30 characters.</value></data>
+  <data name="Errors.Accounts.CodeTaken" xml:space="preserve"><value>Another account already uses this code.</value></data>
+  <data name="Errors.Accounts.NameInvalid" xml:space="preserve"><value>The account name is required and can be at most 100 characters.</value></data>
+  <data name="Errors.Accounts.NotFound" xml:space="preserve"><value>The account was not found.</value></data>
+  <data name="Errors.Activities.CannotApprove" xml:space="preserve"><value>This business cannot be approved in its current state.</value></data>
+  <data name="Errors.Activities.CannotArchive" xml:space="preserve"><value>This business cannot be archived in its current state.</value></data>
+  <data name="Errors.Activities.CannotCancel" xml:space="preserve"><value>This business cannot be cancelled in its current state.</value></data>
+  <data name="Errors.Activities.CannotReactivate" xml:space="preserve"><value>This business cannot be reactivated in its current state.</value></data>
+  <data name="Errors.Activities.CannotReject" xml:space="preserve"><value>This business cannot be rejected in its current state.</value></data>
+  <data name="Errors.Activities.CannotStartTrial" xml:space="preserve"><value>The trial cannot be started for this business now.</value></data>
+  <data name="Errors.Activities.CannotSuspend" xml:space="preserve"><value>This business cannot be suspended in its current state.</value></data>
+  <data name="Errors.Activities.ExportWindowOpen" xml:space="preserve"><value>The data export window is still open for this business.</value></data>
+  <data name="Errors.Activities.NotAvailable" xml:space="preserve"><value>This business is not available.</value></data>
+  <data name="Errors.Activities.NotFound" xml:space="preserve"><value>The business was not found.</value></data>
+  <data name="Errors.Activities.PendingApproval" xml:space="preserve"><value>This business is waiting for approval and cannot do this yet.</value></data>
+  <data name="Errors.Activities.ReadOnly" xml:space="preserve"><value>This business is suspended: you can read its data but not change it.</value></data>
+  <data name="Errors.Activities.ReasonRequired" xml:space="preserve"><value>A reason is required.</value></data>
+  <data name="Errors.Activities.RegistrationNumberTaken" xml:space="preserve"><value>A business with this registration number already exists.</value></data>
+  <data name="Errors.Activities.UnknownCountry" xml:space="preserve"><value>The country is not supported.</value></data>
+  <data name="Errors.Adjustments.CostRequiredForIncrease" xml:space="preserve"><value>An increase needs a unit cost.</value></data>
+  <data name="Errors.Adjustments.NoLines" xml:space="preserve"><value>Add at least one line.</value></data>
+  <data name="Errors.Adjustments.NotApproved" xml:space="preserve"><value>The adjustment is not approved yet.</value></data>
+  <data name="Errors.Adjustments.NotDraft" xml:space="preserve"><value>Only a draft adjustment can be changed.</value></data>
+  <data name="Errors.Adjustments.NotFound" xml:space="preserve"><value>The adjustment was not found.</value></data>
+  <data name="Errors.Adjustments.NotSubmitted" xml:space="preserve"><value>The adjustment has not been submitted.</value></data>
+  <data name="Errors.Adjustments.OpeningMustBePositive" xml:space="preserve"><value>An opening balance must be a positive quantity.</value></data>
+  <data name="Errors.Adjustments.QuantityInvalid" xml:space="preserve"><value>The quantity is not valid.</value></data>
+  <data name="Errors.Adjustments.ReasonNotAllowed" xml:space="preserve"><value>This reason cannot be used for the adjustment.</value></data>
+  <data name="Errors.Adjustments.SelfApproval" xml:space="preserve"><value>You cannot approve your own adjustment.</value></data>
+  <data name="Errors.Attachments.FileMissing" xml:space="preserve"><value>Choose a file to attach.</value></data>
+  <data name="Errors.Attachments.NotFound" xml:space="preserve"><value>The attachment was not found.</value></data>
+  <data name="Errors.Attachments.OwnerNotFound" xml:space="preserve"><value>The record the file belongs to was not found.</value></data>
+  <data name="Errors.Attachments.TooLarge" xml:space="preserve"><value>The file is larger than the allowed size.</value></data>
+  <data name="Errors.Attachments.TypeNotAllowed" xml:space="preserve"><value>This type of file is not allowed.</value></data>
+  <data name="Errors.Auth.DefaultError" xml:space="preserve"><value>Something went wrong with the account. Try again.</value></data>
+  <data name="Errors.Auth.DuplicateEmail" xml:space="preserve"><value>This email address is already registered.</value></data>
+  <data name="Errors.Auth.DuplicateUserName" xml:space="preserve"><value>This email address is already registered.</value></data>
+  <data name="Errors.Auth.EmailTaken" xml:space="preserve"><value>This email address is already registered.</value></data>
+  <data name="Errors.Auth.InvalidCredentials" xml:space="preserve"><value>The email or the password is wrong.</value></data>
+  <data name="Errors.Auth.InvalidEmail" xml:space="preserve"><value>Enter a valid email address.</value></data>
+  <data name="Errors.Auth.InvalidUserName" xml:space="preserve"><value>The email address is not valid.</value></data>
+  <data name="Errors.Auth.LockedOut" xml:space="preserve"><value>Too many failed attempts. The account is locked for a while; try again later.</value></data>
+  <data name="Errors.Auth.PasswordRequiresDigit" xml:space="preserve"><value>The password needs at least one digit.</value></data>
+  <data name="Errors.Auth.PasswordRequiresLower" xml:space="preserve"><value>The password needs at least one lowercase letter.</value></data>
+  <data name="Errors.Auth.PasswordRequiresNonAlphanumeric" xml:space="preserve"><value>The password needs at least one symbol.</value></data>
+  <data name="Errors.Auth.PasswordRequiresUniqueChars" xml:space="preserve"><value>The password needs more different characters.</value></data>
+  <data name="Errors.Auth.PasswordRequiresUpper" xml:space="preserve"><value>The password needs at least one uppercase letter.</value></data>
+  <data name="Errors.Auth.PasswordTooShort" xml:space="preserve"><value>The password must be at least 10 characters.</value></data>
+  <data name="Errors.Auth.RefreshTokenInvalid" xml:space="preserve"><value>The session cannot be renewed. Sign in again.</value></data>
+  <data name="Errors.Auth.RefreshTokenReused" xml:space="preserve"><value>This session was used twice, so all sessions were closed for safety. Sign in again.</value></data>
+  <data name="Errors.Authorization.Forbidden" xml:space="preserve"><value>You are not allowed to do this.</value></data>
+  <data name="Errors.Branches.AtLeastOne" xml:space="preserve"><value>A business needs at least one active branch.</value></data>
+  <data name="Errors.Branches.CodeTaken" xml:space="preserve"><value>Another branch already uses this code.</value></data>
+  <data name="Errors.Branches.HasActiveWarehouses" xml:space="preserve"><value>The branch still has active warehouses. Deactivate them first.</value></data>
+  <data name="Errors.Branches.Inactive" xml:space="preserve"><value>The branch is not active.</value></data>
+  <data name="Errors.Branches.MainCannotBeDeactivated" xml:space="preserve"><value>The main branch cannot be deactivated.</value></data>
+  <data name="Errors.Branches.MainMustBeActive" xml:space="preserve"><value>The main branch must be active.</value></data>
+  <data name="Errors.Branches.NoAccess" xml:space="preserve"><value>You do not have access to this branch.</value></data>
+  <data name="Errors.Branches.NotFound" xml:space="preserve"><value>The branch was not found.</value></data>
+  <data name="Errors.Branches.OwnersSeeAllBranches" xml:space="preserve"><value>Owners always see every branch; their branch access cannot be limited.</value></data>
+  <data name="Errors.CashDocuments.AmountInvalid" xml:space="preserve"><value>The amount must be greater than zero.</value></data>
+  <data name="Errors.CashDocuments.Changed" xml:space="preserve"><value>Someone else changed this document. Reload and try again.</value></data>
+  <data name="Errors.CashDocuments.DateInFuture" xml:space="preserve"><value>The date cannot be in the future.</value></data>
+  <data name="Errors.CashDocuments.DescriptionInvalid" xml:space="preserve"><value>The description is required and can be at most 500 characters.</value></data>
+  <data name="Errors.CashDocuments.Immutable" xml:space="preserve"><value>A posted document cannot be changed or deleted. Void it with a reason instead.</value></data>
+  <data name="Errors.CashDocuments.NotDraft" xml:space="preserve"><value>Only a draft can be posted.</value></data>
+  <data name="Errors.CashDocuments.NotFound" xml:space="preserve"><value>The document was not found.</value></data>
+  <data name="Errors.CashDocuments.NotPosted" xml:space="preserve"><value>Only a posted document can be voided.</value></data>
+  <data name="Errors.CashDocuments.ReasonRequired" xml:space="preserve"><value>A reason is required.</value></data>
+  <data name="Errors.CashDocuments.TaxInactive" xml:space="preserve"><value>The chosen tax is switched off.</value></data>
+  <data name="Errors.Categories.CodeInvalid" xml:space="preserve"><value>The category code is required and can be at most 30 characters.</value></data>
+  <data name="Errors.Categories.CodeTaken" xml:space="preserve"><value>Another category already uses this code.</value></data>
+  <data name="Errors.Categories.Cycle" xml:space="preserve"><value>A category cannot be placed under itself or under one of its own children.</value></data>
+  <data name="Errors.Categories.HasActiveChildren" xml:space="preserve"><value>The category still has active sub-categories.</value></data>
+  <data name="Errors.Categories.HasActiveProducts" xml:space="preserve"><value>The category still has active products.</value></data>
+  <data name="Errors.Categories.NameInvalid" xml:space="preserve"><value>The category name is required and can be at most 100 characters.</value></data>
+  <data name="Errors.Categories.NotFound" xml:space="preserve"><value>The category was not found.</value></data>
+  <data name="Errors.Categories.ParentNotFound" xml:space="preserve"><value>The parent category was not found.</value></data>
+  <data name="Errors.Codes.Invalid" xml:space="preserve"><value>The code is not valid.</value></data>
+  <data name="Errors.Concurrency" xml:space="preserve"><value>Someone else changed this record. Reload and try again.</value></data>
+  <data name="Errors.Counts.AlreadyOpen" xml:space="preserve"><value>A stock count is already open for this warehouse.</value></data>
+  <data name="Errors.Counts.CannotCancel" xml:space="preserve"><value>This stock count can no longer be cancelled.</value></data>
+  <data name="Errors.Counts.CountedInvalid" xml:space="preserve"><value>A counted quantity is not valid.</value></data>
+  <data name="Errors.Counts.LinesInvalid" xml:space="preserve"><value>Some lines of the count are not valid.</value></data>
+  <data name="Errors.Counts.NotDraft" xml:space="preserve"><value>Only a draft count can be started.</value></data>
+  <data name="Errors.Counts.NotFound" xml:space="preserve"><value>The stock count was not found.</value></data>
+  <data name="Errors.Counts.NotInProgress" xml:space="preserve"><value>The stock count is not in progress.</value></data>
+  <data name="Errors.Counts.NotSubmitted" xml:space="preserve"><value>The stock count has not been submitted.</value></data>
+  <data name="Errors.Counts.NothingCounted" xml:space="preserve"><value>Nothing has been counted yet.</value></data>
+  <data name="Errors.Counts.SelfApproval" xml:space="preserve"><value>You cannot approve a count you entered yourself.</value></data>
+  <data name="Errors.CreditNotes.AmountInvalid" xml:space="preserve"><value>The credit amount must be greater than zero.</value></data>
+  <data name="Errors.CreditNotes.ExceedsInvoice" xml:space="preserve"><value>Returns and credit notes together cannot be worth more than the invoice.</value></data>
+  <data name="Errors.CreditNotes.NotFound" xml:space="preserve"><value>The credit note was not found.</value></data>
+  <data name="Errors.CreditNotes.ReasonRequired" xml:space="preserve"><value>A reason is required for a credit note without goods.</value></data>
+  <data name="Errors.CustomerCredit.Changed" xml:space="preserve"><value>The customer's credit changed meanwhile. Reload and try again.</value></data>
+  <data name="Errors.CustomerCredit.ExceedsBalance" xml:space="preserve"><value>The amount is more than the invoice still owes.</value></data>
+  <data name="Errors.CustomerCredit.Insufficient" xml:space="preserve"><value>The customer does not have that much credit.</value></data>
+  <data name="Errors.CustomerCredit.InvoiceNotIssued" xml:space="preserve"><value>Credit can only be applied to an issued invoice.</value></data>
+  <data name="Errors.Customers.CodeTaken" xml:space="preserve"><value>Another customer already uses this code.</value></data>
+  <data name="Errors.Customers.CreditLimitPermission" xml:space="preserve"><value>You are not allowed to set a credit limit.</value></data>
+  <data name="Errors.Customers.Inactive" xml:space="preserve"><value>The customer is not active.</value></data>
+  <data name="Errors.Customers.NotFound" xml:space="preserve"><value>The customer was not found.</value></data>
+  <data name="Errors.Forbidden" xml:space="preserve"><value>You are not allowed to do this.</value></data>
+  <data name="Errors.Gateways.AccountRequired" xml:space="preserve"><value>Choose the account that online payments are posted to.</value></data>
+  <data name="Errors.Gateways.KeyTooLong" xml:space="preserve"><value>The key is too long.</value></data>
+  <data name="Errors.Gateways.NotFound" xml:space="preserve"><value>The payment gateway was not found.</value></data>
+  <data name="Errors.Gateways.SecretsRequired" xml:space="preserve"><value>An active gateway needs both the secret key and the webhook secret.</value></data>
+  <data name="Errors.Idempotency.InProgress" xml:space="preserve"><value>The first request with this key is still running. Wait a moment and try again.</value></data>
+  <data name="Errors.Idempotency.KeyInvalid" xml:space="preserve"><value>The idempotency key must be 8 to 100 characters: letters, digits and . _ : -</value></data>
+  <data name="Errors.Idempotency.KeyRequired" xml:space="preserve"><value>This operation needs an Idempotency-Key header.</value></data>
+  <data name="Errors.Idempotency.KeyReused" xml:space="preserve"><value>This key was already used for a different request.</value></data>
+  <data name="Errors.Invitations.AlreadyMember" xml:space="preserve"><value>This person is already a member of the business.</value></data>
+  <data name="Errors.Invitations.AlreadyPending" xml:space="preserve"><value>An invitation to this address is already waiting.</value></data>
+  <data name="Errors.Invitations.EmailNotVerified" xml:space="preserve"><value>Confirm your email address before accepting an invitation.</value></data>
+  <data name="Errors.Invitations.Expired" xml:space="preserve"><value>The invitation has expired.</value></data>
+  <data name="Errors.Invitations.NotFound" xml:space="preserve"><value>The invitation was not found.</value></data>
+  <data name="Errors.Invitations.NotPending" xml:space="preserve"><value>The invitation is no longer waiting for an answer.</value></data>
+  <data name="Errors.Invitations.OtherEmail" xml:space="preserve"><value>This invitation was sent to a different email address.</value></data>
+  <data name="Errors.Invitations.RoleUnavailable" xml:space="preserve"><value>One of the invited roles is no longer available.</value></data>
+  <data name="Errors.Limits.InvalidOverride" xml:space="preserve"><value>The limit value is not valid.</value></data>
+  <data name="Errors.Limits.NoOverride" xml:space="preserve"><value>There is no special limit to remove.</value></data>
+  <data name="Errors.Limits.NoSubscription" xml:space="preserve"><value>The business has no subscription.</value></data>
+  <data name="Errors.Limits.Reached" xml:space="preserve"><value>Your plan's limit has been reached. Upgrade the plan to add more.</value></data>
+  <data name="Errors.Limits.ReasonRequired" xml:space="preserve"><value>A reason is required.</value></data>
+  <data name="Errors.Limits.Unknown" xml:space="preserve"><value>This limit does not exist.</value></data>
+  <data name="Errors.Modules.ActivityNotActive" xml:space="preserve"><value>The business must be active to change its modules.</value></data>
+  <data name="Errors.Modules.CoreCannotBeDisabled" xml:space="preserve"><value>A core module cannot be switched off.</value></data>
+  <data name="Errors.Modules.Disabled" xml:space="preserve"><value>This module is not enabled for your business.</value></data>
+  <data name="Errors.Modules.HasEnabledDependants" xml:space="preserve"><value>Other enabled modules depend on this one. Switch them off first.</value></data>
+  <data name="Errors.Modules.MissingDependencies" xml:space="preserve"><value>This module needs other modules to be enabled first.</value></data>
+  <data name="Errors.Modules.ReasonRequired" xml:space="preserve"><value>A reason is required.</value></data>
+  <data name="Errors.Modules.Unknown" xml:space="preserve"><value>This module does not exist.</value></data>
+  <data name="Errors.OnlinePayments.AlreadyFinal" xml:space="preserve"><value>This online payment is already settled.</value></data>
+  <data name="Errors.OnlinePayments.Changed" xml:space="preserve"><value>This online payment changed meanwhile. Reload and try again.</value></data>
+  <data name="Errors.OnlinePayments.GatewayNotActive" xml:space="preserve"><value>Online payment is not switched on for this business.</value></data>
+  <data name="Errors.OnlinePayments.InvoiceNotPayable" xml:space="preserve"><value>Only an issued invoice with a balance can be paid online.</value></data>
+  <data name="Errors.OnlinePayments.Mismatch" xml:space="preserve"><value>The amount, currency or reference reported by the provider does not match.</value></data>
+  <data name="Errors.OnlinePayments.NotFound" xml:space="preserve"><value>The online payment was not found.</value></data>
+  <data name="Errors.OnlinePayments.NotRefundable" xml:space="preserve"><value>This online payment cannot be refunded.</value></data>
+  <data name="Errors.OnlinePayments.ProviderUnavailable" xml:space="preserve"><value>The payment provider could not be reached. Try again in a moment.</value></data>
+  <data name="Errors.OnlinePayments.UrlInvalid" xml:space="preserve"><value>The return addresses must be complete web addresses.</value></data>
+  <data name="Errors.Parties.CreditLimitNegative" xml:space="preserve"><value>The credit limit cannot be negative.</value></data>
+  <data name="Errors.Parties.EmailFormat" xml:space="preserve"><value>The email address is not valid.</value></data>
+  <data name="Errors.Parties.PaymentTermRange" xml:space="preserve"><value>The payment term must be between 0 and 365 days.</value></data>
+  <data name="Errors.Parties.TaxNumberFormat" xml:space="preserve"><value>The tax number is not valid.</value></data>
+  <data name="Errors.Payments.AccountNotAllowed" xml:space="preserve"><value>This account cannot take this payment: it must be active, of the right kind for the method (cash for cash, bank for bank, card and cheque) and belong to this branch.</value></data>
+  <data name="Errors.Payments.AmountInvalid" xml:space="preserve"><value>The amount must be greater than zero.</value></data>
+  <data name="Errors.Payments.Changed" xml:space="preserve"><value>Someone else changed this payment or invoice. Reload and try again.</value></data>
+  <data name="Errors.Payments.ChequeDetailsRequired" xml:space="preserve"><value>A cheque needs its number and due date.</value></data>
+  <data name="Errors.Payments.DateInFuture" xml:space="preserve"><value>The payment date cannot be in the future.</value></data>
+  <data name="Errors.Payments.ExceedsBalance" xml:space="preserve"><value>The amount is more than the invoice still owes.</value></data>
+  <data name="Errors.Payments.ExceedsPaid" xml:space="preserve"><value>The amount is more than was paid on the invoice.</value></data>
+  <data name="Errors.Payments.ExceedsRefundable" xml:space="preserve"><value>The amount is more than can still be refunded on this payment.</value></data>
+  <data name="Errors.Payments.ExceedsUnallocated" xml:space="preserve"><value>The amount is more than what is left unallocated on this payment.</value></data>
+  <data name="Errors.Payments.InvoiceNotOpen" xml:space="preserve"><value>Only an issued invoice that still owes money can take a payment.</value></data>
+  <data name="Errors.Payments.MethodInvalid" xml:space="preserve"><value>The payment method is not valid. Use Cash, Bank, Card, Cheque or Other.</value></data>
+  <data name="Errors.Payments.NotFound" xml:space="preserve"><value>The payment was not found.</value></data>
+  <data name="Errors.Payments.NotPending" xml:space="preserve"><value>Only a pending payment can be cleared or marked as failed.</value></data>
+  <data name="Errors.Payments.NotRefundable" xml:space="preserve"><value>This payment cannot be refunded.</value></data>
+  <data name="Errors.Payments.NotSuccessful" xml:space="preserve"><value>Only a successful payment can be allocated.</value></data>
+  <data name="Errors.Payments.NotVoidable" xml:space="preserve"><value>This payment cannot be voided: it must be successful, not refunded, and not a refund itself.</value></data>
+  <data name="Errors.Payments.OnlineNotManual" xml:space="preserve"><value>Online payments are created by the payment provider, not entered by hand.</value></data>
+  <data name="Errors.Payments.PartyInvalid" xml:space="preserve"><value>A receipt can only come from a customer.</value></data>
+  <data name="Errors.Payments.PartyMismatch" xml:space="preserve"><value>The invoice belongs to someone else.</value></data>
+  <data name="Errors.Payments.PartyRequired" xml:space="preserve"><value>Choose the customer or supplier.</value></data>
+  <data name="Errors.Payments.ReasonRequired" xml:space="preserve"><value>A reason is required.</value></data>
+  <data name="Errors.Payments.RefundMethodInvalid" xml:space="preserve"><value>A refund cannot be paid by cheque, and online only for an online payment.</value></data>
+  <data name="Errors.Payments.StillAllocated" xml:space="preserve"><value>The payment is still allocated to invoices.</value></data>
+  <data name="Errors.Payments.TargetMismatch" xml:space="preserve"><value>This payment cannot be allocated to this kind of invoice.</value></data>
+  <data name="Errors.Products.BarcodeTaken" xml:space="preserve"><value>Another product already uses this barcode.</value></data>
+  <data name="Errors.Products.BaseUnitCannotBeRemoved" xml:space="preserve"><value>The base unit cannot be removed.</value></data>
+  <data name="Errors.Products.BaseUnitHasUnitsOrPrices" xml:space="preserve"><value>The base unit cannot be changed while the product has other units or prices.</value></data>
+  <data name="Errors.Products.BaseUnitLocked" xml:space="preserve"><value>The base unit cannot be changed once the product has stock or documents.</value></data>
+  <data name="Errors.Products.FactorInvalid" xml:space="preserve"><value>The conversion factor must be greater than zero.</value></data>
+  <data name="Errors.Products.NotFound" xml:space="preserve"><value>The product was not found.</value></data>
+  <data name="Errors.Products.PriceInvalid" xml:space="preserve"><value>The price is not valid.</value></data>
+  <data name="Errors.Products.PricePermission" xml:space="preserve"><value>You are not allowed to change prices.</value></data>
+  <data name="Errors.Products.ReorderLevelInvalid" xml:space="preserve"><value>The reorder level cannot be negative.</value></data>
+  <data name="Errors.Products.ServiceCannotTrackInventory" xml:space="preserve"><value>A service cannot track stock.</value></data>
+  <data name="Errors.Products.SkuTaken" xml:space="preserve"><value>Another product already uses this SKU.</value></data>
+  <data name="Errors.Products.TrackInventoryLocked" xml:space="preserve"><value>Stock tracking cannot be changed once the product has stock movements.</value></data>
+  <data name="Errors.Products.UnitAlreadyAdded" xml:space="preserve"><value>This unit is already added to the product.</value></data>
+  <data name="Errors.Products.UnitLocked" xml:space="preserve"><value>This unit cannot be changed or removed because documents use it.</value></data>
+  <data name="Errors.Products.UnitNotFound" xml:space="preserve"><value>The unit was not found.</value></data>
+  <data name="Errors.PurchaseInvoices.AlreadyPosted" xml:space="preserve"><value>The invoice is already posted.</value></data>
+  <data name="Errors.PurchaseInvoices.CostInvalid" xml:space="preserve"><value>A unit cost is not valid.</value></data>
+  <data name="Errors.PurchaseInvoices.DiscountInvalid" xml:space="preserve"><value>A discount is not valid: it cannot be negative or more than the line.</value></data>
+  <data name="Errors.PurchaseInvoices.DueBeforeInvoice" xml:space="preserve"><value>The due date cannot be before the invoice date.</value></data>
+  <data name="Errors.PurchaseInvoices.Immutable" xml:space="preserve"><value>A posted invoice cannot be changed.</value></data>
+  <data name="Errors.PurchaseInvoices.NoLines" xml:space="preserve"><value>Add at least one line.</value></data>
+  <data name="Errors.PurchaseInvoices.NotFound" xml:space="preserve"><value>The purchase invoice was not found.</value></data>
+  <data name="Errors.PurchaseInvoices.OrderLineMismatch" xml:space="preserve"><value>A line does not match the purchase order line it is linked to.</value></data>
+  <data name="Errors.PurchaseInvoices.OrderOfAnotherSupplier" xml:space="preserve"><value>The purchase order belongs to another supplier.</value></data>
+  <data name="Errors.PurchaseInvoices.OrderRequiredForLink" xml:space="preserve"><value>Choose the purchase order to link the line to.</value></data>
+  <data name="Errors.PurchaseInvoices.QuantityInvalid" xml:space="preserve"><value>A quantity is not valid.</value></data>
+  <data name="Errors.PurchaseInvoices.SupplierInvoiceNumberInvalid" xml:space="preserve"><value>The supplier's invoice number is required and can be at most 50 characters.</value></data>
+  <data name="Errors.PurchaseInvoices.SupplierInvoiceNumberTaken" xml:space="preserve"><value>This supplier invoice number was already entered for this supplier.</value></data>
+  <data name="Errors.PurchaseInvoices.TaxInactive" xml:space="preserve"><value>A tax used on the invoice is switched off.</value></data>
+  <data name="Errors.PurchaseInvoices.TaxRequired" xml:space="preserve"><value>Every line needs a tax (or an explicit exempt tax).</value></data>
+  <data name="Errors.PurchaseInvoices.UnitRequired" xml:space="preserve"><value>A product line needs a unit.</value></data>
+  <data name="Errors.PurchaseInvoices.WarehouseRequired" xml:space="preserve"><value>Choose the warehouse the goods go into.</value></data>
+  <data name="Errors.PurchaseOrders.CannotCancel" xml:space="preserve"><value>This purchase order can no longer be cancelled.</value></data>
+  <data name="Errors.PurchaseOrders.CannotClose" xml:space="preserve"><value>This purchase order cannot be closed now.</value></data>
+  <data name="Errors.PurchaseOrders.CostInvalid" xml:space="preserve"><value>A unit cost is not valid.</value></data>
+  <data name="Errors.PurchaseOrders.ExpectedBeforeOrder" xml:space="preserve"><value>The expected date cannot be before the order date.</value></data>
+  <data name="Errors.PurchaseOrders.LineNotFound" xml:space="preserve"><value>The order line was not found.</value></data>
+  <data name="Errors.PurchaseOrders.NoLines" xml:space="preserve"><value>Add at least one line.</value></data>
+  <data name="Errors.PurchaseOrders.NotDraft" xml:space="preserve"><value>Only a draft order can be changed.</value></data>
+  <data name="Errors.PurchaseOrders.NotFound" xml:space="preserve"><value>The purchase order was not found.</value></data>
+  <data name="Errors.PurchaseOrders.NotReceivable" xml:space="preserve"><value>This purchase order cannot receive goods now.</value></data>
+  <data name="Errors.PurchaseOrders.OverReceipt" xml:space="preserve"><value>The quantity received is more than was ordered.</value></data>
+  <data name="Errors.PurchaseOrders.QuantityInvalid" xml:space="preserve"><value>A quantity is not valid.</value></data>
+  <data name="Errors.PurchaseOrders.SelfApproval" xml:space="preserve"><value>You cannot approve your own purchase order.</value></data>
+  <data name="Errors.PurchaseReturns.AlreadyPosted" xml:space="preserve"><value>The return is already posted.</value></data>
+  <data name="Errors.PurchaseReturns.DuplicateLine" xml:space="preserve"><value>The same invoice line is listed twice.</value></data>
+  <data name="Errors.PurchaseReturns.ExceedsPurchased" xml:space="preserve"><value>The quantity is more than was purchased and not yet returned.</value></data>
+  <data name="Errors.PurchaseReturns.InvoiceChanged" xml:space="preserve"><value>The invoice changed while the return was being posted. Try again.</value></data>
+  <data name="Errors.PurchaseReturns.InvoiceNotPosted" xml:space="preserve"><value>Goods can only be returned against a posted invoice.</value></data>
+  <data name="Errors.PurchaseReturns.LineNotOnInvoice" xml:space="preserve"><value>A line is not on the invoice.</value></data>
+  <data name="Errors.PurchaseReturns.NoLines" xml:space="preserve"><value>Add at least one line.</value></data>
+  <data name="Errors.PurchaseReturns.NotFound" xml:space="preserve"><value>The purchase return was not found.</value></data>
+  <data name="Errors.PurchaseReturns.QuantityInvalid" xml:space="preserve"><value>A quantity is not valid.</value></data>
+  <data name="Errors.PurchaseReturns.WarehouseRequired" xml:space="preserve"><value>Choose the warehouse the goods leave.</value></data>
+  <data name="Errors.Reports.PeriodInvalid" xml:space="preserve"><value>The end of the period cannot be before its start.</value></data>
+  <data name="Errors.Reports.Unknown" xml:space="preserve"><value>This report does not exist.</value></data>
+  <data name="Errors.Required" xml:space="preserve"><value>This field is required.</value></data>
+  <data name="Errors.Roles.AlreadyAssigned" xml:space="preserve"><value>The member already has this role.</value></data>
+  <data name="Errors.Roles.AtLeastOne" xml:space="preserve"><value>A member needs at least one role.</value></data>
+  <data name="Errors.Roles.CodeTaken" xml:space="preserve"><value>Another role already uses this code.</value></data>
+  <data name="Errors.Roles.DiscountRange" xml:space="preserve"><value>The discount limit must be between 0 and 100.</value></data>
+  <data name="Errors.Roles.NotAssigned" xml:space="preserve"><value>The member does not have this role.</value></data>
+  <data name="Errors.Roles.NotFound" xml:space="preserve"><value>The role was not found.</value></data>
+  <data name="Errors.Roles.OwnerRoleLocked" xml:space="preserve"><value>The Owner role cannot be changed.</value></data>
+  <data name="Errors.Roles.OwnerRoleReserved" xml:space="preserve"><value>The Owner role is reserved.</value></data>
+  <data name="Errors.Roles.UnknownPermission" xml:space="preserve"><value>One of the permissions does not exist.</value></data>
+  <data name="Errors.SalesInvoices.AlreadyIssued" xml:space="preserve"><value>The invoice is already issued.</value></data>
+  <data name="Errors.SalesInvoices.CreditLimitExceeded" xml:space="preserve"><value>This invoice would take the customer over the credit limit.</value></data>
+  <data name="Errors.SalesInvoices.DiscountInvalid" xml:space="preserve"><value>A discount is not valid: it cannot be negative or more than the line.</value></data>
+  <data name="Errors.SalesInvoices.DiscountNotAllowed" xml:space="preserve"><value>You are not allowed to give a discount.</value></data>
+  <data name="Errors.SalesInvoices.DueBeforeInvoice" xml:space="preserve"><value>The due date cannot be before the invoice date.</value></data>
+  <data name="Errors.SalesInvoices.HasSettlements" xml:space="preserve"><value>An invoice with payments, credit or returns cannot be cancelled. Use a return or a credit note.</value></data>
+  <data name="Errors.SalesInvoices.Immutable" xml:space="preserve"><value>An issued invoice cannot be changed.</value></data>
+  <data name="Errors.SalesInvoices.InvoiceChanged" xml:space="preserve"><value>The invoice changed meanwhile. Reload and try again.</value></data>
+  <data name="Errors.SalesInvoices.NoLines" xml:space="preserve"><value>Add at least one line.</value></data>
+  <data name="Errors.SalesInvoices.NoListPrice" xml:space="preserve"><value>A product has no list price. Enter the price.</value></data>
+  <data name="Errors.SalesInvoices.NotFound" xml:space="preserve"><value>The invoice was not found.</value></data>
+  <data name="Errors.SalesInvoices.NotIssued" xml:space="preserve"><value>The invoice is not issued.</value></data>
+  <data name="Errors.SalesInvoices.PriceEditNotAllowed" xml:space="preserve"><value>You are not allowed to change a price.</value></data>
+  <data name="Errors.SalesInvoices.PriceInvalid" xml:space="preserve"><value>A price is not valid.</value></data>
+  <data name="Errors.SalesInvoices.QuantityInvalid" xml:space="preserve"><value>A quantity is not valid.</value></data>
+  <data name="Errors.SalesInvoices.ReasonRequired" xml:space="preserve"><value>A reason is required.</value></data>
+  <data name="Errors.SalesInvoices.TaxInactive" xml:space="preserve"><value>A tax used on the invoice is switched off.</value></data>
+  <data name="Errors.SalesInvoices.TaxRequired" xml:space="preserve"><value>Every line needs a tax (or an explicit exempt tax).</value></data>
+  <data name="Errors.SalesInvoices.UnitRequired" xml:space="preserve"><value>A product line needs a unit.</value></data>
+  <data name="Errors.SalesInvoices.WarehouseRequired" xml:space="preserve"><value>Choose the warehouse the goods come from.</value></data>
+  <data name="Errors.SalesReturns.AlreadyPosted" xml:space="preserve"><value>The return is already posted.</value></data>
+  <data name="Errors.SalesReturns.DuplicateLine" xml:space="preserve"><value>The same invoice line is listed twice.</value></data>
+  <data name="Errors.SalesReturns.ExceedsInvoiced" xml:space="preserve"><value>The quantity is more than was sold and not yet returned.</value></data>
+  <data name="Errors.SalesReturns.InvoiceChanged" xml:space="preserve"><value>The invoice changed while the return was being posted. Try again.</value></data>
+  <data name="Errors.SalesReturns.InvoiceNotIssued" xml:space="preserve"><value>Goods can only be returned against an issued invoice.</value></data>
+  <data name="Errors.SalesReturns.LineNotOnInvoice" xml:space="preserve"><value>A line is not on the invoice.</value></data>
+  <data name="Errors.SalesReturns.NoLines" xml:space="preserve"><value>Add at least one line.</value></data>
+  <data name="Errors.SalesReturns.NotFound" xml:space="preserve"><value>The sales return was not found.</value></data>
+  <data name="Errors.SalesReturns.QuantityInvalid" xml:space="preserve"><value>A quantity is not valid.</value></data>
+  <data name="Errors.SalesReturns.WarehouseRequired" xml:space="preserve"><value>Choose the warehouse the goods go back into.</value></data>
+  <data name="Errors.SalesReturns.WindowClosed" xml:space="preserve"><value>The return window for this invoice has closed.</value></data>
+  <data name="Errors.Settings.FooterTooLong" xml:space="preserve"><value>The invoice footer is too long.</value></data>
+  <data name="Errors.Settings.NotFound" xml:space="preserve"><value>The settings were not found.</value></data>
+  <data name="Errors.Settings.PaymentTermRange" xml:space="preserve"><value>The default payment term must be between 0 and 365 days.</value></data>
+  <data name="Errors.Settings.PricesIncludeTaxLocked" xml:space="preserve"><value>Whether prices include tax cannot be changed once an invoice has been issued.</value></data>
+  <data name="Errors.Settings.ReturnWindowRange" xml:space="preserve"><value>The return window must be between 0 and 3650 days.</value></data>
+  <data name="Errors.Stock.AlreadyReversed" xml:space="preserve"><value>This movement was already reversed.</value></data>
+  <data name="Errors.Stock.CannotReverseAReversal" xml:space="preserve"><value>A reversal cannot be reversed.</value></data>
+  <data name="Errors.Stock.CountedNegative" xml:space="preserve"><value>A counted quantity cannot be negative.</value></data>
+  <data name="Errors.Stock.InsufficientStock" xml:space="preserve"><value>There is not enough stock.</value></data>
+  <data name="Errors.Stock.MovementNotFound" xml:space="preserve"><value>The stock movement was not found.</value></data>
+  <data name="Errors.Stock.OpeningBalanceTooLate" xml:space="preserve"><value>An opening balance can only be entered before any other movement of the product in that warehouse.</value></data>
+  <data name="Errors.Stock.ProductInactive" xml:space="preserve"><value>The product is not active.</value></data>
+  <data name="Errors.Stock.ProductNotTracked" xml:space="preserve"><value>This product does not track stock.</value></data>
+  <data name="Errors.Stock.QuantityPositive" xml:space="preserve"><value>The quantity must be greater than zero.</value></data>
+  <data name="Errors.Stock.ReservationExceedsStock" xml:space="preserve"><value>The reservation is more than the stock that is available.</value></data>
+  <data name="Errors.Stock.WarehouseFrozen" xml:space="preserve"><value>The warehouse is frozen for a stock count.</value></data>
+  <data name="Errors.Stock.WarehouseInactive" xml:space="preserve"><value>The warehouse is not active.</value></data>
+  <data name="Errors.Subscriptions.CannotCancel" xml:space="preserve"><value>This subscription cannot be cancelled now.</value></data>
+  <data name="Errors.Subscriptions.CannotChangePlan" xml:space="preserve"><value>The plan cannot be changed now.</value></data>
+  <data name="Errors.Subscriptions.CannotEnterGrace" xml:space="preserve"><value>This subscription cannot enter its grace period.</value></data>
+  <data name="Errors.Subscriptions.CannotExpire" xml:space="preserve"><value>This subscription cannot expire now.</value></data>
+  <data name="Errors.Subscriptions.CannotExtend" xml:space="preserve"><value>This subscription cannot be extended now.</value></data>
+  <data name="Errors.Subscriptions.CannotRenew" xml:space="preserve"><value>This subscription cannot be renewed now.</value></data>
+  <data name="Errors.Subscriptions.ExtensionRange" xml:space="preserve"><value>The extension must be between 1 and 365 days.</value></data>
+  <data name="Errors.Subscriptions.NotDue" xml:space="preserve"><value>This subscription is not due yet.</value></data>
+  <data name="Errors.Subscriptions.NothingToRenew" xml:space="preserve"><value>There is nothing to renew.</value></data>
+  <data name="Errors.Subscriptions.PlanHasNoBillingCycle" xml:space="preserve"><value>The plan has no billing cycle.</value></data>
+  <data name="Errors.Subscriptions.ReasonRequired" xml:space="preserve"><value>A reason is required.</value></data>
+  <data name="Errors.Subscriptions.SamePlan" xml:space="preserve"><value>The business is already on this plan.</value></data>
+  <data name="Errors.Subscriptions.TrialAlreadyUsed" xml:space="preserve"><value>The free trial has already been used.</value></data>
+  <data name="Errors.Subscriptions.UnknownPlan" xml:space="preserve"><value>This plan does not exist.</value></data>
+  <data name="Errors.Suppliers.CodeTaken" xml:space="preserve"><value>Another supplier already uses this code.</value></data>
+  <data name="Errors.Suppliers.Inactive" xml:space="preserve"><value>The supplier is not active.</value></data>
+  <data name="Errors.Suppliers.NotFound" xml:space="preserve"><value>The supplier was not found.</value></data>
+  <data name="Errors.Tax.AmountNegative" xml:space="preserve"><value>An amount cannot be negative.</value></data>
+  <data name="Errors.Tax.DiscountExceedsLine" xml:space="preserve"><value>The discount is more than the line amount.</value></data>
+  <data name="Errors.Tax.ExemptionReasonRequired" xml:space="preserve"><value>An exempt line needs an exemption reason.</value></data>
+  <data name="Errors.Tax.QuantityPositive" xml:space="preserve"><value>The quantity must be greater than zero.</value></data>
+  <data name="Errors.Taxes.CodeTaken" xml:space="preserve"><value>Another tax already uses this code.</value></data>
+  <data name="Errors.Taxes.NoRateOnDate" xml:space="preserve"><value>The tax has no rate on that date.</value></data>
+  <data name="Errors.Taxes.NotFound" xml:space="preserve"><value>The tax was not found.</value></data>
+  <data name="Errors.Taxes.RateMustStartAfterLatest" xml:space="preserve"><value>A new rate must start after the latest rate.</value></data>
+  <data name="Errors.Taxes.RateRange" xml:space="preserve"><value>The rate must be between 0 and 100.</value></data>
+  <data name="Errors.Taxes.RatesComeFromCatalogue" xml:space="preserve"><value>The rates of this tax come from the tax catalogue and cannot be edited.</value></data>
+  <data name="Errors.Taxes.ReasonCodeTaken" xml:space="preserve"><value>Another exemption reason already uses this code.</value></data>
+  <data name="Errors.Taxes.ReasonNotFound" xml:space="preserve"><value>The exemption reason was not found.</value></data>
+  <data name="Errors.Gateways.ReturnHostInvalid" xml:space="preserve"><value>Return hosts must be host names only (for example shop.example.com), at most ten.</value></data>
+  <data name="Errors.OnlinePayments.ReturnHostNotAllowed" xml:space="preserve"><value>The return address must be https on one of the hosts listed in the gateway settings.</value></data>
+  <data name="Errors.Taxes.ZeroForExemptAndZeroRated" xml:space="preserve"><value>An exempt or zero-rated tax must have a rate of zero.</value></data>
+  <data name="Errors.Transfers.AlreadyReversed" xml:space="preserve"><value>This transfer was already reversed.</value></data>
+  <data name="Errors.Transfers.CannotCancel" xml:space="preserve"><value>This transfer can no longer be cancelled.</value></data>
+  <data name="Errors.Transfers.NoLines" xml:space="preserve"><value>Add at least one line.</value></data>
+  <data name="Errors.Transfers.NotApproved" xml:space="preserve"><value>The transfer is not approved yet.</value></data>
+  <data name="Errors.Transfers.NotDraft" xml:space="preserve"><value>Only a draft transfer can be changed.</value></data>
+  <data name="Errors.Transfers.NotFound" xml:space="preserve"><value>The transfer was not found.</value></data>
+  <data name="Errors.Transfers.OnlyPostedCanBeReversed" xml:space="preserve"><value>Only a posted transfer can be reversed.</value></data>
+  <data name="Errors.Transfers.QuantityInvalid" xml:space="preserve"><value>A quantity is not valid.</value></data>
+  <data name="Errors.Transfers.SameWarehouse" xml:space="preserve"><value>The source and the destination warehouse must be different.</value></data>
+  <data name="Errors.Transfers.SelfApproval" xml:space="preserve"><value>You cannot approve your own transfer.</value></data>
+  <data name="Errors.Units.CodeTaken" xml:space="preserve"><value>Another unit already uses this code.</value></data>
+  <data name="Errors.Units.NotFound" xml:space="preserve"><value>The unit was not found.</value></data>
+  <data name="Errors.Users.CannotDeactivateSelf" xml:space="preserve"><value>You cannot deactivate yourself.</value></data>
+  <data name="Errors.Users.LastOwner" xml:space="preserve"><value>A business must keep at least one owner.</value></data>
+  <data name="Errors.Users.NotFound" xml:space="preserve"><value>The member was not found.</value></data>
+  <data name="Errors.Users.OnlyOwnersManageOwners" xml:space="preserve"><value>Only an owner can change another owner.</value></data>
+  <data name="Errors.Users.OwnerKeepsOwnerRole" xml:space="preserve"><value>An owner keeps the Owner role.</value></data>
+  <data name="Errors.Users.PrimaryOwnerCannotBeDeactivated" xml:space="preserve"><value>The primary owner cannot be deactivated.</value></data>
+  <data name="Errors.Validation" xml:space="preserve"><value>Please correct the highlighted fields.</value></data>
+  <data name="Errors.Validation.ValueInvalid" xml:space="preserve"><value>This value is not one of the allowed values.</value></data>
+  <data name="Errors.Warehouses.CodeTaken" xml:space="preserve"><value>Another warehouse already uses this code.</value></data>
+  <data name="Errors.Warehouses.LastActive" xml:space="preserve"><value>A branch needs at least one active warehouse.</value></data>
+  <data name="Errors.Warehouses.LocationCodeTaken" xml:space="preserve"><value>Another location in this warehouse already uses this code.</value></data>
+  <data name="Errors.Warehouses.LocationNotFound" xml:space="preserve"><value>The location was not found.</value></data>
+  <data name="Errors.Warehouses.NotFound" xml:space="preserve"><value>The warehouse was not found.</value></data>
+  <data name="Modules.AUDIT" xml:space="preserve"><value>Audit log</value></data>
+  <data name="Modules.BRANCHES" xml:space="preserve"><value>Branches</value></data>
+  <data name="Modules.CUSTOMERS" xml:space="preserve"><value>Customers</value></data>
+  <data name="Modules.EXPENSES" xml:space="preserve"><value>Expenses and income</value></data>
+  <data name="Modules.INVENTORY" xml:space="preserve"><value>Inventory</value></data>
+  <data name="Modules.ONLINE_PAYMENTS" xml:space="preserve"><value>Online payments</value></data>
+  <data name="Modules.PAYMENTS" xml:space="preserve"><value>Payments and accounts</value></data>
+  <data name="Modules.PLATFORM" xml:space="preserve"><value>Platform</value></data>
+  <data name="Modules.POS" xml:space="preserve"><value>Point of sale</value></data>
+  <data name="Modules.PRODUCTS" xml:space="preserve"><value>Products</value></data>
+  <data name="Modules.PURCHASES" xml:space="preserve"><value>Purchasing</value></data>
+  <data name="Modules.REPORTS" xml:space="preserve"><value>Reports</value></data>
+  <data name="Modules.SALES" xml:space="preserve"><value>Sales</value></data>
+  <data name="Modules.SALES_ORDERS" xml:space="preserve"><value>Sales orders</value></data>
+  <data name="Modules.SETTINGS" xml:space="preserve"><value>Settings</value></data>
+  <data name="Modules.SUPPLIERS" xml:space="preserve"><value>Suppliers</value></data>
+  <data name="Modules.TAXES" xml:space="preserve"><value>Taxes</value></data>
+  <data name="Modules.USERS" xml:space="preserve"><value>Members</value></data>
+  <data name="Roles.Accountant" xml:space="preserve"><value>Accountant</value></data>
+  <data name="Roles.Cashier" xml:space="preserve"><value>Cashier</value></data>
+  <data name="Roles.Manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="Roles.Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Roles.Sales" xml:space="preserve"><value>Sales</value></data>
+  <data name="Roles.Storekeeper" xml:space="preserve"><value>Storekeeper</value></data>
+</root>

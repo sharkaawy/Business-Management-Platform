@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <!-- One host for a single machine: the web screens, the API and the background jobs of the three production hosts, in one process.
+         The namespaces keep the names they had in Bmp.Web, Bmp.Api and Bmp.Jobs, so a file can be compared with its original. -->
+    <AssemblyName>Bmp.Standalone</AssemblyName>
+    <RootNamespace>Bmp.Web</RootNamespace>
+    <UserSecretsId>2bc6a0e7-e4d1-4f6e-afb7-394e8ce76ef1</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The screens look their texts up by the namespace of the copied files (Bmp.Web), not by the assembly name. -->
+    <AssemblyAttribute Include="Microsoft.Extensions.Localization.RootNamespaceAttribute">
+      <_Parameter1>Bmp.Web</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- What the person who installs gets beside the program: the start script, the settings template and the read-me. -->
+    <Content Remove="Package/**" />
+    <None Include="Package/**" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Bmp.Application/Bmp.Application.csproj" />
+    <ProjectReference Include="../Bmp.Infrastructure/Bmp.Infrastructure.csproj" />
+    <ProjectReference Include="../Bmp.Contracts/Bmp.Contracts.csproj" />
+  </ItemGroup>
+</Project>

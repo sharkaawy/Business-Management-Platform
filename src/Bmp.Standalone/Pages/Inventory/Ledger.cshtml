@@ -1,0 +1,56 @@
+@page
+@model Bmp.Web.Pages.Inventory.LedgerModel
+@{
+    ViewData["Title"] = L["Stock ledger"].Value;
+}
+
+<p><a asp-page="OnHand">&larr; Stock on hand</a></p>
+<h1>@L["Stock ledger"]</h1>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="get" class="d-flex gap-2 mb-3 col-md-6">
+    <input type="hidden" name="warehouseId" value="@Model.WarehouseId" />
+    <input type="hidden" name="productId" value="@Model.ProductId" />
+    <input name="from" type="date" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+    <input name="to" type="date" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+    <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
+</form>
+
+@if (Model.Entries is { } ledger)
+{
+    <table class="table table-sm">
+        <thead>
+            <tr><th>@L["Date"]</th><th>@L["Movement"]</th><th>@L["From document"]</th><th class="text-end">@L["Quantity"]</th><th class="text-end">@L["Balance before"]</th><th class="text-end">@L["Balance after"]</th>
+                @if (Model.ShowsCost) { <th class="text-end">@L["Unit cost"]</th><th class="text-end">@L["Total cost"]</th> }</tr>
+        </thead>
+        <tbody>
+        @foreach (var row in ledger.Rows)
+        {
+            <tr>
+                <td>@row.DocumentDate.ToString("yyyy-MM-dd")</td>
+                <td>@row.Type@(row.IsReversal ? " (reversal)" : "")</td>
+                <td>@row.ReferenceType</td>
+                <td class="text-end">@row.Quantity.ToString("+0.###;-0.###")</td>
+                <td class="text-end">@row.BalanceBefore.ToString("0.###")</td>
+                <td class="text-end">@row.BalanceAfter.ToString("0.###")</td>
+                @if (Model.ShowsCost)
+                {
+                    <td class="text-end">@(row.UnitCost?.ToString("0.000000"))</td>
+                    <td class="text-end">@(row.TotalCost?.ToString("0.000"))</td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+    <p class="text-muted">@L["{0} movements.", ledger.Total]</p>
+    <div class="d-flex gap-3">
+        @if (Model.Skip > 0)
+        {
+            <a asp-page="Ledger" asp-route-warehouseId="@Model.WarehouseId" asp-route-productId="@Model.ProductId" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")" asp-route-skip="@Math.Max(0, Model.Skip - Bmp.Web.Pages.Inventory.LedgerModel.PageSize)">&larr; Newer</a>
+        }
+        @if (Model.Skip + Bmp.Web.Pages.Inventory.LedgerModel.PageSize < ledger.Total)
+        {
+            <a asp-page="Ledger" asp-route-warehouseId="@Model.WarehouseId" asp-route-productId="@Model.ProductId" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")" asp-route-skip="@(Model.Skip + Bmp.Web.Pages.Inventory.LedgerModel.PageSize)">Older &rarr;</a>
+        }
+    </div>
+}

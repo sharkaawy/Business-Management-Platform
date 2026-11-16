@@ -1,0 +1,38 @@
+@page
+@model Bmp.Web.Pages.Inventory.ValuationModel
+@{
+    ViewData["Title"] = L["Stock valuation"].Value;
+}
+
+<h1>@L["Stock valuation"]</h1>
+
+<form method="get" class="d-flex gap-2 mb-3 col-md-4">
+    <select name="warehouseId" class="form-select form-select-sm">
+        <option value="">@L["All warehouses"]</option>
+        @foreach (var warehouse in Model.Warehouses)
+        {
+            <option value="@warehouse.Id" selected="@(Model.WarehouseId == warehouse.Id)">@warehouse.Name</option>
+        }
+    </select>
+    <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
+</form>
+
+@if (Model.Report is { } report)
+{
+    <table class="table table-sm">
+        <thead><tr><th>@L["Warehouse"]</th><th>@L["Product"]</th><th class="text-end">@L["Quantity"]</th><th class="text-end">@L["Average cost"]</th><th class="text-end">@L["Value"]</th></tr></thead>
+        <tbody>
+        @foreach (var row in report.Rows)
+        {
+            <tr>
+                <td>@row.WarehouseName</td>
+                <td>@row.ProductName</td>
+                <td class="text-end">@row.Quantity.ToString("0.###")</td>
+                <td class="text-end">@row.AverageCost.ToString("0.000000")</td>
+                <td class="text-end">@row.Value.ToString("0.000")</td>
+            </tr>
+        }
+        </tbody>
+        <tfoot><tr class="fw-bold"><td colspan="4">@L["Total"]</td><td class="text-end">@report.TotalValue.ToString("0.000")</td></tr></tfoot>
+    </table>
+}

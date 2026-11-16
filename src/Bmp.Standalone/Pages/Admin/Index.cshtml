@@ -1,0 +1,51 @@
+@page
+@model Bmp.Web.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = L["Platform Admin"].Value;
+}
+
+<h1>@L["Activities"]</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="status" class="form-select" data-autosubmit>
+            <option value="">@L["All statuses"]</option>
+            @foreach (var status in Enum.GetValues<Bmp.Domain.Platform.ActivityStatus>())
+            {
+                <option value="@status" selected="@(Model.Status == status)">@status</option>
+            }
+        </select>
+    </div>
+</form>
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@L[Model.Error ?? string.Empty]</div>
+}
+else
+{
+    <table class="table table-sm">
+        <thead><tr><th>@L["Name"]</th><th>@L["Registration"]</th><th>@L["Country"]</th><th>@L["Status"]</th><th>@L["Registered"]</th></tr></thead>
+        <tbody>
+        @foreach (var activity in Model.Result!.Items)
+        {
+            <tr>
+                <td><a asp-page="Activity" asp-route-id="@activity.Id">@activity.Name</a></td>
+                <td>@activity.RegistrationNumber</td>
+                <td>@activity.CountryCode</td>
+                <td>@activity.Status</td>
+                <td>@activity.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <p>
+        @Model.Result.TotalCount Activities, page @Model.Result.Page of @Math.Max(1, Model.Result.TotalPages)
+        @if (Model.Result.Page > 1)
+        {
+            <a asp-page="Index" asp-route-status="@Model.Status" asp-route-page="@(Model.Result.Page - 1)">@L["Previous"]</a>
+        }
+        @if (Model.Result.HasNext)
+        {
+            <a asp-page="Index" asp-route-status="@Model.Status" asp-route-page="@(Model.Result.Page + 1)">@L["Next"]</a>
+        }
+    </p>
+}

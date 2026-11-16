@@ -1,0 +1,42 @@
+@page
+@model Bmp.Web.Pages.Roles.IndexModel
+@{
+    ViewData["Title"] = L["Roles"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Roles"]</h1>
+    @if (Model.CanManage)
+    {
+        <button type="button" class="btn btn-primary" data-bmp-modal="/Roles/Edit" data-modal-title="New role" data-modal-size="modal-xl"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New role"]</button>
+    }
+</div>
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@L[Model.Message ?? string.Empty]</div>
+}
+<table class="table table-sm">
+    <thead><tr><th>@L["Name"]</th><th>@L["Type"]</th><th>@L["Permissions"]</th><th>@L["Members"]</th><th>@L["Max discount"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var role in Model.Roles)
+    {
+        <tr>
+            <td><a asp-page="Edit" asp-route-id="@role.Id">@role.Name</a> @if (role.NameAr is not null) { <span dir="rtl" class="text-muted">@role.NameAr</span> }</td>
+            <td>@(role.IsSystemRole ? "System" : "Custom")</td>
+            <td>@role.PermissionCount</td>
+            <td>@role.ActiveMembers</td>
+            <td>@(role.MaxDiscountPercent is null ? "Unlimited" : $"{role.MaxDiscountPercent}%")</td>
+            <td>@role.Status</td>
+            <td>
+                @if (Model.CanManage && role.SystemRoleKey != "Owner")
+                {
+                    <form method="post" asp-page-handler="@(role.Status == Bmp.Domain.Platform.RoleStatus.Active ? "Deactivate" : "Activate")">
+                        <input type="hidden" name="id" value="@role.Id" />
+                        <button class="btn btn-sm btn-outline-secondary">@(role.Status == Bmp.Domain.Platform.RoleStatus.Active ? "Deactivate" : "Activate")</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

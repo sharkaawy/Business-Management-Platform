@@ -1,0 +1,1108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="(all branches)" xml:space="preserve"><value>(كل الفروع)</value></data>
+  <data name="(free text)" xml:space="preserve"><value>(نص حر)</value></data>
+  <data name="(module disabled)" xml:space="preserve"><value>(الوحدة معطّلة)</value></data>
+  <data name="(no category)" xml:space="preserve"><value>(بدون فئة)</value></data>
+  <data name="(no default tax)" xml:space="preserve"><value>(بدون ضريبة افتراضية)</value></data>
+  <data name="(none)" xml:space="preserve"><value>(لا شيء)</value></data>
+  <data name="(none, services only)" xml:space="preserve"><value>(لا شيء، للخدمات فقط)</value></data>
+  <data name="(not decided)" xml:space="preserve"><value>(لم يُحسم)</value></data>
+  <data name="(owner)" xml:space="preserve"><value>(مالك)</value></data>
+  <data name="(primary owner)" xml:space="preserve"><value>(المالك الأساسي)</value></data>
+  <data name="(product default)" xml:space="preserve"><value>(افتراضي المنتج)</value></data>
+  <data name="(top level)" xml:space="preserve"><value>(المستوى الأعلى)</value></data>
+  <data name="* sensitive: never implied by another permission (ROL-4)." xml:space="preserve"><value>* حساسة: لا تُمنح ضمنًا بأي صلاحية أخرى (ROL-4).</value></data>
+  <data name="A Platform Admin approves each registration before it can be used." xml:space="preserve"><value>يوافق مدير المنصة على كل تسجيل قبل استخدامه.</value></data>
+  <data name="A credit note is issued when a return is posted, or from an issued invoice as a price adjustment. Once issued it cannot be changed or cancelled." xml:space="preserve"><value>يصدر الإشعار الدائن عند ترحيل مرتجع، أو من فاتورة صادرة كتعديل في السعر. وبعد إصداره لا يمكن تعديله أو إلغاؤه.</value></data>
+  <data name="A module that others depend on cannot be disabled until they are. No data is deleted." xml:space="preserve"><value>لا يمكن إيقاف وحدة تعتمد عليها وحدات أخرى قبل إيقاف تلك الوحدات. لا تُحذف أي بيانات.</value></data>
+  <data name="A positive quantity adds stock (and needs a unit cost); a negative one removes it. It is applied once approved." xml:space="preserve"><value>الكمية الموجبة تضيف إلى المخزون (وتحتاج إلى تكلفة الوحدة)، والسالبة تخصم منه. تُطبّق بعد الموافقة.</value></data>
+  <data name="A posted expense cannot be edited. A mistake is reversed with a void and a reason." xml:space="preserve"><value>لا يمكن تعديل مصروف مرحَّل. يُصحَّح الخطأ بالإبطال مع ذكر السبب.</value></data>
+  <data name="A posted income cannot be edited. A mistake is reversed with a void and a reason." xml:space="preserve"><value>لا يمكن تعديل إيراد مرحَّل. يُصحَّح الخطأ بالإبطال مع ذكر السبب.</value></data>
+  <data name="A receipt is money from a customer; a payment out goes to a supplier. Cash, bank and card are recorded at once; a cheque stays pending until it clears. Allocate it to invoices from its page." xml:space="preserve"><value>سند القبض مبلغ وارد من عميل، والدفع الصادر يذهب إلى مورد. النقد والبنك والبطاقة تُسجَّل فورًا، والشيك يبقى معلّقًا حتى يُحصَّل. خصّصه للفواتير من صفحته.</value></data>
+  <data name="A reverse transfer was created as a draft." xml:space="preserve"><value>تم إنشاء تحويل عكسي كمسودة.</value></data>
+  <data name="A successful payment cannot be edited. What is not allocated stays as the party's balance until it is used on an invoice." xml:space="preserve"><value>لا يمكن تعديل دفعة ناجحة. ما لم يُخصَّص يبقى رصيدًا للطرف حتى يُستخدم على فاتورة.</value></data>
+  <data name="A successful payment is never edited. A refund pays money back (from what is not allocated first, then by reversing the newest allocations); a void reverses the whole payment while nothing has been refunded. Both need a reason." xml:space="preserve"><value>لا تُعدَّل الدفعة الناجحة أبدًا. الاسترداد يعيد المال (من غير المخصَّص أولًا ثم بعكس أحدث التخصيصات)، والإبطال يعكس الدفعة كلها ما دام لم يُسترد شيء. كلاهما يحتاج إلى سبب.</value></data>
+  <data name="Accept invitation" xml:space="preserve"><value>قبول الدعوة</value></data>
+  <data name="Access denied" xml:space="preserve"><value>تم رفض الوصول</value></data>
+  <data name="Account" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Account created." xml:space="preserve"><value>تم إنشاء الحساب.</value></data>
+  <data name="Account number" xml:space="preserve"><value>رقم الحساب</value></data>
+  <data name="Accounts" xml:space="preserve"><value>الحسابات</value></data>
+  <data name="Action" xml:space="preserve"><value>الإجراء</value></data>
+  <data name="Activate" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Active members" xml:space="preserve"><value>الأعضاء النشطون</value></data>
+  <data name="Active warehouses" xml:space="preserve"><value>المستودعات النشطة</value></data>
+  <data name="Activities" xml:space="preserve"><value>الأنشطة</value></data>
+  <data name="Activity not found." xml:space="preserve"><value>لم يتم العثور على النشاط.</value></data>
+  <data name="Add" xml:space="preserve"><value>إضافة</value></data>
+  <data name="Add at least one line." xml:space="preserve"><value>أضف سطرًا واحدًا على الأقل.</value></data>
+  <data name="Add exemption reason" xml:space="preserve"><value>إضافة سبب إعفاء</value></data>
+  <data name="Add location" xml:space="preserve"><value>إضافة موقع</value></data>
+  <data name="Add location to {0}" xml:space="preserve"><value>إضافة موقع إلى {0}</value></data>
+  <data name="Add rate" xml:space="preserve"><value>إضافة نسبة</value></data>
+  <data name="Add reason" xml:space="preserve"><value>إضافة سبب</value></data>
+  <data name="Add unit" xml:space="preserve"><value>إضافة وحدة</value></data>
+  <data name="Add unit to {0}" xml:space="preserve"><value>إضافة وحدة إلى {0}</value></data>
+  <data name="Add units and set prices on the product list." xml:space="preserve"><value>أضف الوحدات وحدّد الأسعار من قائمة المنتجات.</value></data>
+  <data name="Address" xml:space="preserve"><value>العنوان</value></data>
+  <data name="Adjust stock" xml:space="preserve"><value>تسوية المخزون</value></data>
+  <data name="Adjustment" xml:space="preserve"><value>تسوية</value></data>
+  <data name="Adjustment created." xml:space="preserve"><value>تم إنشاء التسوية.</value></data>
+  <data name="Adjustments" xml:space="preserve"><value>التسويات</value></data>
+  <data name="Administration" xml:space="preserve"><value>الإدارة</value></data>
+  <data name="After" xml:space="preserve"><value>بعد</value></data>
+  <data name="Ageing" xml:space="preserve"><value>أعمار الذمم</value></data>
+  <data name="All" xml:space="preserve"><value>الكل</value></data>
+  <data name="All Activities" xml:space="preserve"><value>كل الأنشطة</value></data>
+  <data name="All actions" xml:space="preserve"><value>كل الإجراءات</value></data>
+  <data name="All branches" xml:space="preserve"><value>كل الفروع</value></data>
+  <data name="All statuses" xml:space="preserve"><value>كل الحالات</value></data>
+  <data name="All warehouses" xml:space="preserve"><value>كل المستودعات</value></data>
+  <data name="Allocate" xml:space="preserve"><value>تخصيص</value></data>
+  <data name="Allocated" xml:space="preserve"><value>المخصَّص</value></data>
+  <data name="Allocations" xml:space="preserve"><value>التخصيصات</value></data>
+  <data name="Allow approving your own adjustments" xml:space="preserve"><value>السماح بالموافقة على تسوياتك الخاصة</value></data>
+  <data name="Allow negative stock" xml:space="preserve"><value>السماح بالمخزون السالب</value></data>
+  <data name="Allows fractions" xml:space="preserve"><value>يسمح بالكسور</value></data>
+  <data name="Also enable the modules it depends on" xml:space="preserve"><value>فعّل أيضًا الوحدات التي تعتمد عليها</value></data>
+  <data name="Amount" xml:space="preserve"><value>المبلغ</value></data>
+  <data name="Amount (before tax)" xml:space="preserve"><value>المبلغ (قبل الضريبة)</value></data>
+  <data name="Amount to apply" xml:space="preserve"><value>المبلغ المراد تطبيقه</value></data>
+  <data name="An error occurred while processing your request." xml:space="preserve"><value>حدث خطأ أثناء معالجة طلبك.</value></data>
+  <data name="An order is a request to the supplier and does not change stock. Costs are per unit shown, before tax." xml:space="preserve"><value>أمر الشراء طلب إلى المورد ولا يغيّر المخزون. التكاليف لكل وحدة معروضة وقبل الضريبة.</value></data>
+  <data name="An override replaces the plan's value for this Activity only. Removing it returns to the plan." xml:space="preserve"><value>التجاوز يستبدل قيمة الباقة لهذا النشاط فقط. وعند إزالته تعود قيمة الباقة.</value></data>
+  <data name="Apply credit" xml:space="preserve"><value>تطبيق الرصيد</value></data>
+  <data name="Approve" xml:space="preserve"><value>موافقة</value></data>
+  <data name="Approve and post" xml:space="preserve"><value>موافقة وترحيل</value></data>
+  <data name="Approve and post the differences" xml:space="preserve"><value>الموافقة على الفروقات وترحيلها</value></data>
+  <data name="Approve and start trial" xml:space="preserve"><value>موافقة وبدء الفترة التجريبية</value></data>
+  <data name="Approved" xml:space="preserve"><value>تمت الموافقة</value></data>
+  <data name="Approved and posted to stock." xml:space="preserve"><value>تمت الموافقة والترحيل إلى المخزون.</value></data>
+  <data name="Approved. The trial has started." xml:space="preserve"><value>تمت الموافقة. بدأت الفترة التجريبية.</value></data>
+  <data name="Approved: the differences were posted." xml:space="preserve"><value>تمت الموافقة: تم ترحيل الفروقات.</value></data>
+  <data name="Approving starts the trial and gives the owner access. Rejecting needs a reason, which the owner will see." xml:space="preserve"><value>الموافقة تبدأ الفترة التجريبية وتمنح المالك حق الوصول. الرفض يحتاج إلى سبب سيراه المالك.</value></data>
+  <data name="Arabic" xml:space="preserve"><value>العربية</value></data>
+  <data name="Arabic name" xml:space="preserve"><value>الاسم بالعربية</value></data>
+  <data name="Arabic reason" xml:space="preserve"><value>السبب بالعربية</value></data>
+  <data name="Assigned branches" xml:space="preserve"><value>الفروع المسندة</value></data>
+  <data name="Assigned branches saved." xml:space="preserve"><value>تم حفظ الفروع المسندة.</value></data>
+  <data name="At least 10 characters, with a digit, a lowercase and an uppercase letter." xml:space="preserve"><value>10 أحرف على الأقل، مع رقم وحرف صغير وحرف كبير.</value></data>
+  <data name="At the end of the current cycle" xml:space="preserve"><value>في نهاية الدورة الحالية</value></data>
+  <data name="Audit" xml:space="preserve"><value>التدقيق</value></data>
+  <data name="Audit log" xml:space="preserve"><value>سجل التدقيق</value></data>
+  <data name="Auto-renew" xml:space="preserve"><value>تجديد تلقائي</value></data>
+  <data name="Available" xml:space="preserve"><value>المتاح</value></data>
+  <data name="Average cost" xml:space="preserve"><value>متوسط التكلفة</value></data>
+  <data name="BMP · Business Management Platform" xml:space="preserve"><value>BMP · منصة إدارة الأعمال</value></data>
+  <data name="Back" xml:space="preserve"><value>رجوع</value></data>
+  <data name="Back to expenses" xml:space="preserve"><value>العودة إلى المصروفات</value></data>
+  <data name="Back to income" xml:space="preserve"><value>العودة إلى الإيرادات</value></data>
+  <data name="Back to invoice {0}" xml:space="preserve"><value>العودة إلى الفاتورة {0}</value></data>
+  <data name="Back to payments" xml:space="preserve"><value>العودة إلى المدفوعات</value></data>
+  <data name="Bahrain" xml:space="preserve"><value>البحرين</value></data>
+  <data name="Balance" xml:space="preserve"><value>الرصيد</value></data>
+  <data name="Balance after" xml:space="preserve"><value>الرصيد بعد</value></data>
+  <data name="Balance before" xml:space="preserve"><value>الرصيد قبل</value></data>
+  <data name="Balance brought forward" xml:space="preserve"><value>الرصيد المرحَّل</value></data>
+  <data name="Bank" xml:space="preserve"><value>بنك</value></data>
+  <data name="Bank details" xml:space="preserve"><value>بيانات البنك</value></data>
+  <data name="Bank name and account number are required for a bank account." xml:space="preserve"><value>اسم البنك ورقم الحساب مطلوبان للحساب البنكي.</value></data>
+  <data name="Barcode" xml:space="preserve"><value>الباركود</value></data>
+  <data name="Barcode saved." xml:space="preserve"><value>تم حفظ الباركود.</value></data>
+  <data name="Base unit" xml:space="preserve"><value>الوحدة الأساسية</value></data>
+  <data name="Base units per unit" xml:space="preserve"><value>الوحدات الأساسية لكل وحدة</value></data>
+  <data name="Before" xml:space="preserve"><value>قبل</value></data>
+  <data name="Below reorder level" xml:space="preserve"><value>أقل من حد إعادة الطلب</value></data>
+  <data name="Bought" xml:space="preserve"><value>مشتراة</value></data>
+  <data name="Branch" xml:space="preserve"><value>الفرع</value></data>
+  <data name="Branch access" xml:space="preserve"><value>الوصول إلى الفروع</value></data>
+  <data name="Branch activated." xml:space="preserve"><value>تم تفعيل الفرع.</value></data>
+  <data name="Branch created." xml:space="preserve"><value>تم إنشاء الفرع.</value></data>
+  <data name="Branch deactivated." xml:space="preserve"><value>تم إيقاف الفرع.</value></data>
+  <data name="Branch scope saved." xml:space="preserve"><value>تم حفظ نطاق الفروع.</value></data>
+  <data name="Branches" xml:space="preserve"><value>الفروع</value></data>
+  <data name="Breadcrumb" xml:space="preserve"><value>مسار التنقل</value></data>
+  <data name="Business Management" xml:space="preserve"><value>إدارة الأعمال</value></data>
+  <data name="By branch" xml:space="preserve"><value>حسب الفرع</value></data>
+  <data name="Can still return" xml:space="preserve"><value>المتاح للإرجاع</value></data>
+  <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Cancel Activity" xml:space="preserve"><value>إلغاء النشاط</value></data>
+  <data name="Cancel count" xml:space="preserve"><value>إلغاء الجرد</value></data>
+  <data name="Cancel invoice" xml:space="preserve"><value>إلغاء الفاتورة</value></data>
+  <data name="Cancel order" xml:space="preserve"><value>إلغاء الأمر</value></data>
+  <data name="Cancelled because" xml:space="preserve"><value>أُلغي بسبب</value></data>
+  <data name="Cancelled. The export window is open." xml:space="preserve"><value>تم الإلغاء. فترة تصدير البيانات مفتوحة.</value></data>
+  <data name="Cancelled: the number is kept and the stock went back." xml:space="preserve"><value>تم الإلغاء: الرقم محفوظ وعاد المخزون.</value></data>
+  <data name="Cannot change once the product has stock movements." xml:space="preserve"><value>لا يمكن تغييره بعد أن تصبح للمنتج حركات مخزون.</value></data>
+  <data name="Cash and bank accounts" xml:space="preserve"><value>الحسابات النقدية والبنكية</value></data>
+  <data name="Cash book" xml:space="preserve"><value>دفتر النقدية</value></data>
+  <data name="Cash payments post to a cash account; bank, card and cheque payments post to a bank account. The balance moves only with a payment." xml:space="preserve"><value>الدفعات النقدية تُرحَّل إلى حساب نقدي، ودفعات البنك والبطاقة والشيك إلى حساب بنكي. لا يتحرك الرصيد إلا بدفعة.</value></data>
+  <data name="Catalog" xml:space="preserve"><value>الكتالوج</value></data>
+  <data name="Categories" xml:space="preserve"><value>الفئات</value></data>
+  <data name="Categories group documents in reports. A category that was used is switched off, never deleted." xml:space="preserve"><value>الفئات تجمّع المستندات في التقارير. الفئة المستخدمة تُعطَّل ولا تُحذف.</value></data>
+  <data name="Category" xml:space="preserve"><value>الفئة</value></data>
+  <data name="Category created." xml:space="preserve"><value>تم إنشاء الفئة.</value></data>
+  <data name="Category updated." xml:space="preserve"><value>تم تحديث الفئة.</value></data>
+  <data name="Change module" xml:space="preserve"><value>تغيير الوحدة</value></data>
+  <data name="Change plan" xml:space="preserve"><value>تغيير الباقة</value></data>
+  <data name="Changes" xml:space="preserve"><value>التغييرات</value></data>
+  <data name="Changes to" xml:space="preserve"><value>تغييرات على</value></data>
+  <data name="Check" xml:space="preserve"><value>تحقق</value></data>
+  <data name="Check with the provider" xml:space="preserve"><value>تحقق من المزوّد</value></data>
+  <data name="Checked with the provider." xml:space="preserve"><value>تم التحقق من المزوّد.</value></data>
+  <data name="Cheque" xml:space="preserve"><value>شيك</value></data>
+  <data name="Cheque bounced" xml:space="preserve"><value>ارتد الشيك</value></data>
+  <data name="Cheque cleared" xml:space="preserve"><value>تم تحصيل الشيك</value></data>
+  <data name="Cheque cleared." xml:space="preserve"><value>تم تحصيل الشيك.</value></data>
+  <data name="Cheque due date" xml:space="preserve"><value>تاريخ استحقاق الشيك</value></data>
+  <data name="Cheque marked as bounced." xml:space="preserve"><value>تم تسجيل الشيك كمرتد.</value></data>
+  <data name="Cheque number" xml:space="preserve"><value>رقم الشيك</value></data>
+  <data name="Choose a product (or type a description and price) and enter the quantity." xml:space="preserve"><value>اختر منتجًا (أو اكتب وصفًا وسعرًا) وأدخل الكمية.</value></data>
+  <data name="Choose a product (or type a description) and enter the quantity and cost." xml:space="preserve"><value>اختر منتجًا (أو اكتب وصفًا) وأدخل الكمية والتكلفة.</value></data>
+  <data name="Choose a product and enter the quantity" xml:space="preserve"><value>اختر منتجًا وأدخل الكمية</value></data>
+  <data name="Choose a product and enter the quantity found." xml:space="preserve"><value>اختر منتجًا وأدخل الكمية الموجودة.</value></data>
+  <data name="Choose an Activity" xml:space="preserve"><value>اختر نشاطًا</value></data>
+  <data name="Choose an account" xml:space="preserve"><value>اختر حسابًا</value></data>
+  <data name="Choose the Activity you want to work in, or register a new one." xml:space="preserve"><value>اختر النشاط الذي تريد العمل فيه، أو سجّل نشاطًا جديدًا.</value></data>
+  <data name="City" xml:space="preserve"><value>المدينة</value></data>
+  <data name="Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Close order" xml:space="preserve"><value>إغلاق الأمر</value></data>
+  <data name="Code" xml:space="preserve"><value>الرمز</value></data>
+  <data name="Compares every stored balance, valuation and reservation with what the ledger of movements adds up to. Reading this page changes nothing." xml:space="preserve"><value>يقارن كل رصيد وتقييم وحجز مخزّن بما يجمعه سجل الحركات. قراءة هذه الصفحة لا تغيّر شيئًا.</value></data>
+  <data name="Core" xml:space="preserve"><value>أساسية</value></data>
+  <data name="Count created." xml:space="preserve"><value>تم إنشاء الجرد.</value></data>
+  <data name="Count started: the system quantities are recorded." xml:space="preserve"><value>بدأ الجرد: تم تسجيل كميات النظام.</value></data>
+  <data name="Count stock" xml:space="preserve"><value>جرد المخزون</value></data>
+  <data name="Counted" xml:space="preserve"><value>المعدود</value></data>
+  <data name="Counted / lines" xml:space="preserve"><value>المعدود / الأسطر</value></data>
+  <data name="Countries.AE" xml:space="preserve"><value>الإمارات العربية المتحدة</value></data>
+  <data name="Countries.BH" xml:space="preserve"><value>البحرين</value></data>
+  <data name="Countries.KW" xml:space="preserve"><value>الكويت</value></data>
+  <data name="Countries.OM" xml:space="preserve"><value>سلطنة عُمان</value></data>
+  <data name="Countries.QA" xml:space="preserve"><value>قطر</value></data>
+  <data name="Countries.SA" xml:space="preserve"><value>المملكة العربية السعودية</value></data>
+  <data name="Country" xml:space="preserve"><value>الدولة</value></data>
+  <data name="Counts" xml:space="preserve"><value>الجرد</value></data>
+  <data name="Counts saved." xml:space="preserve"><value>تم حفظ الجرد.</value></data>
+  <data name="Create" xml:space="preserve"><value>إنشاء</value></data>
+  <data name="Create account" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="Create an account" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="Create count" xml:space="preserve"><value>إنشاء جرد</value></data>
+  <data name="Create draft" xml:space="preserve"><value>إنشاء مسودة</value></data>
+  <data name="Create invitation" xml:space="preserve"><value>إنشاء دعوة</value></data>
+  <data name="Create reverse transfer" xml:space="preserve"><value>إنشاء تحويل عكسي</value></data>
+  <data name="Created" xml:space="preserve"><value>تاريخ الإنشاء</value></data>
+  <data name="Credit limit" xml:space="preserve"><value>الحد الائتماني</value></data>
+  <data name="Credit note issued." xml:space="preserve"><value>تم إصدار الإشعار الدائن.</value></data>
+  <data name="Credit notes" xml:space="preserve"><value>الإشعارات الدائنة</value></data>
+  <data name="Credit notes (reduce output tax)" xml:space="preserve"><value>الإشعارات الدائنة (تخفض ضريبة المخرجات)</value></data>
+  <data name="Credit owed to the customer (invoice already settled)" xml:space="preserve"><value>رصيد مستحق للعميل (الفاتورة مسددة بالفعل)</value></data>
+  <data name="Credit with the supplier (invoice already settled)" xml:space="preserve"><value>رصيد لدى المورد (الفاتورة مسددة بالفعل)</value></data>
+  <data name="Credited" xml:space="preserve"><value>المخصوم</value></data>
+  <data name="Current" xml:space="preserve"><value>الحالي</value></data>
+  <data name="Customer" xml:space="preserve"><value>العميل</value></data>
+  <data name="Customer (optional)" xml:space="preserve"><value>العميل (اختياري)</value></data>
+  <data name="Customer (receipt)" xml:space="preserve"><value>العميل (سند قبض)</value></data>
+  <data name="Customer created." xml:space="preserve"><value>تم إنشاء العميل.</value></data>
+  <data name="Customer credit applied." xml:space="preserve"><value>تم تطبيق رصيد العميل.</value></data>
+  <data name="Customer credit available:" xml:space="preserve"><value>رصيد العميل المتاح:</value></data>
+  <data name="Customer saved." xml:space="preserve"><value>تم حفظ العميل.</value></data>
+  <data name="Customer type" xml:space="preserve"><value>نوع العميل</value></data>
+  <data name="Customer updated." xml:space="preserve"><value>تم تحديث العميل.</value></data>
+  <data name="Customers" xml:space="preserve"><value>العملاء</value></data>
+  <data name="Damaged" xml:space="preserve"><value>تالف</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>لوحة التحكم</value></data>
+  <data name="Date" xml:space="preserve"><value>التاريخ</value></data>
+  <data name="Deactivate" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Default payment terms (days)" xml:space="preserve"><value>مدة السداد الافتراضية (أيام)</value></data>
+  <data name="Default tax" xml:space="preserve"><value>الضريبة الافتراضية</value></data>
+  <data name="Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Delete draft" xml:space="preserve"><value>حذف المسودة</value></data>
+  <data name="Deliver to" xml:space="preserve"><value>التسليم إلى</value></data>
+  <data name="Delivery, service…" xml:space="preserve"><value>توصيل، خدمة…</value></data>
+  <data name="Description" xml:space="preserve"><value>الوصف</value></data>
+  <data name="Difference" xml:space="preserve"><value>الفرق</value></data>
+  <data name="Direction" xml:space="preserve"><value>الاتجاه</value></data>
+  <data name="Discount" xml:space="preserve"><value>الخصم</value></data>
+  <data name="Documents" xml:space="preserve"><value>المستندات</value></data>
+  <data name="Downgrade scheduled for the end of the cycle." xml:space="preserve"><value>تمت جدولة التخفيض في نهاية الدورة.</value></data>
+  <data name="Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Draft invoice" xml:space="preserve"><value>مسودة فاتورة</value></data>
+  <data name="Draft saved." xml:space="preserve"><value>تم حفظ المسودة.</value></data>
+  <data name="Due" xml:space="preserve"><value>المستحق</value></data>
+  <data name="Due date" xml:space="preserve"><value>تاريخ الاستحقاق</value></data>
+  <data name="Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Edit customer" xml:space="preserve"><value>تعديل العميل</value></data>
+  <data name="Edit draft" xml:space="preserve"><value>تعديل المسودة</value></data>
+  <data name="Edit product" xml:space="preserve"><value>تعديل المنتج</value></data>
+  <data name="Edit supplier" xml:space="preserve"><value>تعديل المورد</value></data>
+  <data name="Effective from" xml:space="preserve"><value>ساري من</value></data>
+  <data name="Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Empty = unlimited" xml:space="preserve"><value>فارغ = غير محدود</value></data>
+  <data name="English" xml:space="preserve"><value>English</value></data>
+  <data name="Enter how much of each line comes back. The refund is the original line's own price and tax, in proportion. Tick &quot;Damaged&quot; to refund without putting the goods back in stock." xml:space="preserve"><value>أدخل الكمية العائدة من كل سطر. يكون الاسترداد بسعر السطر الأصلي وضريبته بالتناسب. علّم &quot;تالف&quot; للاسترداد دون إعادة البضاعة إلى المخزون.</value></data>
+  <data name="Enter how much of each line goes back. The refund is the original line's own price and tax, in proportion." xml:space="preserve"><value>أدخل الكمية المرتجعة من كل سطر. يكون الاسترداد بسعر السطر الأصلي وضريبته بالتناسب.</value></data>
+  <data name="Enter the sale as a draft. Issuing it numbers it, fixes the tax and takes the stock out of the warehouse. Leave the price blank to use the product's list price, and the tax on &quot;product default&quot; to use the product's own." xml:space="preserve"><value>أدخل البيع كمسودة. الإصدار يرقّمه ويثبّت الضريبة ويُخرج المخزون من المستودع. اترك السعر فارغًا لاستخدام سعر قائمة المنتج، واترك الضريبة على &quot;افتراضي المنتج&quot; لاستخدام ضريبته.</value></data>
+  <data name="Enter the supplier's invoice as a draft. Posting it numbers it, fixes the tax, and puts the stock lines into the warehouse at their cost after discount and tax. Leave the tax on &quot;product default&quot; to use the product's own." xml:space="preserve"><value>أدخل فاتورة المورد كمسودة. الترحيل يرقّمها ويثبّت الضريبة ويُدخل أسطر المخزون إلى المستودع بتكلفتها بعد الخصم والضريبة. اترك الضريبة على &quot;افتراضي المنتج&quot; لاستخدام ضريبته.</value></data>
+  <data name="Enter what you counted, in the base unit. Leave a line empty to leave it out of the result." xml:space="preserve"><value>أدخل ما عددته بالوحدة الأساسية. اترك السطر فارغًا لاستبعاده من النتيجة.</value></data>
+  <data name="Enter your own Thawani account here. The secret key and the webhook secret are encrypted when saved and are never shown again; leave a field blank to keep what is stored. In your Thawani dashboard, point the webhook at" xml:space="preserve"><value>أدخل حساب ثواني الخاص بك هنا. يُشفَّر المفتاح السري وسر الـ webhook عند الحفظ ولا يُعرضان مرة أخرى؛ اترك الحقل فارغًا للإبقاء على المخزَّن. في لوحة ثواني، وجّه الـ webhook إلى</value></data>
+  <data name="Entity" xml:space="preserve"><value>الكيان</value></data>
+  <data name="Error" xml:space="preserve"><value>خطأ</value></data>
+  <data name="Error." xml:space="preserve"><value>خطأ.</value></data>
+  <data name="Errors.Accounts.BankDetailsRequired" xml:space="preserve"><value>الحساب البنكي يحتاج إلى اسم البنك ورقم الحساب.</value></data>
+  <data name="Errors.Accounts.CodeInvalid" xml:space="preserve"><value>رمز الحساب مطلوب ولا يزيد على 30 حرفًا.</value></data>
+  <data name="Errors.Accounts.CodeTaken" xml:space="preserve"><value>يوجد حساب آخر يستخدم هذا الرمز.</value></data>
+  <data name="Errors.Accounts.NameInvalid" xml:space="preserve"><value>اسم الحساب مطلوب ولا يزيد على 100 حرف.</value></data>
+  <data name="Errors.Accounts.NotFound" xml:space="preserve"><value>لم يتم العثور على الحساب.</value></data>
+  <data name="Errors.Activities.CannotApprove" xml:space="preserve"><value>لا يمكن اعتماد هذا النشاط في حالته الحالية.</value></data>
+  <data name="Errors.Activities.CannotArchive" xml:space="preserve"><value>لا يمكن أرشفة هذا النشاط في حالته الحالية.</value></data>
+  <data name="Errors.Activities.CannotCancel" xml:space="preserve"><value>لا يمكن إلغاء هذا النشاط في حالته الحالية.</value></data>
+  <data name="Errors.Activities.CannotReactivate" xml:space="preserve"><value>لا يمكن إعادة تفعيل هذا النشاط في حالته الحالية.</value></data>
+  <data name="Errors.Activities.CannotReject" xml:space="preserve"><value>لا يمكن رفض هذا النشاط في حالته الحالية.</value></data>
+  <data name="Errors.Activities.CannotStartTrial" xml:space="preserve"><value>لا يمكن بدء الفترة التجريبية لهذا النشاط الآن.</value></data>
+  <data name="Errors.Activities.CannotSuspend" xml:space="preserve"><value>لا يمكن تعليق هذا النشاط في حالته الحالية.</value></data>
+  <data name="Errors.Activities.ExportWindowOpen" xml:space="preserve"><value>فترة تصدير البيانات ما زالت مفتوحة لهذا النشاط.</value></data>
+  <data name="Errors.Activities.NotAvailable" xml:space="preserve"><value>هذا النشاط غير متاح.</value></data>
+  <data name="Errors.Activities.NotFound" xml:space="preserve"><value>لم يتم العثور على النشاط.</value></data>
+  <data name="Errors.Activities.PendingApproval" xml:space="preserve"><value>هذا النشاط بانتظار الموافقة ولا يمكنه تنفيذ ذلك بعد.</value></data>
+  <data name="Errors.Activities.ReadOnly" xml:space="preserve"><value>هذا النشاط موقوف: يمكنك الاطلاع على بياناته دون تعديلها.</value></data>
+  <data name="Errors.Activities.ReasonRequired" xml:space="preserve"><value>السبب مطلوب.</value></data>
+  <data name="Errors.Activities.RegistrationNumberTaken" xml:space="preserve"><value>يوجد نشاط مسجل بهذا الرقم التجاري.</value></data>
+  <data name="Errors.Activities.UnknownCountry" xml:space="preserve"><value>الدولة غير مدعومة.</value></data>
+  <data name="Errors.Adjustments.CostRequiredForIncrease" xml:space="preserve"><value>الزيادة تحتاج إلى تكلفة الوحدة.</value></data>
+  <data name="Errors.Adjustments.NoLines" xml:space="preserve"><value>أضف سطرًا واحدًا على الأقل.</value></data>
+  <data name="Errors.Adjustments.NotApproved" xml:space="preserve"><value>لم تتم الموافقة على التسوية بعد.</value></data>
+  <data name="Errors.Adjustments.NotDraft" xml:space="preserve"><value>لا يمكن تعديل إلا التسوية التي في حالة مسودة.</value></data>
+  <data name="Errors.Adjustments.NotFound" xml:space="preserve"><value>لم يتم العثور على التسوية.</value></data>
+  <data name="Errors.Adjustments.NotSubmitted" xml:space="preserve"><value>لم يتم إرسال التسوية للاعتماد.</value></data>
+  <data name="Errors.Adjustments.OpeningMustBePositive" xml:space="preserve"><value>الرصيد الافتتاحي يجب أن يكون كمية موجبة.</value></data>
+  <data name="Errors.Adjustments.QuantityInvalid" xml:space="preserve"><value>الكمية غير صالحة.</value></data>
+  <data name="Errors.Adjustments.ReasonNotAllowed" xml:space="preserve"><value>لا يمكن استخدام هذا السبب لهذه التسوية.</value></data>
+  <data name="Errors.Adjustments.SelfApproval" xml:space="preserve"><value>لا يمكنك الموافقة على تسوية أنشأتها بنفسك.</value></data>
+  <data name="Errors.Attachments.FileMissing" xml:space="preserve"><value>اختر ملفًا لإرفاقه.</value></data>
+  <data name="Errors.Attachments.NotFound" xml:space="preserve"><value>لم يتم العثور على المرفق.</value></data>
+  <data name="Errors.Attachments.OwnerNotFound" xml:space="preserve"><value>لم يتم العثور على السجل الذي يخص هذا الملف.</value></data>
+  <data name="Errors.Attachments.TooLarge" xml:space="preserve"><value>حجم الملف أكبر من الحد المسموح.</value></data>
+  <data name="Errors.Attachments.TypeNotAllowed" xml:space="preserve"><value>نوع الملف هذا غير مسموح به.</value></data>
+  <data name="Errors.Auth.DefaultError" xml:space="preserve"><value>حدث خطأ في الحساب. حاول مرة أخرى.</value></data>
+  <data name="Errors.Auth.DuplicateEmail" xml:space="preserve"><value>عنوان البريد الإلكتروني مسجل مسبقًا.</value></data>
+  <data name="Errors.Auth.DuplicateUserName" xml:space="preserve"><value>عنوان البريد الإلكتروني مسجل مسبقًا.</value></data>
+  <data name="Errors.Auth.EmailTaken" xml:space="preserve"><value>عنوان البريد الإلكتروني مسجل مسبقًا.</value></data>
+  <data name="Errors.Auth.InvalidCredentials" xml:space="preserve"><value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value></data>
+  <data name="Errors.Auth.InvalidEmail" xml:space="preserve"><value>أدخل عنوان بريد إلكتروني صحيحًا.</value></data>
+  <data name="Errors.Auth.InvalidUserName" xml:space="preserve"><value>عنوان البريد الإلكتروني غير صالح.</value></data>
+  <data name="Errors.Auth.LockedOut" xml:space="preserve"><value>محاولات فاشلة كثيرة. تم قفل الحساب لفترة، حاول لاحقًا.</value></data>
+  <data name="Errors.Auth.PasswordRequiresDigit" xml:space="preserve"><value>كلمة المرور تحتاج إلى رقم واحد على الأقل.</value></data>
+  <data name="Errors.Auth.PasswordRequiresLower" xml:space="preserve"><value>كلمة المرور تحتاج إلى حرف صغير واحد على الأقل.</value></data>
+  <data name="Errors.Auth.PasswordRequiresNonAlphanumeric" xml:space="preserve"><value>كلمة المرور تحتاج إلى رمز واحد على الأقل.</value></data>
+  <data name="Errors.Auth.PasswordRequiresUniqueChars" xml:space="preserve"><value>كلمة المرور تحتاج إلى أحرف أكثر تنوعًا.</value></data>
+  <data name="Errors.Auth.PasswordRequiresUpper" xml:space="preserve"><value>كلمة المرور تحتاج إلى حرف كبير واحد على الأقل.</value></data>
+  <data name="Errors.Auth.PasswordTooShort" xml:space="preserve"><value>كلمة المرور يجب ألا تقل عن 10 أحرف.</value></data>
+  <data name="Errors.Auth.RefreshTokenInvalid" xml:space="preserve"><value>تعذر تجديد الجلسة. سجّل الدخول من جديد.</value></data>
+  <data name="Errors.Auth.RefreshTokenReused" xml:space="preserve"><value>تم استخدام هذه الجلسة مرتين، فأُغلقت كل الجلسات للأمان. سجّل الدخول من جديد.</value></data>
+  <data name="Errors.Authorization.Forbidden" xml:space="preserve"><value>غير مسموح لك بتنفيذ ذلك.</value></data>
+  <data name="Errors.Branches.AtLeastOne" xml:space="preserve"><value>يجب أن يبقى للنشاط فرع نشط واحد على الأقل.</value></data>
+  <data name="Errors.Branches.CodeTaken" xml:space="preserve"><value>يوجد فرع آخر يستخدم هذا الرمز.</value></data>
+  <data name="Errors.Branches.HasActiveWarehouses" xml:space="preserve"><value>ما زال للفرع مستودعات نشطة. أوقفها أولًا.</value></data>
+  <data name="Errors.Branches.Inactive" xml:space="preserve"><value>الفرع غير نشط.</value></data>
+  <data name="Errors.Branches.MainCannotBeDeactivated" xml:space="preserve"><value>لا يمكن إيقاف الفرع الرئيسي.</value></data>
+  <data name="Errors.Branches.MainMustBeActive" xml:space="preserve"><value>يجب أن يكون الفرع الرئيسي نشطًا.</value></data>
+  <data name="Errors.Branches.NoAccess" xml:space="preserve"><value>ليس لديك صلاحية الوصول إلى هذا الفرع.</value></data>
+  <data name="Errors.Branches.NotFound" xml:space="preserve"><value>لم يتم العثور على الفرع.</value></data>
+  <data name="Errors.Branches.OwnersSeeAllBranches" xml:space="preserve"><value>المالكون يرون كل الفروع دائمًا، ولا يمكن تقييد وصولهم.</value></data>
+  <data name="Errors.CashDocuments.AmountInvalid" xml:space="preserve"><value>المبلغ يجب أن يكون أكبر من صفر.</value></data>
+  <data name="Errors.CashDocuments.Changed" xml:space="preserve"><value>قام شخص آخر بتعديل هذا المستند. أعد التحميل وحاول مرة أخرى.</value></data>
+  <data name="Errors.CashDocuments.DateInFuture" xml:space="preserve"><value>لا يمكن أن يكون التاريخ في المستقبل.</value></data>
+  <data name="Errors.CashDocuments.DescriptionInvalid" xml:space="preserve"><value>الوصف مطلوب ولا يزيد على 500 حرف.</value></data>
+  <data name="Errors.CashDocuments.Immutable" xml:space="preserve"><value>لا يمكن تعديل أو حذف مستند مرحَّل. أبطِله مع ذكر السبب بدلًا من ذلك.</value></data>
+  <data name="Errors.CashDocuments.NotDraft" xml:space="preserve"><value>لا يمكن ترحيل إلا المسودة.</value></data>
+  <data name="Errors.CashDocuments.NotFound" xml:space="preserve"><value>لم يتم العثور على المستند.</value></data>
+  <data name="Errors.CashDocuments.NotPosted" xml:space="preserve"><value>لا يمكن إبطال إلا المستند المرحَّل.</value></data>
+  <data name="Errors.CashDocuments.ReasonRequired" xml:space="preserve"><value>السبب مطلوب.</value></data>
+  <data name="Errors.CashDocuments.TaxInactive" xml:space="preserve"><value>الضريبة المختارة معطّلة.</value></data>
+  <data name="Errors.Categories.CodeInvalid" xml:space="preserve"><value>رمز الفئة مطلوب ولا يزيد على 30 حرفًا.</value></data>
+  <data name="Errors.Categories.CodeTaken" xml:space="preserve"><value>توجد فئة أخرى تستخدم هذا الرمز.</value></data>
+  <data name="Errors.Categories.Cycle" xml:space="preserve"><value>لا يمكن وضع الفئة تحت نفسها أو تحت إحدى فئاتها الفرعية.</value></data>
+  <data name="Errors.Categories.HasActiveChildren" xml:space="preserve"><value>ما زال للفئة فئات فرعية نشطة.</value></data>
+  <data name="Errors.Categories.HasActiveProducts" xml:space="preserve"><value>ما زال للفئة منتجات نشطة.</value></data>
+  <data name="Errors.Categories.NameInvalid" xml:space="preserve"><value>اسم الفئة مطلوب ولا يزيد على 100 حرف.</value></data>
+  <data name="Errors.Categories.NotFound" xml:space="preserve"><value>لم يتم العثور على الفئة.</value></data>
+  <data name="Errors.Categories.ParentNotFound" xml:space="preserve"><value>لم يتم العثور على الفئة الأم.</value></data>
+  <data name="Errors.Codes.Invalid" xml:space="preserve"><value>الرمز غير صالح.</value></data>
+  <data name="Errors.Concurrency" xml:space="preserve"><value>قام شخص آخر بتعديل هذا السجل. أعد التحميل وحاول مرة أخرى.</value></data>
+  <data name="Errors.Counts.AlreadyOpen" xml:space="preserve"><value>يوجد جرد مفتوح بالفعل لهذا المستودع.</value></data>
+  <data name="Errors.Counts.CannotCancel" xml:space="preserve"><value>لم يعد بالإمكان إلغاء هذا الجرد.</value></data>
+  <data name="Errors.Counts.CountedInvalid" xml:space="preserve"><value>إحدى الكميات المعدودة غير صالحة.</value></data>
+  <data name="Errors.Counts.LinesInvalid" xml:space="preserve"><value>بعض أسطر الجرد غير صالحة.</value></data>
+  <data name="Errors.Counts.NotDraft" xml:space="preserve"><value>لا يمكن بدء إلا الجرد الذي في حالة مسودة.</value></data>
+  <data name="Errors.Counts.NotFound" xml:space="preserve"><value>لم يتم العثور على الجرد.</value></data>
+  <data name="Errors.Counts.NotInProgress" xml:space="preserve"><value>الجرد ليس قيد التنفيذ.</value></data>
+  <data name="Errors.Counts.NotSubmitted" xml:space="preserve"><value>لم يتم إرسال الجرد للاعتماد.</value></data>
+  <data name="Errors.Counts.NothingCounted" xml:space="preserve"><value>لم يتم عدّ أي صنف بعد.</value></data>
+  <data name="Errors.Counts.SelfApproval" xml:space="preserve"><value>لا يمكنك الموافقة على جرد أدخلته بنفسك.</value></data>
+  <data name="Errors.CreditNotes.AmountInvalid" xml:space="preserve"><value>مبلغ الإشعار الدائن يجب أن يكون أكبر من صفر.</value></data>
+  <data name="Errors.CreditNotes.ExceedsInvoice" xml:space="preserve"><value>لا يمكن أن تزيد قيمة المرتجعات والإشعارات الدائنة معًا عن قيمة الفاتورة.</value></data>
+  <data name="Errors.CreditNotes.NotFound" xml:space="preserve"><value>لم يتم العثور على الإشعار الدائن.</value></data>
+  <data name="Errors.CreditNotes.ReasonRequired" xml:space="preserve"><value>السبب مطلوب للإشعار الدائن بدون بضاعة.</value></data>
+  <data name="Errors.CustomerCredit.Changed" xml:space="preserve"><value>تغيّر رصيد العميل أثناء ذلك. أعد التحميل وحاول مرة أخرى.</value></data>
+  <data name="Errors.CustomerCredit.ExceedsBalance" xml:space="preserve"><value>المبلغ أكبر من المتبقي على الفاتورة.</value></data>
+  <data name="Errors.CustomerCredit.Insufficient" xml:space="preserve"><value>لا يملك العميل رصيدًا بهذا المقدار.</value></data>
+  <data name="Errors.CustomerCredit.InvoiceNotIssued" xml:space="preserve"><value>لا يمكن استخدام الرصيد إلا على فاتورة صادرة.</value></data>
+  <data name="Errors.Customers.CodeTaken" xml:space="preserve"><value>يوجد عميل آخر يستخدم هذا الرمز.</value></data>
+  <data name="Errors.Customers.CreditLimitPermission" xml:space="preserve"><value>غير مسموح لك بتحديد الحد الائتماني.</value></data>
+  <data name="Errors.Customers.Inactive" xml:space="preserve"><value>العميل غير نشط.</value></data>
+  <data name="Errors.Customers.NotFound" xml:space="preserve"><value>لم يتم العثور على العميل.</value></data>
+  <data name="Errors.Forbidden" xml:space="preserve"><value>غير مسموح لك بتنفيذ ذلك.</value></data>
+  <data name="Errors.Gateways.AccountRequired" xml:space="preserve"><value>اختر الحساب الذي تُرحَّل إليه المدفوعات الإلكترونية.</value></data>
+  <data name="Errors.Gateways.KeyTooLong" xml:space="preserve"><value>المفتاح طويل جدًا.</value></data>
+  <data name="Errors.Gateways.NotFound" xml:space="preserve"><value>لم يتم العثور على بوابة الدفع.</value></data>
+  <data name="Errors.Gateways.SecretsRequired" xml:space="preserve"><value>البوابة النشطة تحتاج إلى المفتاح السري والسر الخاص بالـ webhook.</value></data>
+  <data name="Errors.Idempotency.InProgress" xml:space="preserve"><value>الطلب الأول بهذا المفتاح ما زال قيد التنفيذ. انتظر قليلًا وحاول مرة أخرى.</value></data>
+  <data name="Errors.Idempotency.KeyInvalid" xml:space="preserve"><value>مفتاح عدم التكرار يجب أن يكون من 8 إلى 100 حرف: حروف وأرقام و . _ : -</value></data>
+  <data name="Errors.Idempotency.KeyRequired" xml:space="preserve"><value>هذه العملية تحتاج إلى ترويسة Idempotency-Key.</value></data>
+  <data name="Errors.Idempotency.KeyReused" xml:space="preserve"><value>تم استخدام هذا المفتاح من قبل لطلب مختلف.</value></data>
+  <data name="Errors.Invitations.AlreadyMember" xml:space="preserve"><value>هذا الشخص عضو في النشاط بالفعل.</value></data>
+  <data name="Errors.Invitations.AlreadyPending" xml:space="preserve"><value>توجد دعوة بانتظار الرد على هذا العنوان.</value></data>
+  <data name="Errors.Invitations.EmailNotVerified" xml:space="preserve"><value>أكّد بريدك الإلكتروني قبل قبول الدعوة.</value></data>
+  <data name="Errors.Invitations.Expired" xml:space="preserve"><value>انتهت صلاحية الدعوة.</value></data>
+  <data name="Errors.Invitations.NotFound" xml:space="preserve"><value>لم يتم العثور على الدعوة.</value></data>
+  <data name="Errors.Invitations.NotPending" xml:space="preserve"><value>لم تعد الدعوة بانتظار الرد.</value></data>
+  <data name="Errors.Invitations.OtherEmail" xml:space="preserve"><value>هذه الدعوة أُرسلت إلى عنوان بريد إلكتروني آخر.</value></data>
+  <data name="Errors.Invitations.RoleUnavailable" xml:space="preserve"><value>أحد الأدوار المدعو إليها لم يعد متاحًا.</value></data>
+  <data name="Errors.Limits.InvalidOverride" xml:space="preserve"><value>قيمة الحد غير صالحة.</value></data>
+  <data name="Errors.Limits.NoOverride" xml:space="preserve"><value>لا يوجد حد خاص لإزالته.</value></data>
+  <data name="Errors.Limits.NoSubscription" xml:space="preserve"><value>لا يوجد اشتراك لهذا النشاط.</value></data>
+  <data name="Errors.Limits.Reached" xml:space="preserve"><value>تم بلوغ حد الباقة. قم بترقية الباقة لإضافة المزيد.</value></data>
+  <data name="Errors.Limits.ReasonRequired" xml:space="preserve"><value>السبب مطلوب.</value></data>
+  <data name="Errors.Limits.Unknown" xml:space="preserve"><value>هذا الحد غير موجود.</value></data>
+  <data name="Errors.Modules.ActivityNotActive" xml:space="preserve"><value>يجب أن يكون النشاط فعّالًا لتغيير وحداته.</value></data>
+  <data name="Errors.Modules.CoreCannotBeDisabled" xml:space="preserve"><value>لا يمكن إيقاف وحدة أساسية.</value></data>
+  <data name="Errors.Modules.Disabled" xml:space="preserve"><value>هذه الوحدة غير مفعّلة لنشاطك.</value></data>
+  <data name="Errors.Modules.HasEnabledDependants" xml:space="preserve"><value>وحدات مفعّلة أخرى تعتمد على هذه الوحدة. أوقفها أولًا.</value></data>
+  <data name="Errors.Modules.MissingDependencies" xml:space="preserve"><value>هذه الوحدة تحتاج إلى تفعيل وحدات أخرى أولًا.</value></data>
+  <data name="Errors.Modules.ReasonRequired" xml:space="preserve"><value>السبب مطلوب.</value></data>
+  <data name="Errors.Modules.Unknown" xml:space="preserve"><value>هذه الوحدة غير موجودة.</value></data>
+  <data name="Errors.OnlinePayments.AlreadyFinal" xml:space="preserve"><value>هذه الدفعة الإلكترونية منتهية بالفعل.</value></data>
+  <data name="Errors.OnlinePayments.Changed" xml:space="preserve"><value>تغيّرت هذه الدفعة الإلكترونية أثناء ذلك. أعد التحميل وحاول مرة أخرى.</value></data>
+  <data name="Errors.OnlinePayments.GatewayNotActive" xml:space="preserve"><value>الدفع الإلكتروني غير مفعّل لهذا النشاط.</value></data>
+  <data name="Errors.OnlinePayments.InvoiceNotPayable" xml:space="preserve"><value>لا يمكن دفع إلا فاتورة صادرة عليها رصيد مستحق إلكترونيًا.</value></data>
+  <data name="Errors.OnlinePayments.Mismatch" xml:space="preserve"><value>المبلغ أو العملة أو المرجع الذي أبلغ عنه المزوّد لا يطابق.</value></data>
+  <data name="Errors.OnlinePayments.NotFound" xml:space="preserve"><value>لم يتم العثور على الدفعة الإلكترونية.</value></data>
+  <data name="Errors.OnlinePayments.NotRefundable" xml:space="preserve"><value>لا يمكن استرداد هذه الدفعة الإلكترونية.</value></data>
+  <data name="Errors.OnlinePayments.ProviderUnavailable" xml:space="preserve"><value>تعذر الوصول إلى مزوّد الدفع. حاول مرة أخرى بعد قليل.</value></data>
+  <data name="Errors.OnlinePayments.UrlInvalid" xml:space="preserve"><value>عناوين العودة يجب أن تكون عناوين ويب كاملة.</value></data>
+  <data name="Errors.Parties.CreditLimitNegative" xml:space="preserve"><value>الحد الائتماني لا يمكن أن يكون سالبًا.</value></data>
+  <data name="Errors.Parties.EmailFormat" xml:space="preserve"><value>عنوان البريد الإلكتروني غير صالح.</value></data>
+  <data name="Errors.Parties.PaymentTermRange" xml:space="preserve"><value>مدة السداد يجب أن تكون بين 0 و365 يومًا.</value></data>
+  <data name="Errors.Parties.TaxNumberFormat" xml:space="preserve"><value>الرقم الضريبي غير صالح.</value></data>
+  <data name="Errors.Payments.AccountNotAllowed" xml:space="preserve"><value>لا يمكن استخدام هذا الحساب لهذه الدفعة: يجب أن يكون نشطًا ومناسبًا للطريقة (نقدي للنقد، وبنكي للتحويل والبطاقة والشيك) وتابعًا لهذا الفرع.</value></data>
+  <data name="Errors.Payments.AmountInvalid" xml:space="preserve"><value>المبلغ يجب أن يكون أكبر من صفر.</value></data>
+  <data name="Errors.Payments.Changed" xml:space="preserve"><value>قام شخص آخر بتعديل هذه الدفعة أو الفاتورة. أعد التحميل وحاول مرة أخرى.</value></data>
+  <data name="Errors.Payments.ChequeDetailsRequired" xml:space="preserve"><value>الشيك يحتاج إلى رقمه وتاريخ استحقاقه.</value></data>
+  <data name="Errors.Payments.DateInFuture" xml:space="preserve"><value>لا يمكن أن يكون تاريخ الدفعة في المستقبل.</value></data>
+  <data name="Errors.Payments.ExceedsBalance" xml:space="preserve"><value>المبلغ أكبر من المتبقي على الفاتورة.</value></data>
+  <data name="Errors.Payments.ExceedsPaid" xml:space="preserve"><value>المبلغ أكبر من المدفوع على الفاتورة.</value></data>
+  <data name="Errors.Payments.ExceedsRefundable" xml:space="preserve"><value>المبلغ أكبر مما يمكن استرداده من هذه الدفعة.</value></data>
+  <data name="Errors.Payments.ExceedsUnallocated" xml:space="preserve"><value>المبلغ أكبر من الباقي غير المخصَّص من هذه الدفعة.</value></data>
+  <data name="Errors.Payments.InvoiceNotOpen" xml:space="preserve"><value>لا تقبل الدفع إلا الفاتورة الصادرة التي عليها مبلغ مستحق.</value></data>
+  <data name="Errors.Payments.MethodInvalid" xml:space="preserve"><value>طريقة الدفع غير صالحة. استخدم نقدًا أو بنكًا أو بطاقة أو شيكًا أو أخرى.</value></data>
+  <data name="Errors.Payments.NotFound" xml:space="preserve"><value>لم يتم العثور على الدفعة.</value></data>
+  <data name="Errors.Payments.NotPending" xml:space="preserve"><value>لا يمكن تحصيل أو إفشال إلا الدفعة المعلّقة.</value></data>
+  <data name="Errors.Payments.NotRefundable" xml:space="preserve"><value>لا يمكن استرداد هذه الدفعة.</value></data>
+  <data name="Errors.Payments.NotSuccessful" xml:space="preserve"><value>لا يمكن تخصيص إلا الدفعة الناجحة.</value></data>
+  <data name="Errors.Payments.NotVoidable" xml:space="preserve"><value>لا يمكن إبطال هذه الدفعة: يجب أن تكون ناجحة وغير مستردة وليست استردادًا بحد ذاتها.</value></data>
+  <data name="Errors.Payments.OnlineNotManual" xml:space="preserve"><value>الدفعات الإلكترونية ينشئها مزوّد الدفع ولا تُدخل يدويًا.</value></data>
+  <data name="Errors.Payments.PartyInvalid" xml:space="preserve"><value>لا يمكن أن يأتي سند القبض إلا من عميل.</value></data>
+  <data name="Errors.Payments.PartyMismatch" xml:space="preserve"><value>الفاتورة تخص طرفًا آخر.</value></data>
+  <data name="Errors.Payments.PartyRequired" xml:space="preserve"><value>اختر العميل أو المورد.</value></data>
+  <data name="Errors.Payments.ReasonRequired" xml:space="preserve"><value>السبب مطلوب.</value></data>
+  <data name="Errors.Payments.RefundMethodInvalid" xml:space="preserve"><value>لا يمكن أن يكون الاسترداد بشيك، ولا يكون إلكترونيًا إلا لدفعة إلكترونية.</value></data>
+  <data name="Errors.Payments.StillAllocated" xml:space="preserve"><value>ما زالت الدفعة مخصَّصة لفواتير.</value></data>
+  <data name="Errors.Payments.TargetMismatch" xml:space="preserve"><value>لا يمكن تخصيص هذه الدفعة لهذا النوع من الفواتير.</value></data>
+  <data name="Errors.Products.BarcodeTaken" xml:space="preserve"><value>يوجد منتج آخر يستخدم هذا الباركود.</value></data>
+  <data name="Errors.Products.BaseUnitCannotBeRemoved" xml:space="preserve"><value>لا يمكن حذف الوحدة الأساسية.</value></data>
+  <data name="Errors.Products.BaseUnitHasUnitsOrPrices" xml:space="preserve"><value>لا يمكن تغيير الوحدة الأساسية ما دام للمنتج وحدات أو أسعار أخرى.</value></data>
+  <data name="Errors.Products.BaseUnitLocked" xml:space="preserve"><value>لا يمكن تغيير الوحدة الأساسية بعد أن صار للمنتج مخزون أو مستندات.</value></data>
+  <data name="Errors.Products.FactorInvalid" xml:space="preserve"><value>معامل التحويل يجب أن يكون أكبر من صفر.</value></data>
+  <data name="Errors.Products.NotFound" xml:space="preserve"><value>لم يتم العثور على المنتج.</value></data>
+  <data name="Errors.Products.PriceInvalid" xml:space="preserve"><value>السعر غير صالح.</value></data>
+  <data name="Errors.Products.PricePermission" xml:space="preserve"><value>غير مسموح لك بتغيير الأسعار.</value></data>
+  <data name="Errors.Products.ReorderLevelInvalid" xml:space="preserve"><value>حد إعادة الطلب لا يمكن أن يكون سالبًا.</value></data>
+  <data name="Errors.Products.ServiceCannotTrackInventory" xml:space="preserve"><value>لا يمكن تتبّع مخزون الخدمة.</value></data>
+  <data name="Errors.Products.SkuTaken" xml:space="preserve"><value>يوجد منتج آخر يستخدم رمز الصنف هذا.</value></data>
+  <data name="Errors.Products.TrackInventoryLocked" xml:space="preserve"><value>لا يمكن تغيير تتبّع المخزون بعد أن صارت للمنتج حركات مخزون.</value></data>
+  <data name="Errors.Products.UnitAlreadyAdded" xml:space="preserve"><value>هذه الوحدة مضافة للمنتج بالفعل.</value></data>
+  <data name="Errors.Products.UnitLocked" xml:space="preserve"><value>لا يمكن تغيير هذه الوحدة أو حذفها لأن مستندات تستخدمها.</value></data>
+  <data name="Errors.Products.UnitNotFound" xml:space="preserve"><value>لم يتم العثور على الوحدة.</value></data>
+  <data name="Errors.PurchaseInvoices.AlreadyPosted" xml:space="preserve"><value>الفاتورة مرحَّلة بالفعل.</value></data>
+  <data name="Errors.PurchaseInvoices.CostInvalid" xml:space="preserve"><value>تكلفة إحدى الوحدات غير صالحة.</value></data>
+  <data name="Errors.PurchaseInvoices.DiscountInvalid" xml:space="preserve"><value>خصم غير صالح: لا يمكن أن يكون سالبًا أو أكبر من السطر.</value></data>
+  <data name="Errors.PurchaseInvoices.DueBeforeInvoice" xml:space="preserve"><value>تاريخ الاستحقاق لا يمكن أن يسبق تاريخ الفاتورة.</value></data>
+  <data name="Errors.PurchaseInvoices.Immutable" xml:space="preserve"><value>لا يمكن تعديل فاتورة مرحَّلة.</value></data>
+  <data name="Errors.PurchaseInvoices.NoLines" xml:space="preserve"><value>أضف سطرًا واحدًا على الأقل.</value></data>
+  <data name="Errors.PurchaseInvoices.NotFound" xml:space="preserve"><value>لم يتم العثور على فاتورة الشراء.</value></data>
+  <data name="Errors.PurchaseInvoices.OrderLineMismatch" xml:space="preserve"><value>سطر لا يطابق سطر أمر الشراء المرتبط به.</value></data>
+  <data name="Errors.PurchaseInvoices.OrderOfAnotherSupplier" xml:space="preserve"><value>أمر الشراء يخص مورّدًا آخر.</value></data>
+  <data name="Errors.PurchaseInvoices.OrderRequiredForLink" xml:space="preserve"><value>اختر أمر الشراء لربط السطر به.</value></data>
+  <data name="Errors.PurchaseInvoices.QuantityInvalid" xml:space="preserve"><value>إحدى الكميات غير صالحة.</value></data>
+  <data name="Errors.PurchaseInvoices.SupplierInvoiceNumberInvalid" xml:space="preserve"><value>رقم فاتورة المورد مطلوب ولا يزيد على 50 حرفًا.</value></data>
+  <data name="Errors.PurchaseInvoices.SupplierInvoiceNumberTaken" xml:space="preserve"><value>تم إدخال رقم فاتورة المورد هذا لهذا المورد من قبل.</value></data>
+  <data name="Errors.PurchaseInvoices.TaxInactive" xml:space="preserve"><value>ضريبة مستخدمة في الفاتورة معطّلة.</value></data>
+  <data name="Errors.PurchaseInvoices.TaxRequired" xml:space="preserve"><value>كل سطر يحتاج إلى ضريبة (أو ضريبة معفاة صراحةً).</value></data>
+  <data name="Errors.PurchaseInvoices.UnitRequired" xml:space="preserve"><value>سطر المنتج يحتاج إلى وحدة.</value></data>
+  <data name="Errors.PurchaseInvoices.WarehouseRequired" xml:space="preserve"><value>اختر المستودع الذي تدخل إليه البضاعة.</value></data>
+  <data name="Errors.PurchaseOrders.CannotCancel" xml:space="preserve"><value>لم يعد بالإمكان إلغاء أمر الشراء هذا.</value></data>
+  <data name="Errors.PurchaseOrders.CannotClose" xml:space="preserve"><value>لا يمكن إغلاق أمر الشراء هذا الآن.</value></data>
+  <data name="Errors.PurchaseOrders.CostInvalid" xml:space="preserve"><value>تكلفة إحدى الوحدات غير صالحة.</value></data>
+  <data name="Errors.PurchaseOrders.ExpectedBeforeOrder" xml:space="preserve"><value>التاريخ المتوقع لا يمكن أن يسبق تاريخ الأمر.</value></data>
+  <data name="Errors.PurchaseOrders.LineNotFound" xml:space="preserve"><value>لم يتم العثور على سطر الأمر.</value></data>
+  <data name="Errors.PurchaseOrders.NoLines" xml:space="preserve"><value>أضف سطرًا واحدًا على الأقل.</value></data>
+  <data name="Errors.PurchaseOrders.NotDraft" xml:space="preserve"><value>لا يمكن تعديل إلا الأمر الذي في حالة مسودة.</value></data>
+  <data name="Errors.PurchaseOrders.NotFound" xml:space="preserve"><value>لم يتم العثور على أمر الشراء.</value></data>
+  <data name="Errors.PurchaseOrders.NotReceivable" xml:space="preserve"><value>لا يمكن استلام بضاعة على أمر الشراء هذا الآن.</value></data>
+  <data name="Errors.PurchaseOrders.OverReceipt" xml:space="preserve"><value>الكمية المستلمة أكبر من المطلوبة.</value></data>
+  <data name="Errors.PurchaseOrders.QuantityInvalid" xml:space="preserve"><value>إحدى الكميات غير صالحة.</value></data>
+  <data name="Errors.PurchaseOrders.SelfApproval" xml:space="preserve"><value>لا يمكنك الموافقة على أمر شراء أنشأته بنفسك.</value></data>
+  <data name="Errors.PurchaseReturns.AlreadyPosted" xml:space="preserve"><value>المرتجع مرحَّل بالفعل.</value></data>
+  <data name="Errors.PurchaseReturns.DuplicateLine" xml:space="preserve"><value>نفس سطر الفاتورة مكرر.</value></data>
+  <data name="Errors.PurchaseReturns.ExceedsPurchased" xml:space="preserve"><value>الكمية أكبر مما تم شراؤه ولم يُرجَع بعد.</value></data>
+  <data name="Errors.PurchaseReturns.InvoiceChanged" xml:space="preserve"><value>تغيّرت الفاتورة أثناء ترحيل المرتجع. حاول مرة أخرى.</value></data>
+  <data name="Errors.PurchaseReturns.InvoiceNotPosted" xml:space="preserve"><value>لا يمكن إرجاع بضاعة إلا على فاتورة مرحَّلة.</value></data>
+  <data name="Errors.PurchaseReturns.LineNotOnInvoice" xml:space="preserve"><value>سطر غير موجود في الفاتورة.</value></data>
+  <data name="Errors.PurchaseReturns.NoLines" xml:space="preserve"><value>أضف سطرًا واحدًا على الأقل.</value></data>
+  <data name="Errors.PurchaseReturns.NotFound" xml:space="preserve"><value>لم يتم العثور على مرتجع الشراء.</value></data>
+  <data name="Errors.PurchaseReturns.QuantityInvalid" xml:space="preserve"><value>إحدى الكميات غير صالحة.</value></data>
+  <data name="Errors.PurchaseReturns.WarehouseRequired" xml:space="preserve"><value>اختر المستودع الذي تخرج منه البضاعة.</value></data>
+  <data name="Errors.Reports.PeriodInvalid" xml:space="preserve"><value>نهاية الفترة لا يمكن أن تسبق بدايتها.</value></data>
+  <data name="Errors.Reports.Unknown" xml:space="preserve"><value>هذا التقرير غير موجود.</value></data>
+  <data name="Errors.Required" xml:space="preserve"><value>هذا الحقل مطلوب.</value></data>
+  <data name="Errors.Roles.AlreadyAssigned" xml:space="preserve"><value>العضو لديه هذا الدور بالفعل.</value></data>
+  <data name="Errors.Roles.AtLeastOne" xml:space="preserve"><value>يجب أن يكون للعضو دور واحد على الأقل.</value></data>
+  <data name="Errors.Roles.CodeTaken" xml:space="preserve"><value>يوجد دور آخر يستخدم هذا الرمز.</value></data>
+  <data name="Errors.Roles.DiscountRange" xml:space="preserve"><value>حد الخصم يجب أن يكون بين 0 و100.</value></data>
+  <data name="Errors.Roles.NotAssigned" xml:space="preserve"><value>العضو ليس لديه هذا الدور.</value></data>
+  <data name="Errors.Roles.NotFound" xml:space="preserve"><value>لم يتم العثور على الدور.</value></data>
+  <data name="Errors.Roles.OwnerRoleLocked" xml:space="preserve"><value>لا يمكن تعديل دور المالك.</value></data>
+  <data name="Errors.Roles.OwnerRoleReserved" xml:space="preserve"><value>دور المالك محجوز.</value></data>
+  <data name="Errors.Roles.UnknownPermission" xml:space="preserve"><value>إحدى الصلاحيات غير موجودة.</value></data>
+  <data name="Errors.SalesInvoices.AlreadyIssued" xml:space="preserve"><value>الفاتورة صادرة بالفعل.</value></data>
+  <data name="Errors.SalesInvoices.CreditLimitExceeded" xml:space="preserve"><value>هذه الفاتورة ستتجاوز بالعميل الحد الائتماني.</value></data>
+  <data name="Errors.SalesInvoices.DiscountInvalid" xml:space="preserve"><value>خصم غير صالح: لا يمكن أن يكون سالبًا أو أكبر من السطر.</value></data>
+  <data name="Errors.SalesInvoices.DiscountNotAllowed" xml:space="preserve"><value>غير مسموح لك بمنح خصم.</value></data>
+  <data name="Errors.SalesInvoices.DueBeforeInvoice" xml:space="preserve"><value>تاريخ الاستحقاق لا يمكن أن يسبق تاريخ الفاتورة.</value></data>
+  <data name="Errors.SalesInvoices.HasSettlements" xml:space="preserve"><value>لا يمكن إلغاء فاتورة عليها دفعات أو رصيد أو مرتجعات. استخدم مرتجعًا أو إشعارًا دائنًا.</value></data>
+  <data name="Errors.SalesInvoices.Immutable" xml:space="preserve"><value>لا يمكن تعديل فاتورة صادرة.</value></data>
+  <data name="Errors.SalesInvoices.InvoiceChanged" xml:space="preserve"><value>تغيّرت الفاتورة أثناء ذلك. أعد التحميل وحاول مرة أخرى.</value></data>
+  <data name="Errors.SalesInvoices.NoLines" xml:space="preserve"><value>أضف سطرًا واحدًا على الأقل.</value></data>
+  <data name="Errors.SalesInvoices.NoListPrice" xml:space="preserve"><value>منتج بدون سعر بيع. أدخل السعر.</value></data>
+  <data name="Errors.SalesInvoices.NotFound" xml:space="preserve"><value>لم يتم العثور على الفاتورة.</value></data>
+  <data name="Errors.SalesInvoices.NotIssued" xml:space="preserve"><value>الفاتورة غير صادرة.</value></data>
+  <data name="Errors.SalesInvoices.PriceEditNotAllowed" xml:space="preserve"><value>غير مسموح لك بتغيير سعر.</value></data>
+  <data name="Errors.SalesInvoices.PriceInvalid" xml:space="preserve"><value>أحد الأسعار غير صالح.</value></data>
+  <data name="Errors.SalesInvoices.QuantityInvalid" xml:space="preserve"><value>إحدى الكميات غير صالحة.</value></data>
+  <data name="Errors.SalesInvoices.ReasonRequired" xml:space="preserve"><value>السبب مطلوب.</value></data>
+  <data name="Errors.SalesInvoices.TaxInactive" xml:space="preserve"><value>ضريبة مستخدمة في الفاتورة معطّلة.</value></data>
+  <data name="Errors.SalesInvoices.TaxRequired" xml:space="preserve"><value>كل سطر يحتاج إلى ضريبة (أو ضريبة معفاة صراحةً).</value></data>
+  <data name="Errors.SalesInvoices.UnitRequired" xml:space="preserve"><value>سطر المنتج يحتاج إلى وحدة.</value></data>
+  <data name="Errors.SalesInvoices.WarehouseRequired" xml:space="preserve"><value>اختر المستودع الذي تخرج منه البضاعة.</value></data>
+  <data name="Errors.SalesReturns.AlreadyPosted" xml:space="preserve"><value>المرتجع مرحَّل بالفعل.</value></data>
+  <data name="Errors.SalesReturns.DuplicateLine" xml:space="preserve"><value>نفس سطر الفاتورة مكرر.</value></data>
+  <data name="Errors.SalesReturns.ExceedsInvoiced" xml:space="preserve"><value>الكمية أكبر مما تم بيعه ولم يُرجَع بعد.</value></data>
+  <data name="Errors.SalesReturns.InvoiceChanged" xml:space="preserve"><value>تغيّرت الفاتورة أثناء ترحيل المرتجع. حاول مرة أخرى.</value></data>
+  <data name="Errors.SalesReturns.InvoiceNotIssued" xml:space="preserve"><value>لا يمكن إرجاع بضاعة إلا على فاتورة صادرة.</value></data>
+  <data name="Errors.SalesReturns.LineNotOnInvoice" xml:space="preserve"><value>سطر غير موجود في الفاتورة.</value></data>
+  <data name="Errors.SalesReturns.NoLines" xml:space="preserve"><value>أضف سطرًا واحدًا على الأقل.</value></data>
+  <data name="Errors.SalesReturns.NotFound" xml:space="preserve"><value>لم يتم العثور على مرتجع المبيعات.</value></data>
+  <data name="Errors.SalesReturns.QuantityInvalid" xml:space="preserve"><value>إحدى الكميات غير صالحة.</value></data>
+  <data name="Errors.SalesReturns.WarehouseRequired" xml:space="preserve"><value>اختر المستودع الذي تعود إليه البضاعة.</value></data>
+  <data name="Errors.SalesReturns.WindowClosed" xml:space="preserve"><value>انتهت مهلة الإرجاع لهذه الفاتورة.</value></data>
+  <data name="Errors.Settings.FooterTooLong" xml:space="preserve"><value>نص تذييل الفاتورة طويل جدًا.</value></data>
+  <data name="Errors.Settings.NotFound" xml:space="preserve"><value>لم يتم العثور على الإعدادات.</value></data>
+  <data name="Errors.Settings.PaymentTermRange" xml:space="preserve"><value>مدة السداد الافتراضية يجب أن تكون بين 0 و365 يومًا.</value></data>
+  <data name="Errors.Settings.PricesIncludeTaxLocked" xml:space="preserve"><value>لا يمكن تغيير احتساب الضريبة ضمن السعر بعد إصدار أي فاتورة.</value></data>
+  <data name="Errors.Settings.ReturnWindowRange" xml:space="preserve"><value>مهلة الإرجاع يجب أن تكون بين 0 و3650 يومًا.</value></data>
+  <data name="Errors.Stock.AlreadyReversed" xml:space="preserve"><value>تم عكس هذه الحركة بالفعل.</value></data>
+  <data name="Errors.Stock.CannotReverseAReversal" xml:space="preserve"><value>لا يمكن عكس حركة عكسية.</value></data>
+  <data name="Errors.Stock.CountedNegative" xml:space="preserve"><value>الكمية المعدودة لا يمكن أن تكون سالبة.</value></data>
+  <data name="Errors.Stock.InsufficientStock" xml:space="preserve"><value>المخزون غير كافٍ.</value></data>
+  <data name="Errors.Stock.MovementNotFound" xml:space="preserve"><value>لم يتم العثور على حركة المخزون.</value></data>
+  <data name="Errors.Stock.OpeningBalanceTooLate" xml:space="preserve"><value>لا يمكن إدخال رصيد افتتاحي إلا قبل أي حركة أخرى للمنتج في هذا المستودع.</value></data>
+  <data name="Errors.Stock.ProductInactive" xml:space="preserve"><value>المنتج غير نشط.</value></data>
+  <data name="Errors.Stock.ProductNotTracked" xml:space="preserve"><value>هذا المنتج لا يتتبّع المخزون.</value></data>
+  <data name="Errors.Stock.QuantityPositive" xml:space="preserve"><value>الكمية يجب أن تكون أكبر من صفر.</value></data>
+  <data name="Errors.Stock.ReservationExceedsStock" xml:space="preserve"><value>الحجز أكبر من المخزون المتاح.</value></data>
+  <data name="Errors.Stock.WarehouseFrozen" xml:space="preserve"><value>المستودع مجمّد بسبب الجرد.</value></data>
+  <data name="Errors.Stock.WarehouseInactive" xml:space="preserve"><value>المستودع غير نشط.</value></data>
+  <data name="Errors.Subscriptions.CannotCancel" xml:space="preserve"><value>لا يمكن إلغاء هذا الاشتراك الآن.</value></data>
+  <data name="Errors.Subscriptions.CannotChangePlan" xml:space="preserve"><value>لا يمكن تغيير الباقة الآن.</value></data>
+  <data name="Errors.Subscriptions.CannotEnterGrace" xml:space="preserve"><value>لا يمكن لهذا الاشتراك دخول فترة السماح.</value></data>
+  <data name="Errors.Subscriptions.CannotExpire" xml:space="preserve"><value>لا يمكن أن ينتهي هذا الاشتراك الآن.</value></data>
+  <data name="Errors.Subscriptions.CannotExtend" xml:space="preserve"><value>لا يمكن تمديد هذا الاشتراك الآن.</value></data>
+  <data name="Errors.Subscriptions.CannotRenew" xml:space="preserve"><value>لا يمكن تجديد هذا الاشتراك الآن.</value></data>
+  <data name="Errors.Subscriptions.ExtensionRange" xml:space="preserve"><value>التمديد يجب أن يكون بين يوم و365 يومًا.</value></data>
+  <data name="Errors.Subscriptions.NotDue" xml:space="preserve"><value>هذا الاشتراك لم يحن موعده بعد.</value></data>
+  <data name="Errors.Subscriptions.NothingToRenew" xml:space="preserve"><value>لا يوجد ما يمكن تجديده.</value></data>
+  <data name="Errors.Subscriptions.PlanHasNoBillingCycle" xml:space="preserve"><value>الباقة بدون دورة فوترة.</value></data>
+  <data name="Errors.Subscriptions.ReasonRequired" xml:space="preserve"><value>السبب مطلوب.</value></data>
+  <data name="Errors.Subscriptions.SamePlan" xml:space="preserve"><value>النشاط على هذه الباقة بالفعل.</value></data>
+  <data name="Errors.Subscriptions.TrialAlreadyUsed" xml:space="preserve"><value>تم استخدام الفترة التجريبية المجانية من قبل.</value></data>
+  <data name="Errors.Subscriptions.UnknownPlan" xml:space="preserve"><value>هذه الباقة غير موجودة.</value></data>
+  <data name="Errors.Suppliers.CodeTaken" xml:space="preserve"><value>يوجد مورد آخر يستخدم هذا الرمز.</value></data>
+  <data name="Errors.Suppliers.Inactive" xml:space="preserve"><value>المورد غير نشط.</value></data>
+  <data name="Errors.Suppliers.NotFound" xml:space="preserve"><value>لم يتم العثور على المورد.</value></data>
+  <data name="Errors.Tax.AmountNegative" xml:space="preserve"><value>المبلغ لا يمكن أن يكون سالبًا.</value></data>
+  <data name="Errors.Tax.DiscountExceedsLine" xml:space="preserve"><value>الخصم أكبر من مبلغ السطر.</value></data>
+  <data name="Errors.Tax.ExemptionReasonRequired" xml:space="preserve"><value>السطر المعفى يحتاج إلى سبب إعفاء.</value></data>
+  <data name="Errors.Tax.QuantityPositive" xml:space="preserve"><value>الكمية يجب أن تكون أكبر من صفر.</value></data>
+  <data name="Errors.Taxes.CodeTaken" xml:space="preserve"><value>توجد ضريبة أخرى تستخدم هذا الرمز.</value></data>
+  <data name="Errors.Taxes.NoRateOnDate" xml:space="preserve"><value>لا يوجد للضريبة نسبة في ذلك التاريخ.</value></data>
+  <data name="Errors.Taxes.NotFound" xml:space="preserve"><value>لم يتم العثور على الضريبة.</value></data>
+  <data name="Errors.Taxes.RateMustStartAfterLatest" xml:space="preserve"><value>النسبة الجديدة يجب أن تبدأ بعد آخر نسبة.</value></data>
+  <data name="Errors.Taxes.RateRange" xml:space="preserve"><value>النسبة يجب أن تكون بين 0 و100.</value></data>
+  <data name="Errors.Taxes.RatesComeFromCatalogue" xml:space="preserve"><value>نسب هذه الضريبة مأخوذة من دليل الضرائب ولا يمكن تعديلها.</value></data>
+  <data name="Errors.Taxes.ReasonCodeTaken" xml:space="preserve"><value>يوجد سبب إعفاء آخر يستخدم هذا الرمز.</value></data>
+  <data name="Errors.Taxes.ReasonNotFound" xml:space="preserve"><value>لم يتم العثور على سبب الإعفاء.</value></data>
+  <data name="Errors.Gateways.ReturnHostInvalid" xml:space="preserve"><value>عناوين العودة يجب أن تكون أسماء مضيفين فقط (مثل shop.example.com) وبحد أقصى عشرة.</value></data>
+  <data name="Errors.OnlinePayments.ReturnHostNotAllowed" xml:space="preserve"><value>عنوان العودة يجب أن يكون https على أحد المضيفين المذكورين في إعدادات البوابة.</value></data>
+  <data name="Return hosts" xml:space="preserve"><value>مواقع العودة</value></data>
+  <data name="The sites a customer may be sent back to after paying, separated by commas (host names only, over https). This system's own address is" xml:space="preserve"><value>المواقع التي يمكن إعادة العميل إليها بعد الدفع، مفصولة بفواصل (أسماء مضيفين فقط، عبر https). عنوان هذا النظام هو</value></data>
+  <data name="Without any, nobody can pay online." xml:space="preserve"><value>بدون أي موقع، لا يستطيع أحد الدفع عبر الإنترنت.</value></data>
+  <data name="Errors.Taxes.ZeroForExemptAndZeroRated" xml:space="preserve"><value>الضريبة المعفاة أو الصفرية يجب أن تكون نسبتها صفرًا.</value></data>
+  <data name="Errors.Transfers.AlreadyReversed" xml:space="preserve"><value>تم عكس هذا التحويل بالفعل.</value></data>
+  <data name="Errors.Transfers.CannotCancel" xml:space="preserve"><value>لم يعد بالإمكان إلغاء هذا التحويل.</value></data>
+  <data name="Errors.Transfers.NoLines" xml:space="preserve"><value>أضف سطرًا واحدًا على الأقل.</value></data>
+  <data name="Errors.Transfers.NotApproved" xml:space="preserve"><value>لم تتم الموافقة على التحويل بعد.</value></data>
+  <data name="Errors.Transfers.NotDraft" xml:space="preserve"><value>لا يمكن تعديل إلا التحويل الذي في حالة مسودة.</value></data>
+  <data name="Errors.Transfers.NotFound" xml:space="preserve"><value>لم يتم العثور على التحويل.</value></data>
+  <data name="Errors.Transfers.OnlyPostedCanBeReversed" xml:space="preserve"><value>لا يمكن عكس إلا التحويل المرحَّل.</value></data>
+  <data name="Errors.Transfers.QuantityInvalid" xml:space="preserve"><value>إحدى الكميات غير صالحة.</value></data>
+  <data name="Errors.Transfers.SameWarehouse" xml:space="preserve"><value>مستودع المصدر والوجهة يجب أن يكونا مختلفين.</value></data>
+  <data name="Errors.Transfers.SelfApproval" xml:space="preserve"><value>لا يمكنك الموافقة على تحويل أنشأته بنفسك.</value></data>
+  <data name="Errors.Units.CodeTaken" xml:space="preserve"><value>توجد وحدة أخرى تستخدم هذا الرمز.</value></data>
+  <data name="Errors.Units.NotFound" xml:space="preserve"><value>لم يتم العثور على الوحدة.</value></data>
+  <data name="Errors.Users.CannotDeactivateSelf" xml:space="preserve"><value>لا يمكنك إيقاف حسابك بنفسك.</value></data>
+  <data name="Errors.Users.LastOwner" xml:space="preserve"><value>يجب أن يبقى للنشاط مالك واحد على الأقل.</value></data>
+  <data name="Errors.Users.NotFound" xml:space="preserve"><value>لم يتم العثور على العضو.</value></data>
+  <data name="Errors.Users.OnlyOwnersManageOwners" xml:space="preserve"><value>لا يغيّر مالكًا آخر إلا مالك.</value></data>
+  <data name="Errors.Users.OwnerKeepsOwnerRole" xml:space="preserve"><value>المالك يحتفظ بدور المالك.</value></data>
+  <data name="Errors.Users.PrimaryOwnerCannotBeDeactivated" xml:space="preserve"><value>لا يمكن إيقاف المالك الأساسي.</value></data>
+  <data name="Errors.Validation" xml:space="preserve"><value>يرجى تصحيح الحقول المحددة.</value></data>
+  <data name="Errors.Validation.ValueInvalid" xml:space="preserve"><value>هذه القيمة ليست من القيم المسموح بها.</value></data>
+  <data name="Errors.Warehouses.CodeTaken" xml:space="preserve"><value>يوجد مستودع آخر يستخدم هذا الرمز.</value></data>
+  <data name="Errors.Warehouses.LastActive" xml:space="preserve"><value>يجب أن يبقى للفرع مستودع نشط واحد على الأقل.</value></data>
+  <data name="Errors.Warehouses.LocationCodeTaken" xml:space="preserve"><value>يوجد موقع آخر في هذا المستودع يستخدم هذا الرمز.</value></data>
+  <data name="Errors.Warehouses.LocationNotFound" xml:space="preserve"><value>لم يتم العثور على الموقع.</value></data>
+  <data name="Errors.Warehouses.NotFound" xml:space="preserve"><value>لم يتم العثور على المستودع.</value></data>
+  <data name="Estimated total" xml:space="preserve"><value>الإجمالي التقديري</value></data>
+  <data name="Everything agrees with the ledger." xml:space="preserve"><value>كل شيء مطابق للسجل.</value></data>
+  <data name="Excel" xml:space="preserve"><value>Excel</value></data>
+  <data name="Exempt" xml:space="preserve"><value>معفى</value></data>
+  <data name="Exemption reasons" xml:space="preserve"><value>أسباب الإعفاء</value></data>
+  <data name="Exemption reason" xml:space="preserve"><value>سبب الإعفاء</value></data>
+  <data name="Needed when the line's tax is exempt" xml:space="preserve"><value>مطلوب عندما تكون ضريبة السطر معفاة</value></data>
+  <data name="Expected" xml:space="preserve"><value>المتوقع</value></data>
+  <data name="Expense draft" xml:space="preserve"><value>مسودة مصروف</value></data>
+  <data name="Expense posted." xml:space="preserve"><value>تم ترحيل المصروف.</value></data>
+  <data name="Expense voided." xml:space="preserve"><value>تم إبطال المصروف.</value></data>
+  <data name="Expenses" xml:space="preserve"><value>المصروفات</value></data>
+  <data name="Expires" xml:space="preserve"><value>ينتهي</value></data>
+  <data name="Extend" xml:space="preserve"><value>تمديد</value></data>
+  <data name="Extend subscription" xml:space="preserve"><value>تمديد الاشتراك</value></data>
+  <data name="Extra days" xml:space="preserve"><value>أيام إضافية</value></data>
+  <data name="Factor" xml:space="preserve"><value>المعامل</value></data>
+  <data name="File" xml:space="preserve"><value>الملف</value></data>
+  <data name="File deleted." xml:space="preserve"><value>تم حذف الملف.</value></data>
+  <data name="File uploaded." xml:space="preserve"><value>تم رفع الملف.</value></data>
+  <data name="Files" xml:space="preserve"><value>الملفات</value></data>
+  <data name="Filter" xml:space="preserve"><value>تصفية</value></data>
+  <data name="Finance" xml:space="preserve"><value>المالية</value></data>
+  <data name="For downgrades: nothing is deleted; creation is blocked above the new limits." xml:space="preserve"><value>عند التخفيض: لا يُحذف شيء، ويُمنع الإنشاء فوق الحدود الجديدة.</value></data>
+  <data name="For upgrades: modules and limits change at once." xml:space="preserve"><value>عند الترقية: تتغير الوحدات والحدود فورًا.</value></data>
+  <data name="Found, not on the list" xml:space="preserve"><value>موجود وليس في القائمة</value></data>
+  <data name="Fractions" xml:space="preserve"><value>الكسور</value></data>
+  <data name="Freight, service…" xml:space="preserve"><value>شحن، خدمة…</value></data>
+  <data name="From" xml:space="preserve"><value>من</value></data>
+  <data name="From document" xml:space="preserve"><value>من المستند</value></data>
+  <data name="Full name" xml:space="preserve"><value>الاسم الكامل</value></data>
+  <data name="Goods go back to" xml:space="preserve"><value>تعود البضاعة إلى</value></data>
+  <data name="Goods leave from" xml:space="preserve"><value>تخرج البضاعة من</value></data>
+  <data name="Grace period until {0}" xml:space="preserve"><value>فترة السماح حتى {0}</value></data>
+  <data name="Here is where things stand." xml:space="preserve"><value>هذه صورة الوضع الحالي.</value></data>
+  <data name="In" xml:space="preserve"><value>وارد</value></data>
+  <data name="In base unit" xml:space="preserve"><value>بالوحدة الأساسية</value></data>
+  <data name="Income" xml:space="preserve"><value>الإيرادات</value></data>
+  <data name="Income draft" xml:space="preserve"><value>مسودة إيراد</value></data>
+  <data name="Income posted." xml:space="preserve"><value>تم ترحيل الإيراد.</value></data>
+  <data name="Income voided." xml:space="preserve"><value>تم إبطال الإيراد.</value></data>
+  <data name="Input tax" xml:space="preserve"><value>ضريبة المدخلات</value></data>
+  <data name="Input tax reversed" xml:space="preserve"><value>ضريبة المدخلات المعكوسة</value></data>
+  <data name="Inventory" xml:space="preserve"><value>المخزون</value></data>
+  <data name="Invitation created." xml:space="preserve"><value>تم إنشاء الدعوة.</value></data>
+  <data name="Invitation revoked." xml:space="preserve"><value>تم سحب الدعوة.</value></data>
+  <data name="Invitations" xml:space="preserve"><value>الدعوات</value></data>
+  <data name="Invite a member" xml:space="preserve"><value>دعوة عضو</value></data>
+  <data name="Invite member" xml:space="preserve"><value>دعوة عضو</value></data>
+  <data name="Invoice" xml:space="preserve"><value>الفاتورة</value></data>
+  <data name="Invoice date" xml:space="preserve"><value>تاريخ الفاتورة</value></data>
+  <data name="Invoice footer" xml:space="preserve"><value>تذييل الفاتورة</value></data>
+  <data name="Invoice footer (Arabic)" xml:space="preserve"><value>تذييل الفاتورة (بالعربية)</value></data>
+  <data name="Invoice no." xml:space="preserve"><value>رقم الفاتورة</value></data>
+  <data name="Invoice number" xml:space="preserve"><value>رقم الفاتورة</value></data>
+  <data name="Invoice saved as a draft." xml:space="preserve"><value>تم حفظ الفاتورة كمسودة.</value></data>
+  <data name="Invoices" xml:space="preserve"><value>الفواتير</value></data>
+  <data name="Issue credit note" xml:space="preserve"><value>إصدار إشعار دائن</value></data>
+  <data name="Issue invoice" xml:space="preserve"><value>إصدار الفاتورة</value></data>
+  <data name="Issued: the invoice is numbered and the stock taken out." xml:space="preserve"><value>تم الإصدار: رُقّمت الفاتورة وخرج المخزون.</value></data>
+  <data name="Item" xml:space="preserve"><value>الصنف</value></data>
+  <data name="Join the Activity" xml:space="preserve"><value>الانضمام إلى النشاط</value></data>
+  <data name="Kind" xml:space="preserve"><value>النوع</value></data>
+  <data name="Kuwait" xml:space="preserve"><value>الكويت</value></data>
+  <data name="Ledger says" xml:space="preserve"><value>حسب السجل</value></data>
+  <data name="Less credit notes" xml:space="preserve"><value>ناقصًا الإشعارات الدائنة</value></data>
+  <data name="Less purchase returns" xml:space="preserve"><value>ناقصًا مرتجعات المشتريات</value></data>
+  <data name="Light or dark" xml:space="preserve"><value>فاتح أو داكن</value></data>
+  <data name="Limit" xml:space="preserve"><value>الحد</value></data>
+  <data name="Limits" xml:space="preserve"><value>الحدود</value></data>
+  <data name="Lines" xml:space="preserve"><value>الأسطر</value></data>
+  <data name="Live" xml:space="preserve"><value>مباشر</value></data>
+  <data name="Location" xml:space="preserve"><value>الموقع</value></data>
+  <data name="Location added." xml:space="preserve"><value>تمت إضافة الموقع.</value></data>
+  <data name="Location updated." xml:space="preserve"><value>تم تحديث الموقع.</value></data>
+  <data name="Locked once the product has other units, prices or documents." xml:space="preserve"><value>مقفل بعد أن تصبح للمنتج وحدات أو أسعار أو مستندات أخرى.</value></data>
+  <data name="Main branch changed." xml:space="preserve"><value>تم تغيير الفرع الرئيسي.</value></data>
+  <data name="Main navigation" xml:space="preserve"><value>التنقل الرئيسي</value></data>
+  <data name="Make main" xml:space="preserve"><value>جعله رئيسيًا</value></data>
+  <data name="Manage" xml:space="preserve"><value>إدارة</value></data>
+  <data name="Max discount" xml:space="preserve"><value>الحد الأقصى للخصم</value></data>
+  <data name="Max discount % (empty = unlimited)" xml:space="preserve"><value>الحد الأقصى للخصم % (فارغ = غير محدود)</value></data>
+  <data name="Member deactivated. Access ends on their next request." xml:space="preserve"><value>تم إيقاف العضو. ينتهي وصوله عند طلبه التالي.</value></data>
+  <data name="Member reactivated." xml:space="preserve"><value>تمت إعادة تفعيل العضو.</value></data>
+  <data name="Members" xml:space="preserve"><value>الأعضاء</value></data>
+  <data name="Method" xml:space="preserve"><value>الطريقة</value></data>
+  <data name="Min" xml:space="preserve"><value>الأدنى</value></data>
+  <data name="Min price" xml:space="preserve"><value>الحد الأدنى للسعر</value></data>
+  <data name="Mode" xml:space="preserve"><value>الوضع</value></data>
+  <data name="Module" xml:space="preserve"><value>الوحدة</value></data>
+  <data name="Modules" xml:space="preserve"><value>الوحدات</value></data>
+  <data name="Modules.AUDIT" xml:space="preserve"><value>سجل التدقيق</value></data>
+  <data name="Modules.BRANCHES" xml:space="preserve"><value>الفروع</value></data>
+  <data name="Modules.CUSTOMERS" xml:space="preserve"><value>العملاء</value></data>
+  <data name="Modules.EXPENSES" xml:space="preserve"><value>المصروفات والإيرادات</value></data>
+  <data name="Modules.INVENTORY" xml:space="preserve"><value>المخزون</value></data>
+  <data name="Modules.ONLINE_PAYMENTS" xml:space="preserve"><value>الدفع الإلكتروني</value></data>
+  <data name="Modules.PAYMENTS" xml:space="preserve"><value>المدفوعات والحسابات</value></data>
+  <data name="Modules.PLATFORM" xml:space="preserve"><value>المنصة</value></data>
+  <data name="Modules.POS" xml:space="preserve"><value>نقطة البيع</value></data>
+  <data name="Modules.PRODUCTS" xml:space="preserve"><value>المنتجات</value></data>
+  <data name="Modules.PURCHASES" xml:space="preserve"><value>المشتريات</value></data>
+  <data name="Modules.REPORTS" xml:space="preserve"><value>التقارير</value></data>
+  <data name="Modules.SALES" xml:space="preserve"><value>المبيعات</value></data>
+  <data name="Modules.SALES_ORDERS" xml:space="preserve"><value>أوامر البيع</value></data>
+  <data name="Modules.SETTINGS" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Modules.SUPPLIERS" xml:space="preserve"><value>الموردون</value></data>
+  <data name="Modules.TAXES" xml:space="preserve"><value>الضرائب</value></data>
+  <data name="Modules.USERS" xml:space="preserve"><value>الأعضاء</value></data>
+  <data name="Move" xml:space="preserve"><value>نقل</value></data>
+  <data name="Movement" xml:space="preserve"><value>الحركة</value></data>
+  <data name="Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Name (Arabic)" xml:space="preserve"><value>الاسم (بالعربية)</value></data>
+  <data name="Name or SKU" xml:space="preserve"><value>الاسم أو رمز الصنف</value></data>
+  <data name="Name, SKU or barcode" xml:space="preserve"><value>الاسم أو رمز الصنف أو الباركود</value></data>
+  <data name="Name, code or phone" xml:space="preserve"><value>الاسم أو الرمز أو الهاتف</value></data>
+  <data name="Negative balances" xml:space="preserve"><value>الأرصدة السالبة</value></data>
+  <data name="Negative only" xml:space="preserve"><value>السالب فقط</value></data>
+  <data name="Net" xml:space="preserve"><value>الصافي</value></data>
+  <data name="Net amount" xml:space="preserve"><value>المبلغ الصافي</value></data>
+  <data name="Net input tax" xml:space="preserve"><value>صافي ضريبة المدخلات</value></data>
+  <data name="Net output tax" xml:space="preserve"><value>صافي ضريبة المخرجات</value></data>
+  <data name="Net payable" xml:space="preserve"><value>الصافي المستحق</value></data>
+  <data name="New account" xml:space="preserve"><value>حساب جديد</value></data>
+  <data name="New adjustment" xml:space="preserve"><value>تسوية جديدة</value></data>
+  <data name="New branch" xml:space="preserve"><value>فرع جديد</value></data>
+  <data name="New category" xml:space="preserve"><value>فئة جديدة</value></data>
+  <data name="New count" xml:space="preserve"><value>جرد جديد</value></data>
+  <data name="New custom tax" xml:space="preserve"><value>ضريبة مخصصة جديدة</value></data>
+  <data name="New customer" xml:space="preserve"><value>عميل جديد</value></data>
+  <data name="New expense" xml:space="preserve"><value>مصروف جديد</value></data>
+  <data name="New income" xml:space="preserve"><value>إيراد جديد</value></data>
+  <data name="New payment" xml:space="preserve"><value>دفعة جديدة</value></data>
+  <data name="New plan" xml:space="preserve"><value>باقة جديدة</value></data>
+  <data name="New product" xml:space="preserve"><value>منتج جديد</value></data>
+  <data name="New purchase order" xml:space="preserve"><value>أمر شراء جديد</value></data>
+  <data name="New rate for {0}" xml:space="preserve"><value>نسبة جديدة لـ {0}</value></data>
+  <data name="New role" xml:space="preserve"><value>دور جديد</value></data>
+  <data name="New sales invoice" xml:space="preserve"><value>فاتورة بيع جديدة</value></data>
+  <data name="New supplier" xml:space="preserve"><value>مورد جديد</value></data>
+  <data name="New transfer" xml:space="preserve"><value>تحويل جديد</value></data>
+  <data name="New unit" xml:space="preserve"><value>وحدة جديدة</value></data>
+  <data name="New warehouse" xml:space="preserve"><value>مستودع جديد</value></data>
+  <data name="Newer" xml:space="preserve"><value>الأحدث</value></data>
+  <data name="Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="No Activity selected" xml:space="preserve"><value>لم يتم اختيار نشاط</value></data>
+  <data name="No accounts yet." xml:space="preserve"><value>لا توجد حسابات بعد.</value></data>
+  <data name="No categories yet." xml:space="preserve"><value>لا توجد فئات بعد.</value></data>
+  <data name="No credit notes yet." xml:space="preserve"><value>لا توجد إشعارات دائنة بعد.</value></data>
+  <data name="No expenses yet." xml:space="preserve"><value>لا توجد مصروفات بعد.</value></data>
+  <data name="No income yet." xml:space="preserve"><value>لا توجد إيرادات بعد.</value></data>
+  <data name="No invoices yet." xml:space="preserve"><value>لا توجد فواتير بعد.</value></data>
+  <data name="No payments yet." xml:space="preserve"><value>لا توجد مدفوعات بعد.</value></data>
+  <data name="No returns yet. Open a posted purchase invoice and choose &quot;Return goods&quot;." xml:space="preserve"><value>لا توجد مرتجعات بعد. افتح فاتورة شراء مرحَّلة واختر &quot;إرجاع بضاعة&quot;.</value></data>
+  <data name="No returns yet. Open an issued sales invoice and choose &quot;Return goods&quot;." xml:space="preserve"><value>لا توجد مرتجعات بعد. افتح فاتورة بيع صادرة واختر &quot;إرجاع بضاعة&quot;.</value></data>
+  <data name="No settings found for this Activity." xml:space="preserve"><value>لم يتم العثور على إعدادات لهذا النشاط.</value></data>
+  <data name="No stock matches. Stock appears after an opening balance, a receipt or an approved adjustment." xml:space="preserve"><value>لا يوجد مخزون مطابق. يظهر المخزون بعد رصيد افتتاحي أو استلام أو تسوية معتمدة.</value></data>
+  <data name="No subscription yet. The trial starts when the Activity is approved." xml:space="preserve"><value>لا يوجد اشتراك بعد. تبدأ الفترة التجريبية عند الموافقة على النشاط.</value></data>
+  <data name="No tax" xml:space="preserve"><value>بدون ضريبة</value></data>
+  <data name="Not allocated to any invoice yet." xml:space="preserve"><value>لم تُخصَّص لأي فاتورة بعد.</value></data>
+  <data name="Not due" xml:space="preserve"><value>غير مستحق</value></data>
+  <data name="Note" xml:space="preserve"><value>ملاحظة</value></data>
+  <data name="Notes" xml:space="preserve"><value>ملاحظات</value></data>
+  <data name="Notes saved." xml:space="preserve"><value>تم حفظ الملاحظات.</value></data>
+  <data name="Nothing in this period." xml:space="preserve"><value>لا شيء في هذه الفترة.</value></data>
+  <data name="Nothing is outstanding." xml:space="preserve"><value>لا يوجد مبلغ مستحق.</value></data>
+  <data name="Now" xml:space="preserve"><value>الآن</value></data>
+  <data name="Number" xml:space="preserve"><value>الرقم</value></data>
+  <data name="Older" xml:space="preserve"><value>الأقدم</value></data>
+  <data name="Oman" xml:space="preserve"><value>سلطنة عُمان</value></data>
+  <data name="On hand" xml:space="preserve"><value>المتوفر</value></data>
+  <data name="One open count per warehouse. The count mode (recompute or freeze) comes from Settings." xml:space="preserve"><value>جرد مفتوح واحد لكل مستودع. وضع الجرد (إعادة الحساب أو التجميد) يأتي من الإعدادات.</value></data>
+  <data name="Online payment" xml:space="preserve"><value>الدفع الإلكتروني</value></data>
+  <data name="Online payments" xml:space="preserve"><value>المدفوعات الإلكترونية</value></data>
+  <data name="Online payments (Thawani)" xml:space="preserve"><value>المدفوعات الإلكترونية (ثواني)</value></data>
+  <data name="Online payments waiting" xml:space="preserve"><value>مدفوعات إلكترونية بانتظار التأكيد</value></data>
+  <data name="Online receipts post to" xml:space="preserve"><value>تُرحَّل المقبوضات الإلكترونية إلى</value></data>
+  <data name="Only payments with an unallocated balance" xml:space="preserve"><value>الدفعات التي لها رصيد غير مخصَّص فقط</value></data>
+  <data name="Open menu" xml:space="preserve"><value>فتح القائمة</value></data>
+  <data name="Open purchase orders" xml:space="preserve"><value>أوامر شراء مفتوحة</value></data>
+  <data name="Open the payment" xml:space="preserve"><value>فتح الدفعة</value></data>
+  <data name="Opening" xml:space="preserve"><value>افتتاحي</value></data>
+  <data name="Opening balance" xml:space="preserve"><value>الرصيد الافتتاحي</value></data>
+  <data name="Opening balance posted." xml:space="preserve"><value>تم ترحيل الرصيد الافتتاحي.</value></data>
+  <data name="Order date" xml:space="preserve"><value>تاريخ الأمر</value></data>
+  <data name="Ordered (base units)" xml:space="preserve"><value>المطلوب (بالوحدات الأساسية)</value></data>
+  <data name="Out" xml:space="preserve"><value>صادر</value></data>
+  <data name="Output tax" xml:space="preserve"><value>ضريبة المخرجات</value></data>
+  <data name="Output tax reversed" xml:space="preserve"><value>ضريبة المخرجات المعكوسة</value></data>
+  <data name="Over 90" xml:space="preserve"><value>أكثر من 90</value></data>
+  <data name="Overdue" xml:space="preserve"><value>متأخر</value></data>
+  <data name="Overdue invoices" xml:space="preserve"><value>فواتير متأخرة</value></data>
+  <data name="Override a plan limit" xml:space="preserve"><value>تجاوز حد الباقة</value></data>
+  <data name="Owed by customers" xml:space="preserve"><value>مستحق على العملاء</value></data>
+  <data name="Owed to suppliers" xml:space="preserve"><value>مستحق للموردين</value></data>
+  <data name="PDF, PNG, JPEG or WebP, up to 10 MB." xml:space="preserve"><value>PDF أو PNG أو JPEG أو WebP، حتى 10 ميجابايت.</value></data>
+  <data name="Paid" xml:space="preserve"><value>المدفوع</value></data>
+  <data name="Paid from" xml:space="preserve"><value>مدفوع من</value></data>
+  <data name="Paid into" xml:space="preserve"><value>مدفوع إلى</value></data>
+  <data name="Parent" xml:space="preserve"><value>الأصل</value></data>
+  <data name="Party" xml:space="preserve"><value>الطرف</value></data>
+  <data name="Password" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Payment" xml:space="preserve"><value>الدفعة</value></data>
+  <data name="Payment allocated." xml:space="preserve"><value>تم تخصيص الدفعة.</value></data>
+  <data name="Payment out" xml:space="preserve"><value>دفع صادر</value></data>
+  <data name="Payment out (to supplier)" xml:space="preserve"><value>دفع صادر (إلى مورد)</value></data>
+  <data name="Payment terms (days)" xml:space="preserve"><value>مدة السداد (أيام)</value></data>
+  <data name="Payment voided." xml:space="preserve"><value>تم إبطال الدفعة.</value></data>
+  <data name="Payments" xml:space="preserve"><value>المدفوعات</value></data>
+  <data name="Period ended" xml:space="preserve"><value>نهاية الفترة</value></data>
+  <data name="Period used" xml:space="preserve"><value>الفترة المستخدمة</value></data>
+  <data name="Permissions" xml:space="preserve"><value>الصلاحيات</value></data>
+  <data name="Phone" xml:space="preserve"><value>الهاتف</value></data>
+  <data name="Plan changed." xml:space="preserve"><value>تم تغيير الباقة.</value></data>
+  <data name="Platform" xml:space="preserve"><value>المنصة</value></data>
+  <data name="Platform Admin" xml:space="preserve"><value>مدير المنصة</value></data>
+  <data name="Post" xml:space="preserve"><value>ترحيل</value></data>
+  <data name="Post invoice" xml:space="preserve"><value>ترحيل الفاتورة</value></data>
+  <data name="Post opening balance" xml:space="preserve"><value>ترحيل الرصيد الافتتاحي</value></data>
+  <data name="Post return" xml:space="preserve"><value>ترحيل المرتجع</value></data>
+  <data name="Post: move the stock" xml:space="preserve"><value>ترحيل: نقل المخزون</value></data>
+  <data name="Posted" xml:space="preserve"><value>مرحَّل</value></data>
+  <data name="Posted: the goods left stock and the invoice was credited." xml:space="preserve"><value>تم الترحيل: خرجت البضاعة من المخزون وخُصم من الفاتورة.</value></data>
+  <data name="Posted: the invoice is numbered and the stock received." xml:space="preserve"><value>تم الترحيل: رُقّمت الفاتورة واستُلم المخزون.</value></data>
+  <data name="Posted: the invoice was credited and restocked goods went back to the shelf." xml:space="preserve"><value>تم الترحيل: خُصم من الفاتورة وأُعيدت البضاعة الصالحة إلى المخزون.</value></data>
+  <data name="Posted: the stock has moved." xml:space="preserve"><value>تم الترحيل: تحرك المخزون.</value></data>
+  <data name="Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Price" xml:space="preserve"><value>السعر</value></data>
+  <data name="Price adjustment" xml:space="preserve"><value>تعديل سعر</value></data>
+  <data name="Price adjustment (credit note without goods)" xml:space="preserve"><value>تعديل سعر (إشعار دائن بدون بضاعة)</value></data>
+  <data name="Price saved." xml:space="preserve"><value>تم حفظ السعر.</value></data>
+  <data name="Prices entered exclude tax." xml:space="preserve"><value>الأسعار المُدخلة غير شاملة للضريبة.</value></data>
+  <data name="Prices entered include tax." xml:space="preserve"><value>الأسعار المُدخلة شاملة للضريبة.</value></data>
+  <data name="Prices exclude tax" xml:space="preserve"><value>الأسعار غير شاملة للضريبة</value></data>
+  <data name="Prices include tax" xml:space="preserve"><value>الأسعار شاملة للضريبة</value></data>
+  <data name="Print (English)" xml:space="preserve"><value>طباعة (بالإنجليزية)</value></data>
+  <data name="Print / Save as PDF" xml:space="preserve"><value>طباعة / حفظ بصيغة PDF</value></data>
+  <data name="Privacy Policy" xml:space="preserve"><value>سياسة الخصوصية</value></data>
+  <data name="Product" xml:space="preserve"><value>المنتج</value></data>
+  <data name="Product created." xml:space="preserve"><value>تم إنشاء المنتج.</value></data>
+  <data name="Product saved." xml:space="preserve"><value>تم حفظ المنتج.</value></data>
+  <data name="Product type" xml:space="preserve"><value>نوع المنتج</value></data>
+  <data name="Product updated." xml:space="preserve"><value>تم تحديث المنتج.</value></data>
+  <data name="Products" xml:space="preserve"><value>المنتجات</value></data>
+  <data name="Products, stock, purchasing and sales for your company, in Arabic and English, with every figure traceable." xml:space="preserve"><value>المنتجات والمخزون والمشتريات والمبيعات لشركتك، بالعربية والإنجليزية، وكل رقم قابل للتتبع.</value></data>
+  <data name="Publishable key" xml:space="preserve"><value>المفتاح القابل للنشر</value></data>
+  <data name="Purchase invoices" xml:space="preserve"><value>فواتير الشراء</value></data>
+  <data name="Purchase order created." xml:space="preserve"><value>تم إنشاء أمر الشراء.</value></data>
+  <data name="Purchase orders" xml:space="preserve"><value>أوامر الشراء</value></data>
+  <data name="Purchase returns" xml:space="preserve"><value>مرتجعات المشتريات</value></data>
+  <data name="Purchase returns (reduce input tax)" xml:space="preserve"><value>مرتجعات المشتريات (تخفض ضريبة المدخلات)</value></data>
+  <data name="Purchasing" xml:space="preserve"><value>المشتريات</value></data>
+  <data name="Qatar" xml:space="preserve"><value>قطر</value></data>
+  <data name="Quantity" xml:space="preserve"><value>الكمية</value></data>
+  <data name="Quick actions" xml:space="preserve"><value>إجراءات سريعة</value></data>
+  <data name="Rate" xml:space="preserve"><value>النسبة</value></data>
+  <data name="Rate %" xml:space="preserve"><value>النسبة %</value></data>
+  <data name="Rate added." xml:space="preserve"><value>تمت إضافة النسبة.</value></data>
+  <data name="Rate today:" xml:space="preserve"><value>النسبة اليوم:</value></data>
+  <data name="Reactivate" xml:space="preserve"><value>إعادة التفعيل</value></data>
+  <data name="Reason" xml:space="preserve"><value>السبب</value></data>
+  <data name="Reason (required)" xml:space="preserve"><value>السبب (مطلوب)</value></data>
+  <data name="Reason created." xml:space="preserve"><value>تم إنشاء السبب.</value></data>
+  <data name="Reason for cancelling (required)" xml:space="preserve"><value>سبب الإلغاء (مطلوب)</value></data>
+  <data name="Reason for voiding" xml:space="preserve"><value>سبب الإبطال</value></data>
+  <data name="Reason updated." xml:space="preserve"><value>تم تحديث السبب.</value></data>
+  <data name="Reason:" xml:space="preserve"><value>السبب:</value></data>
+  <data name="Receipt" xml:space="preserve"><value>سند قبض</value></data>
+  <data name="Receipt (from customer)" xml:space="preserve"><value>سند قبض (من عميل)</value></data>
+  <data name="Receive stock into" xml:space="preserve"><value>استلام المخزون في</value></data>
+  <data name="Receive this order" xml:space="preserve"><value>استلام هذا الأمر</value></data>
+  <data name="Receive: enter the supplier invoice" xml:space="preserve"><value>استلام: أدخل فاتورة المورد</value></data>
+  <data name="Received (base units)" xml:space="preserve"><value>المستلم (بالوحدات الأساسية)</value></data>
+  <data name="Reconciliation" xml:space="preserve"><value>المطابقة</value></data>
+  <data name="Record renewal" xml:space="preserve"><value>تسجيل التجديد</value></data>
+  <data name="Reduced what the customer owed on the invoice" xml:space="preserve"><value>خفّض ما على العميل في الفاتورة</value></data>
+  <data name="Reduced what you owe on the invoice" xml:space="preserve"><value>خفّض ما عليك في الفاتورة</value></data>
+  <data name="Reference" xml:space="preserve"><value>المرجع</value></data>
+  <data name="Refund" xml:space="preserve"><value>استرداد</value></data>
+  <data name="Refunded" xml:space="preserve"><value>مسترد</value></data>
+  <data name="Refunded. The provider confirmed it." xml:space="preserve"><value>تم الاسترداد. أكّد المزوّد ذلك.</value></data>
+  <data name="Register" xml:space="preserve"><value>تسجيل</value></data>
+  <data name="Register an Activity" xml:space="preserve"><value>تسجيل نشاط</value></data>
+  <data name="Register new Activity" xml:space="preserve"><value>تسجيل نشاط جديد</value></data>
+  <data name="Registered" xml:space="preserve"><value>تاريخ التسجيل</value></data>
+  <data name="Registration" xml:space="preserve"><value>التسجيل</value></data>
+  <data name="Registration number" xml:space="preserve"><value>الرقم التجاري</value></data>
+  <data name="Reject" xml:space="preserve"><value>رفض</value></data>
+  <data name="Rejected because" xml:space="preserve"><value>رُفض بسبب</value></data>
+  <data name="Remember me" xml:space="preserve"><value>تذكّرني</value></data>
+  <data name="Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Remove override" xml:space="preserve"><value>إزالة التجاوز</value></data>
+  <data name="Renewal recorded." xml:space="preserve"><value>تم تسجيل التجديد.</value></data>
+  <data name="Reorder at" xml:space="preserve"><value>إعادة الطلب عند</value></data>
+  <data name="Reorder level" xml:space="preserve"><value>حد إعادة الطلب</value></data>
+  <data name="Request ID:" xml:space="preserve"><value>معرّف الطلب:</value></data>
+  <data name="Reserved" xml:space="preserve"><value>محجوز</value></data>
+  <data name="Result" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Return" xml:space="preserve"><value>إرجاع</value></data>
+  <data name="Return date" xml:space="preserve"><value>تاريخ الإرجاع</value></data>
+  <data name="Return goods" xml:space="preserve"><value>إرجاع بضاعة</value></data>
+  <data name="Return goods from {0}" xml:space="preserve"><value>إرجاع بضاعة من {0}</value></data>
+  <data name="Return now" xml:space="preserve"><value>إرجاع الآن</value></data>
+  <data name="Return saved as a draft." xml:space="preserve"><value>تم حفظ المرتجع كمسودة.</value></data>
+  <data name="Return window (days, empty = unlimited)" xml:space="preserve"><value>مهلة الإرجاع (أيام، فارغ = غير محدود)</value></data>
+  <data name="Reverse" xml:space="preserve"><value>عكس</value></data>
+  <data name="Reverses" xml:space="preserve"><value>يعكس</value></data>
+  <data name="Revoke" xml:space="preserve"><value>سحب</value></data>
+  <data name="Role" xml:space="preserve"><value>الدور</value></data>
+  <data name="Role activated." xml:space="preserve"><value>تم تفعيل الدور.</value></data>
+  <data name="Role deactivated." xml:space="preserve"><value>تم إيقاف الدور.</value></data>
+  <data name="Roles" xml:space="preserve"><value>الأدوار</value></data>
+  <data name="Roles saved." xml:space="preserve"><value>تم حفظ الأدوار.</value></data>
+  <data name="Roles.Accountant" xml:space="preserve"><value>محاسب</value></data>
+  <data name="Roles.Cashier" xml:space="preserve"><value>أمين صندوق</value></data>
+  <data name="Roles.Manager" xml:space="preserve"><value>مدير</value></data>
+  <data name="Roles.Owner" xml:space="preserve"><value>مالك</value></data>
+  <data name="Roles.Sales" xml:space="preserve"><value>مبيعات</value></data>
+  <data name="Roles.Storekeeper" xml:space="preserve"><value>أمين مخزن</value></data>
+  <data name="Run the whole business from one place" xml:space="preserve"><value>أدر نشاطك بالكامل من مكان واحد</value></data>
+  <data name="Sales" xml:space="preserve"><value>المبيعات</value></data>
+  <data name="Sales invoices" xml:space="preserve"><value>فواتير البيع</value></data>
+  <data name="Sales returns" xml:space="preserve"><value>مرتجعات المبيعات</value></data>
+  <data name="Sales this month" xml:space="preserve"><value>مبيعات هذا الشهر</value></data>
+  <data name="Saudi Arabia" xml:space="preserve"><value>المملكة العربية السعودية</value></data>
+  <data name="Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Save and submit" xml:space="preserve"><value>حفظ وإرسال</value></data>
+  <data name="Save as PDF" xml:space="preserve"><value>حفظ بصيغة PDF</value></data>
+  <data name="Save assigned branches" xml:space="preserve"><value>حفظ الفروع المسندة</value></data>
+  <data name="Save counts" xml:space="preserve"><value>حفظ الجرد</value></data>
+  <data name="Save draft" xml:space="preserve"><value>حفظ المسودة</value></data>
+  <data name="Save draft return" xml:space="preserve"><value>حفظ مسودة المرتجع</value></data>
+  <data name="Save notes" xml:space="preserve"><value>حفظ الملاحظات</value></data>
+  <data name="Save override" xml:space="preserve"><value>حفظ التجاوز</value></data>
+  <data name="Save roles" xml:space="preserve"><value>حفظ الأدوار</value></data>
+  <data name="Saved as a draft. Posting it numbers it and brings the total (amount plus tax) into the account. The amount is before tax." xml:space="preserve"><value>يُحفظ كمسودة. الترحيل يرقّمه ويُدخل الإجمالي (المبلغ مع الضريبة) إلى الحساب. المبلغ قبل الضريبة.</value></data>
+  <data name="Saved as a draft. Posting it numbers it and takes the total (amount plus tax) out of the account. The amount is before tax." xml:space="preserve"><value>يُحفظ كمسودة. الترحيل يرقّمه ويُخرج الإجمالي (المبلغ مع الضريبة) من الحساب. المبلغ قبل الضريبة.</value></data>
+  <data name="Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="Secret key" xml:space="preserve"><value>المفتاح السري</value></data>
+  <data name="Sections" xml:space="preserve"><value>الأقسام</value></data>
+  <data name="Set" xml:space="preserve"><value>تعيين</value></data>
+  <data name="Settings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Settings saved." xml:space="preserve"><value>تم حفظ الإعدادات.</value></data>
+  <data name="Show" xml:space="preserve"><value>عرض</value></data>
+  <data name="Sign in" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Sign out" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="Size" xml:space="preserve"><value>الحجم</value></data>
+  <data name="Skip to content" xml:space="preserve"><value>تخطَّ إلى المحتوى</value></data>
+  <data name="Sold" xml:space="preserve"><value>مباعة</value></data>
+  <data name="Source" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Standard-rated / zero-rated / exempt" xml:space="preserve"><value>خاضع بالنسبة العادية / صفري / معفى</value></data>
+  <data name="Start count" xml:space="preserve"><value>بدء الجرد</value></data>
+  <data name="Started" xml:space="preserve"><value>بدأ</value></data>
+  <data name="Starting the count records what the system holds now for every product here." xml:space="preserve"><value>بدء الجرد يسجّل ما يحتفظ به النظام الآن لكل منتج هنا.</value></data>
+  <data name="Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Status:" xml:space="preserve"><value>الحالة:</value></data>
+  <data name="Stock" xml:space="preserve"><value>المخزون</value></data>
+  <data name="Stock adjustments" xml:space="preserve"><value>تسويات المخزون</value></data>
+  <data name="Stock count mode" xml:space="preserve"><value>وضع جرد المخزون</value></data>
+  <data name="Stock counts" xml:space="preserve"><value>جرد المخزون</value></data>
+  <data name="Stock ledger" xml:space="preserve"><value>سجل المخزون</value></data>
+  <data name="Stock moves when the transfer is approved and then posted, at the source warehouse's average cost." xml:space="preserve"><value>يتحرك المخزون عند الموافقة على التحويل ثم ترحيله، بمتوسط تكلفة مستودع المصدر.</value></data>
+  <data name="Stock on hand" xml:space="preserve"><value>المخزون المتوفر</value></data>
+  <data name="Stock reconciliation" xml:space="preserve"><value>مطابقة المخزون</value></data>
+  <data name="Stock transfers" xml:space="preserve"><value>تحويلات المخزون</value></data>
+  <data name="Stock valuation" xml:space="preserve"><value>تقييم المخزون</value></data>
+  <data name="Stock value" xml:space="preserve"><value>قيمة المخزون</value></data>
+  <data name="Stored" xml:space="preserve"><value>المخزَّن</value></data>
+  <data name="Submit for approval" xml:space="preserve"><value>إرسال للموافقة</value></data>
+  <data name="Submitted for approval." xml:space="preserve"><value>تم الإرسال للموافقة.</value></data>
+  <data name="Subscription" xml:space="preserve"><value>الاشتراك</value></data>
+  <data name="Subtotal" xml:space="preserve"><value>المجموع الفرعي</value></data>
+  <data name="Supplier" xml:space="preserve"><value>المورد</value></data>
+  <data name="Supplier (optional)" xml:space="preserve"><value>المورد (اختياري)</value></data>
+  <data name="Supplier (payment out)" xml:space="preserve"><value>المورد (دفع صادر)</value></data>
+  <data name="Supplier created." xml:space="preserve"><value>تم إنشاء المورد.</value></data>
+  <data name="Supplier saved." xml:space="preserve"><value>تم حفظ المورد.</value></data>
+  <data name="Supplier updated." xml:space="preserve"><value>تم تحديث المورد.</value></data>
+  <data name="Supplier's date" xml:space="preserve"><value>تاريخ المورد</value></data>
+  <data name="Supplier's invoice" xml:space="preserve"><value>فاتورة المورد</value></data>
+  <data name="Supplier's invoice no." xml:space="preserve"><value>رقم فاتورة المورد</value></data>
+  <data name="Supplier's number" xml:space="preserve"><value>رقم المورد</value></data>
+  <data name="Suppliers" xml:space="preserve"><value>الموردون</value></data>
+  <data name="Suspend" xml:space="preserve"><value>تعليق</value></data>
+  <data name="Swapping to the" xml:space="preserve"><value>التبديل إلى بيئة</value></data>
+  <data name="Switch" xml:space="preserve"><value>تبديل</value></data>
+  <data name="Switch Activity" xml:space="preserve"><value>تبديل النشاط</value></data>
+  <data name="Switch between light and dark" xml:space="preserve"><value>التبديل بين الفاتح والداكن</value></data>
+  <data name="Switch language" xml:space="preserve"><value>تبديل اللغة</value></data>
+  <data name="Switch language direction" xml:space="preserve"><value>تبديل اتجاه اللغة</value></data>
+  <data name="System at approval" xml:space="preserve"><value>النظام عند الموافقة</value></data>
+  <data name="System at start" xml:space="preserve"><value>النظام عند البدء</value></data>
+  <data name="Take stock from" xml:space="preserve"><value>سحب المخزون من</value></data>
+  <data name="Tax" xml:space="preserve"><value>الضريبة</value></data>
+  <data name="Tax amount" xml:space="preserve"><value>مبلغ الضريبة</value></data>
+  <data name="Tax created." xml:space="preserve"><value>تم إنشاء الضريبة.</value></data>
+  <data name="Tax invoice" xml:space="preserve"><value>فاتورة ضريبية</value></data>
+  <data name="Tax no." xml:space="preserve"><value>الرقم الضريبي</value></data>
+  <data name="Tax number" xml:space="preserve"><value>الرقم الضريبي</value></data>
+  <data name="Tax report" xml:space="preserve"><value>التقرير الضريبي</value></data>
+  <data name="Exempt lines without a reason" xml:space="preserve"><value>سطور معفاة بدون سبب</value></data>
+  <data name="Exempt invoice lines issued before an exemption reason was required. Nothing on these invoices has been changed; this list is for the accountant's review." xml:space="preserve"><value>سطور فواتير معفاة صدرت قبل أن يصبح سبب الإعفاء مطلوبًا. لم يتغير شيء في هذه الفواتير؛ القائمة لمراجعة المحاسب.</value></data>
+  <data name="No exempt lines without a reason." xml:space="preserve"><value>لا توجد سطور معفاة بدون سبب.</value></data>
+  <data name="Tax type" xml:space="preserve"><value>نوع الضريبة</value></data>
+  <data name="Tax updated." xml:space="preserve"><value>تم تحديث الضريبة.</value></data>
+  <data name="Taxable" xml:space="preserve"><value>الخاضع للضريبة</value></data>
+  <data name="Taxes" xml:space="preserve"><value>الضرائب</value></data>
+  <data name="Terms" xml:space="preserve"><value>الشروط</value></data>
+  <data name="Terms (days)" xml:space="preserve"><value>المدة (أيام)</value></data>
+  <data name="Test" xml:space="preserve"><value>تجريبي</value></data>
+  <data name="The  field is not a valid e-mail address." xml:space="preserve"><value>حقل {0} ليس عنوان بريد إلكتروني صالحًا.</value></data>
+  <data name="The Owner role always holds every permission and cannot be edited." xml:space="preserve"><value>دور المالك يملك كل الصلاحيات دائمًا ولا يمكن تعديله.</value></data>
+  <data name="The owner can export data until {0}." xml:space="preserve"><value>يمكن للمالك تصدير البيانات حتى {0}.</value></data>
+  <data name="The payment did not go through ({0}). The invoice is still open." xml:space="preserve"><value>لم تتم عملية الدفع ({0}). الفاتورة ما زالت مفتوحة.</value></data>
+  <data name="The payment was confirmed by the provider and recorded." xml:space="preserve"><value>أكّد المزوّد الدفعة وتم تسجيلها.</value></data>
+  <data name="The payment window passed without a confirmation. If the customer did pay, the provider's confirmation will still be applied." xml:space="preserve"><value>انتهت مهلة الدفع دون تأكيد. إذا كان العميل قد دفع فعلًا فسيُطبَّق تأكيد المزوّد عند وصوله.</value></data>
+  <data name="The provider did not accept the refund. Nothing was changed here." xml:space="preserve"><value>لم يقبل المزوّد الاسترداد. لم يتغير شيء هنا.</value></data>
+  <data name="The provider has the refund request. It is recorded here once the provider confirms it." xml:space="preserve"><value>وصل طلب الاسترداد إلى المزوّد. يُسجَّل هنا بعد تأكيده.</value></data>
+  <data name="The refund goes through the provider first. The refund is recorded here only after the provider confirms it." xml:space="preserve"><value>يمر الاسترداد عبر المزوّد أولًا، ولا يُسجَّل هنا إلا بعد تأكيده.</value></data>
+  <data name="The stock you already hold when you start using the system. It posts at once and is possible only for a product that has no other stock movement in that warehouse. After that, use adjustments." xml:space="preserve"><value>المخزون الذي تملكه عند بدء استخدام النظام. يُرحَّل فورًا ولا يمكن إلا لمنتج ليست له حركة مخزون أخرى في ذلك المستودع. بعد ذلك استخدم التسويات.</value></data>
+  <data name="The {0} field is not a valid e-mail address." xml:space="preserve"><value>حقل {0} ليس عنوان بريد إلكتروني صالحًا.</value></data>
+  <data name="The {0} field is required." xml:space="preserve"><value>حقل {0} مطلوب.</value></data>
+  <data name="This is a refund of" xml:space="preserve"><value>هذا استرداد للدفعة</value></data>
+  <data name="This payment was refunded." xml:space="preserve"><value>تم استرداد هذه الدفعة.</value></data>
+  <data name="To" xml:space="preserve"><value>إلى</value></data>
+  <data name="Total" xml:space="preserve"><value>الإجمالي</value></data>
+  <data name="Total and closing balance" xml:space="preserve"><value>الإجمالي والرصيد الختامي</value></data>
+  <data name="Total cost" xml:space="preserve"><value>إجمالي التكلفة</value></data>
+  <data name="Total credited" xml:space="preserve"><value>إجمالي الدائن</value></data>
+  <data name="Total refunded" xml:space="preserve"><value>إجمالي المسترد</value></data>
+  <data name="Total tax" xml:space="preserve"><value>إجمالي الضريبة</value></data>
+  <data name="Track inventory" xml:space="preserve"><value>تتبع المخزون</value></data>
+  <data name="Transfer created." xml:space="preserve"><value>تم إنشاء التحويل.</value></data>
+  <data name="Transfer stock" xml:space="preserve"><value>تحويل المخزون</value></data>
+  <data name="Transfers" xml:space="preserve"><value>التحويلات</value></data>
+  <data name="Type" xml:space="preserve"><value>النوع</value></data>
+  <data name="Unallocated" xml:space="preserve"><value>غير مخصَّص</value></data>
+  <data name="Unit" xml:space="preserve"><value>الوحدة</value></data>
+  <data name="Unit added." xml:space="preserve"><value>تمت إضافة الوحدة.</value></data>
+  <data name="Unit cost" xml:space="preserve"><value>تكلفة الوحدة</value></data>
+  <data name="Unit created." xml:space="preserve"><value>تم إنشاء الوحدة.</value></data>
+  <data name="Unit price" xml:space="preserve"><value>سعر الوحدة</value></data>
+  <data name="Unit removed." xml:space="preserve"><value>تمت إزالة الوحدة.</value></data>
+  <data name="Unit updated." xml:space="preserve"><value>تم تحديث الوحدة.</value></data>
+  <data name="United Arab Emirates" xml:space="preserve"><value>الإمارات العربية المتحدة</value></data>
+  <data name="Units" xml:space="preserve"><value>الوحدات</value></data>
+  <data name="Units and barcodes" xml:space="preserve"><value>الوحدات والباركود</value></data>
+  <data name="Upload" xml:space="preserve"><value>رفع</value></data>
+  <data name="Uploaded" xml:space="preserve"><value>تاريخ الرفع</value></data>
+  <data name="Use this page to detail your site's privacy policy." xml:space="preserve"><value>استخدم هذه الصفحة لتوضيح سياسة الخصوصية لموقعك.</value></data>
+  <data name="Valuation" xml:space="preserve"><value>التقييم</value></data>
+  <data name="Value" xml:space="preserve"><value>القيمة</value></data>
+  <data name="View" xml:space="preserve"><value>عرض</value></data>
+  <data name="View return" xml:space="preserve"><value>عرض المرتجع</value></data>
+  <data name="Void expense" xml:space="preserve"><value>إبطال المصروف</value></data>
+  <data name="Void income" xml:space="preserve"><value>إبطال الإيراد</value></data>
+  <data name="Void payment" xml:space="preserve"><value>إبطال الدفعة</value></data>
+  <data name="Void reason" xml:space="preserve"><value>سبب الإبطال</value></data>
+  <data name="Voided. Reason: {0}" xml:space="preserve"><value>مُبطَلة. السبب: {0}</value></data>
+  <data name="Waiting for the provider to confirm the payment. This page does not mark anything as paid; it can take a minute." xml:space="preserve"><value>بانتظار تأكيد المزوّد للدفعة. هذه الصفحة لا تعتبر شيئًا مدفوعًا؛ وقد يستغرق الأمر دقيقة.</value></data>
+  <data name="Waiting for your approval" xml:space="preserve"><value>بانتظار موافقتك</value></data>
+  <data name="Waiting for your review" xml:space="preserve"><value>بانتظار مراجعتك</value></data>
+  <data name="Warehouse" xml:space="preserve"><value>المستودع</value></data>
+  <data name="Warehouse activated." xml:space="preserve"><value>تم تفعيل المستودع.</value></data>
+  <data name="Warehouse created." xml:space="preserve"><value>تم إنشاء المستودع.</value></data>
+  <data name="Warehouse deactivated." xml:space="preserve"><value>تم إيقاف المستودع.</value></data>
+  <data name="Warehouses" xml:space="preserve"><value>المستودعات</value></data>
+  <data name="Webhook secret" xml:space="preserve"><value>سر الـ webhook</value></data>
+  <data name="Welcome" xml:space="preserve"><value>مرحبًا</value></data>
+  <data name="Welcome back, {0}" xml:space="preserve"><value>أهلًا بعودتك، {0}</value></data>
+  <data name="Went to the customer's credit (invoice already settled)" xml:space="preserve"><value>ذهب إلى رصيد العميل (الفاتورة مسددة بالفعل)</value></data>
+  <data name="When (UTC)" xml:space="preserve"><value>الوقت (UTC)</value></data>
+  <data name="Who" xml:space="preserve"><value>من</value></data>
+  <data name="You do not belong to any Activity yet." xml:space="preserve"><value>لا تنتمي إلى أي نشاط بعد.</value></data>
+  <data name="You do not have permission to open this page." xml:space="preserve"><value>ليس لديك صلاحية فتح هذه الصفحة.</value></data>
+  <data name="Your Activities" xml:space="preserve"><value>أنشطتك</value></data>
+  <data name="Zero-rated" xml:space="preserve"><value>نسبة صفرية</value></data>
+  <data name="and restarting the app." xml:space="preserve"><value>وأعد تشغيل التطبيق.</value></data>
+  <data name="another payment" xml:space="preserve"><value>دفعة أخرى</value></data>
+  <data name="at renewal" xml:space="preserve"><value>عند التجديد</value></data>
+  <data name="before tax" xml:space="preserve"><value>قبل الضريبة</value></data>
+  <data name="environment by setting the" xml:space="preserve"><value>عبر ضبط</value></data>
+  <data name="environment displays detailed information about the error that occurred." xml:space="preserve"><value>تعرض معلومات تفصيلية عن الخطأ الذي حدث.</value></data>
+  <data name="environment variable to" xml:space="preserve"><value>على</value></data>
+  <data name="ledger" xml:space="preserve"><value>السجل</value></data>
+  <data name="list price" xml:space="preserve"><value>سعر القائمة</value></data>
+  <data name="low" xml:space="preserve"><value>منخفض</value></data>
+  <data name="negative" xml:space="preserve"><value>سالب</value></data>
+  <data name="none" xml:space="preserve"><value>لا شيء</value></data>
+  <data name="on this system's API address and use the same webhook secret." xml:space="preserve"><value>على عنوان واجهة هذا النظام واستخدم نفس سر الـ webhook.</value></data>
+  <data name="or description" xml:space="preserve"><value>أو الوصف</value></data>
+  <data name="posted as an adjustment" xml:space="preserve"><value>رُحِّل كتسوية</value></data>
+  <data name="the original transfer" xml:space="preserve"><value>التحويل الأصلي</value></data>
+  <data name="{0} days left" xml:space="preserve"><value>متبقي {0} يومًا</value></data>
+  <data name="{0} figure(s) disagree with the ledger. Do not edit stock by hand: report this." xml:space="preserve"><value>يوجد {0} رقم لا يطابق السجل. لا تعدّل المخزون يدويًا: أبلغ عن هذا.</value></data>
+  <data name="{0} movements." xml:space="preserve"><value>{0} حركة.</value></data>
+  <data name="{0} of {1} enabled" xml:space="preserve"><value>{0} من {1} مفعّلة</value></data>
+  <data name="Input tax by rate" xml:space="preserve"><value>ضريبة المدخلات حسب النسبة</value></data>
+  <data name="Issued and posted documents only; cancelled and voided ones, and drafts, are left out." xml:space="preserve"><value>المستندات الصادرة والمرحَّلة فقط؛ تُستبعد الملغاة والمُبطَلة والمسودات.</value></data>
+  <data name="Output tax by rate" xml:space="preserve"><value>ضريبة المخرجات حسب النسبة</value></data>
+  <data name="Output tax covers sales invoices and income; input tax covers purchase invoices and expenses." xml:space="preserve"><value>ضريبة المخرجات تشمل فواتير البيع والإيرادات؛ وضريبة المدخلات تشمل فواتير الشراء والمصروفات.</value></data>
+  <data name="Payable to the tax authority" xml:space="preserve"><value>مستحق للهيئة الضريبية</value></data>
+  <data name="Refundable" xml:space="preserve"><value>مستردّ</value></data>
+  <data name="Standard" xml:space="preserve"><value>قياسية</value></data>
+  <data name="ZeroRated" xml:space="preserve"><value>نسبة صفرية</value></data>
+  <data name="to" xml:space="preserve"><value>إلى</value></data>
+</root>

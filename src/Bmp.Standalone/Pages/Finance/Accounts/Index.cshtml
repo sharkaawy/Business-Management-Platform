@@ -1,0 +1,86 @@
+@page
+@model Bmp.Web.Pages.Finance.Accounts.IndexModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Finance
+@{
+    ViewData["Title"] = L["Cash and bank accounts"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Cash and bank accounts"]</h1>
+    @if (Model.Can(Permissions.Accounts.Manage))
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newAccountModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New account"]</button>
+    }
+</div>
+@await Html.PartialAsync("_Message", Model)
+<p class="text-muted">@L["Cash payments post to a cash account; bank, card and cheque payments post to a bank account. The balance moves only with a payment."]</p>
+
+<table class="table table-sm">
+    <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Type"]</th><th>@L["Bank"]</th><th class="text-end">@L["Opening"]</th><th class="text-end">@L["Balance"]</th><th>@L["Status"]</th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.Items)
+    {
+        <tr>
+            <td>@a.Code</td>
+            <td>@a.Name</td>
+            <td>@a.AccountType</td>
+            <td>@a.BankName @a.AccountNumber</td>
+            <td class="text-end">@a.OpeningBalance.ToString("0.000")</td>
+            <td class="text-end">@a.CurrentBalance.ToString("0.000")</td>
+            <td>@(a.IsActive ? "Active" : "Inactive")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">@L["No accounts yet."]</p>
+}
+
+@if (Model.Can(Permissions.Accounts.Manage))
+{
+    <div class="modal fade" id="newAccountModal" tabindex="-1" aria-labelledby="newAccountModal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" asp-page-handler="Create" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="newAccountModal-title">@L["New account"]</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">@L["Type"]</label>
+                        <select asp-for="AccountType" class="form-select">
+                            @foreach (var type in Enum.GetValues<FinancialAccountType>())
+                            {
+                                <option value="@type">@type</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">@L["Branch"]</label>
+                        <select asp-for="BranchId" class="form-select">
+                            <option value="">@L["(all branches)"]</option>
+                            @foreach (var branch in Model.Branches)
+                            {
+                                <option value="@branch.Id">@branch.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4"><label class="form-label">@L["Code"]</label><input asp-for="Code" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">@L["Name"]</label><input asp-for="Name" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">@L["Name (Arabic)"]</label><input asp-for="NameAr" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">@L["Bank"]</label><input asp-for="BankName" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">@L["Account number"]</label><input asp-for="AccountNumber" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">IBAN</label><input asp-for="Iban" class="form-control" /></div>
+                    <div class="col-md-4"><label class="form-label">@L["Opening balance"]</label><input asp-for="OpeningBalance" type="number" step="0.001" class="form-control" /></div>
+                    <p class="text-muted small mb-0">@L["Bank name and account number are required for a bank account."]</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                    <button type="submit" class="btn btn-primary">@L["Save"]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

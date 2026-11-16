@@ -1,0 +1,104 @@
+@page "{id:guid}"
+@model Bmp.Web.Pages.Products.EditModel
+@using Bmp.Domain.Core
+@{
+    ViewData["Title"] = L["Edit product"].Value;
+    var p = Model.Product!;
+    var canManage = Model.Can(Bmp.Application.Authorization.Permissions.Products.Manage);
+}
+
+<p><a asp-page="Index">&larr; Products</a></p>
+<h1>@p.Name <small class="text-muted">@p.Status</small></h1>
+@await Html.PartialAsync("_Message", Model)
+
+@if (canManage)
+{
+    <form method="post" asp-page-handler="Save" asp-route-id="@Model.Id" class="row g-2 col-md-10">
+        <div class="col-md-3"><label class="form-label">SKU</label><input asp-for="Sku" class="form-control" /></div>
+        <div class="col-md-5"><label class="form-label">@L["Name"]</label><input asp-for="Name" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label">@L["Arabic name"]</label><input asp-for="NameAr" class="form-control" dir="rtl" /></div>
+        <div class="col-md-3">
+            <label class="form-label">@L["Type"]</label>
+            <select asp-for="ProductType" class="form-select">
+                @foreach (var type in Enum.GetValues<ProductType>())
+                {
+                    <option value="@type" selected="@(type == Model.ProductType)">@type</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">@L["Base unit"]</label>
+            <select asp-for="BaseUnitId" class="form-select">
+                @foreach (var unit in Model.Units)
+                {
+                    <option value="@unit.Id" selected="@(unit.Id == Model.BaseUnitId)">@unit.Code, @unit.Name</option>
+                }
+            </select>
+            <div class="form-text">@L["Locked once the product has other units, prices or documents."]</div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">@L["Category"]</label>
+            <select asp-for="CategoryId" class="form-select">
+                <option value="">@L["(none)"]</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id" selected="@(category.Id == Model.CategoryId)">@category.Path</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">@L["Default tax"]</label>
+            <select asp-for="TaxId" class="form-select">
+                <option value="">@L["(none)"]</option>
+                @foreach (var tax in Model.Taxes)
+                {
+                    <option value="@tax.Id" selected="@(tax.Id == Model.TaxId)">@tax.Code</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3"><label class="form-label">@L["Reorder level"]</label><input asp-for="ReorderLevel" type="number" step="0.001" min="0" class="form-control" /></div>
+        <div class="col-md-4 form-check pt-4 ps-5">
+            <input asp-for="TrackInventory" type="checkbox" class="form-check-input" /><label class="form-check-label" asp-for="TrackInventory">@L["Track inventory"]</label>
+            <div class="form-text">@L["Cannot change once the product has stock movements."]</div>
+        </div>
+        <div class="col-12"><button class="btn btn-primary">@L["Save"]</button></div>
+    </form>
+}
+
+<h2 class="mt-4">@L["Units and barcodes"]</h2>
+<table class="table table-sm align-middle">
+    <thead><tr><th>@L["Unit"]</th><th>@L["Factor"]</th><th>@L["Barcode"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var unit in p.Units)
+    {
+        <tr>
+            <td>@unit.UnitCode@(unit.IsBase ? " (base)" : "")</td>
+            <td>@unit.ConversionFactor.ToString("0.######")</td>
+            <td>
+                @if (canManage)
+                {
+                    <form method="post" asp-page-handler="Barcode" asp-route-id="@Model.Id" class="d-flex gap-1">
+                        <input type="hidden" name="unitId" value="@unit.UnitId" />
+                        <input name="barcode" value="@unit.Barcode" class="form-control form-control-sm" />
+                        <button class="btn btn-sm btn-outline-primary">@L["Save"]</button>
+                    </form>
+                }
+                else
+                {
+                    @unit.Barcode
+                }
+            </td>
+            <td>
+                @if (canManage && !unit.IsBase)
+                {
+                    <form method="post" asp-page-handler="RemoveUnit" asp-route-id="@Model.Id">
+                        <input type="hidden" name="unitId" value="@unit.UnitId" />
+                        <button class="btn btn-sm btn-link text-danger">@L["Remove"]</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<p><a asp-page="Index">@L["Add units and set prices on the product list."]</a> <a asp-page="/Attachments/Index" asp-route-ownerType="Product" asp-route-ownerId="@Model.Id">@L["Files"]</a></p>

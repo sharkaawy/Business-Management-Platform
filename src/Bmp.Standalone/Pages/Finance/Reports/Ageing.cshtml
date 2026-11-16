@@ -1,0 +1,54 @@
+@page
+@model Bmp.Web.Pages.Finance.Reports.AgeingModel
+@{
+    var title = Model.IsPayables ? "Payables ageing" : "Receivables ageing";
+    ViewData["Title"] = title;
+}
+
+<div class="page-head">
+    <h1>@title</h1>
+    <div class="d-flex gap-2">
+        @if (Model.Can(Bmp.Application.Authorization.Permissions.Reports.Export))
+        {
+            <a class="btn btn-outline-secondary" asp-page-handler="Export" asp-route-kind="@Model.Kind"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> @L["Excel"]</a>
+        }
+        <a asp-page="Ageing" asp-route-kind="@(Model.IsPayables ? "receivables" : "payables")" class="btn btn-outline-secondary">@(Model.IsPayables ? "Receivables ageing" : "Payables ageing")</a>
+    </div>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+@if (Model.Report is { } r)
+{
+    <p class="text-muted">Open balances @(Model.IsPayables ? "owed to suppliers" : "owed by customers") as of @r.AsOf.ToString("yyyy-MM-dd"), by days past the due date. Payments and credit notes are already taken off each invoice.</p>
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>@(Model.IsPayables ? "Supplier" : "Customer")</th><th class="text-end">@L["Invoices"]</th><th class="text-end">@L["Not due"]</th><th class="text-end">1&ndash;30</th>
+                <th class="text-end">31&ndash;60</th><th class="text-end">61&ndash;90</th><th class="text-end">@L["Over 90"]</th><th class="text-end">@L["Total"]</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var row in r.Rows)
+        {
+            <tr>
+                <td>@row.PartyName</td><td class="text-end">@row.InvoiceCount</td>
+                <td class="text-end">@row.Buckets.NotDue.ToString("0.000")</td><td class="text-end">@row.Buckets.Days1To30.ToString("0.000")</td>
+                <td class="text-end">@row.Buckets.Days31To60.ToString("0.000")</td><td class="text-end">@row.Buckets.Days61To90.ToString("0.000")</td>
+                <td class="text-end">@row.Buckets.Over90.ToString("0.000")</td><td class="text-end fw-bold">@row.Buckets.Total.ToString("0.000")</td>
+            </tr>
+        }
+        </tbody>
+        <tfoot>
+            <tr class="fw-bold">
+                <td>@L["Total"]</td><td></td>
+                <td class="text-end">@r.Totals.NotDue.ToString("0.000")</td><td class="text-end">@r.Totals.Days1To30.ToString("0.000")</td>
+                <td class="text-end">@r.Totals.Days31To60.ToString("0.000")</td><td class="text-end">@r.Totals.Days61To90.ToString("0.000")</td>
+                <td class="text-end">@r.Totals.Over90.ToString("0.000")</td><td class="text-end">@r.Totals.Total.ToString("0.000")</td>
+            </tr>
+        </tfoot>
+    </table>
+    @if (!r.Rows.Any())
+    {
+        <p class="text-muted">@L["Nothing is outstanding."]</p>
+    }
+}

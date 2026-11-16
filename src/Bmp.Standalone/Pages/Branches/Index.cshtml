@@ -1,0 +1,75 @@
+@page
+@model Bmp.Web.Pages.Branches.IndexModel
+@using Bmp.Domain.Core
+@{
+    ViewData["Title"] = L["Branches"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Branches"]</h1>
+    @if (Model.CanManage)
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newBranchModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New branch"]</button>
+    }
+</div>
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@L[Model.Message ?? string.Empty] @foreach (var d in Model.Details) { <div>@L[d]</div> }</div>
+}
+<table class="table table-sm">
+    <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["City"]</th><th>@L["Active warehouses"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var branch in Model.Branches)
+    {
+        <tr>
+            <td>@branch.Code @(branch.IsMain ? "(main)" : "")</td>
+            <td>@branch.Name @if (branch.NameAr is not null) { <span dir="rtl" class="text-muted">@branch.NameAr</span> }</td>
+            <td>@branch.City</td>
+            <td>@branch.ActiveWarehouses</td>
+            <td>@branch.Status</td>
+            <td class="d-flex gap-1">
+                @if (Model.CanManage)
+                {
+                    @if (branch.Status == RecordStatus.Active && !branch.IsMain)
+                    {
+                        <form method="post" asp-page-handler="Main"><input type="hidden" name="id" value="@branch.Id" /><button class="btn btn-sm btn-outline-primary">@L["Make main"]</button></form>
+                    }
+                    @if (branch.Status == RecordStatus.Active)
+                    {
+                        <form method="post" asp-page-handler="Deactivate"><input type="hidden" name="id" value="@branch.Id" /><button class="btn btn-sm btn-outline-danger">@L["Deactivate"]</button></form>
+                    }
+                    else
+                    {
+                        <form method="post" asp-page-handler="Activate"><input type="hidden" name="id" value="@branch.Id" /><button class="btn btn-sm btn-outline-success">@L["Activate"]</button></form>
+                    }
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (Model.CanManage)
+{
+    <div class="modal fade" id="newBranchModal" tabindex="-1" aria-labelledby="newBranchModal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable ">
+        <form method="post" asp-page-handler="Create" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="newBranchModal-title">@L["New branch"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+            <div class="col-sm-6"><label class="form-label" for="newBranchModal-code">@L["Code"]</label><input id="newBranchModal-code" name="code" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newBranchModal-name">@L["Name"]</label><input id="newBranchModal-name" name="name" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newBranchModal-nameAr">@L["Name (Arabic)"]</label><input id="newBranchModal-nameAr" name="nameAr" class="form-control" dir="rtl" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newBranchModal-city">@L["City"]</label><input id="newBranchModal-city" name="city" class="form-control" /></div>
+                        </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                <button type="submit" class="btn btn-primary">@L["Create"]</button>
+            </div>
+        </form>
+    </div>
+</div>
+}

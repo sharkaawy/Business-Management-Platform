@@ -1,0 +1,72 @@
+@page "{id:guid}"
+@model Bmp.Web.Pages.Inventory.Transfers.DetailsModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Inventory
+@using Bmp.Web.Pages.Shared
+@{
+    ViewData["Title"] = Model.Transfer?.Number ?? "Transfer";
+    var t = Model.Transfer!;
+}
+
+<p><a asp-page="Index">&larr; Transfers</a></p>
+<h1>@t.Number <small class="text-muted">@t.Status</small></h1>
+@await Html.PartialAsync("_Message", Model)
+
+<dl class="row">
+    <dt class="col-sm-2">@L["From"]</dt><dd class="col-sm-10">@t.SourceName</dd>
+    <dt class="col-sm-2">@L["To"]</dt><dd class="col-sm-10">@t.DestinationName</dd>
+    <dt class="col-sm-2">@L["Date"]</dt><dd class="col-sm-10">@t.TransferDate.ToString("yyyy-MM-dd")</dd>
+    @if (t.Notes is not null) { <dt class="col-sm-2">@L["Notes"]</dt><dd class="col-sm-10">@t.Notes</dd> }
+    @if (t.ReversalOfTransferId is not null) { <dt class="col-sm-2">@L["Reverses"]</dt><dd class="col-sm-10"><a asp-page="Details" asp-route-id="@t.ReversalOfTransferId">@L["the original transfer"]</a></dd> }
+</dl>
+
+@if (t.Status != TransferStatus.Draft)
+{
+    <table class="table table-sm">
+        <thead><tr><th>#</th><th>@L["Product"]</th><th>@L["Quantity"]</th><th>@L["In base unit"]</th><th>@L["Unit cost"]</th></tr></thead>
+        <tbody>
+        @foreach (var line in t.Lines)
+        {
+            <tr>
+                <td>@line.LineNo</td>
+                <td>@line.ProductName</td>
+                <td>@line.Quantity.ToString("0.###") @line.UnitCode</td>
+                <td>@line.BaseQuantity.ToString("0.###")</td>
+                <td>@(line.UnitCost is null ? "" : line.UnitCost.Value.ToString("0.000000"))</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@if (t.Status == TransferStatus.Draft && Model.Can(Permissions.Inventory.Transfer))
+{
+    <h2>@L["Edit draft"]</h2>
+    <form method="post" asp-page-handler="Revise" asp-route-id="@Model.Id">
+        <div class="row g-2 mb-2 col-md-8">
+            <div class="col-md-3"><label class="form-label">@L["Date"]</label><input asp-for="Date" type="date" class="form-control" /></div>
+            <div class="col-md-9"><label class="form-label">@L["Notes"]</label><input asp-for="Notes" class="form-control" /></div>
+        </div>
+        @await Html.PartialAsync("_LineRows", new LineRows(Model.Options, Model.Lines, "Quantity", ShowCost: false))
+        <button class="btn btn-primary">@L["Save draft"]</button>
+    </form>
+}
+
+<div class="d-flex gap-2 mt-3">
+    @if (t.Status == TransferStatus.Draft && Model.Can(Permissions.Inventory.Approve))
+    {
+        <form method="post" asp-page-handler="Approve" asp-route-id="@Model.Id"><button class="btn btn-success">@L["Approve"]</button></form>
+    }
+    @if (t.Status == TransferStatus.Approved && Model.Can(Permissions.Inventory.Transfer))
+    {
+        <form method="post" asp-page-handler="Post" asp-route-id="@Model.Id"><button class="btn btn-success">@L["Post: move the stock"]</button></form>
+    }
+    @if (t.Status is TransferStatus.Draft or TransferStatus.Approved && Model.Can(Permissions.Inventory.Transfer))
+    {
+        <form method="post" asp-page-handler="Cancel" asp-route-id="@Model.Id"><button class="btn btn-outline-danger">@L["Cancel"]</button></form>
+    }
+    @if (t.Status == TransferStatus.Posted && Model.Can(Permissions.Inventory.Transfer))
+    {
+        <form method="post" asp-page-handler="Reverse" asp-route-id="@Model.Id"><button class="btn btn-outline-secondary">@L["Create reverse transfer"]</button></form>
+    }
+</div>

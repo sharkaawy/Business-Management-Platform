@@ -1,0 +1,119 @@
+@page
+@model Bmp.Web.Pages.Finance.Reports.TaxModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Platform
+@{
+    ViewData["Title"] = L["Tax report"].Value;
+}
+
+<style>
+    @@media print {
+        .no-print, .sidebar, nav, header { display: none !important; }
+        body { background: white !important; }
+        .table { font-size: 11px; }
+    }
+</style>
+
+<div class="page-head">
+    <h1>@L["Tax report"]</h1>
+    <div class="d-flex gap-2 no-print">
+        @if (Model.Report is not null)
+        {
+            @if (Model.Can(Permissions.Reports.Export))
+            {
+                <a class="btn btn-outline-secondary" asp-page-handler="Export" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")" asp-route-branchId="@Model.BranchId"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> @L["Excel"]</a>
+            }
+            <button type="button" class="btn btn-outline-secondary" data-print><i class="bi bi-printer" aria-hidden="true"></i> @L["Print / Save as PDF"]</button>
+        }
+    </div>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="get" class="row g-2 col-md-9 mb-3 no-print">
+    <div class="col-md-3"><label class="form-label">@L["From"]</label><input asp-for="From" type="date" class="form-control form-control-sm" /></div>
+    <div class="col-md-3"><label class="form-label">@L["To"]</label><input asp-for="To" type="date" class="form-control form-control-sm" /></div>
+    <div class="col-md-4">
+        <label class="form-label">@L["Branch"]</label>
+        <select asp-for="BranchId" class="form-select form-select-sm">
+            <option value="">@L["All branches"]</option>
+            @foreach (var b in Model.Branches) { <option value="@b.Id">@b.Name</option> }
+        </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-sm btn-primary">@L["Show"]</button></div>
+</form>
+
+@if (Model.Report is { } r)
+{
+    <p class="text-muted">
+        <bdi>@r.From.ToString("yyyy-MM-dd")</bdi> @L["to"] <bdi>@r.To.ToString("yyyy-MM-dd")</bdi>. @L["Issued and posted documents only; cancelled and voided ones, and drafts, are left out."]
+        @L["Output tax covers sales invoices and income; input tax covers purchase invoices and expenses."]
+    </p>
+
+    <h2 class="h5">@L["Net payable"]</h2>
+    <table class="table table-sm col-md-6">
+        <tr><td>@L["Output tax"]</td><td class="text-end">@r.Output.Tax.ToString("0.000")</td></tr>
+        <tr><td>@L["Less credit notes"]</td><td class="text-end">@r.CreditNotes.Tax.ToString("0.000")</td></tr>
+        <tr class="fw-bold"><td>@L["Net output tax"]</td><td class="text-end">@r.NetOutputTax.ToString("0.000")</td></tr>
+        <tr><td>@L["Input tax"]</td><td class="text-end">@r.Input.Tax.ToString("0.000")</td></tr>
+        <tr><td>@L["Less purchase returns"]</td><td class="text-end">@r.PurchaseReturns.Tax.ToString("0.000")</td></tr>
+        <tr class="fw-bold"><td>@L["Net input tax"]</td><td class="text-end">@r.NetInputTax.ToString("0.000")</td></tr>
+        <tr class="fw-bold table-active"><td>@(r.NetPayable >= 0 ? L["Payable to the tax authority"].Value : L["Refundable"].Value)</td><td class="text-end">@r.NetPayable.ToString("0.000")</td></tr>
+    </table>
+
+    @foreach (var (title, side) in new[] { (L["Output tax by rate"].Value, r.Output), (L["Input tax by rate"].Value, r.Input) })
+    {
+        <h2 class="h5 mt-4">@title</h2>
+        <table class="table table-sm">
+            <thead><tr><th>@L["Kind"]</th><th class="text-end">@L["Rate %"]</th><th class="text-end">@L["Lines"]</th><th class="text-end">@L["Net amount"]</th><th class="text-end">@L["Tax"]</th></tr></thead>
+            <tbody>
+            @foreach (var row in side.Rows)
+            {
+                <tr>
+                    <td>@L[row.TaxType.ToString()]</td>
+                    <td class="text-end">@(row.TaxType == TaxType.Standard ? row.Rate.ToString("0.##") : "")</td>
+                    <td class="text-end">@row.Lines</td>
+                    <td class="text-end">@row.Net.ToString("0.000")</td>
+                    <td class="text-end">@row.Tax.ToString("0.000")</td>
+                </tr>
+            }
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold"><td colspan="3">@L["Standard-rated / zero-rated / exempt"]</td><td class="text-end">@side.TaxableNet.ToString("0.000") / @side.ZeroRatedNet.ToString("0.000") / @side.ExemptNet.ToString("0.000")</td><td class="text-end">@side.Tax.ToString("0.000")</td></tr>
+            </tfoot>
+        </table>
+        @if (!side.Rows.Any())
+        {
+            <p class="text-muted">@L["Nothing in this period."]</p>
+        }
+    }
+
+    <h2 class="h5 mt-4">@L["Adjustments"]</h2>
+    <table class="table table-sm">
+        <thead><tr><th>@L["Adjustment"]</th><th class="text-end">@L["Documents"]</th><th class="text-end">@L["Net amount"]</th><th class="text-end">@L["Tax"]</th></tr></thead>
+        <tbody>
+            <tr><td>@L["Credit notes (reduce output tax)"]</td><td class="text-end">@r.CreditNotes.Documents</td><td class="text-end">@r.CreditNotes.Net.ToString("0.000")</td><td class="text-end">@r.CreditNotes.Tax.ToString("0.000")</td></tr>
+            <tr><td>@L["Purchase returns (reduce input tax)"]</td><td class="text-end">@r.PurchaseReturns.Documents</td><td class="text-end">@r.PurchaseReturns.Net.ToString("0.000")</td><td class="text-end">@r.PurchaseReturns.Tax.ToString("0.000")</td></tr>
+        </tbody>
+    </table>
+
+    @if (r.Branches.Count > 0)
+    {
+        <h2 class="h5 mt-4">@L["By branch"]</h2>
+        <table class="table table-sm">
+            <thead><tr><th>@L["Branch"]</th><th class="text-end">@L["Output tax"]</th><th class="text-end">@L["Credit notes"]</th><th class="text-end">@L["Input tax"]</th><th class="text-end">@L["Purchase returns"]</th><th class="text-end">@L["Net payable"]</th></tr></thead>
+            <tbody>
+            @foreach (var b in r.Branches)
+            {
+                <tr>
+                    <td>@b.BranchName</td>
+                    <td class="text-end">@b.OutputTax.ToString("0.000")</td>
+                    <td class="text-end">@b.OutputAdjustment.ToString("0.000")</td>
+                    <td class="text-end">@b.InputTax.ToString("0.000")</td>
+                    <td class="text-end">@b.InputAdjustment.ToString("0.000")</td>
+                    <td class="text-end">@b.NetPayable.ToString("0.000")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+}

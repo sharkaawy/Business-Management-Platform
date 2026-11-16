@@ -1,0 +1,54 @@
+@page "{id:guid}"
+@model Bmp.Web.Pages.Finance.Expenses.DetailsModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Finance
+@{
+    var e = Model.Expense!;
+    ViewData["Title"] = e.DisplayNumber ?? L["Expense draft"].Value;
+}
+
+<div class="page-head">
+    <h1>@(e.DisplayNumber ?? L["Expense draft"].Value)</h1>
+    <a asp-page="Index" class="btn btn-outline-secondary">@L["Back to expenses"]</a>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<div class="row">
+    <div class="col-md-6">
+        <table class="table table-sm">
+            <tr><td>@L["Status"]</td><td>@e.Status</td></tr>
+            <tr><td>@L["Date"]</td><td>@e.DocumentDate.ToString("yyyy-MM-dd")</td></tr>
+            <tr><td>@L["Category"]</td><td>@e.CategoryName</td></tr>
+            <tr><td>@L["Supplier"]</td><td>@e.PartyName</td></tr>
+            <tr><td>@L["Account"]</td><td>@e.AccountName</td></tr>
+            <tr><td>@L["Description"]</td><td>@e.Description</td></tr>
+            @if (e.VoidReason is not null) { <tr><td>@L["Void reason"]</td><td>@e.VoidReason</td></tr> }
+        </table>
+    </div>
+    <div class="col-md-6">
+        <table class="table table-sm">
+            <tr><td>@L["Amount"]</td><td class="text-end">@e.NetAmount.ToString("0.000")</td></tr>
+            <tr><td>@L["Input tax"]</td><td class="text-end">@e.TaxAmount.ToString("0.000")</td></tr>
+            <tr class="fw-bold"><td>@L["Total"]</td><td class="text-end">@e.Total.ToString("0.000")</td></tr>
+        </table>
+        <p class="text-muted small">@L["A posted expense cannot be edited. A mistake is reversed with a void and a reason."]</p>
+    </div>
+</div>
+
+@if (Model.Can(Permissions.Expenses.Manage))
+{
+    @if (e.Status == CashDocumentStatus.Draft)
+    {
+        <div class="d-flex gap-2">
+            <form method="post" asp-page-handler="Post" asp-route-id="@Model.Id"><button class="btn btn-primary">@L["Post"]</button></form>
+            <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id"><button class="btn btn-outline-danger">@L["Delete draft"]</button></form>
+        </div>
+    }
+    else if (e.Status == CashDocumentStatus.Posted)
+    {
+        <form method="post" asp-page-handler="Void" asp-route-id="@Model.Id" class="d-flex gap-2 col-md-8">
+            <input asp-for="Reason" class="form-control form-control-sm" placeholder="@L["Reason for voiding"]" />
+            <button class="btn btn-sm btn-outline-danger">@L["Void expense"]</button>
+        </form>
+    }
+}
