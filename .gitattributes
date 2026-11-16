@@ -4,3 +4,7 @@
 *.jpg binary
 *.ico binary
 *.pdf binary
+
+# The files that travel in the single-machine package are read on Windows (Notepad, cmd): keep their line endings.
+src/Bmp.Standalone/Package/*.cmd text eol=crlf
+src/Bmp.Standalone/Package/*.txt text eol=crlf
