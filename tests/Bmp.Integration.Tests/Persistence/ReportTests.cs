@@ -165,7 +165,9 @@ public sealed class ReportTests(DbFixture fixture) : IClassFixture<DbFixture>, I
         var invoice = await Invoice(s, s.Vat, 2m, Day);
         await Receive(s, 10m, invoice);
 
-        var book = (await _host.Run<ExportReportQuery, Result<ReportFile>>(s.Owner, new ExportReportQuery(ExportedReport.CashBook, From, To, AccountId: s.Cash), s.Activity)).Value;
+        // The receipt is dated on the host's real clock, so the period has to reach today and not stop at the end of the fixed scenario month.
+        var today = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime);
+        var book = (await _host.Run<ExportReportQuery, Result<ReportFile>>(s.Owner, new ExportReportQuery(ExportedReport.CashBook, From, today > To ? today : To, AccountId: s.Cash), s.Activity)).Value;
         var ageing = (await _host.Run<ExportReportQuery, Result<ReportFile>>(s.Owner, new ExportReportQuery(ExportedReport.Ageing, AgeingKind: AgeingKind.Receivables), s.Activity)).Value;
 
         book.FileName.ShouldStartWith("cash-book-");

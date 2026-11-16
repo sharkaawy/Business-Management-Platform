@@ -9,6 +9,7 @@ using Bmp.Application.Authorization;
 using Bmp.Application.Branches;
 using Bmp.Application.Catalog;
 using Bmp.Application.Finance;
+using Bmp.Application.Modules;
 using Bmp.Application.Purchasing;
 using Bmp.Contracts;
 using Bmp.Domain.Common;
@@ -204,6 +205,10 @@ public sealed class ApiTests(DbFixture fixture) : IClassFixture<DbFixture>, IDis
     {
         var api = Api();
         var s = await Setup(api);
+
+        // A disabled module answers 403 too (MODULE_DISABLED), which this matrix would read as "the role is denied".
+        // Online payments is not in the trial plan, so it is switched on to leave permissions as the only thing that can say no.
+        (await _host.Run<EnableModuleCommand, Result>(Guid.NewGuid(), new EnableModuleCommand(s.Activity, ModuleCodes.OnlinePayments, "Test", true), platformAdmin: true)).IsSuccess.ShouldBeTrue();
         var tokens = new Dictionary<string, string>();
         foreach (var role in SystemRoles.All.Select(r => r.Key))
         {
@@ -364,14 +369,14 @@ public sealed class ApiTests(DbFixture fixture) : IClassFixture<DbFixture>, IDis
 
         foreach (var reason in new[] { "Nonsense", "7", "" })
         {
-            var response = await Post(api, "/api/v1/stock-adjustments", new CreateAdjustmentRequest(s.Warehouse, reason, [new StockLineRequest(s.Product, s.Unit, 1m)]), token);
+            var response = await Post(api, "/api/v1/stock-adjustments", new CreateAdjustmentRequest(s.Warehouse, reason, [new StockLineRequest(s.Product, s.Unit, -1m)]), token);
 
             response.StatusCode.ShouldBe(HttpStatusCode.BadRequest, reason);
             (await Json(response))["errors"]!["Reason"].ShouldNotBeNull(reason);
         }
 
-        (await Post(api, "/api/v1/stock-adjustments", new CreateAdjustmentRequest(s.Warehouse, "damage", [new StockLineRequest(s.Product, s.Unit, 1m)]), token))
-            .StatusCode.ShouldBe(HttpStatusCode.Created); // the name is not case sensitive
+        (await Post(api, "/api/v1/stock-adjustments", new CreateAdjustmentRequest(s.Warehouse, "damage", [new StockLineRequest(s.Product, s.Unit, -1m)]), token))
+            .StatusCode.ShouldBe(HttpStatusCode.Created); // the name is not case sensitive (a damage is a loss, so the line takes stock out; an increase would need a unit cost, STK-7)
     }
 
     [Fact]
