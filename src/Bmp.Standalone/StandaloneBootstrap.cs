@@ -11,20 +11,32 @@ internal static class StandaloneBootstrap
 {
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
-    /// <summary>Adds <c>bmp.settings.json</c> (beside the program) and the generated secrets to the configuration; returns the data folder.</summary>
+    /// <summary>
+    /// Adds <c>bmp.settings.json</c> (beside the program) and the generated secrets to the configuration; returns the data folder.
+    /// Two modes decide what is on by default. <b>Local</b> (a machine in front of the client): plain HTTP, the API reference, the browser opens.
+    /// <b>Hosted</b> (a web host such as Plesk on Windows, under IIS): the sign-in cookie is secure, no API reference, no browser, and the data folder
+    /// is <c>App_Data</c>, which IIS never serves. The mode is read from <c>Standalone:Mode</c>; when it is not set, running under IIS means Hosted.
+    /// A value in the settings file or in a variable always wins over these defaults.
+    /// </summary>
     public static string AddLocalSettings(WebApplicationBuilder builder)
     {
         // The settings file edited by the person who installs: the database, the address, the switches. A variable still wins over the file.
         builder.Configuration.AddJsonFile(Path.Combine(AppContext.BaseDirectory, "bmp.settings.json"), optional: true, reloadOnChange: false);
         builder.Configuration.AddEnvironmentVariables();
 
+        var hosted = IsHosted(builder.Configuration);
         var configured = builder.Configuration["Standalone:DataDirectory"];
-        var dataDirectory = Path.GetFullPath(string.IsNullOrWhiteSpace(configured) ? Path.Combine(AppContext.BaseDirectory, "data") : configured);
+        var dataDirectory = Path.GetFullPath(string.IsNullOrWhiteSpace(configured) ? Path.Combine(AppContext.BaseDirectory, hosted ? "App_Data" : "data") : configured);
         Directory.CreateDirectory(dataDirectory);
 
         var secrets = LoadOrCreateSecrets(Path.Combine(dataDirectory, "machine-secrets.json"));
         var defaults = new Dictionary<string, string?>
         {
+            ["Standalone:Mode"] = hosted ? "Hosted" : "Local",
+            ["Auth:SecureCookies"] = hosted ? "true" : "false",
+            ["OpenApi:Enabled"] = hosted ? "false" : "true",
+            ["Standalone:OpenBrowser"] = hosted ? "false" : "true",
+            ["Standalone:Https"] = "false", // TLS is the web host's job when hosted; set true only for Kestrel with its own certificate
             ["Logging:File:Path"] = Path.Combine(dataDirectory, "logs"),
             ["Storage:AttachmentsRoot"] = Path.Combine(dataDirectory, "attachments"),
         };
@@ -37,6 +49,14 @@ internal static class StandaloneBootstrap
         builder.Configuration.AddInMemoryCollection(defaults.Where(pair => string.IsNullOrWhiteSpace(builder.Configuration[pair.Key])));
         return dataDirectory;
     }
+
+    /// <summary>Hosted when <c>Standalone:Mode</c> says so; when it says nothing, when IIS started the process (the ASP.NET Core Module sets <c>APP_POOL_ID</c>).</summary>
+    private static bool IsHosted(IConfiguration configuration) => configuration["Standalone:Mode"] switch
+    {
+        { } mode when mode.Equals("Hosted", StringComparison.OrdinalIgnoreCase) => true,
+        { } mode when mode.Equals("Local", StringComparison.OrdinalIgnoreCase) => false,
+        _ => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APP_POOL_ID")) || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_IIS_PHYSICAL_PATH")),
+    };
 
     private static Dictionary<string, string> LoadOrCreateSecrets(string file)
     {

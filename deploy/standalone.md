@@ -54,12 +54,45 @@ The package holds `Start-BMP.cmd`, `bmp.settings.example.json` and `README.txt` 
 
 ## Differences from production, on purpose
 
-- Plain **HTTP on localhost** (`Auth:SecureCookies=false`). Chrome, Edge and Firefox accept this on `localhost`; to reach it from other
+- Local mode: plain **HTTP on localhost** (`Auth:SecureCookies=false` by default). Chrome, Edge and Firefox accept this on `localhost`; to reach it from other
   machines set the address in `bmp.settings.json` and use a browser on that network.
 - No certificate for Data Protection, no `DENY` permission scripts (`deploy\*-permissions*.sql`): the triggers that make ledgers append-only
   are in the migrations and are in place, but the second guard at the SQL login is not applied.
 - The database login is whatever the connection string says (often Windows authentication with full rights), not the limited application login.
 - Online payments need internet, a gateway test account and a public webhook address.
+
+
+## Two modes: Local and Hosted
+
+`Standalone:Mode` (in `bmp.settings.json` or a variable) is `Local` or `Hosted`. When it is not set, running under IIS (the ASP.NET Core Module sets
+`APP_POOL_ID`) means `Hosted`. The mode only changes the **defaults**; a value in the settings file or in a variable always wins.
+
+| | Local (a machine in front of the client) | Hosted (a web host, e.g. Plesk on Windows) |
+|---|---|---|
+| Sign-in cookie | not marked secure (plain HTTP on localhost) | **secure** (`Auth:SecureCookies=true`) |
+| API reference `/openapi/v1.json` | on | **off** (`OpenApi:Enabled=false`) |
+| Browser opens at start | yes | no |
+| Data folder (secrets, logs, attachments, `ACCOUNTS.txt`) | `data\` | `App_Data\` (IIS never serves it) |
+| TLS | none, localhost | the host's job (Let's Encrypt in Plesk); `Standalone:Https=true` only for Kestrel with its own certificate |
+
+Behind a proxy that is not IIS in process (nginx, a reverse proxy), set `Forwarded:Enabled=true` and `Forwarded:KnownProxies:0`; the host then believes the
+`X-Forwarded-*` headers of those proxies only, as the API host does.
+
+### Hosting under Plesk (Windows)
+
+`web.config` (in the project and in the package) hosts the program under IIS in process with its own runtime (`Bmp.Standalone.exe`, self-contained);
+it needs only the ASP.NET Core Module V2 on the server. The step by step for the person who has the server is `HOSTING-PLESK.txt` inside the package
+(Arabic and English): domain and HTTPS, the SQL Server database and its rights, upload, `bmp.settings.json`, application pool, first start, accounts,
+protecting the site, updating, resetting.
+
+Things to know when hosting:
+- The sign-up page is open: anyone can create an account and a pending business. Protect the site (Plesk *Password-Protected Directories* on `/`, or IP restriction).
+- The first start creates the database (EF migrations, including `ALTER DATABASE` for the Arabic collation and `READ_COMMITTED_SNAPSHOT`), so the database user
+  must own the database; the first request waits for it (`startupTimeLimit` is 300 s).
+- The background jobs live in the web process and run only while the site is awake (set the pool's idle time-out to 0 where the host allows).
+- Online payments need a public webhook (`/webhooks/{gateway}`): not compatible with a site behind password protection.
+- **Not tested on IIS/Plesk by the author of this change.** What was tested: the same program on Linux (Kestrel) in Hosted mode, the defaults above,
+  and the Windows build under Wine up to the migrations.
 
 ## Tests
 

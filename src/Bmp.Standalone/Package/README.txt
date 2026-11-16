@@ -47,6 +47,8 @@
   واحذف المجلد data، ثم شغّل مرة أخرى (تتولد كلمات مرور جديدة).
   النسخ الاحتياطي: انسخ قاعدة البيانات (BACKUP DATABASE) والمجلد data\attachments.
 
+للاستضافة على Plesk (Windows) بدل الجهاز المحلي: اقرأ HOSTING-PLESK.txt.
+
 ملاحظات
   - نسخة عرض: تعمل على HTTP على الجهاز نفسه. للاستخدام الفعلي استخدم الاستضافة العادية (IIS) مع HTTPS
     وسكربتات صلاحيات قاعدة البيانات في مجلد deploy بالمشروع.
@@ -84,6 +86,8 @@ Stop / reset
   Stop: close the Start-BMP window or press Ctrl+C.
   Reset the demo: stop, drop the BMP_Demo database, delete the data folder, start again (new passwords are generated).
   Backup: BACKUP DATABASE plus the data\attachments folder.
+
+To host it on Plesk (Windows) instead of a local machine: read HOSTING-PLESK.txt.
 
 Notes
   - A demonstration copy: plain HTTP on the same machine. For real use deploy the normal hosts (IIS) with HTTPS and

@@ -92,6 +92,13 @@ builder.Services.AddHostedService<Bmp.Jobs.ApiHousekeepingWorker>();
 
 var app = builder.Build();
 
+// Behind a proxy that is not IIS in-process (nginx, a Plesk reverse proxy) the caller's address and scheme are in the X-Forwarded headers.
+// Only the proxies named in Forwarded:KnownProxies are believed (the options are set up by AddBmpApi), exactly as in the API host.
+if (app.Configuration.GetValue<bool>("Forwarded:Enabled"))
+{
+    app.UseForwardedHeaders();
+}
+
 // The API side answers as the API host does: problem details, no caching, a closed content policy.
 app.UseWhen(context => StandaloneHost.IsApi(context.Request.Path), api =>
 {

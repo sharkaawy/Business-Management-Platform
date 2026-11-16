@@ -1,0 +1,79 @@
+﻿BMP على استضافة Plesk (Windows)  |  BMP on Plesk (Windows) hosting
+=======================================================================
+
+العربية
+-------
+هذا الدليل لتشغيل نسخة Standalone كموقع على استضافة Windows فيها Plesk (و IIS)، بدل تشغيلها على جهاز محلي.
+هي نسخة عرض (Demo) وليست إنتاجًا: راجع "ملاحظات الأمان" بالأسفل.
+
+الاستضافة المناسبة
+  - Windows VPS أو سيرفر مخصص عليه Plesk (Obsidian)، وصلاحية RDP أو على الأقل رفع الملفات من Plesk.
+  - SQL Server (قاعدة Microsoft SQL Server من Plesk أو سيرفر خارجي) بنسخة 2019 أو أحدث.
+  - مكوّن ASP.NET Core Module V2 على السيرفر: يأتي مع "ASP.NET Core Hosting Bundle" (النسخة 10). البرنامج نفسه يحمل .NET معه،
+    فالمطلوب من الـ Bundle هو الـ Module فقط. بعد تثبيته نفّذ على السيرفر:  net stop was /y   ثم   net start w3svc
+  - لا تصلح: الاستضافة المشتركة العادية، ولا Plesk على Linux (التطبيق يحتاج SQL Server).
+
+الخطوات
+  1) الموقع والـ HTTPS
+     Plesk > Websites & Domains > Add Domain (مثلًا demo.example.com).
+     من SSL/TLS Certificates فعّل Let's Encrypt، ومن Hosting Settings فعّل إعادة التوجيه من HTTP إلى HTTPS.
+  2) قاعدة البيانات
+     Plesk > Databases > Add Database (Microsoft SQL Server). سجّل اسم الخادم والقاعدة والمستخدم وكلمة المرور.
+     المستخدم يجب أن يكون مالك القاعدة (db_owner): التطبيق ينشئ الجداول ويضبط ترتيب النصوص العربي (collation) و READ_COMMITTED_SNAPSHOT
+     عند أول تشغيل. إن ظهر عند أول تشغيل خطأ صلاحية على ALTER DATABASE فشغّله مرة واحدة بمستخدم أعلى صلاحية (مدير SQL).
+  3) رفع الملفات
+     فُكّ ضغط الحزمة، وارفع محتويات المجلد (وليس المجلد نفسه) إلى مجلد الموقع httpdocs بالـ File Manager أو FTP.
+     يجب أن يوجد في جذر httpdocs الملف Bmp.Standalone.exe والملف web.config.
+  4) الإعدادات
+     انسخ bmp.settings.hosted.example.json إلى bmp.settings.json (في نفس المجلد) وعدّل سطر DefaultConnection ببيانات قاعدتك.
+     اختياري قبل أول تشغيل (لتعرف كلمات المرور مسبقًا بدل أن تُولَّد):
+       "Demo": { "Password": "كلمة-قوية-من-12-حرفًا-فيها-رقم-وحرف-كبير-وصغير" },
+       "PlatformAdmin": { "Password": "كلمة-أخرى" }
+     وللموقع بدون شركة تجريبية:  "Standalone": { "SeedDemoData": false }
+  5) إعدادات الـ Application Pool
+     Plesk > الدومين > IIS Application Pool Settings (أو من IIS Manager): .NET CLR version = No Managed Code، و Enable 32-bit = خطأ،
+     وعدد worker processes = 1. اضبط Idle time-out على 0 إن أمكن: المهام الخلفية (متابعة الدفع الإلكتروني وتنظيف الـ API) داخل نفس
+     البرنامج، ولا تعمل إلا والموقع مستيقظ.
+  6) أول تشغيل
+     افتح الموقع في المتصفح. أول طلب ينشئ الجداول ويجهّز الشركة التجريبية، وقد يستغرق من نصف دقيقة إلى دقيقتين.
+     إن ظهر خطأ 502.5 أو 500.30 فانتظر دقيقة وأعد التحميل، ثم راجع السجلات في  App_Data\logs  (وفي Windows Event Viewer).
+  7) الحسابات
+     الملف App_Data\ACCOUNTS.txt فيه الحسابات وكلمة المرور (حمّله بالـ File Manager). المجلد App_Data لا يُخدم من الويب.
+     الدخول: owner@alnoor.demo وغيره، ومدير المنصة admin@bmp.local.
+
+ملاحظات الأمان (مهمة: الموقع على الإنترنت)
+  - فعّل حماية الموقع بكلمة مرور: Plesk > Password-Protected Directories على المسار "/" (أو قيّد الدخول بعناوين IP). صفحة إنشاء الحساب مفتوحة
+    وأي زائر يستطيع إنشاء حساب ونشاط جديد بدونها. هذه الحماية تشمل الـ API أيضًا.
+  - الدفع الإلكتروني (Thawani) يحتاج webhook عامًا بدون حماية بكلمة مرور؛ لا تفعّله على نسخة محمية.
+  - ليست إنتاجًا: بدون سكربتات صلاحيات قاعدة البيانات (DENY) وبدون شهادة Data Protection، ومستخدم القاعدة بصلاحيات واسعة.
+    للإنتاج استخدم الـ hosts الثلاثة على IIS (deploy/iis-setup.md).
+  - بيانات الشركة التجريبية وهمية. لا تدخل بيانات عملاء حقيقية في هذه النسخة.
+
+التحديث إلى نسخة جديدة
+  أنشئ ملفًا فارغًا باسم app_offline.htm في httpdocs (يوقف الموقع)، ارفع ملفات النسخة الجديدة فوق القديمة
+  بدون bmp.settings.json وبدون App_Data، ثم احذف app_offline.htm. الـ migrations تُطبَّق عند التشغيل.
+
+إعادة الشركة التجريبية من الصفر
+  أوقف الموقع (app_offline.htm)، احذف كل جداول القاعدة (أو أنشئ قاعدة جديدة) واحذف المجلد App_Data، ثم احذف app_offline.htm.
+
+English
+-------
+Runs the Standalone build as a site on a Windows host with Plesk (IIS), instead of on a local machine. A demonstration copy, not production.
+
+Needs: Windows VPS/dedicated server with Plesk; Microsoft SQL Server 2019+; the ASP.NET Core Module V2 (installed by the .NET 10 Hosting Bundle;
+the program carries its own runtime, so only the module is needed; then run `net stop was /y` and `net start w3svc`).
+Not suitable: ordinary shared hosting; Plesk on Linux (the platform needs SQL Server).
+
+Steps: 1) add a domain with Let's Encrypt and an HTTP to HTTPS redirect; 2) add a Microsoft SQL Server database and make its user db_owner
+(the first start creates the tables, sets the Arabic collation and READ_COMMITTED_SNAPSHOT; if it reports a permission error on ALTER DATABASE, run the
+first start once with a higher-privileged login); 3) upload the contents of the package folder to httpdocs (Bmp.Standalone.exe and web.config in its root);
+4) copy bmp.settings.hosted.example.json to bmp.settings.json and set DefaultConnection (optionally Demo:Password and PlatformAdmin:Password to know the
+passwords beforehand, or Standalone:SeedDemoData=false); 5) application pool: No Managed Code, 32-bit off, one worker process, idle time-out 0 if possible
+(the background jobs live in the same process); 6) open the site: the first request creates the database and the sample company and can take up to two
+minutes (502.5/500.30: wait and reload, then read App_Data\logs); 7) accounts are in App_Data\ACCOUNTS.txt (download it with the File Manager; App_Data is not served).
+
+Security: protect the site with Plesk Password-Protected Directories on "/" (or restrict by IP): the sign-up page is open otherwise and anyone could create accounts.
+Do not enable online payments behind it (the webhook must be public). Not production: no database permission scripts, no Data Protection certificate, a powerful
+database login. Keep real customer data out of it.
+
+Update: put app_offline.htm in httpdocs, upload the new files except bmp.settings.json and App_Data, delete app_offline.htm.

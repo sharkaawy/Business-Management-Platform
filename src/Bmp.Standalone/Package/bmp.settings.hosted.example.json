@@ -1,0 +1,9 @@
+{
+  "Standalone": {
+    "Mode": "Hosted",
+    "SeedDemoData": true
+  },
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=SQL-SERVER-NAME;Database=DATABASE-NAME;User Id=DATABASE-USER;Password=PUT-THE-PASSWORD-HERE;Encrypt=True;TrustServerCertificate=True"
+  }
+}

@@ -14,14 +14,17 @@ namespace Bmp.Standalone.Tests;
 /// The single-machine host: the screens, the API and the background jobs in one process, on a database of its own that is
 /// created, filled with the demonstration company, and dropped again. Needs SQL Server: <c>BMP_TEST_SQL</c> or the local default instance.
 /// </summary>
-public sealed class StandaloneHostFixture : IAsyncLifetime
+public class StandaloneHostFixture : IAsyncLifetime
 {
     private static readonly string[] Variables =
-        ["ConnectionStrings__DefaultConnection", "Standalone__DataDirectory", "Standalone__OpenBrowser", "Standalone__SeedDemoData"];
+        ["ConnectionStrings__DefaultConnection", "Standalone__DataDirectory", "Standalone__OpenBrowser", "Standalone__SeedDemoData", "Standalone__Mode"];
 
     private readonly Dictionary<string, string?> _saved = [];
     private string _database = string.Empty;
     private string _master = string.Empty;
+
+    /// <summary>Empty: the host decides (Local on a machine that is not IIS). "Hosted": as on a web host.</summary>
+    protected virtual string Mode => string.Empty;
 
     public string DataDirectory { get; } = Path.Combine(Path.GetTempPath(), "bmp-standalone-tests-" + Guid.NewGuid().ToString("N"));
 
@@ -44,6 +47,7 @@ public sealed class StandaloneHostFixture : IAsyncLifetime
         Environment.SetEnvironmentVariable("Standalone__DataDirectory", DataDirectory);
         Environment.SetEnvironmentVariable("Standalone__OpenBrowser", "false");
         Environment.SetEnvironmentVariable("Standalone__SeedDemoData", "true");
+        Environment.SetEnvironmentVariable("Standalone__Mode", Mode.Length == 0 ? null : Mode);
 
         Factory = new WebApplicationFactory<Program>();
         _ = Factory.Server; // starts the host: it migrates and prepares the demonstration company before it answers
@@ -75,6 +79,7 @@ public sealed class StandaloneHostFixture : IAsyncLifetime
         JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(DataDirectory, "machine-secrets.json")))![key];
 }
 
+[Collection("Standalone host")] // the tests set process-wide variables, so they run one class at a time
 public sealed partial class StandaloneHostTests(StandaloneHostFixture fixture) : IClassFixture<StandaloneHostFixture>
 {
     private HttpClient Client() => fixture.Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
@@ -150,6 +155,7 @@ public sealed partial class StandaloneHostTests(StandaloneHostFixture fixture) :
             ["__RequestVerificationToken"] = token,
         }));
         signIn.StatusCode.ShouldBe(HttpStatusCode.Redirect, await signIn.Content.ReadAsStringAsync());
+        AuthCookie(signIn).ShouldNotContain("secure", Case.Insensitive); // plain HTTP on this machine
 
         var home = await client.GetStringAsync("/");
         home.ShouldContain("Al Noor Trading");
@@ -193,6 +199,9 @@ public sealed partial class StandaloneHostTests(StandaloneHostFixture fixture) :
         accounts.ShouldContain(fixture.Secret("Demo:Password"));
         accounts.ShouldContain("admin@bmp.local");
     }
+
+    internal static string AuthCookie(HttpResponseMessage response) =>
+        response.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("bmp.auth=", StringComparison.Ordinal));
 
     [GeneratedRegex("name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")]
     private static partial Regex RequestVerificationToken();

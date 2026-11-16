@@ -1,3 +1,4 @@
+using Bmp.Application.Abstractions;
 using Bmp.Application.Activities;
 using Bmp.Application.Authorization;
 using Bmp.Application.Branches;
@@ -14,6 +15,7 @@ using Bmp.Domain.Sales;
 using Bmp.Infrastructure.Tenancy;
 using Bmp.Integration.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Bmp.Integration.Tests.Persistence;
 
@@ -24,7 +26,13 @@ public sealed class ReportTests(DbFixture fixture) : IClassFixture<DbFixture>, I
     private static readonly DateOnly From = new(2026, 10, 1);
     private static readonly DateOnly To = new(2026, 10, 31);
 
-    private readonly HostHarness _host = new(fixture.ConnectionString);
+    // "Today" is pinned: documents dated today, the month on the dashboard and the cash book period all follow the host's clock, and the
+    // Activity's own time zone (a day ahead of UTC in the evening) used to move them apart whenever the suite ran after 20:00 UTC.
+    // November, so that the October scenarios stay outside "this month".
+    private static readonly DateTimeOffset Now = new(2026, 11, 16, 9, 30, 0, TimeSpan.Zero);
+    private static readonly DateOnly Today = DateOnly.FromDateTime(Now.UtcDateTime);
+
+    private readonly HostHarness _host = new(fixture.ConnectionString, services => services.AddSingleton<IClock>(new FakeClock { UtcNow = Now }));
 
     public void Dispose() => _host.Dispose();
 
@@ -101,9 +109,8 @@ public sealed class ReportTests(DbFixture fixture) : IClassFixture<DbFixture>, I
     public async Task The_dashboard_shows_the_months_sales_what_is_owed_the_cash_and_the_top_customers()
     {
         var s = await Setup();
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        var first = await Invoice(s, s.Vat, 10m, today); // 157.500
-        await Invoice(s, s.Vat, 2m, today); // 31.500
+        var first = await Invoice(s, s.Vat, 10m, Today); // 157.500
+        await Invoice(s, s.Vat, 2m, Today); // 31.500
         await Receive(s, 57.5m, first);
         await Expense(s, 100m); // 105.000, dated 7 October: counts only in October
 
@@ -165,9 +172,8 @@ public sealed class ReportTests(DbFixture fixture) : IClassFixture<DbFixture>, I
         var invoice = await Invoice(s, s.Vat, 2m, Day);
         await Receive(s, 10m, invoice);
 
-        // The receipt is dated on the host's real clock, so the period has to reach today and not stop at the end of the fixed scenario month.
-        var today = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime);
-        var book = (await _host.Run<ExportReportQuery, Result<ReportFile>>(s.Owner, new ExportReportQuery(ExportedReport.CashBook, From, today > To ? today : To, AccountId: s.Cash), s.Activity)).Value;
+        // The receipt is dated on the host's clock (mid-November), so the period has to reach it and not stop at the end of the scenario month.
+        var book = (await _host.Run<ExportReportQuery, Result<ReportFile>>(s.Owner, new ExportReportQuery(ExportedReport.CashBook, From, Today, AccountId: s.Cash), s.Activity)).Value;
         var ageing = (await _host.Run<ExportReportQuery, Result<ReportFile>>(s.Owner, new ExportReportQuery(ExportedReport.Ageing, AgeingKind: AgeingKind.Receivables), s.Activity)).Value;
 
         book.FileName.ShouldStartWith("cash-book-");
@@ -186,7 +192,7 @@ public sealed class ReportTests(DbFixture fixture) : IClassFixture<DbFixture>, I
 
         for (var n = 0; n < 6; n++)
         {
-            var invoice = await Invoice(s, s.Vat, 1m, DateOnly.FromDateTime(DateTime.UtcNow));
+            var invoice = await Invoice(s, s.Vat, 1m, Today);
             await Receive(s, 1m, invoice);
         }
 
@@ -202,13 +208,13 @@ public sealed class ReportTests(DbFixture fixture) : IClassFixture<DbFixture>, I
         // R20, plan 12: an N+1 shows up here as a count that grows with the rows. Every List*Handler that can be built
         // from the database context, the tenant and the clock is run against a few rows and against many.
         var s = await Setup();
-        var invoice = await Invoice(s, s.Vat, 1m, DateOnly.FromDateTime(DateTime.UtcNow));
+        var invoice = await Invoice(s, s.Vat, 1m, Today);
         await Receive(s, 1m, invoice);
         var few = await ListCounts(s);
 
         for (var n = 0; n < 6; n++)
         {
-            var more = await Invoice(s, s.Vat, 1m, DateOnly.FromDateTime(DateTime.UtcNow));
+            var more = await Invoice(s, s.Vat, 1m, Today);
             await Receive(s, 1m, more);
             await _host.Run<CreateCustomerCommand, Result<Guid>>(
                 s.Owner, new CreateCustomerCommand(new PartyInput($"EXTRA{n}", $"Extra {n}", null, null, null, null, null, null, null, null), CustomerType.Individual, null), s.Activity);
@@ -279,7 +285,7 @@ public sealed class ReportTests(DbFixture fixture) : IClassFixture<DbFixture>, I
     {
         // Plan 12 load test (issue, stock posting, reports): eight workers issue invoices at once against one stock line and one numbering series.
         var s = await Setup();
-        var day = DateOnly.FromDateTime(DateTime.UtcNow);
+        var day = Today;
         var watch = System.Diagnostics.Stopwatch.StartNew();
 
         var drafts = new List<Guid>();

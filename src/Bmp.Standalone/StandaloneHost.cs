@@ -53,8 +53,12 @@ internal static class StandaloneHost
             var url = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()?.Addresses
                 .Select(a => a.Replace("0.0.0.0", "localhost", StringComparison.Ordinal).Replace("[::]", "localhost", StringComparison.Ordinal)).FirstOrDefault() ?? "http://localhost:5080";
             Console.WriteLine();
-            Console.WriteLine("  BMP is running:  " + url);
-            Console.WriteLine("  API reference:   " + url + "/openapi/v1.json");
+            Console.WriteLine($"  BMP is running ({app.Configuration["Standalone:Mode"]} mode):  " + url);
+            if (app.Configuration.GetValue("OpenApi:Enabled", true))
+            {
+                Console.WriteLine("  API reference:   " + url + "/openapi/v1.json");
+            }
+
             Console.WriteLine("  Accounts:        " + Path.Combine(dataDirectory, "ACCOUNTS.txt"));
             Console.WriteLine("  Stop with Ctrl+C.");
             Console.WriteLine();
