@@ -20,7 +20,10 @@ var dataDirectory = StandaloneBootstrap.AddLocalSettings(builder);
 
 if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("DefaultConnection")))
 {
-    Console.Error.WriteLine("BMP: no database is configured. Open bmp.settings.json beside this program and set ConnectionStrings:DefaultConnection.");
+    const string NoDatabase = "BMP: no database is configured. Open bmp.settings.json beside this program (copy bmp.settings.example.json) and set ConnectionStrings:DefaultConnection. "
+        + "From Visual Studio, appsettings.Development.json supplies one (LocalDB) when ASPNETCORE_ENVIRONMENT is Development.";
+    Console.Error.WriteLine(NoDatabase);
+    System.Diagnostics.Debug.WriteLine(NoDatabase); // the Output window of a debugger, where a console that closes at once cannot be read
     return 2;
 }
 
