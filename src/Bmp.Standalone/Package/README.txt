@@ -5,7 +5,7 @@
 -------
 ما هذا؟
   نسخة كاملة من المنصة (الواجهة + واجهة الـ API + المهام الخلفية) تعمل كبرنامج واحد على جهاز واحد،
-  ومعها شركة تجريبية جاهزة ("شركة النور للتجارة") فيها منتجات وعملاء وموردون وفواتير ومخزون وتقارير.
+  ومعها شركة تجريبية جاهزة ("شركة النور للتجارة" تجارة إلكترونيات، و"شكر مطبوعات" مطبعة) فيها منتجات وعملاء وموردون وفواتير ومخزون وتقارير.
 
 المطلوب
   - Windows 10 أو 11 (64 بت). لا حاجة لتثبيت .NET: هو داخل المجلد.
@@ -22,6 +22,7 @@
 الحسابات
   كلمات المرور تُولَّد على هذا الجهاز عند أول تشغيل ولا تتكرر بين الأجهزة. تجدها في:  data\ACCOUNTS.txt
   owner@alnoor.demo (المالك) و manager و accountant و sales و cashier و storekeeper كلها @alnoor.demo
+  وللمطبعة نفس الأدوار على @shukr.demo (owner@shukr.demo ...)
   admin@bmp.local = مدير المنصة (يعتمد الأنشطة ويدير الباقات).
   جرّب الدخول بأدوار مختلفة لتُظهر للعميل كيف تتغير الشاشات والصلاحيات.
 
@@ -61,7 +62,7 @@ English
 -------
 What is this?
   The complete platform (screens + API + background jobs) as ONE program on ONE machine, with a ready demonstration
-  company ("Al Noor Trading"): products, customers, suppliers, invoices, stock and reports.
+  companies ("Al Noor Trading", an electronics trader, and "Shukr Printing", a print shop): products, customers, suppliers, invoices, stock and reports.
 
 You need
   - Windows 10 or 11 (64-bit). No .NET install: it is inside the folder.

@@ -36,10 +36,12 @@ made again here; a change to Domain, Application or Infrastructure arrives by it
 2. `data\machine-secrets.json` is created once: the token signing key and the passwords of the first accounts. Nothing secret ships in the package.
 3. The database is created and migrated (`Database.MigrateAsync`). A connection failure prints a plain message and stops.
 4. The platform admin is created (`PlatformAdmin:Email`, default `admin@bmp.local`).
-5. **Demo company** (unless `Standalone:SeedDemoData` is `false`): *Al Noor Trading*, approved, on the Professional plan, one account per role,
+5. **Demo companies** (unless `Standalone:SeedDemoData` is `false`): *Al Noor Trading* (electronics trader) and *Shukr Printing* (شكر مطبوعات, a print shop:
+   photocopying by the page, digital, offset and large-format printing, binding and lamination, shirts and mugs, with paper, toner and rolls in stock).
+   Each is prepared on its own, so a database that already holds the first gets the second at the next start. Each one is approved, on the Professional plan, one account per role,
    products, customers, suppliers, opening stock, a purchase order, purchase and sales invoices dated over the last weeks (so ageing and the
    dashboard show something), payments, expenses, a transfer and a stock adjustment approved by a second person. Everything goes through the
-   application handlers, so the business rules apply. It runs once: it does nothing when `owner@alnoor.demo` exists.
+   application handlers, so the business rules apply. It runs once per company: it does nothing for a company whose owner (`owner@alnoor.demo`, `owner@shukr.demo`) exists.
 6. `data\ACCOUNTS.txt` lists the accounts and the generated password.
 
 ## Build the package

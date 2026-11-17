@@ -182,6 +182,28 @@ public sealed partial class StandaloneHostTests(StandaloneHostFixture fixture) :
     }
 
     [Fact]
+    public async Task The_print_shop_company_has_its_own_catalogue_customers_and_jobs_apart_from_the_trader()
+    {
+        var owner = await TokenAsync("owner@shukr.demo");
+
+        var products = await (await ApiGetAsync("/api/v1/products", owner)).Content.ReadAsStringAsync();
+        products.ShouldContain("CPY-BW-A4"); // photocopying
+        products.ShouldContain("OFF-FLY-A5"); // offset
+        products.ShouldContain("LRG-FLEX"); // large format
+        products.ShouldContain("MAT-A4-80"); // paper held in stock
+        products.ShouldNotContain("LAP-001"); // the other company's laptops are not here
+
+        var invoices = await (await ApiGetAsync("/api/v1/sales-invoices", owner)).Content.ReadAsStringAsync();
+        invoices.ShouldContain("INV-");
+        (await (await ApiGetAsync("/api/v1/customers", owner)).Content.ReadAsStringAsync()).ShouldContain("Muscat Medical Center");
+
+        var trader = await TokenAsync("owner@alnoor.demo");
+        (await (await ApiGetAsync("/api/v1/products", trader)).Content.ReadAsStringAsync()).ShouldNotContain("CPY-BW-A4");
+
+        (await TokenAsync("storekeeper@shukr.demo")).ShouldNotBeNullOrEmpty();
+    }
+
+    [Fact]
     public void The_two_background_jobs_run_inside_the_same_host()
     {
         var jobs = fixture.Factory.Services.GetServices<IHostedService>().Select(s => s.GetType().Name).ToList();
@@ -198,6 +220,8 @@ public sealed partial class StandaloneHostTests(StandaloneHostFixture fixture) :
         accounts.ShouldContain("owner@alnoor.demo");
         accounts.ShouldContain(fixture.Secret("Demo:Password"));
         accounts.ShouldContain("admin@bmp.local");
+        accounts.ShouldContain("owner@shukr.demo");
+        accounts.ShouldContain("شكر مطبوعات");
     }
 
     internal static string AuthCookie(HttpResponseMessage response) =>
