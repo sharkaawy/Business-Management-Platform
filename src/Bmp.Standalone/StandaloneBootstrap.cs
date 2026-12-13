@@ -21,12 +21,14 @@ internal static class StandaloneBootstrap
     public static string AddLocalSettings(WebApplicationBuilder builder)
     {
         // The settings file edited by the person who installs: the database, the address, the switches. A variable still wins over the file.
-        builder.Configuration.AddJsonFile(Path.Combine(AppContext.BaseDirectory, "bmp.settings.json"), optional: true, reloadOnChange: false);
+        var home = HomeDirectory();
+        Directory.CreateDirectory(home);
+        builder.Configuration.AddJsonFile(Path.Combine(home, "bmp.settings.json"), optional: true, reloadOnChange: false);
         builder.Configuration.AddEnvironmentVariables();
 
         var hosted = IsHosted(builder.Configuration);
         var configured = builder.Configuration["Standalone:DataDirectory"];
-        var dataDirectory = Path.GetFullPath(string.IsNullOrWhiteSpace(configured) ? Path.Combine(AppContext.BaseDirectory, hosted ? "App_Data" : "data") : configured);
+        var dataDirectory = Path.GetFullPath(string.IsNullOrWhiteSpace(configured) ? Path.Combine(home, hosted ? "App_Data" : "data") : configured);
         Directory.CreateDirectory(dataDirectory);
 
         var secrets = LoadOrCreateSecrets(Path.Combine(dataDirectory, "machine-secrets.json"));
@@ -48,6 +50,24 @@ internal static class StandaloneBootstrap
         // Only what nobody chose: a value already in the settings file or in a variable is kept.
         builder.Configuration.AddInMemoryCollection(defaults.Where(pair => string.IsNullOrWhiteSpace(builder.Configuration[pair.Key])));
         return dataDirectory;
+    }
+
+    /// <summary>
+    /// Where the settings file and the data live. Beside the program when it is run by hand (a folder that is carried around);
+    /// <c>%ProgramData%\BMP</c> when it is a Windows service (the installer's layout: the program folder can be replaced by an upgrade
+    /// and removed by an uninstall without touching the settings or the data). <c>BMP_HOME</c> chooses another folder.
+    /// </summary>
+    private static string HomeDirectory()
+    {
+        var chosen = Environment.GetEnvironmentVariable("BMP_HOME");
+        if (!string.IsNullOrWhiteSpace(chosen))
+        {
+            return Path.GetFullPath(chosen);
+        }
+
+        return Microsoft.Extensions.Hosting.WindowsServices.WindowsServiceHelpers.IsWindowsService()
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "BMP")
+            : AppContext.BaseDirectory;
     }
 
     /// <summary>Hosted when <c>Standalone:Mode</c> says so; when it says nothing, when IIS started the process (the ASP.NET Core Module sets <c>APP_POOL_ID</c>).</summary>

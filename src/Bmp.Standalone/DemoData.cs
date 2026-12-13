@@ -222,32 +222,32 @@ internal static class DemoData
             var accessories = Ok(await Owner<CreateCategoryCommand, Result<Guid>>(new CreateCategoryCommand(null, "ACC", "Accessories", "الإكسسوارات")), "category");
             var services_ = Ok(await Owner<CreateCategoryCommand, Result<Guid>>(new CreateCategoryCommand(null, "SRV", "Services", "الخدمات")), "category");
 
-            Guid Product(string sku, string name, string nameAr, Guid category, Guid unit, bool tracked, decimal price, decimal? reorder = null) =>
-                Ok(Owner<CreateProductCommand, Result<Guid>>(new CreateProductCommand(
-                    new ProductInput(sku, name, nameAr, tracked ? ProductType.Goods : ProductType.Service, category, unit, vat, tracked, reorder), null, price, null)).GetAwaiter().GetResult(), "product " + sku);
+            async Task<Guid> Product(string sku, string name, string nameAr, Guid category, Guid unit, bool tracked, decimal price, decimal? reorder = null) =>
+                Ok(await Owner<CreateProductCommand, Result<Guid>>(new CreateProductCommand(
+                    new ProductInput(sku, name, nameAr, tracked ? ProductType.Goods : ProductType.Service, category, unit, vat, tracked, reorder), null, price, null)), "product " + sku);
 
-            var laptop = Product("LAP-001", "Business Laptop 15\"", "لابتوب أعمال 15 بوصة", computers, piece, true, 250m, 5m);
-            var ultrabook = Product("LAP-002", "Ultrabook 14\"", "لابتوب خفيف 14 بوصة", computers, piece, true, 420m, 3m);
-            var mouse = Product("MSE-010", "Wireless Mouse", "فأرة لاسلكية", accessories, piece, true, 6.5m, 20m);
-            var keyboard = Product("KBD-020", "Mechanical Keyboard", "لوحة مفاتيح ميكانيكية", accessories, piece, true, 18m, 10m);
-            var monitor = Product("MON-030", "24\" Monitor", "شاشة 24 بوصة", computers, piece, true, 95m, 5m);
-            var cable = Product("CBL-040", "USB-C Cable 1 m", "كابل USB-C بطول متر", accessories, piece, true, 2.2m, 50m);
-            var install = Product("SRV-100", "Installation Service", "خدمة تركيب", services_, hour, false, 15m);
+            var laptop = await Product("LAP-001", "Business Laptop 15\"", "لابتوب أعمال 15 بوصة", computers, piece, true, 250m, 5m);
+            var ultrabook = await Product("LAP-002", "Ultrabook 14\"", "لابتوب خفيف 14 بوصة", computers, piece, true, 420m, 3m);
+            var mouse = await Product("MSE-010", "Wireless Mouse", "فأرة لاسلكية", accessories, piece, true, 6.5m, 20m);
+            var keyboard = await Product("KBD-020", "Mechanical Keyboard", "لوحة مفاتيح ميكانيكية", accessories, piece, true, 18m, 10m);
+            var monitor = await Product("MON-030", "24\" Monitor", "شاشة 24 بوصة", computers, piece, true, 95m, 5m);
+            var cable = await Product("CBL-040", "USB-C Cable 1 m", "كابل USB-C بطول متر", accessories, piece, true, 2.2m, 50m);
+            var install = await Product("SRV-100", "Installation Service", "خدمة تركيب", services_, hour, false, 15m);
 
-            Guid Customer(string code, string name, string nameAr, CustomerType type, string? tax, string phone, string city, int terms, decimal limit) =>
-                Ok(Owner<CreateCustomerCommand, Result<Guid>>(new CreateCustomerCommand(
-                    new PartyInput(code, name, nameAr, tax, phone, null, null, city, null, terms), type, limit)).GetAwaiter().GetResult(), "customer " + code);
+            async Task<Guid> Customer(string code, string name, string nameAr, CustomerType type, string? tax, string phone, string city, int terms, decimal limit) =>
+                Ok(await Owner<CreateCustomerCommand, Result<Guid>>(new CreateCustomerCommand(
+                    new PartyInput(code, name, nameAr, tax, phone, null, null, city, null, terms), type, limit)), "customer " + code);
 
-            var gulf = Customer("C-001", "Gulf Electronics LLC", "الخليج للإلكترونيات", CustomerType.Business, "OM1100077001", "+968 9123 4567", "Muscat", 30, 5000m);
-            var salim = Customer("C-002", "Salim Al Harthy", "سالم الحارثي", CustomerType.Individual, null, "+968 9555 1212", "Sohar", 0, 0m);
-            var schools = Customer("C-003", "Muscat Schools Co", "مدارس مسقط", CustomerType.Business, "OM1100077003", "+968 2411 0099", "Muscat", 45, 3000m);
+            var gulf = await Customer("C-001", "Gulf Electronics LLC", "الخليج للإلكترونيات", CustomerType.Business, "OM1100077001", "+968 9123 4567", "Muscat", 30, 5000m);
+            var salim = await Customer("C-002", "Salim Al Harthy", "سالم الحارثي", CustomerType.Individual, null, "+968 9555 1212", "Sohar", 0, 0m);
+            var schools = await Customer("C-003", "Muscat Schools Co", "مدارس مسقط", CustomerType.Business, "OM1100077003", "+968 2411 0099", "Muscat", 45, 3000m);
 
-            Guid Supplier(string code, string name, string nameAr, string tax, string phone, int terms) =>
-                Ok(Owner<CreateSupplierCommand, Result<Guid>>(new CreateSupplierCommand(
-                    new PartyInput(code, name, nameAr, tax, phone, null, null, "Muscat", null, terms), "Bank Muscat 0123 4567 89")).GetAwaiter().GetResult(), "supplier " + code);
+            async Task<Guid> Supplier(string code, string name, string nameAr, string tax, string phone, int terms) =>
+                Ok(await Owner<CreateSupplierCommand, Result<Guid>>(new CreateSupplierCommand(
+                    new PartyInput(code, name, nameAr, tax, phone, null, null, "Muscat", null, terms), "Bank Muscat 0123 4567 89")), "supplier " + code);
 
-            var techSource = Supplier("S-001", "Tech Source LLC", "مصدر التقنية", "OM1100088002", "+968 2456 7890", 45);
-            var peripherals = Supplier("S-002", "Gulf Peripherals", "الخليج للملحقات", "OM1100088004", "+968 2467 1100", 30);
+            var techSource = await Supplier("S-001", "Tech Source LLC", "مصدر التقنية", "OM1100088002", "+968 2456 7890", 45);
+            var peripherals = await Supplier("S-002", "Gulf Peripherals", "الخليج للملحقات", "OM1100088004", "+968 2467 1100", 30);
 
             var cash = Ok(await Owner<CreateFinancialAccountCommand, Result<Guid>>(
                 new CreateFinancialAccountCommand(FinancialAccountType.Cash, null, "CASH-MAIN", "Main Cash Box", "الصندوق الرئيسي", null, null, null, 500m)), "cash account");

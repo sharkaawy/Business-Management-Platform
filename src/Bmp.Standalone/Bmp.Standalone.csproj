@@ -3,6 +3,7 @@
     <!-- One host for a single machine: the web screens, the API and the background jobs of the three production hosts, in one process.
          The namespaces keep the names they had in Bmp.Web, Bmp.Api and Bmp.Jobs, so a file can be compared with its original. -->
     <AssemblyName>Bmp.Standalone</AssemblyName>
+    <ApplicationIcon>bmp.ico</ApplicationIcon>
     <RootNamespace>Bmp.Web</RootNamespace>
     <UserSecretsId>2bc6a0e7-e4d1-4f6e-afb7-394e8ce76ef1</UserSecretsId>
   </PropertyGroup>

@@ -23,13 +23,19 @@ if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Default
     const string NoDatabase = "BMP: no database is configured. Open bmp.settings.json beside this program (copy bmp.settings.example.json) and set ConnectionStrings:DefaultConnection. "
         + "From Visual Studio, appsettings.Development.json supplies one (LocalDB) when ASPNETCORE_ENVIRONMENT is Development.";
     Console.Error.WriteLine(NoDatabase);
+    File.AppendAllText(Path.Combine(dataDirectory, "startup-error.txt"), NoDatabase + Environment.NewLine); // a service has no console to read
     System.Diagnostics.Debug.WriteLine(NoDatabase); // the Output window of a debugger, where a console that closes at once cannot be read
     return 2;
 }
 
+// Registered before anything else that is hosted (the data protection key ring reads the database when the host starts), because the host
+// starts hosted services in registration order and the database has to be ready for all of them.
+builder.Services.AddSingleton(new StartupOptions(dataDirectory));
+builder.Services.AddHostedService<StartupService>();
+
 builder.AddBmpLogging("standalone");
 builder.Services.AddBmpHealthChecks();
-builder.Host.UseWindowsService(options => options.ServiceName = "BMP Standalone"); // does nothing unless Windows started it as a service
+builder.Host.UseWindowsService(options => options.ServiceName = StandaloneHost.ServiceName); // does nothing unless Windows started it as a service
 
 builder.Services.AddRazorPages(options =>
 {
@@ -156,16 +162,17 @@ app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
 
-if (!await StandaloneHost.PrepareDatabaseAsync(app))
-{
-    return 3;
-}
-
-await app.Services.SeedPlatformAdminAsync(app.Configuration);
-await DemoData.SeedAsync(app.Services, app.Configuration, dataDirectory);
 StandaloneHost.AnnounceWhenStarted(app, dataDirectory);
 
-app.Run();
+try
+{
+    app.Run();
+}
+catch (Exception ex) when (StandaloneHost.IsStartupFailure(ex))
+{
+    return 3; // StartupService has said why
+}
+
 return 0;
 
 /// <summary>Public so the host tests can start the real thing.</summary>

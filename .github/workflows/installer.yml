@@ -1,0 +1,170 @@
+name: Windows installer
+
+# Builds BMP-Setup-<version>.exe (Inno Setup) from the single-machine host and checks it the way a client would use it:
+# install silently, the Windows service runs, the Start menu icon and settings exist, the site answers (when the runner has a SQL Server),
+# upgrade keeps the settings, uninstall removes the service and keeps the data. Tag v1.2.3 also attaches the installer to a release.
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'installer/**'
+      - 'src/Bmp.Standalone/**'
+      - '.github/workflows/installer.yml'
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Version
+        id: version
+        run: |
+          if ($env:GITHUB_REF -like 'refs/tags/v*') { $v = $env:GITHUB_REF_NAME.TrimStart('v') } else { $v = "1.0.0-ci.$env:GITHUB_RUN_NUMBER" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "Version: $v"
+
+      - name: Publish (self-contained, win-x64)
+        run: dotnet publish src/Bmp.Standalone -c Release -r win-x64 --self-contained true -p:Version=${{ steps.version.outputs.version }} -o artifacts/standalone/publish
+
+      - name: Inno Setup
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          if (-not (Test-Path $iscc)) { throw 'Inno Setup is not installed.' }
+          & $iscc | Select-Object -First 2
+
+      - name: Build the installer
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=${{ steps.version.outputs.version }} /DPublishDir=..\artifacts\standalone\publish installer\bmp.iss
+          if ($LASTEXITCODE -ne 0) { throw 'ISCC failed.' }
+          Get-ChildItem artifacts\installer | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BMP-Setup
+          path: artifacts/installer/*.exe
+
+      - name: Which SQL Server does this runner have?
+        id: sql
+        run: |
+          Get-Service 'MSSQL*' | Format-Table Name, Status, StartType
+          $svc = Get-Service 'MSSQLSERVER', 'MSSQL$*' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($svc) {
+            if ($svc.Status -ne 'Running') { Set-Service $svc.Name -StartupType Manual; Start-Service $svc.Name }
+            $server = if ($svc.Name -eq 'MSSQLSERVER') { '.' } else { '.\' + $svc.Name.Substring(6) }
+            "server=$server" >> $env:GITHUB_OUTPUT
+            "SQL Server: $server"
+          } else {
+            "server=" >> $env:GITHUB_OUTPUT
+            'No SQL Server service on this runner: the checks that need a database are skipped.'
+          }
+          Get-Command sqlcmd -ErrorAction SilentlyContinue | Format-List Source
+
+      - name: Install silently
+        run: |
+          $setup = (Get-ChildItem artifacts\installer\BMP-Setup-*.exe).FullName
+          $server = '${{ steps.sql.outputs.server }}'
+          if (-not $server) { $server = '.\SQLEXPRESS' }
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=install.log', "/SERVER=$server", '/DATABASE=BMP_Installer_Test', '/AUTH=windows', '/NETWORK=1' -Wait -PassThru
+          "Installer exit code: $($p.ExitCode)"
+          Get-Content install.log -Tail 60
+          if ($p.ExitCode -ne 0) { throw 'The installer failed.' }
+
+      - name: The service, the files, the icon and the settings
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # The service is reported as running within Windows' 30 seconds even though the first start has not finished preparing the database.
+          $service = $null
+          foreach ($i in 1..30) { $service = Get-Service BMP -ErrorAction SilentlyContinue; if ($service -and $service.Status -eq 'Running') { break }; Start-Sleep 2 }
+          if (-not $service -or $service.Status -ne 'Running') { sc.exe query BMP; throw 'The BMP service is not running.' }
+          $key = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\BMP'
+          "ImagePath: $($key.ImagePath)"
+          if ($key.ImagePath -notmatch 'Bmp\.Standalone\.exe') { throw 'The service does not run Bmp.Standalone.exe.' }
+          if ($key.DelayedAutostart -ne 1) { throw 'The service is not set to start automatically (delayed).' }
+          if (-not ((sc.exe qfailure BMP) -match 'RESTART')) { throw 'The service does not restart after a failure.' }
+
+          $app = Join-Path $env:ProgramFiles 'BMP'
+          foreach ($f in 'Bmp.Standalone.exe', 'Open-BMP.ps1', 'wwwroot', 'Bmp.Standalone.staticwebassets.endpoints.json') { if (-not (Test-Path (Join-Path $app $f))) { throw "Missing in the program folder: $f" } }
+          foreach ($f in 'Start-BMP.cmd', 'README.txt', 'web.config') { if (Test-Path (Join-Path $app $f)) { throw "Should not be installed: $f" } }
+
+          $settings = Join-Path $env:ProgramData 'BMP\bmp.settings.json'
+          Get-Content $settings
+          $json = Get-Content $settings -Raw | ConvertFrom-Json
+          if ($json.ConnectionStrings.DefaultConnection -notmatch 'BMP_Installer_Test') { throw 'The settings lack the connection string.' }
+          if ($json.Kestrel.Endpoints.Http.Url -ne 'http://0.0.0.0:5080') { throw 'The network option was not written.' }
+
+          $url = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\BMP\BMP.url'
+          if (-not (Test-Path $url)) { throw 'The Start menu icon is missing.' }
+          Get-Content $url
+          if (-not ((Get-Content $url -Raw) -match 'URL=http://localhost:5080')) { throw 'The Start menu icon does not open BMP.' }
+          if (-not (Get-NetFirewallRule -DisplayName 'BMP (TCP 5080)' -ErrorAction SilentlyContinue)) { throw 'The firewall rule is missing.' }
+
+      - name: The site answers (needs a SQL Server on the runner)
+        if: steps.sql.outputs.server != ''
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ready = $false
+          foreach ($i in 1..120) {
+            try { if ((Invoke-WebRequest 'http://localhost:5080/health/ready' -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200) { $ready = $true; break } } catch { }
+            Start-Sleep 2
+          }
+          if (-not $ready) { throw 'BMP did not answer within four minutes.' }
+          $login = Invoke-WebRequest 'http://localhost:5080/Account/Login' -UseBasicParsing
+          if ($login.StatusCode -ne 200) { throw 'The sign-in page failed.' }
+          $css = Invoke-WebRequest 'http://localhost:5080/css/site.css' -UseBasicParsing
+          "css: $($css.Headers['Content-Type'])"
+          if ($css.Headers['Content-Type'] -notmatch 'css') { throw 'Static files are not served with a type.' }
+          $accounts = Join-Path $env:ProgramData 'BMP\data\ACCOUNTS.txt'
+          if (-not (Test-Path $accounts)) { throw 'ACCOUNTS.txt was not written.' }
+          $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | Select-Object -First 1).IPAddress
+          "From the network address ${ip}:"
+          if ((Invoke-WebRequest "http://${ip}:5080/Account/Login" -UseBasicParsing -TimeoutSec 10).StatusCode -ne 200) { throw 'Not reachable by the machine address.' }
+
+      - name: Upgrade keeps the settings, uninstall removes the service and keeps the data
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $settings = Join-Path $env:ProgramData 'BMP\bmp.settings.json'
+          $before = (Get-FileHash $settings).Hash
+          $setup = (Get-ChildItem artifacts\installer\BMP-Setup-*.exe).FullName
+          $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=upgrade.log', '/SERVER=somewhere-else', '/DATABASE=ignored' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content upgrade.log -Tail 40; throw 'The upgrade failed.' }
+          if ((Get-FileHash $settings).Hash -ne $before) { throw 'The upgrade changed the settings.' }
+          if ((Get-Service BMP).Status -ne 'Running') { throw 'The service is not running after the upgrade.' }
+
+          $uninstall = Join-Path $env:ProgramFiles 'BMP\unins000.exe'
+          $p = Start-Process $uninstall -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=uninstall.log' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content uninstall.log -Tail 40; throw 'The uninstall failed.' }
+          Start-Sleep 3
+          if (Get-Service BMP -ErrorAction SilentlyContinue) { throw 'The service is still registered.' }
+          if (Test-Path (Join-Path $env:ProgramFiles 'BMP\Bmp.Standalone.exe')) { throw 'The program was not removed.' }
+          if (-not (Test-Path $settings)) { throw 'The settings were removed; they should stay.' }
+          if (Get-NetFirewallRule -DisplayName 'BMP (TCP 5080)' -ErrorAction SilentlyContinue) { throw 'The firewall rule is still there.' }
+          'Upgrade and uninstall behave.'
+
+      - name: Logs
+        if: always()
+        continue-on-error: true
+        run: |
+          foreach ($f in 'install.log', 'upgrade.log', 'uninstall.log') { if (Test-Path $f) { "---- $f (tail)"; Get-Content $f -Tail 25 } }
+          $logs = Join-Path $env:ProgramData 'BMP\data\logs'
+          if (Test-Path $logs) { Get-ChildItem $logs | ForEach-Object { "---- $($_.Name) (tail)"; Get-Content $_.FullName -Tail 40 } }
+          Get-Content (Join-Path $env:ProgramData 'BMP\startup-error.txt'), (Join-Path $env:ProgramData 'BMP\data\startup-error.txt') -ErrorAction SilentlyContinue
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'BMP', '.NET Runtime', 'Application Error' } -MaxEvents 10 -ErrorAction SilentlyContinue | Format-List TimeCreated, ProviderName, Message
+
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: gh release create "$env:GITHUB_REF_NAME" (Get-ChildItem artifacts\installer\BMP-Setup-*.exe).FullName --title "BMP $env:GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
