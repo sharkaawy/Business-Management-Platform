@@ -96,6 +96,36 @@ Things to know when hosting:
 - **Not tested on IIS/Plesk by the author of this change.** What was tested: the same program on Linux (Kestrel) in Hosted mode, the defaults above,
   and the Windows build under Wine up to the migrations.
 
+### Windows service installer (`installer/bmp.iss`)
+
+For a customer machine the package is wrapped as `BMP-Setup-<version>.exe` (Inno Setup 6.3+, built by the *Windows installer* workflow on a
+Windows runner; download it from the run's artifact `BMP-Setup`, or from the release when a `v*` tag is pushed). Double-click, answer one page
+(SQL Server instance, database name, Windows or SQL sign-in, "allow other machines on the network") and the program:
+
+- is copied to `Program Files\BMP`, with the runtime inside (nothing else to install);
+- is registered as the Windows service **`BMP`** (`LocalSystem`, automatic delayed start, restarts itself after a crash) and started: no `cmd`, it
+  runs with the machine, before anybody signs in;
+- keeps its data in `%ProgramData%\BMP` (`bmp.settings.json`, `data\` with `ACCOUNTS.txt`, logs and secrets), so upgrades and uninstall never touch it;
+- adds the Start-menu group **BMP** (the *BMP* icon opens the browser at `http://localhost:5080` once the site answers; data folder; settings; `ACCOUNTS.txt`;
+  uninstall) and optionally a desktop icon;
+- opens Windows Firewall for TCP 5080 (private and domain profiles) when the network box is ticked, and listens on `0.0.0.0:5080` instead of localhost.
+
+With Windows sign-in the installer grants `NT AUTHORITY\SYSTEM` the `dbcreator` right through `sqlcmd` (best effort; if `sqlcmd` is missing, do it
+once by hand or choose a SQL login). With a SQL login the password is written to `bmp.settings.json`, whose rights are then limited to Administrators and SYSTEM.
+
+Silent install: `BMP-Setup-x.y.z.exe /VERYSILENT /SERVER=.\SQLEXPRESS /DATABASE=BMP /AUTH=windows /NETWORK=1`
+(or `/AUTH=sql /SQLUSER=... /SQLPASSWORD=...`).
+
+Everyday commands (administrator PowerShell): `Restart-Service BMP`, `Get-Service BMP`, logs in `%ProgramData%\BMP\data\logs`. If the database is not
+ready (SQL Server still starting after a reboot) the service keeps retrying every 10 s and starts listening once the migrations are done; the
+reason of a fatal configuration error is written to `%ProgramData%\BMP\data\startup-error.txt`.
+
+Upgrading = run the new setup over the old one (it stops the service, replaces the files, keeps the settings, starts the service). Uninstall removes the
+service, the program and the firewall rule and keeps `%ProgramData%\BMP` (delete it by hand to drop the settings; the database is never dropped).
+
+The workflow installs the setup silently on the runner, then checks the service (running, delayed start, restart-on-failure), the files, the Start-menu
+shortcut, the firewall rule, `/health/ready`, the login page, an upgrade that keeps the settings, and the uninstall.
+
 ## Tests
 
 `tests/Bmp.Standalone.Tests` starts the real host on a throw-away database (`BMP_TEST_SQL` or the local default instance) and checks that the
