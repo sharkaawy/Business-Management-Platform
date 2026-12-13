@@ -161,6 +161,13 @@ jobs:
           if (Get-NetFirewallRule -DisplayName 'BMP (TCP 5080)' -ErrorAction SilentlyContinue) { throw 'The firewall rule is still there.' }
           'Upgrade and uninstall behave.'
 
+      - name: What is left after the uninstall
+        if: always()
+        run: |
+          Get-ChildItem (Join-Path $env:ProgramFiles 'BMP') -ErrorAction SilentlyContinue | Select-Object -First 15 | Format-Table Name, Length
+          Get-Process | Where-Object { $_.Name -match 'Bmp|Wer|unins|_unins' } | Format-Table Name, Id, StartTime
+          Get-ChildItem $env:TEMP, $env:WINDIR\Temp -Recurse -Filter '*unins*' -ErrorAction SilentlyContinue | Select-Object -First 10 FullName
+
       - name: Logs
         if: always()
         continue-on-error: true

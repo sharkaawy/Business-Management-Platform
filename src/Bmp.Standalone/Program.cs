@@ -168,6 +168,10 @@ try
 {
     app.Run();
 }
+catch (OperationCanceledException)
+{
+    return 0; // Windows asked the service to stop while it was still starting (upgrade, uninstall, shutdown)
+}
 catch (Exception ex) when (StandaloneHost.IsStartupFailure(ex))
 {
     return 3; // StartupService has said why
