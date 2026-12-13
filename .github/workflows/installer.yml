@@ -52,6 +52,7 @@ jobs:
           Get-ChildItem artifacts\installer | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # the account-wide artifact quota can be exhausted; the tests below still matter
         with:
           name: BMP-Setup
           path: artifacts/installer/*.exe
