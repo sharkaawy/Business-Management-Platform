@@ -104,6 +104,11 @@ internal sealed class StartupService(IServiceProvider services, IConfiguration c
                 await DemoData.SeedAsync(services, configuration, options.DataDirectory);
                 return;
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // Windows asked the service to stop (upgrade, uninstall, shutdown) while it was still waiting for the database.
+                return;
+            }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger.LogCritical(ex, "The database could not be prepared.");
@@ -114,7 +119,14 @@ internal sealed class StartupService(IServiceProvider services, IConfiguration c
                 }
 
                 logger.LogWarning("The database will be tried again in 10 seconds.");
-                await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
             }
         }
     }
