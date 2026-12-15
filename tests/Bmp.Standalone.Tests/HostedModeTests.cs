@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -31,6 +32,12 @@ public sealed partial class HostedModeTests(HostedHostFixture fixture) : IClassF
 
         signIn.StatusCode.ShouldBe(HttpStatusCode.Redirect, await signIn.Content.ReadAsStringAsync());
         StandaloneHostTests.AuthCookie(signIn).ShouldContain("secure", Case.Insensitive);
+    }
+
+    [Fact]
+    public void New_businesses_wait_for_the_administrator_on_a_web_host_where_sign_up_is_open_to_everybody()
+    {
+        fixture.Factory.Services.GetRequiredService<ActivityAutoSetup>().Enabled.ShouldBeFalse();
     }
 
     [Fact]

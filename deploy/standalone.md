@@ -96,6 +96,14 @@ Things to know when hosting:
 - **Not tested on IIS/Plesk by the author of this change.** What was tested: the same program on Linux (Kestrel) in Hosted mode, the defaults above,
   and the Windows build under Wine up to the migrations.
 
+### New businesses on a single machine: approved at once
+
+A new Activity normally waits for the Platform Administrator (ACT-3). On a machine that runs BMP for one business nobody sits at that screen, so in **Local** mode
+(the default, and what the installer sets up) the program approves a new Activity itself and starts its trial, and **a person who signs up gets a ready business
+("My business" / "نشاطي") to edit** instead of an empty page. Rename it and fill in its details in Settings.
+`Standalone:AutoApproveActivities` (`true`/`false`) overrides the default; in **Hosted** mode it is off, because the sign-up page is open to the internet and approval
+stays with the administrator. An Activity that was created before this setting existed stays pending until it is approved once under Platform.
+
 ### Windows service installer (`installer/bmp.iss`)
 
 For a customer machine the package is wrapped as `BMP-Setup-<version>.exe` (Inno Setup 6.3+, built by the *Windows installer* workflow on a

@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using Bmp.Application.Abstractions;
+using Bmp.Standalone;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Bmp.Web.Pages.Account;
 
-public sealed class RegisterModel(IAccountService account) : PageModel
+public sealed class RegisterModel(IAccountService account, ActivityAutoSetup autoSetup) : PageModel
 {
     [BindProperty]
     public InputModel Input { get; set; } = new();
@@ -29,6 +30,17 @@ public sealed class RegisterModel(IAccountService account) : PageModel
             Errors.Add(registered.Error.Message);
             Errors.AddRange(registered.Error.Details?.SelectMany(d => d.Value) ?? []);
             return Page();
+        }
+
+        if (autoSetup.Enabled)
+        {
+            // A ready Activity to edit instead of an empty page; sign-in then enters it.
+            var created = await autoSetup.CreateDefaultAsync(registered.Value, Input.FullName, HttpContext.RequestAborted);
+            if (created.IsFailure)
+            {
+                Errors.Add(created.Error.Message);
+                return Page();
+            }
         }
 
         var signedIn = await account.SignInAsync(Input.Email, Input.Password, rememberMe: false, HttpContext.RequestAborted);

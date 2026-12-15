@@ -162,6 +162,57 @@ public sealed partial class StandaloneHostTests(StandaloneHostFixture fixture) :
         (await client.GetAsync("/Sales/Invoices")).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
+    private async Task<string> PostFormAsync(HttpClient client, string path, Dictionary<string, string> fields)
+    {
+        var token = RequestVerificationToken().Match(await client.GetStringAsync(path)).Groups[1].Value;
+        fields["__RequestVerificationToken"] = token;
+        var response = await client.PostAsync(path, new FormUrlEncodedContent(fields));
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect, await response.Content.ReadAsStringAsync());
+        return response.Headers.Location!.OriginalString;
+    }
+
+    [Fact]
+    public async Task A_new_account_starts_with_an_approved_business_to_edit_instead_of_an_empty_page()
+    {
+        var client = Client();
+        await PostFormAsync(client, "/Account/Register", new()
+        {
+            ["Input.FullName"] = "Salim Test",
+            ["Input.Email"] = "salim." + Guid.NewGuid().ToString("N")[..6] + "@example.test",
+            ["Input.Password"] = "Passw0rd!Test1",
+        });
+
+        var activities = await client.GetStringAsync("/Activities");
+        activities.ShouldContain("My business");
+        activities.ShouldContain("Active");
+        activities.ShouldNotContain("PendingApproval"); // nobody has to approve it on this machine
+
+        (await client.GetAsync("/Sales/Invoices")).StatusCode.ShouldBe(HttpStatusCode.OK); // it can work at once
+    }
+
+    [Fact]
+    public async Task A_business_added_later_is_approved_at_once_on_this_machine()
+    {
+        var client = Client();
+        await PostFormAsync(client, "/Account/Register", new()
+        {
+            ["Input.FullName"] = "Huda Test",
+            ["Input.Email"] = "huda." + Guid.NewGuid().ToString("N")[..6] + "@example.test",
+            ["Input.Password"] = "Passw0rd!Test1",
+        });
+
+        await PostFormAsync(client, "/Activities/Create", new()
+        {
+            ["Input.Name"] = "Second Branch Trading",
+            ["Input.RegistrationNumber"] = "REG-" + Guid.NewGuid().ToString("N")[..8],
+            ["Input.CountryCode"] = "OM",
+        });
+
+        var activities = await client.GetStringAsync("/Activities");
+        activities.ShouldContain("Second Branch Trading");
+        activities.ShouldNotContain("PendingApproval");
+    }
+
     [Fact]
     public async Task Each_role_of_the_demonstration_company_sees_what_it_may_see_through_the_api()
     {

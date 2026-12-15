@@ -31,6 +31,7 @@ if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Default
 // Registered before anything else that is hosted (the data protection key ring reads the database when the host starts), because the host
 // starts hosted services in registration order and the database has to be ready for all of them.
 builder.Services.AddSingleton(new StartupOptions(dataDirectory));
+builder.Services.AddSingleton<ActivityAutoSetup>();
 builder.Services.AddHostedService<StartupService>();
 
 builder.AddBmpLogging("standalone");

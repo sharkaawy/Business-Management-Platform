@@ -3,12 +3,13 @@ using Bmp.Application.Abstractions;
 using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Activities;
 using Bmp.Domain.Common;
+using Bmp.Standalone;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Bmp.Web.Pages.Activities;
 
-public sealed class CreateModel(IHandler<RegisterActivityCommand, Result<Guid>> register, IAccountService account) : PageModel
+public sealed class CreateModel(IHandler<RegisterActivityCommand, Result<Guid>> register, IAccountService account, ActivityAutoSetup autoSetup) : PageModel
 {
     [BindProperty]
     public InputModel Input { get; set; } = new();
@@ -33,6 +34,16 @@ public sealed class CreateModel(IHandler<RegisterActivityCommand, Result<Guid>> 
         {
             Error = result.Error.Message;
             return Page();
+        }
+
+        if (autoSetup.Enabled)
+        {
+            var approved = await autoSetup.ApproveAsync(result.Value, HttpContext.RequestAborted);
+            if (approved.IsFailure)
+            {
+                Error = approved.Error.Message;
+                return Page();
+            }
         }
 
         await account.SwitchActivityAsync(result.Value, HttpContext.RequestAborted);
