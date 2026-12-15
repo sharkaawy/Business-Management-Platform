@@ -84,6 +84,13 @@ jobs:
           $setup = (Get-ChildItem artifacts\installer\BMP-Setup-*.exe).FullName
           $server = '${{ steps.sql.outputs.server }}'
           if (-not $server) { $server = '.\SQLEXPRESS' }
+          if ('${{ steps.sql.outputs.server }}') {
+            # The database exists before BMP is installed, made by the person installing (not by the service account): the installer must give the
+            # service access to it, or the service cannot open it and tries to create it again ("Database already exists").
+            sqlcmd -S $server -E -C -b -Q "CREATE DATABASE [BMP_Installer_Test] COLLATE Arabic_100_CI_AI"
+            if ($LASTEXITCODE -ne 0) { sqlcmd -S $server -E -b -Q "CREATE DATABASE [BMP_Installer_Test] COLLATE Arabic_100_CI_AI" }
+            if ($LASTEXITCODE -ne 0) { throw 'Could not create the database that already exists before the install.' }
+          }
           $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=install.log', "/SERVER=$server", '/DATABASE=BMP_Installer_Test', '/AUTH=windows', '/NETWORK=1' -Wait -PassThru
           "Installer exit code: $($p.ExitCode)"
           Get-Content install.log -Tail 60

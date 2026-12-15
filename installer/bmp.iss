@@ -174,14 +174,31 @@ end;
   this runs as the person installing (who normally administers the SQL Server on this machine) and says so when it cannot. }
 procedure GrantSqlAccess;
 var
-  SqlFile, Server: String;
+  SqlFile, Server, Db: String;
   Code: Integer;
   Done: Boolean;
 begin
   SqlFile := ExpandConstant('{tmp}\bmp-grant.sql');
+  Db := Trim(EdDatabase.Text);
+  StringChangeEx(Db, '''', '''''', True);
+  { The login may create a database; when the database already exists (made earlier by the person installing, say) the login must also be a user of it,
+    or the service cannot open it and would try to create it again. A failure here (database offline, say) must not undo the server-level grant. }
   SaveStringToFile(SqlFile,
     'IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N''NT AUTHORITY\SYSTEM'') CREATE LOGIN [NT AUTHORITY\SYSTEM] FROM WINDOWS;' + #13#10 +
-    'ALTER SERVER ROLE [dbcreator] ADD MEMBER [NT AUTHORITY\SYSTEM];' + #13#10, False);
+    'ALTER SERVER ROLE [dbcreator] ADD MEMBER [NT AUTHORITY\SYSTEM];' + #13#10 +
+    'BEGIN TRY' + #13#10 +
+    '  DECLARE @db sysname = N''' + Db + ''';' + #13#10 +
+    '  IF DB_ID(@db) IS NOT NULL' + #13#10 +
+    '  BEGIN' + #13#10 +
+    '    DECLARE @sql nvarchar(max) = N''USE '' + QUOTENAME(@db) + N''; ' +
+      'IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N''''NT AUTHORITY\SYSTEM'''') CREATE USER [NT AUTHORITY\SYSTEM] FOR LOGIN [NT AUTHORITY\SYSTEM]; ' +
+      'ALTER ROLE [db_owner] ADD MEMBER [NT AUTHORITY\SYSTEM];'';' + #13#10 +
+    '    EXEC (@sql);' + #13#10 +
+    '  END' + #13#10 +
+    'END TRY' + #13#10 +
+    'BEGIN CATCH' + #13#10 +
+    '  PRINT ERROR_MESSAGE();' + #13#10 +
+    'END CATCH' + #13#10, False);
   Server := Trim(EdServer.Text);
   { -C (trust the server certificate) is needed by recent sqlcmd and unknown to old ones: try with it, then without. }
   Done := Exec(ExpandConstant('{cmd}'), '/C sqlcmd -S "' + Server + '" -E -C -b -i "' + SqlFile + '"', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
@@ -377,7 +394,8 @@ begin
       'BMP is installed, but the installer could not give the service access to SQL Server.' + #13#10 + #13#10 +
       'In SQL Server Management Studio run:' + #13#10 +
       '  CREATE LOGIN [NT AUTHORITY\SYSTEM] FROM WINDOWS;' + #13#10 +
-      '  ALTER SERVER ROLE [dbcreator] ADD MEMBER [NT AUTHORITY\SYSTEM];' + #13#10 + #13#10 +
+      '  ALTER SERVER ROLE [dbcreator] ADD MEMBER [NT AUTHORITY\SYSTEM];' + #13#10 +
+      '  (and, if the database already exists: USE [name]; CREATE USER [NT AUTHORITY\SYSTEM] FOR LOGIN [NT AUTHORITY\SYSTEM]; ALTER ROLE db_owner ADD MEMBER [NT AUTHORITY\SYSTEM];)' + #13#10 + #13#10 +
       'then restart the service (Restart-Service BMP). Or edit ' + SettingsFile + ' to use a SQL Server login.',
       mbInformation, MB_OK, IDOK);
 end;

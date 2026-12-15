@@ -27,14 +27,87 @@ internal static class StandaloneHost
         path.StartsWithSegments("/api") || path.StartsWithSegments("/webhooks") || path.StartsWithSegments("/openapi");
 
     /// <summary>Says plainly, on the console, why the database could not be prepared (the log has the full exception).</summary>
-    public static void ReportDatabaseFailure(Exception ex)
+    public static void ReportDatabaseFailure(Exception ex, string? dataDirectory = null)
     {
-        Console.Error.WriteLine();
-        Console.Error.WriteLine("BMP: the database could not be prepared with the connection string in bmp.settings.json.");
-        Console.Error.WriteLine("     Check that SQL Server is running and that the account may create a database. Detail:");
-        foreach (var message in Chain(ex).Select(e => e.Message).Where(m => !string.IsNullOrWhiteSpace(m) && m != "Success").Distinct())
+        var details = Chain(ex).Select(e => e.Message).Where(m => !string.IsNullOrWhiteSpace(m) && m != "Success").Distinct().ToList();
+        var lines = new List<string>
         {
-            Console.Error.WriteLine("     " + message.ReplaceLineEndings(" "));
+            "BMP: the database could not be prepared with the connection string in bmp.settings.json.",
+            "     Check that SQL Server is running and that the account may create a database. Detail:",
+        };
+        lines.AddRange(details.Select(m => "     " + m.ReplaceLineEndings(" ")));
+        if (Hint(details) is { } hint)
+        {
+            lines.Add(string.Empty);
+            lines.Add("     " + hint);
+        }
+
+        Console.Error.WriteLine();
+        foreach (var line in lines)
+        {
+            Console.Error.WriteLine(line);
+        }
+
+        WriteStartupError(dataDirectory, lines);
+    }
+
+    /// <summary>What a person should do about the usual causes, in words, so the service log and <c>startup-error.txt</c> say more than a SQL error number.</summary>
+    private static string? Hint(IReadOnlyList<string> details)
+    {
+        var text = string.Join(' ', details);
+        if (text.Contains("already exists", StringComparison.OrdinalIgnoreCase))
+        {
+            return "The database already exists, but the account BMP runs as cannot open it. Give that account (NT AUTHORITY\\SYSTEM for the service) access to it: "
+                 + "USE [database]; CREATE USER [NT AUTHORITY\\SYSTEM] FOR LOGIN [NT AUTHORITY\\SYSTEM]; ALTER ROLE db_owner ADD MEMBER [NT AUTHORITY\\SYSTEM]; "
+                 + "or give BMP another database name in bmp.settings.json; then restart the service (Restart-Service BMP).";
+        }
+
+        if (text.Contains("Login failed", StringComparison.OrdinalIgnoreCase) || text.Contains("permission", StringComparison.OrdinalIgnoreCase))
+        {
+            return "SQL Server refused the account BMP runs as. Give it a login that may create the database (for the service: CREATE LOGIN [NT AUTHORITY\\SYSTEM] FROM WINDOWS; "
+                 + "ALTER SERVER ROLE dbcreator ADD MEMBER [NT AUTHORITY\\SYSTEM];) or use a SQL Server login in bmp.settings.json; then restart the service.";
+        }
+
+        if (text.Contains("network-related", StringComparison.OrdinalIgnoreCase) || text.Contains("server was not found", StringComparison.OrdinalIgnoreCase))
+        {
+            return "SQL Server was not reached: check the server name in bmp.settings.json (for example .\\SQLEXPRESS) and that the SQL Server service is running.";
+        }
+
+        return null;
+    }
+
+    /// <summary>A service has no console: the reason is also left in a file the person installing can open (the installer opens it when the site does not come up).</summary>
+    private static void WriteStartupError(string? dataDirectory, IEnumerable<string> lines)
+    {
+        if (dataDirectory is null)
+        {
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(dataDirectory);
+            File.WriteAllLines(Path.Combine(dataDirectory, "startup-error.txt"), lines);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+
+    public static void ClearStartupError(string dataDirectory)
+    {
+        try
+        {
+            File.Delete(Path.Combine(dataDirectory, "startup-error.txt"));
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
         }
     }
 
@@ -102,6 +175,7 @@ internal sealed class StartupService(IServiceProvider services, IConfiguration c
                 await services.MigrateAsync();
                 await services.SeedPlatformAdminAsync(configuration);
                 await DemoData.SeedAsync(services, configuration, options.DataDirectory);
+                StandaloneHost.ClearStartupError(options.DataDirectory);
                 return;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -112,7 +186,7 @@ internal sealed class StartupService(IServiceProvider services, IConfiguration c
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger.LogCritical(ex, "The database could not be prepared.");
-                StandaloneHost.ReportDatabaseFailure(ex);
+                StandaloneHost.ReportDatabaseFailure(ex, options.DataDirectory);
                 if (!asService)
                 {
                     throw new StartupFailedException(ex);
