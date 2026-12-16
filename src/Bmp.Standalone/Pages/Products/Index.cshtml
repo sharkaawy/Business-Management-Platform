@@ -105,14 +105,14 @@
             </div>
             <div class="modal-body">
                 <div class="row g-3">
-            <div class="col-sm-6"><label class="form-label" for="newProductModal-sku">SKU</label><input id="newProductModal-sku" name="sku" class="form-control" /></div>
+            <div class="col-sm-6"><label class="form-label" for="newProductModal-sku">@L["SKU"]</label><input id="newProductModal-sku" name="sku" class="form-control" /></div>
             <div class="col-sm-6"><label class="form-label" for="newProductModal-name">@L["Name"]</label><input id="newProductModal-name" name="name" class="form-control" /></div>
             <div class="col-sm-6"><label class="form-label" for="newProductModal-nameAr">@L["Arabic name"]</label><input id="newProductModal-nameAr" name="nameAr" class="form-control" /></div>
             <div class="col-sm-6"><label class="form-label" for="newProductModal-productType">@L["Product type"]</label>
                 <select id="newProductModal-productType" name="productType" class="form-select">
                     @foreach (var type in Enum.GetValues<ProductType>())
                     {
-                        <option value="@type">@type</option>
+                        <option value="@type">@L.Enum(type)</option>
                     }
                 </select>
             </div>

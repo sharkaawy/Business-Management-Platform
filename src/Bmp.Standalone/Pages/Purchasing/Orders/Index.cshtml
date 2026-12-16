@@ -20,7 +20,7 @@
         <option value="">@L["All"]</option>
         @foreach (var status in Enum.GetValues<PurchaseOrderStatus>())
         {
-            <option value="@status" selected="@(Model.Status == status)">@status</option>
+            <option value="@status" selected="@(Model.Status == status)">@L.Enum(status)</option>
         }
     </select>
     <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
@@ -36,7 +36,7 @@
             <td>@item.SupplierName</td>
             <td>@item.OrderDate.ToString("yyyy-MM-dd")</td>
             <td>@(item.ExpectedDate?.ToString("yyyy-MM-dd"))</td>
-            <td>@item.Status</td>
+            <td>@L.Enum(item.Status)</td>
             <td class="text-end">@item.Subtotal.ToString("0.000")</td>
             <td>@item.Lines</td>
         </tr>

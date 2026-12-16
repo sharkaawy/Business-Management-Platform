@@ -18,8 +18,8 @@
         <table class="table table-sm">
             <tr><td>@L["Type"]</td><td>@(p.PaymentType == PaymentType.Receipt ? "Receipt" : "Payment out")</td></tr>
             <tr><td>@(p.PartyType == PaymentPartyType.Customer ? "Customer" : "Supplier")</td><td>@p.PartyName</td></tr>
-            <tr><td>@L["Method"]</td><td>@p.MethodKind</td></tr>
-            <tr><td>@L["Status"]</td><td>@p.Status</td></tr>
+            <tr><td>@L["Method"]</td><td>@L.Enum(p.MethodKind)</td></tr>
+            <tr><td>@L["Status"]</td><td>@L.Enum(p.Status)</td></tr>
             <tr><td>@L["Date"]</td><td>@p.PaymentDate.ToString("yyyy-MM-dd")</td></tr>
             @if (p.Reference is not null) { <tr><td>@L["Reference"]</td><td>@p.Reference</td></tr> }
             @if (p.ChequeNumber is not null) { <tr><td>@L["Cheque"]</td><td>@p.ChequeNumber (due @p.ChequeDueDate?.ToString("yyyy-MM-dd"))</td></tr> }
@@ -106,12 +106,12 @@ else if (p.Status == PaymentStatus.Voided)
             <div class="col-md-2"><input asp-for="RefundAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="@L["Amount"]" /></div>
             <div class="col-md-3">
                 <select asp-for="RefundAccountId" class="form-select form-select-sm">
-                    @foreach (var a in Model.Accounts) { <option value="@a.Id">@a.Name (@a.AccountType)</option> }
+                    @foreach (var a in Model.Accounts) { <option value="@a.Id">@a.Name (@L.Enum(a.AccountType))</option> }
                 </select>
             </div>
             <div class="col-md-2">
                 <select asp-for="RefundMethod" class="form-select form-select-sm">
-                    @foreach (var m in Enum.GetValues<PaymentMethodKind>().Where(m => m is not (PaymentMethodKind.Online or PaymentMethodKind.Cheque))) { <option value="@m">@m</option> }
+                    @foreach (var m in Enum.GetValues<PaymentMethodKind>().Where(m => m is not (PaymentMethodKind.Online or PaymentMethodKind.Cheque))) { <option value="@m">@L.Enum(m)</option> }
                 </select>
             </div>
             <div class="col-md-3"><input asp-for="ReversalReason" class="form-control form-control-sm" placeholder="@L["Reason"]" /></div>

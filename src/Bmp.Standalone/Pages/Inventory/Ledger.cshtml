@@ -29,7 +29,7 @@
             <tr>
                 <td>@row.DocumentDate.ToString("yyyy-MM-dd")</td>
                 <td>@row.Type@(row.IsReversal ? " (reversal)" : "")</td>
-                <td>@row.ReferenceType</td>
+                <td>@L.Enum(row.ReferenceType)</td>
                 <td class="text-end">@row.Quantity.ToString("+0.###;-0.###")</td>
                 <td class="text-end">@row.BalanceBefore.ToString("0.###")</td>
                 <td class="text-end">@row.BalanceAfter.ToString("0.###")</td>

@@ -40,7 +40,7 @@ else
         @foreach (var row in Model.Rows)
         {
             <tr>
-                <td><a asp-page="/Sales/Invoices/Details" asp-route-id="@row.InvoiceId">@(row.DisplayNumber ?? row.InvoiceId.ToString())</a> <small class="text-muted">@row.Status</small></td>
+                <td><a asp-page="/Sales/Invoices/Details" asp-route-id="@row.InvoiceId">@(row.DisplayNumber ?? row.InvoiceId.ToString())</a> <small class="text-muted">@L.Enum(row.Status)</small></td>
                 <td>@row.InvoiceDate.ToString("yyyy-MM-dd")</td>
                 <td>@row.CustomerName</td>
                 <td>@row.LineNo</td>

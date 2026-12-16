@@ -10,7 +10,7 @@
 }
 
 <p><a asp-page="Index">&larr; Sales invoices</a></p>
-<h1>@(i.DisplayNumber ?? L["Draft invoice"].Value) <small class="text-muted">@(i.IsOverdue ? L["Overdue"].Value : i.Status.ToString())</small></h1>
+<h1>@(i.DisplayNumber ?? L["Draft invoice"].Value) <small class="text-muted">@(i.IsOverdue ? L["Overdue"].Value : L.Enum(i.Status))</small></h1>
 @await Html.PartialAsync("_Message", Model)
 
 <dl class="row">
@@ -90,7 +90,7 @@
     @if ((i.Status == SalesInvoiceStatus.Issued || i.Status == SalesInvoiceStatus.PartiallyPaid) && i.Balance > 0 && Model.Can(Permissions.OnlinePayments.Initiate))
     {
         <form method="post" asp-page-handler="PayOnline" asp-route-id="@Model.Id" class="mb-3">
-            <button class="btn btn-sm btn-outline-primary"><i class="bi bi-credit-card" aria-hidden="true"></i> Pay online (@i.Balance.ToString("0.000"))</button>
+            <button class="btn btn-sm btn-outline-primary"><i class="bi bi-credit-card" aria-hidden="true"></i> @L["Pay online ({0})", i.Balance.ToString("0.000")]</button>
         </form>
     }
 
@@ -125,7 +125,7 @@
     {
         <form method="post" asp-page-handler="Cancel" asp-route-id="@Model.Id" class="d-flex gap-2 col-md-8">
             <input asp-for="Reason" class="form-control form-control-sm" placeholder="@L["Reason for cancelling (required)"]" />
-            <button class="btn btn-sm btn-outline-danger" data-confirm="Cancel this invoice? The stock goes back and the number is kept.">@L["Cancel invoice"]</button>
+            <button class="btn btn-sm btn-outline-danger" data-confirm="@L["Cancel this invoice? The stock goes back and the number is kept."]">@L["Cancel invoice"]</button>
         </form>
     }
 }
@@ -165,6 +165,6 @@ else if (Model.Can(Permissions.Invoices.Create))
     }
     @if (draft && Model.Can(Permissions.Invoices.Create))
     {
-        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id"><button class="btn btn-outline-danger" data-confirm="Delete this draft?">@L["Delete draft"]</button></form>
+        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id"><button class="btn btn-outline-danger" data-confirm="@L["Delete this draft?"]">@L["Delete draft"]</button></form>
     }
 </div>

@@ -33,9 +33,9 @@
             <td><a asp-page="Details" asp-route-id="@p.Id">@p.DisplayNumber</a></td>
             <td>@(p.PaymentType == PaymentType.Receipt ? L["Receipt"].Value : L["Payment out"].Value)</td>
             <td>@p.PartyName</td>
-            <td>@p.MethodKind</td>
+            <td>@L.Enum(p.MethodKind)</td>
             <td>@p.PaymentDate.ToString("yyyy-MM-dd")</td>
-            <td>@p.Status</td>
+            <td>@L.Enum(p.Status)</td>
             <td class="text-end">@p.Amount.ToString("0.000")</td>
             <td class="text-end">@p.Unallocated.ToString("0.000")</td>
         </tr>
@@ -88,13 +88,13 @@
                     <div class="col-md-4">
                         <label class="form-label">@L["Account"]</label>
                         <select asp-for="FinancialAccountId" class="form-select">
-                            @foreach (var a in Model.Accounts) { <option value="@a.Id">@a.Name (@a.AccountType)</option> }
+                            @foreach (var a in Model.Accounts) { <option value="@a.Id">@a.Name (@L.Enum(a.AccountType))</option> }
                         </select>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">@L["Method"]</label>
                         <select asp-for="Method" class="form-select">
-                            @foreach (var m in Enum.GetValues<PaymentMethodKind>().Where(m => m != PaymentMethodKind.Online)) { <option value="@m">@m</option> }
+                            @foreach (var m in Enum.GetValues<PaymentMethodKind>().Where(m => m != PaymentMethodKind.Online)) { <option value="@m">@L.Enum(m)</option> }
                         </select>
                     </div>
                     <div class="col-md-4"><label class="form-label">@L["Amount"]</label><input asp-for="Amount" type="number" step="0.001" min="0" class="form-control" /></div>

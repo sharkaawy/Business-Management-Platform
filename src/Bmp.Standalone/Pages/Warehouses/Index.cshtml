@@ -21,12 +21,12 @@
     <div class="card mb-3">
         <div class="card-body">
             <h5 class="card-title">@warehouse.Code, @warehouse.Name <small class="text-muted">@warehouse.BranchName, @warehouse.Status</small></h5>
-            <p class="mb-2">Negative stock: @(warehouse.AllowNegativeStock is null ? "inherits the Activity setting" : warehouse.AllowNegativeStock.Value ? "allowed" : "not allowed")</p>
+            <p class="mb-2">@L["Negative stock"]: @(warehouse.AllowNegativeStock is null ? L["inherits the Activity setting"].Value : warehouse.AllowNegativeStock.Value ? L["allowed"].Value : L["not allowed"].Value)</p>
             <ul>
                 @foreach (var location in warehouse.Locations)
                 {
                     <li>
-                        @location.Code, @location.Name (@location.Status)
+                        @location.Code, @location.Name (@L.Enum(location.Status))
                         @if (Model.CanManage)
                         {
                             <form method="post" asp-page-handler="Location" class="d-inline">

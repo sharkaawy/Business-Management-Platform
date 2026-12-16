@@ -20,7 +20,7 @@
             <select asp-for="CustomerType" class="form-select">
                 @foreach (var type in Enum.GetValues<CustomerType>())
                 {
-                    <option value="@type" selected="@(type == Model.CustomerType)">@type</option>
+                    <option value="@type" selected="@(type == Model.CustomerType)">@L.Enum(type)</option>
                 }
             </select>
         </div>

@@ -8,7 +8,7 @@
     <h1>@L["Roles"]</h1>
     @if (Model.CanManage)
     {
-        <button type="button" class="btn btn-primary" data-bmp-modal="/Roles/Edit" data-modal-title="New role" data-modal-size="modal-xl"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New role"]</button>
+        <button type="button" class="btn btn-primary" data-bmp-modal="/Roles/Edit" data-modal-title="@L["New role"]" data-modal-size="modal-xl"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New role"]</button>
     }
 </div>
 @if (Model.Message is not null)
@@ -26,7 +26,7 @@
             <td>@role.PermissionCount</td>
             <td>@role.ActiveMembers</td>
             <td>@(role.MaxDiscountPercent is null ? "Unlimited" : $"{role.MaxDiscountPercent}%")</td>
-            <td>@role.Status</td>
+            <td>@L.Enum(role.Status)</td>
             <td>
                 @if (Model.CanManage && role.SystemRoleKey != "Owner")
                 {

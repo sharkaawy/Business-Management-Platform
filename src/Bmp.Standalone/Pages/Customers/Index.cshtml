@@ -28,11 +28,11 @@
         <tr>
             <td>@customer.Code</td>
             <td>@customer.Name <a asp-page="Edit" asp-route-id="@customer.Id">@L["Edit"]</a> <a asp-page="/Attachments/Index" asp-route-ownerType="Customer" asp-route-ownerId="@customer.Id">@L["Files"]</a></td>
-            <td>@customer.CustomerType</td>
+            <td>@L.Enum(customer.CustomerType)</td>
             <td>@customer.Phone</td>
             <td>@(customer.CreditLimit is null ? "No limit" : $"{customer.CreditLimit:0.000}")</td>
             <td>@(customer.PaymentTermDays is null ? "Default" : $"{customer.PaymentTermDays} days")</td>
-            <td>@customer.Status</td>
+            <td>@L.Enum(customer.Status)</td>
             <td>
                 @if (Model.CanManage)
                 {
@@ -65,7 +65,7 @@
                 <select id="newCustomerModal-customerType" name="customerType" class="form-select">
                     @foreach (var type in Enum.GetValues<CustomerType>())
                     {
-                        <option value="@type">@type</option>
+                        <option value="@type">@L.Enum(type)</option>
                     }
                 </select>
             </div>

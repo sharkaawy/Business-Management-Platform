@@ -9,7 +9,7 @@
 }
 
 <p><a asp-page="Index">&larr; Sales returns</a></p>
-<h1>@r.Number <small class="text-muted">@r.Status</small></h1>
+<h1>@r.Number <small class="text-muted">@L.Enum(r.Status)</small></h1>
 @await Html.PartialAsync("_Message", Model)
 
 <dl class="row">
@@ -67,7 +67,7 @@ else
         }
         @if (Model.Can(Permissions.Returns.Create))
         {
-            <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id"><button class="btn btn-outline-danger" data-confirm="Delete this draft return?">@L["Delete draft"]</button></form>
+            <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id"><button class="btn btn-outline-danger" data-confirm="@L["Delete this draft return?"]">@L["Delete draft"]</button></form>
         }
     </div>
 }

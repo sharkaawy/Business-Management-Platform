@@ -69,7 +69,7 @@
             @foreach (var row in side.Rows)
             {
                 <tr>
-                    <td>@L[row.TaxType.ToString()]</td>
+                    <td>@L.Enum(row.TaxType)</td>
                     <td class="text-end">@(row.TaxType == TaxType.Standard ? row.Rate.ToString("0.##") : "")</td>
                     <td class="text-end">@row.Lines</td>
                     <td class="text-end">@row.Net.ToString("0.000")</td>

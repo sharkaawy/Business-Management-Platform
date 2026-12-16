@@ -16,7 +16,7 @@
 <div class="row">
     <div class="col-md-6">
         <table class="table table-sm">
-            <tr><td>@L["Status"]</td><td>@e.Status</td></tr>
+            <tr><td>@L["Status"]</td><td>@L.Enum(e.Status)</td></tr>
             <tr><td>@L["Date"]</td><td>@e.DocumentDate.ToString("yyyy-MM-dd")</td></tr>
             <tr><td>@L["Category"]</td><td>@e.CategoryName</td></tr>
             <tr><td>@L["Customer"]</td><td>@e.PartyName</td></tr>

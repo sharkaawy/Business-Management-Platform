@@ -288,7 +288,7 @@ public sealed class SampleDataBuilder(IServiceProvider services, ActivityAutoSet
             var b = goods[(i + 11) % goods.Count];
 
             var order = Try(await Send<CreatePurchaseOrderCommand, Result<Guid>>(new CreatePurchaseOrderCommand(
-                branch, supplier, warehouse, Today.AddDays(-40 + i), Today.AddDays(-30 + i), "Sample order " + (i + 1),
+                branch, supplier, warehouse, Today.AddDays(-40 + i), Today.AddDays(-30 + i), $"Sample order {i + 1} - طلب شراء تجريبي {i + 1}",
                 [new PurchaseLine(a.Id, piece, 20 + i, Cost(a.Price)), new PurchaseLine(b.Id, piece, 10, Cost(b.Price))])), "Purchase orders");
             if (order is { } orderId)
             {
@@ -297,7 +297,7 @@ public sealed class SampleDataBuilder(IServiceProvider services, ActivityAutoSet
 
             var date = Today.AddDays(-50 + i * 2);
             var invoice = Try(await Send<CreatePurchaseInvoiceCommand, Result<Guid>>(new CreatePurchaseInvoiceCommand(
-                branch, supplier, $"SMP-SUP-{i + 1:0000}", date, date, null, warehouse, null, "Sample supplier invoice",
+                branch, supplier, $"SMP-SUP-{i + 1:0000}", date, date, null, warehouse, null, "Sample supplier invoice - فاتورة مورد تجريبية",
                 [new PurchaseInvoiceLine(a.Id, null, piece, 30 + i, Cost(a.Price), 0m, vat, null, null),
                  new PurchaseInvoiceLine(b.Id, null, piece, 12, Cost(b.Price), 0m, vat, null, null)])), null);
             if (invoice is { } invoiceId && Try(await Send<PostPurchaseInvoiceCommand, Result>(new PostPurchaseInvoiceCommand(invoiceId)), "Purchase invoices"))
@@ -339,7 +339,7 @@ public sealed class SampleDataBuilder(IServiceProvider services, ActivityAutoSet
             }
 
             var id = Try(await Send<CreateSalesInvoiceCommand, Result<Guid>>(new CreateSalesInvoiceCommand(
-                branch, customer, date, null, warehouse, "Sample sale " + (i + 1), lines)), null);
+                branch, customer, date, null, warehouse, $"Sample sale {i + 1} - بيع تجريبي {i + 1}", lines)), null);
             if (id is { } invoiceId && Try(await Send<IssueSalesInvoiceCommand, Result>(new IssueSalesInvoiceCommand(invoiceId)), "Sales invoices"))
             {
                 issued.Add(invoiceId);
@@ -359,7 +359,7 @@ public sealed class SampleDataBuilder(IServiceProvider services, ActivityAutoSet
         for (var i = 0; i < 3; i++)
         {
             Try(await Send<CreateSalesInvoiceCommand, Result<Guid>>(new CreateSalesInvoiceCommand(
-                branch, customers[i], Today, null, warehouse, "Sample draft " + (i + 1), [new SalesInvoiceLine(goods[i].Id, null, piece, 3, null, 0m, vat, null)])), "Sales invoices");
+                branch, customers[i], Today, null, warehouse, $"Sample draft {i + 1} - مسودة تجريبية {i + 1}", [new SalesInvoiceLine(goods[i].Id, null, piece, 3, null, 0m, vat, null)])), "Sales invoices");
         }
 
         return issued;
@@ -377,7 +377,7 @@ public sealed class SampleDataBuilder(IServiceProvider services, ActivityAutoSet
             }
 
             var returned = Try(await Send<CreateSalesReturnCommand, Result<Guid>>(new CreateSalesReturnCommand(
-                sales[i], warehouse, null, "Sample return", [new SalesReturnLine(goodsLines[0].Id, 1, true, null)])), null);
+                sales[i], warehouse, null, "Sample return - مرتجع تجريبي", [new SalesReturnLine(goodsLines[0].Id, 1, true, null)])), null);
             if (returned is { } returnId)
             {
                 Try(await Send<PostSalesReturnCommand, Result>(new PostSalesReturnCommand(returnId)), "Sales returns");
@@ -386,7 +386,7 @@ public sealed class SampleDataBuilder(IServiceProvider services, ActivityAutoSet
             // A price adjustment (credit note) on the second line of the invoice.
             if (goodsLines.Count > 1)
             {
-                Try(await Send<IssuePriceAdjustmentCommand, Result<Guid>>(new IssuePriceAdjustmentCommand(sales[i], goodsLines[1].Id, 0.5m, "Sample price adjustment", null)), "Credit notes");
+                Try(await Send<IssuePriceAdjustmentCommand, Result<Guid>>(new IssuePriceAdjustmentCommand(sales[i], goodsLines[1].Id, 0.5m, "Sample price adjustment - تعديل سعر تجريبي", null)), "Credit notes");
             }
         }
 
@@ -400,7 +400,7 @@ public sealed class SampleDataBuilder(IServiceProvider services, ActivityAutoSet
             }
 
             var returned = Try(await Send<CreatePurchaseReturnCommand, Result<Guid>>(new CreatePurchaseReturnCommand(
-                purchases[i], warehouse, null, "Sample return", [new PurchaseReturnLine(line.Id, 1, null)])), null);
+                purchases[i], warehouse, null, "Sample return - مرتجع تجريبي", [new PurchaseReturnLine(line.Id, 1, null)])), null);
             if (returned is { } returnId)
             {
                 Try(await Send<PostPurchaseReturnCommand, Result>(new PostPurchaseReturnCommand(returnId)), "Purchase returns");
@@ -447,7 +447,7 @@ public sealed class SampleDataBuilder(IServiceProvider services, ActivityAutoSet
             var account = i % 2 == 0 ? cash[i % cash.Count] : bank[i % bank.Count];
             var expense = Try(await Send<CreateExpenseCommand, Result<Guid>>(new CreateExpenseCommand(
                 branch, expenseCategories[i % expenseCategories.Count], i % 3 == 0 ? suppliers[i % suppliers.Count] : null, account,
-                Today.AddDays(-55 + i * 2), 20m + i * 7.5m, i % 4 == 0 ? vat : null, "Sample expense " + (i + 1))), null);
+                Today.AddDays(-55 + i * 2), 20m + i * 7.5m, i % 4 == 0 ? vat : null, $"Sample expense {i + 1} - مصروف تجريبي {i + 1}")), null);
             if (expense is { } expenseId)
             {
                 Try(await Send<PostExpenseCommand, Result>(new PostExpenseCommand(expenseId)), "Expenses");
@@ -455,7 +455,7 @@ public sealed class SampleDataBuilder(IServiceProvider services, ActivityAutoSet
 
             var income = Try(await Send<CreateIncomeCommand, Result<Guid>>(new CreateIncomeCommand(
                 branch, incomeCategories[i % incomeCategories.Count], i % 3 == 0 ? customers[i % customers.Count] : null, account,
-                Today.AddDays(-50 + i * 2), 15m + i * 6m, i % 4 == 0 ? vat : null, "Sample income " + (i + 1))), null);
+                Today.AddDays(-50 + i * 2), 15m + i * 6m, i % 4 == 0 ? vat : null, $"Sample income {i + 1} - إيراد تجريبي {i + 1}")), null);
             if (income is { } incomeId)
             {
                 Try(await Send<PostIncomeCommand, Result>(new PostIncomeCommand(incomeId)), "Income");
@@ -471,7 +471,7 @@ public sealed class SampleDataBuilder(IServiceProvider services, ActivityAutoSet
         for (var i = 0; i < Many; i++)
         {
             var transfer = Try(await Send<CreateTransferCommand, Result<Guid>>(new CreateTransferCommand(
-                main, others[i % others.Count], Today.AddDays(-20 + i), "Sample transfer " + (i + 1),
+                main, others[i % others.Count], Today.AddDays(-20 + i), $"Sample transfer {i + 1} - تحويل تجريبي {i + 1}",
                 [new TransferLine(goods[i % goods.Count].Id, piece, 2 + i % 5, null, null)])), null);
             if (transfer is { } transferId)
             {
@@ -483,7 +483,7 @@ public sealed class SampleDataBuilder(IServiceProvider services, ActivityAutoSet
             }
 
             var adjustment = Try(await Send<CreateAdjustmentCommand, Result<Guid>>(new CreateAdjustmentCommand(
-                main, reasons[i % reasons.Length], "Sample adjustment " + (i + 1), [new StockLineInput(goods[(i + 3) % goods.Count].Id, null, piece, -1, null, null)])), null);
+                main, reasons[i % reasons.Length], $"Sample adjustment {i + 1} - تسوية تجريبية {i + 1}", [new StockLineInput(goods[(i + 3) % goods.Count].Id, null, piece, -1, null, null)])), null);
             if (adjustment is { } adjustmentId)
             {
                 Add("Stock adjustments", 1);

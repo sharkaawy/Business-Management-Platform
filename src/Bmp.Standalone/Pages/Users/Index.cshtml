@@ -22,7 +22,7 @@
 @if (Model.InviteLink is not null)
 {
     <div class="alert alert-info" role="alert">
-        Share this link with the invitee. It is shown only once and expires on @Model.InviteLink.ExpiresAtUtc.ToString("yyyy-MM-dd").
+        @L["Share this link with the invitee. It is shown only once and expires on {0}.", Model.InviteLink.ExpiresAtUtc.ToString("yyyy-MM-dd")]
         <div class="mt-2"><code>@(Request.Scheme)://@(Request.Host)/Invitations/Accept?token=@Model.InviteLink.Token</code></div>
     </div>
 }
@@ -37,7 +37,7 @@
             <td>@member.Email</td>
             <td>@string.Join(", ", member.Roles)</td>
             <td>@(member.BranchScope == BranchScope.All ? "All" : string.Join(", ", member.Branches))</td>
-            <td>@member.Status</td>
+            <td>@L.Enum(member.Status)</td>
             <td>
                 @if (Model.CanManage)
                 {
@@ -137,7 +137,7 @@
         <tr>
             <td>@invitation.Email</td>
             <td>@string.Join(", ", invitation.Roles)</td>
-            <td>@invitation.Status</td>
+            <td>@L.Enum(invitation.Status)</td>
             <td>@invitation.ExpiresAtUtc.ToString("yyyy-MM-dd")</td>
             <td>
                 @if (Model.CanManage && invitation.Status == InvitationStatus.Pending)

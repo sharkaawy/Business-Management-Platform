@@ -31,7 +31,7 @@
             <td>@supplier.Phone</td>
             <td>@supplier.TaxNumber</td>
             <td>@(supplier.PaymentTermDays is null ? "Default" : $"{supplier.PaymentTermDays} days")</td>
-            <td>@supplier.Status</td>
+            <td>@L.Enum(supplier.Status)</td>
             <td>
                 @if (Model.CanManage)
                 {

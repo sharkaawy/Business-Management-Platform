@@ -19,7 +19,7 @@
         <option value="">@L["All"]</option>
         @foreach (var status in Enum.GetValues<StockCountStatus>())
         {
-            <option value="@status" selected="@(Model.Status == status)">@status</option>
+            <option value="@status" selected="@(Model.Status == status)">@L.Enum(status)</option>
         }
     </select>
     <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
@@ -33,8 +33,8 @@
         <tr>
             <td><a asp-page="Details" asp-route-id="@item.Id">@item.Number</a></td>
             <td>@item.WarehouseName</td>
-            <td>@item.Mode</td>
-            <td>@item.Status</td>
+            <td>@L.Enum(item.Mode)</td>
+            <td>@L.Enum(item.Status)</td>
             <td>@(item.StartedAtUtc?.ToString("yyyy-MM-dd HH:mm"))</td>
             <td>@item.Counted / @item.Lines</td>
         </tr>

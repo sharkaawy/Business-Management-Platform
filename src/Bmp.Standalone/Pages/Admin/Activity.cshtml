@@ -68,7 +68,7 @@
             <span title="@L["Country"]"><i class="bi bi-geo-alt" aria-hidden="true"></i>@view.Summary.CountryCode</span>
             <span title="@L["Tax number"]"><i class="bi bi-receipt" aria-hidden="true"></i>@(view.TaxNumber ?? "No tax number")</span>
             <span title="@L["Active members"]"><i class="bi bi-people" aria-hidden="true"></i>@view.ActiveMembers @(view.ActiveMembers == 1 ? "member" : "members")</span>
-            <span title="@L["Registered"]"><i class="bi bi-calendar3" aria-hidden="true"></i>Registered @view.Summary.CreatedAtUtc.ToString("d MMM yyyy")</span>
+            <span title="@L["Registered"]"><i class="bi bi-calendar3" aria-hidden="true"></i>@L["Registered {0}", view.Summary.CreatedAtUtc.ToString("d MMM yyyy")]</span>
         </div>
     </div>
     @if (live)
@@ -136,7 +136,7 @@ else if (view.StatusReason is not null || view.ExportWindowEndsAtUtc is not null
                             SubscriptionStatus.Expired => "bad",
                             _ => "neutral",
                         };
-                        <span class="pill pill-@pill">@System.Text.RegularExpressions.Regex.Replace(view.Subscription.Status.ToString(), "([a-z])([A-Z])", "$1 $2")</span>
+                        <span class="pill pill-@pill">@L.Enum(view.Subscription.Status)</span>
                     }
                 </div>
                 @if (view.Subscription is null)
@@ -333,7 +333,7 @@ else if (view.StatusReason is not null || view.ExportWindowEndsAtUtc is not null
                     <textarea name="reason" id="limitReason" class="form-control" rows="2"></textarea>
                 </div>
                 <div class="modal-footer">
-                    <button name="action" value="remove" class="btn btn-outline-danger me-auto" data-confirm="Remove the override and return to the plan's value?">@L["Remove override"]</button>
+                    <button name="action" value="remove" class="btn btn-outline-danger me-auto" data-confirm="@L["Remove the override and return to the plan's value?"]">@L["Remove override"]</button>
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Back"]</button>
                     <button name="action" value="set" class="btn btn-primary">@L["Save override"]</button>
                 </div>

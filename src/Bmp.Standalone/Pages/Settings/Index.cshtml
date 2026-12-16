@@ -24,7 +24,7 @@ else
             {
                 <input type="hidden" name="pricesIncludeTax" value="@s.PricesIncludeTax.ToString().ToLowerInvariant()" />
             }
-            <label class="form-check-label" for="pit">Prices include tax @(Model.Current.PricesIncludeTaxLocked ? "(fixed: an invoice has been issued)" : "")</label>
+            <label class="form-check-label" for="pit">@L["Prices include tax"] @(Model.Current.PricesIncludeTaxLocked ? L["(fixed: an invoice has been issued)"].Value : "")</label>
         </div>
         <div class="form-check mb-2">
             <input type="checkbox" class="form-check-input" id="neg" name="allowNegativeStock" value="true" checked="@s.AllowNegativeStock" disabled="@(!Model.CanManage)" />
@@ -39,7 +39,7 @@ else
             <select id="mode" name="stockCountMode" class="form-select" disabled="@(!Model.CanManage)">
                 @foreach (var mode in Enum.GetValues<StockCountMode>())
                 {
-                    <option value="@mode" selected="@(mode == s.StockCountMode)">@mode</option>
+                    <option value="@mode" selected="@(mode == s.StockCountMode)">@L.Enum(mode)</option>
                 }
             </select>
         </div>

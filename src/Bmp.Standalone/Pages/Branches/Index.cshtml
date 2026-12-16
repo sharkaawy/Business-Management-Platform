@@ -26,7 +26,7 @@
             <td>@branch.Name @if (branch.NameAr is not null) { <span dir="rtl" class="text-muted">@branch.NameAr</span> }</td>
             <td>@branch.City</td>
             <td>@branch.ActiveWarehouses</td>
-            <td>@branch.Status</td>
+            <td>@L.Enum(branch.Status)</td>
             <td class="d-flex gap-1">
                 @if (Model.CanManage)
                 {

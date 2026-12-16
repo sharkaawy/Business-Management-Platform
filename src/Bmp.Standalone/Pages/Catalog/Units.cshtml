@@ -26,7 +26,7 @@
             <td>@unit.Name</td>
             <td>@unit.NameAr</td>
             <td>@(unit.AllowsFraction ? "Yes" : "No")</td>
-            <td>@unit.Status</td>
+            <td>@L.Enum(unit.Status)</td>
             <td>
                 @if (Model.CanManage)
                 {

@@ -1117,4 +1117,250 @@
   <data name="Fill this business with sample records for every service so you can try the screens and the reports: at least twenty customers, suppliers, products, invoices, payments, purchases, expenses, transfers and more." xml:space="preserve"><value>املأ هذا النشاط بسجلات تجريبية لكل خدمة لتجرّب الشاشات والتقارير: عشرون سجلًا على الأقل من العملاء والموردين والمنتجات والفواتير والمدفوعات والمشتريات والمصروفات والتحويلات وغيرها.</value></data>
   <data name="It takes about a minute. Use it on a trial or demonstration business, not on one that holds real figures." xml:space="preserve"><value>تستغرق نحو دقيقة. استخدمها في نشاط تجريبي أو عرض، وليس في نشاط يحتوي أرقامًا حقيقية.</value></data>
   <data name="Try the screens with at least twenty records of every kind." xml:space="preserve"><value>جرّب الشاشات بعشرين سجلًا على الأقل من كل نوع.</value></data>
+  <data name="Enum.ExportedReport.Ageing" xml:space="preserve"><value>أعمار الديون</value></data>
+  <data name="Enum.ExportedReport.CashBook" xml:space="preserve"><value>دفتر النقدية</value></data>
+  <data name="Enum.ExportedReport.Tax" xml:space="preserve"><value>الضريبة</value></data>
+  <data name="Enum.ProviderPaymentState.Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Enum.ProviderPaymentState.Succeeded" xml:space="preserve"><value>ناجحة</value></data>
+  <data name="Enum.ProviderPaymentState.Failed" xml:space="preserve"><value>فاشلة</value></data>
+  <data name="Enum.ProviderPaymentState.Cancelled" xml:space="preserve"><value>ملغي</value></data>
+  <data name="Enum.ProviderRefundState.Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Enum.ProviderRefundState.Succeeded" xml:space="preserve"><value>ناجحة</value></data>
+  <data name="Enum.ProviderRefundState.Failed" xml:space="preserve"><value>فاشلة</value></data>
+  <data name="Enum.AgeingKind.Receivables" xml:space="preserve"><value>مستحقات العملاء</value></data>
+  <data name="Enum.AgeingKind.Payables" xml:space="preserve"><value>مستحقات الموردين</value></data>
+  <data name="Enum.ApplyOutcome.Applied" xml:space="preserve"><value>مطبّق</value></data>
+  <data name="Enum.ApplyOutcome.NoChange" xml:space="preserve"><value>بدون تغيير</value></data>
+  <data name="Enum.WebhookOutcome.Processed" xml:space="preserve"><value>تمت المعالجة</value></data>
+  <data name="Enum.WebhookOutcome.Duplicate" xml:space="preserve"><value>مكرر</value></data>
+  <data name="Enum.WebhookOutcome.Rejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Enum.WebhookOutcome.Deferred" xml:space="preserve"><value>مؤجل</value></data>
+  <data name="Enum.WebhookOutcome.ManualReview" xml:space="preserve"><value>مراجعة يدوية</value></data>
+  <data name="Enum.WebhookOutcome.UnknownGateway" xml:space="preserve"><value>بوابة غير معروفة</value></data>
+  <data name="Enum.IdempotencyOutcome.Started" xml:space="preserve"><value>بدأ</value></data>
+  <data name="Enum.IdempotencyOutcome.Replay" xml:space="preserve"><value>إعادة</value></data>
+  <data name="Enum.IdempotencyOutcome.InProgress" xml:space="preserve"><value>قيد التنفيذ</value></data>
+  <data name="Enum.StockDriftKind.BalanceVsLedger" xml:space="preserve"><value>الرصيد مقابل دفتر الحركة</value></data>
+  <data name="Enum.StockDriftKind.ValuationQuantityVsBalances" xml:space="preserve"><value>كمية التقييم مقابل الأرصدة</value></data>
+  <data name="Enum.UserStatus.Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Enum.UserStatus.Disabled" xml:space="preserve"><value>معطّل</value></data>
+  <data name="Enum.PurchaseOrderStatus.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Enum.PurchaseOrderStatus.Approved" xml:space="preserve"><value>معتمد</value></data>
+  <data name="Enum.PurchaseOrderStatus.PartiallyReceived" xml:space="preserve"><value>مستلم جزئيًا</value></data>
+  <data name="Enum.PurchaseOrderStatus.Received" xml:space="preserve"><value>مستلم</value></data>
+  <data name="Enum.PurchaseOrderStatus.Closed" xml:space="preserve"><value>مغلق</value></data>
+  <data name="Enum.PurchaseOrderStatus.Cancelled" xml:space="preserve"><value>ملغي</value></data>
+  <data name="Enum.PurchaseReturnStatus.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Enum.PurchaseReturnStatus.Posted" xml:space="preserve"><value>مرحّل</value></data>
+  <data name="Enum.PurchaseInvoiceStatus.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Enum.PurchaseInvoiceStatus.Posted" xml:space="preserve"><value>مرحّلة</value></data>
+  <data name="Enum.SalesInvoiceStatus.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Enum.SalesInvoiceStatus.Issued" xml:space="preserve"><value>صادرة</value></data>
+  <data name="Enum.SalesInvoiceStatus.PartiallyPaid" xml:space="preserve"><value>مدفوعة جزئيًا</value></data>
+  <data name="Enum.SalesInvoiceStatus.Paid" xml:space="preserve"><value>مدفوعة</value></data>
+  <data name="Enum.SalesInvoiceStatus.Cancelled" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="Enum.CreditNoteKind.Return" xml:space="preserve"><value>مرتجع</value></data>
+  <data name="Enum.CreditNoteKind.PriceAdjustment" xml:space="preserve"><value>تعديل سعر</value></data>
+  <data name="Enum.CustomerCreditEntryType.Earned" xml:space="preserve"><value>مكتسب</value></data>
+  <data name="Enum.CustomerCreditEntryType.Applied" xml:space="preserve"><value>مطبّق</value></data>
+  <data name="Enum.CustomerCreditEntryType.Refunded" xml:space="preserve"><value>مسترد</value></data>
+  <data name="Enum.SalesReturnStatus.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Enum.SalesReturnStatus.Posted" xml:space="preserve"><value>مرحّل</value></data>
+  <data name="Enum.SubscriptionStatus.Trial" xml:space="preserve"><value>تجريبي</value></data>
+  <data name="Enum.SubscriptionStatus.Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Enum.SubscriptionStatus.GracePeriod" xml:space="preserve"><value>فترة سماح</value></data>
+  <data name="Enum.SubscriptionStatus.Expired" xml:space="preserve"><value>منتهي</value></data>
+  <data name="Enum.SubscriptionStatus.Cancelled" xml:space="preserve"><value>ملغي</value></data>
+  <data name="Enum.IdempotencyStatus.InProgress" xml:space="preserve"><value>قيد التنفيذ</value></data>
+  <data name="Enum.IdempotencyStatus.Completed" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="Enum.InvitationStatus.Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Enum.InvitationStatus.Accepted" xml:space="preserve"><value>مقبول</value></data>
+  <data name="Enum.InvitationStatus.Revoked" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="Enum.InvitationStatus.Expired" xml:space="preserve"><value>منتهي</value></data>
+  <data name="Enum.CatalogStatus.Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Enum.CatalogStatus.Inactive" xml:space="preserve"><value>غير نشط</value></data>
+  <data name="Enum.BillingCycle.Monthly" xml:space="preserve"><value>شهري</value></data>
+  <data name="Enum.BillingCycle.Yearly" xml:space="preserve"><value>سنوي</value></data>
+  <data name="Enum.LimitUnit.Count" xml:space="preserve"><value>عدد</value></data>
+  <data name="Enum.LimitUnit.Megabytes" xml:space="preserve"><value>ميجابايت</value></data>
+  <data name="Enum.TaxType.Standard" xml:space="preserve"><value>قياسية</value></data>
+  <data name="Enum.TaxType.ZeroRated" xml:space="preserve"><value>صفرية</value></data>
+  <data name="Enum.TaxType.Exempt" xml:space="preserve"><value>معفاة</value></data>
+  <data name="Enum.MembershipStatus.Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Enum.MembershipStatus.Inactive" xml:space="preserve"><value>غير نشط</value></data>
+  <data name="Enum.BranchScope.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Enum.BranchScope.Assigned" xml:space="preserve"><value>المعيّنة</value></data>
+  <data name="Enum.ActivityStatus.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Enum.ActivityStatus.PendingApproval" xml:space="preserve"><value>بانتظار الموافقة</value></data>
+  <data name="Enum.ActivityStatus.Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Enum.ActivityStatus.Suspended" xml:space="preserve"><value>موقوف</value></data>
+  <data name="Enum.ActivityStatus.Cancelled" xml:space="preserve"><value>ملغي</value></data>
+  <data name="Enum.ActivityStatus.Archived" xml:space="preserve"><value>مؤرشف</value></data>
+  <data name="Enum.ActivityStatus.Rejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Enum.ModuleSource.Plan" xml:space="preserve"><value>الباقة</value></data>
+  <data name="Enum.ModuleSource.AdminOverride" xml:space="preserve"><value>تعديل المدير</value></data>
+  <data name="Enum.ModuleSource.System" xml:space="preserve"><value>النظام</value></data>
+  <data name="Enum.RoleStatus.Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Enum.RoleStatus.Inactive" xml:space="preserve"><value>غير نشط</value></data>
+  <data name="Enum.GatewayMode.Test" xml:space="preserve"><value>تجريبي</value></data>
+  <data name="Enum.GatewayMode.Live" xml:space="preserve"><value>فعلي</value></data>
+  <data name="Enum.OnlinePaymentStatus.Initiated" xml:space="preserve"><value>بدأت</value></data>
+  <data name="Enum.OnlinePaymentStatus.Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Enum.OnlinePaymentStatus.Succeeded" xml:space="preserve"><value>ناجحة</value></data>
+  <data name="Enum.OnlinePaymentStatus.Failed" xml:space="preserve"><value>فاشلة</value></data>
+  <data name="Enum.OnlinePaymentStatus.Cancelled" xml:space="preserve"><value>ملغي</value></data>
+  <data name="Enum.OnlinePaymentStatus.Expired" xml:space="preserve"><value>منتهي</value></data>
+  <data name="Enum.OnlinePaymentStatus.Refunded" xml:space="preserve"><value>مسترد</value></data>
+  <data name="Enum.OnlineRefundStatus.Requested" xml:space="preserve"><value>مطلوب</value></data>
+  <data name="Enum.OnlineRefundStatus.Succeeded" xml:space="preserve"><value>ناجحة</value></data>
+  <data name="Enum.OnlineRefundStatus.Failed" xml:space="preserve"><value>فاشلة</value></data>
+  <data name="Enum.WebhookProcessingStatus.Received" xml:space="preserve"><value>مستلم</value></data>
+  <data name="Enum.WebhookProcessingStatus.Processed" xml:space="preserve"><value>تمت المعالجة</value></data>
+  <data name="Enum.WebhookProcessingStatus.Duplicate" xml:space="preserve"><value>مكرر</value></data>
+  <data name="Enum.WebhookProcessingStatus.Rejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Enum.WebhookProcessingStatus.Deferred" xml:space="preserve"><value>مؤجل</value></data>
+  <data name="Enum.WebhookProcessingStatus.ManualReview" xml:space="preserve"><value>مراجعة يدوية</value></data>
+  <data name="Enum.CashDocumentStatus.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Enum.CashDocumentStatus.Posted" xml:space="preserve"><value>مرحّل</value></data>
+  <data name="Enum.CashDocumentStatus.Voided" xml:space="preserve"><value>ملغى</value></data>
+  <data name="Enum.FinancialAccountType.Cash" xml:space="preserve"><value>نقدي</value></data>
+  <data name="Enum.FinancialAccountType.Bank" xml:space="preserve"><value>بنكي</value></data>
+  <data name="Enum.AccountDirection.Out" xml:space="preserve"><value>صادر</value></data>
+  <data name="Enum.AccountDirection.In" xml:space="preserve"><value>وارد</value></data>
+  <data name="Enum.AccountSourceType.Payment" xml:space="preserve"><value>دفعة</value></data>
+  <data name="Enum.AccountSourceType.Expense" xml:space="preserve"><value>مصروف</value></data>
+  <data name="Enum.AccountSourceType.Income" xml:space="preserve"><value>إيراد</value></data>
+  <data name="Enum.AccountSourceType.Transfer" xml:space="preserve"><value>تحويل</value></data>
+  <data name="Enum.AccountSourceType.Opening" xml:space="preserve"><value>رصيد افتتاحي</value></data>
+  <data name="Enum.PaymentType.Receipt" xml:space="preserve"><value>سند قبض</value></data>
+  <data name="Enum.PaymentType.Disbursement" xml:space="preserve"><value>سند صرف</value></data>
+  <data name="Enum.PaymentMethodKind.Cash" xml:space="preserve"><value>نقدي</value></data>
+  <data name="Enum.PaymentMethodKind.Bank" xml:space="preserve"><value>بنكي</value></data>
+  <data name="Enum.PaymentMethodKind.Card" xml:space="preserve"><value>بطاقة</value></data>
+  <data name="Enum.PaymentMethodKind.Online" xml:space="preserve"><value>إلكتروني</value></data>
+  <data name="Enum.PaymentMethodKind.Cheque" xml:space="preserve"><value>شيك</value></data>
+  <data name="Enum.PaymentMethodKind.Other" xml:space="preserve"><value>أخرى</value></data>
+  <data name="Enum.PaymentPartyType.Customer" xml:space="preserve"><value>عميل</value></data>
+  <data name="Enum.PaymentPartyType.Supplier" xml:space="preserve"><value>مورد</value></data>
+  <data name="Enum.PaymentStatus.Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Enum.PaymentStatus.Successful" xml:space="preserve"><value>ناجحة</value></data>
+  <data name="Enum.PaymentStatus.Failed" xml:space="preserve"><value>فاشلة</value></data>
+  <data name="Enum.PaymentStatus.Cancelled" xml:space="preserve"><value>ملغي</value></data>
+  <data name="Enum.PaymentStatus.Refunded" xml:space="preserve"><value>مسترد</value></data>
+  <data name="Enum.PaymentStatus.PartiallyRefunded" xml:space="preserve"><value>مسترد جزئيًا</value></data>
+  <data name="Enum.PaymentStatus.Voided" xml:space="preserve"><value>ملغى</value></data>
+  <data name="Enum.AllocationTarget.SalesInvoice" xml:space="preserve"><value>فاتورة مبيعات</value></data>
+  <data name="Enum.AllocationTarget.PurchaseInvoice" xml:space="preserve"><value>فاتورة مشتريات</value></data>
+  <data name="Enum.DocumentType.Invoice" xml:space="preserve"><value>فاتورة مبيعات</value></data>
+  <data name="Enum.DocumentType.CreditNote" xml:space="preserve"><value>إشعار دائن</value></data>
+  <data name="Enum.DocumentType.PurchaseInvoice" xml:space="preserve"><value>فاتورة مشتريات</value></data>
+  <data name="Enum.DocumentType.SalesReturn" xml:space="preserve"><value>مرتجع مبيعات</value></data>
+  <data name="Enum.DocumentType.PurchaseReturn" xml:space="preserve"><value>مرتجع مشتريات</value></data>
+  <data name="Enum.DocumentType.SalesOrder" xml:space="preserve"><value>أمر بيع</value></data>
+  <data name="Enum.DocumentType.PurchaseOrder" xml:space="preserve"><value>أمر شراء</value></data>
+  <data name="Enum.DocumentType.Transfer" xml:space="preserve"><value>تحويل</value></data>
+  <data name="Enum.DocumentType.Adjustment" xml:space="preserve"><value>تسوية</value></data>
+  <data name="Enum.DocumentType.Count" xml:space="preserve"><value>جرد</value></data>
+  <data name="Enum.DocumentType.Payment" xml:space="preserve"><value>دفعة</value></data>
+  <data name="Enum.DocumentType.Expense" xml:space="preserve"><value>مصروف</value></data>
+  <data name="Enum.DocumentType.Income" xml:space="preserve"><value>إيراد</value></data>
+  <data name="Enum.ProductType.Goods" xml:space="preserve"><value>بضاعة</value></data>
+  <data name="Enum.ProductType.Service" xml:space="preserve"><value>خدمة</value></data>
+  <data name="Enum.CostMethod.WeightedAverage" xml:space="preserve"><value>متوسط مرجّح</value></data>
+  <data name="Enum.AttachmentOwnerType.Product" xml:space="preserve"><value>صنف</value></data>
+  <data name="Enum.AttachmentOwnerType.Customer" xml:space="preserve"><value>عميل</value></data>
+  <data name="Enum.AttachmentOwnerType.Supplier" xml:space="preserve"><value>مورد</value></data>
+  <data name="Enum.CustomerType.Individual" xml:space="preserve"><value>فرد</value></data>
+  <data name="Enum.CustomerType.Business" xml:space="preserve"><value>شركة</value></data>
+  <data name="Enum.StockCountMode.Recompute" xml:space="preserve"><value>إعادة احتساب</value></data>
+  <data name="Enum.StockCountMode.Freeze" xml:space="preserve"><value>تجميد</value></data>
+  <data name="Enum.RecordStatus.Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Enum.RecordStatus.Inactive" xml:space="preserve"><value>غير نشط</value></data>
+  <data name="Enum.ErrorType.Validation" xml:space="preserve"><value>تحقق</value></data>
+  <data name="Enum.ErrorType.NotFound" xml:space="preserve"><value>غير موجود</value></data>
+  <data name="Enum.ErrorType.Forbidden" xml:space="preserve"><value>ممنوع</value></data>
+  <data name="Enum.ErrorType.Conflict" xml:space="preserve"><value>تعارض</value></data>
+  <data name="Enum.ErrorType.Concurrency" xml:space="preserve"><value>تزامن</value></data>
+  <data name="Enum.ErrorType.BusinessRule" xml:space="preserve"><value>قاعدة عمل</value></data>
+  <data name="Enum.StockCountStatus.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Enum.StockCountStatus.InProgress" xml:space="preserve"><value>قيد التنفيذ</value></data>
+  <data name="Enum.StockCountStatus.Submitted" xml:space="preserve"><value>مُرسل للاعتماد</value></data>
+  <data name="Enum.StockCountStatus.Approved" xml:space="preserve"><value>معتمد</value></data>
+  <data name="Enum.StockCountStatus.Cancelled" xml:space="preserve"><value>ملغي</value></data>
+  <data name="Enum.TransferStatus.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Enum.TransferStatus.Approved" xml:space="preserve"><value>معتمد</value></data>
+  <data name="Enum.TransferStatus.Posted" xml:space="preserve"><value>مرحّل</value></data>
+  <data name="Enum.TransferStatus.Cancelled" xml:space="preserve"><value>ملغي</value></data>
+  <data name="Enum.AdjustmentKind.Adjustment" xml:space="preserve"><value>تسوية</value></data>
+  <data name="Enum.AdjustmentKind.OpeningBalance" xml:space="preserve"><value>رصيد افتتاحي</value></data>
+  <data name="Enum.AdjustmentKind.Count" xml:space="preserve"><value>جرد</value></data>
+  <data name="Enum.AdjustmentReason.Damage" xml:space="preserve"><value>تلف</value></data>
+  <data name="Enum.AdjustmentReason.Loss" xml:space="preserve"><value>فقد</value></data>
+  <data name="Enum.AdjustmentReason.Expiry" xml:space="preserve"><value>انتهاء صلاحية</value></data>
+  <data name="Enum.AdjustmentReason.Found" xml:space="preserve"><value>زيادة</value></data>
+  <data name="Enum.AdjustmentReason.Correction" xml:space="preserve"><value>تصحيح</value></data>
+  <data name="Enum.AdjustmentReason.Other" xml:space="preserve"><value>أخرى</value></data>
+  <data name="Enum.AdjustmentReason.Opening" xml:space="preserve"><value>افتتاحي</value></data>
+  <data name="Enum.AdjustmentReason.Count" xml:space="preserve"><value>جرد</value></data>
+  <data name="Enum.AdjustmentStatus.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Enum.AdjustmentStatus.Submitted" xml:space="preserve"><value>مُرسل للاعتماد</value></data>
+  <data name="Enum.AdjustmentStatus.Approved" xml:space="preserve"><value>معتمد</value></data>
+  <data name="Enum.AdjustmentStatus.Posted" xml:space="preserve"><value>مرحّل</value></data>
+  <data name="Enum.AdjustmentStatus.Rejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Enum.StockMovementType.PurchaseReceipt" xml:space="preserve"><value>استلام مشتريات</value></data>
+  <data name="Enum.StockMovementType.SalesReturn" xml:space="preserve"><value>مرتجع مبيعات</value></data>
+  <data name="Enum.StockMovementType.TransferIn" xml:space="preserve"><value>تحويل وارد</value></data>
+  <data name="Enum.StockMovementType.AdjustmentIn" xml:space="preserve"><value>تسوية بالزيادة</value></data>
+  <data name="Enum.StockMovementType.OpeningBalance" xml:space="preserve"><value>رصيد افتتاحي</value></data>
+  <data name="Enum.StockMovementType.StockCountIn" xml:space="preserve"><value>جرد بالزيادة</value></data>
+  <data name="Enum.StockMovementType.Sale" xml:space="preserve"><value>بيع</value></data>
+  <data name="Enum.StockMovementType.PurchaseReturn" xml:space="preserve"><value>مرتجع مشتريات</value></data>
+  <data name="Enum.StockMovementType.TransferOut" xml:space="preserve"><value>تحويل صادر</value></data>
+  <data name="Enum.StockMovementType.AdjustmentOut" xml:space="preserve"><value>تسوية بالنقص</value></data>
+  <data name="Enum.StockMovementType.StockCountOut" xml:space="preserve"><value>جرد بالنقص</value></data>
+  <data name="Enum.StockReferenceType.Invoice" xml:space="preserve"><value>فاتورة مبيعات</value></data>
+  <data name="Enum.StockReferenceType.SalesReturn" xml:space="preserve"><value>مرتجع مبيعات</value></data>
+  <data name="Enum.StockReferenceType.PurchaseInvoice" xml:space="preserve"><value>فاتورة مشتريات</value></data>
+  <data name="Enum.StockReferenceType.PurchaseReturn" xml:space="preserve"><value>مرتجع مشتريات</value></data>
+  <data name="Enum.StockReferenceType.StockTransfer" xml:space="preserve"><value>تحويل مخزون</value></data>
+  <data name="Enum.StockReferenceType.StockAdjustment" xml:space="preserve"><value>تسوية مخزون</value></data>
+  <data name="Enum.StockReferenceType.StockCount" xml:space="preserve"><value>جرد مخزون</value></data>
+  <data name="Enum.StockReferenceType.OpeningBalance" xml:space="preserve"><value>رصيد افتتاحي</value></data>
+  <data name="Enum.ReservationStatus.Active" xml:space="preserve"><value>محجوز</value></data>
+  <data name="Enum.ReservationStatus.Fulfilled" xml:space="preserve"><value>منفّذ</value></data>
+  <data name="Enum.ReservationStatus.Released" xml:space="preserve"><value>محرَّر</value></data>
+  <data name="Enum.ApplyOutcome.AlreadyFinal" xml:space="preserve"><value>منتهية بالفعل</value></data>
+  <data name="Enum.ApplyOutcome.Mismatch" xml:space="preserve"><value>غير مطابقة</value></data>
+  <data name="Enum.IdempotencyOutcome.Mismatch" xml:space="preserve"><value>غير مطابق</value></data>
+  <data name="Enum.StockDriftKind.ValuationValueVsLedger" xml:space="preserve"><value>قيمة التقييم مقابل دفتر الحركة</value></data>
+  <data name="Enum.StockDriftKind.ReservedVsReservations" xml:space="preserve"><value>المحجوز مقابل الحجوزات</value></data>
+  <data name="SKU" xml:space="preserve"><value>رمز الصنف (SKU)</value></data>
+  <data name="IBAN" xml:space="preserve"><value>رقم الآيبان (IBAN)</value></data>
+  <data name="Delete this draft?" xml:space="preserve"><value>حذف هذه المسودة؟</value></data>
+  <data name="Delete this draft return?" xml:space="preserve"><value>حذف مرتجع المسودة هذا؟</value></data>
+  <data name="Cancel this invoice? The stock goes back and the number is kept." xml:space="preserve"><value>إلغاء هذه الفاتورة؟ يعود المخزون ويبقى الرقم محفوظًا.</value></data>
+  <data name="Remove the override and return to the plan's value?" xml:space="preserve"><value>إزالة التعديل والعودة إلى قيمة الباقة؟</value></data>
+  <data name="Pay online ({0})" xml:space="preserve"><value>الدفع إلكترونيًا ({0})</value></data>
+  <data name="Registered {0}" xml:space="preserve"><value>تاريخ التسجيل {0}</value></data>
+  <data name="(fixed: an invoice has been issued)" xml:space="preserve"><value>(ثابت: صدرت فاتورة)</value></data>
+  <data name="Share this link with the invitee. It is shown only once and expires on {0}." xml:space="preserve"><value>شارك هذا الرابط مع المدعو. يظهر مرة واحدة فقط وتنتهي صلاحيته في {0}.</value></data>
+  <data name="Negative stock" xml:space="preserve"><value>المخزون السالب</value></data>
+  <data name="inherits the Activity setting" xml:space="preserve"><value>يتبع إعداد النشاط</value></data>
+  <data name="allowed" xml:space="preserve"><value>مسموح</value></data>
+  <data name="not allowed" xml:space="preserve"><value>غير مسموح</value></data>
+  <data name="Open balances owed to suppliers as of {0}, by days past the due date. Payments and credit notes are already taken off each invoice." xml:space="preserve"><value>الأرصدة المفتوحة المستحقة للموردين حتى {0}، حسب أيام التأخر عن تاريخ الاستحقاق. الدفعات والإشعارات الدائنة مخصومة من كل فاتورة بالفعل.</value></data>
+  <data name="Open balances owed by customers as of {0}, by days past the due date. Payments and credit notes are already taken off each invoice." xml:space="preserve"><value>الأرصدة المفتوحة المستحقة على العملاء حتى {0}، حسب أيام التأخر عن تاريخ الاستحقاق. الدفعات والإشعارات الدائنة مخصومة من كل فاتورة بالفعل.</value></data>
+  <data name="Cash and bank" xml:space="preserve"><value>النقدية والبنوك</value></data>
+  <data name="Approved." xml:space="preserve"><value>تم الاعتماد.</value></data>
+  <data name="Cancelled." xml:space="preserve"><value>تم الإلغاء.</value></data>
+  <data name="Closed." xml:space="preserve"><value>تم الإغلاق.</value></data>
+  <data name="Reactivated." xml:space="preserve"><value>تمت إعادة التفعيل.</value></data>
+  <data name="Rejected." xml:space="preserve"><value>تم الرفض.</value></data>
+  <data name="Suspended." xml:space="preserve"><value>تم الإيقاف.</value></data>
+  <data name="Expense categories" xml:space="preserve"><value>تصنيفات المصروفات</value></data>
+  <data name="Income categories" xml:space="preserve"><value>تصنيفات الإيرادات</value></data>
+  <data name="Money accounts" xml:space="preserve"><value>الحسابات النقدية والبنكية</value></data>
+  <data name="Opening stock" xml:space="preserve"><value>مخزون افتتاحي</value></data>
+  <data name="Customer receipts" xml:space="preserve"><value>سندات قبض العملاء</value></data>
+  <data name="Supplier payments" xml:space="preserve"><value>مدفوعات الموردين</value></data>
 </root>

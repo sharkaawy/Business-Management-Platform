@@ -21,7 +21,7 @@
         <option value="">@L["All"]</option>
         @foreach (var status in Enum.GetValues<SalesInvoiceStatus>())
         {
-            <option value="@status" selected="@(Model.Status == status)">@status</option>
+            <option value="@status" selected="@(Model.Status == status)">@L.Enum(status)</option>
         }
     </select>
     <input name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="@L["Invoice number"]" />
@@ -38,7 +38,7 @@
             <td>@item.CustomerName</td>
             <td>@item.InvoiceDate.ToString("yyyy-MM-dd")</td>
             <td>@item.DueDate.ToString("yyyy-MM-dd")</td>
-            <td>@(item.IsOverdue ? "Overdue" : item.Status.ToString())</td>
+            <td>@(item.IsOverdue ? L["Overdue"].Value : L.Enum(item.Status))</td>
             <td class="text-end">@(item.Total?.ToString("0.000"))</td>
             <td class="text-end">@(item.Balance?.ToString("0.000"))</td>
         </tr>

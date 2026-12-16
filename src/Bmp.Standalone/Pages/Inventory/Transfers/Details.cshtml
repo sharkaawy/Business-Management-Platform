@@ -9,7 +9,7 @@
 }
 
 <p><a asp-page="Index">&larr; Transfers</a></p>
-<h1>@t.Number <small class="text-muted">@t.Status</small></h1>
+<h1>@t.Number <small class="text-muted">@L.Enum(t.Status)</small></h1>
 @await Html.PartialAsync("_Message", Model)
 
 <dl class="row">

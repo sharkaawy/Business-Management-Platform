@@ -30,7 +30,7 @@
 
 <table class="table table-sm col-md-6">
     <tr><td>@L["Reference"]</td><td>@p.Reference</td></tr>
-    <tr><td>@L["Status"]</td><td>@p.Status</td></tr>
+    <tr><td>@L["Status"]</td><td>@L.Enum(p.Status)</td></tr>
     <tr><td>@L["Amount"]</td><td>@p.Amount.ToString("0.000") @p.CurrencyCode</td></tr>
     @if (p.PaymentId is not null)
     {

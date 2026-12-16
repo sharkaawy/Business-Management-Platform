@@ -23,7 +23,7 @@
             @foreach (var drift in Model.Drifts)
             {
                 <tr>
-                    <td>@drift.Kind</td>
+                    <td>@L.Enum(drift.Kind)</td>
                     <td><code>@drift.WarehouseId.ToString()[..8]</code></td>
                     <td><a asp-page="Ledger" asp-route-warehouseId="@drift.WarehouseId" asp-route-productId="@drift.ProductId"><code>@drift.ProductId.ToString()[..8]</code></a></td>
                     <td class="text-end">@drift.Expected.ToString("0.###")</td>

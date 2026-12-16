@@ -23,7 +23,7 @@
         <option value="">@L["All"]</option>
         @foreach (var status in Enum.GetValues<CashDocumentStatus>())
         {
-            <option value="@status" selected="@(Model.Status == status)">@status</option>
+            <option value="@status" selected="@(Model.Status == status)">@L.Enum(status)</option>
         }
     </select>
     <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
@@ -40,7 +40,7 @@
             <td>@e.CategoryName</td>
             <td>@e.PartyName</td>
             <td>@e.AccountName</td>
-            <td>@e.Status</td>
+            <td>@L.Enum(e.Status)</td>
             <td class="text-end">@e.TaxAmount.ToString("0.000")</td>
             <td class="text-end">@e.Total.ToString("0.000")</td>
         </tr>
@@ -78,7 +78,7 @@
                     <div class="col-md-4">
                         <label class="form-label">@L["Paid from"]</label>
                         <select asp-for="FinancialAccountId" class="form-select">
-                            @foreach (var a in Model.Accounts) { <option value="@a.Id">@a.Name (@a.AccountType)</option> }
+                            @foreach (var a in Model.Accounts) { <option value="@a.Id">@a.Name (@L.Enum(a.AccountType))</option> }
                         </select>
                     </div>
                     <div class="col-md-4">

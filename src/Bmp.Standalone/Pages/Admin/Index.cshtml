@@ -11,7 +11,7 @@
             <option value="">@L["All statuses"]</option>
             @foreach (var status in Enum.GetValues<Bmp.Domain.Platform.ActivityStatus>())
             {
-                <option value="@status" selected="@(Model.Status == status)">@status</option>
+                <option value="@status" selected="@(Model.Status == status)">@L.Enum(status)</option>
             }
         </select>
     </div>
@@ -31,7 +31,7 @@ else
                 <td><a asp-page="Activity" asp-route-id="@activity.Id">@activity.Name</a></td>
                 <td>@activity.RegistrationNumber</td>
                 <td>@activity.CountryCode</td>
-                <td>@activity.Status</td>
+                <td>@L.Enum(activity.Status)</td>
                 <td>@activity.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
             </tr>
         }

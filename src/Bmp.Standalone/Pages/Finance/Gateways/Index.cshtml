@@ -39,7 +39,7 @@
         <select asp-for="FinancialAccountId" class="form-select">
             @foreach (var a in Model.Accounts)
             {
-                <option value="@a.Id">@a.Name (@a.AccountType)</option>
+                <option value="@a.Id">@a.Name (@L.Enum(a.AccountType))</option>
             }
         </select>
     </div>

@@ -24,7 +24,7 @@
         <tr>
             <td style="padding-inline-start: @(category.Depth * 1.5 + 0.5)rem">@category.Name @if (category.NameAr is not null) { <small class="text-muted">@category.NameAr</small> }</td>
             <td>@category.Code</td>
-            <td>@category.Status</td>
+            <td>@L.Enum(category.Status)</td>
             <td>
                 @if (Model.CanManage)
                 {

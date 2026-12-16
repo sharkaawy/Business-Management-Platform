@@ -10,7 +10,7 @@
 }
 
 <p><a asp-page="Index">&larr; Purchase invoices</a></p>
-<h1>@(i.DisplayNumber ?? L["Draft invoice"].Value) <small class="text-muted">@i.Status</small></h1>
+<h1>@(i.DisplayNumber ?? L["Draft invoice"].Value) <small class="text-muted">@L.Enum(i.Status)</small></h1>
 @await Html.PartialAsync("_Message", Model)
 
 <dl class="row">
@@ -100,6 +100,6 @@ else if (Model.Can(Permissions.PurchaseInvoices.Manage))
     }
     @if (!posted && Model.Can(Permissions.PurchaseInvoices.Manage))
     {
-        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id"><button class="btn btn-outline-danger" data-confirm="Delete this draft?">@L["Delete draft"]</button></form>
+        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id"><button class="btn btn-outline-danger" data-confirm="@L["Delete this draft?"]">@L["Delete draft"]</button></form>
     }
 </div>

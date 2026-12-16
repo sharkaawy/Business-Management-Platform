@@ -19,7 +19,7 @@
 
 @if (Model.Report is { } r)
 {
-    <p class="text-muted">Open balances @(Model.IsPayables ? "owed to suppliers" : "owed by customers") as of @r.AsOf.ToString("yyyy-MM-dd"), by days past the due date. Payments and credit notes are already taken off each invoice.</p>
+    <p class="text-muted">@L[Model.IsPayables ? "Open balances owed to suppliers as of {0}, by days past the due date. Payments and credit notes are already taken off each invoice." : "Open balances owed by customers as of {0}, by days past the due date. Payments and credit notes are already taken off each invoice.", r.AsOf.ToString("yyyy-MM-dd")]</p>
     <table class="table table-sm">
         <thead>
             <tr>

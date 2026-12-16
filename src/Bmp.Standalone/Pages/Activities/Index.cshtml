@@ -8,7 +8,7 @@
     <h1>@L["Your Activities"]</h1>
     @if (true)
     {
-        <button type="button" class="btn btn-primary" data-bmp-modal="/Activities/Create" data-modal-title="Register an Activity"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["Register new Activity"]</button>
+        <button type="button" class="btn btn-primary" data-bmp-modal="/Activities/Create" data-modal-title="@L["Register an Activity"]"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["Register new Activity"]</button>
     }
 </div>
 @if (Model.Error is not null)
@@ -28,7 +28,7 @@ else
         {
             <tr>
                 <td>@activity.Name</td>
-                <td>@activity.Status</td>
+                <td>@L.Enum(activity.Status)</td>
                 <td>@(activity.IsOwner ? "Owner" : "Member")</td>
                 <td>
                     @if (activity.ActivityId == Model.CurrentActivityId)

@@ -231,13 +231,13 @@ public sealed partial class StandaloneHostTests(StandaloneHostFixture fixture) :
         var alerts = string.Join(" | ", Regex.Matches(page, @"role=""alert"">([^<]*)").Select(m => m.Groups[1].Value.Trim()));
         page.ShouldContain("alert alert-success", customMessage: "alerts: " + alerts); // the page is in Arabic by default
 
-        var counts = Regex.Matches(page, @"<td>([^<]+)</td><td class=""text-end"">(\d+)</td>").ToDictionary(m => m.Groups[1].Value, m => int.Parse(m.Groups[2].Value));
+        var counts = Regex.Matches(page, @"<td>([^<]+)</td><td class=""text-end"">(\d+)</td>").ToDictionary(m => WebUtility.HtmlDecode(m.Groups[1].Value), m => int.Parse(m.Groups[2].Value));
         Console.WriteLine("SAMPLE COUNTS: " + string.Join(", ", counts.Select(c => $"{c.Key}={c.Value}")));
-        string[] services =
+        string[] services = // the Arabic names the page shows
         [
-            "Categories", "Units", "Branches", "Warehouses", "Products", "Customers", "Suppliers", "Money accounts", "Expense categories", "Income categories",
-            "Purchase orders", "Purchase invoices", "Supplier payments", "Sales invoices", "Customer receipts", "Sales returns", "Credit notes", "Purchase returns",
-            "Expenses", "Income", "Transfers", "Stock adjustments", "Stock counts",
+            "الفئات", "الوحدات", "الفروع", "المستودعات", "المنتجات", "العملاء", "الموردون", "الحسابات النقدية والبنكية", "تصنيفات المصروفات", "تصنيفات الإيرادات",
+            "أوامر الشراء", "فواتير الشراء", "مدفوعات الموردين", "فواتير البيع", "سندات قبض العملاء", "مرتجعات المبيعات", "الإشعارات الدائنة", "مرتجعات المشتريات",
+            "المصروفات", "الإيرادات", "التحويلات", "تسويات المخزون", "جرد المخزون",
         ];
         foreach (var service in services)
         {
@@ -246,6 +246,15 @@ public sealed partial class StandaloneHostTests(StandaloneHostFixture fixture) :
 
         // Loading it twice is refused, not doubled.
         (await client.GetStringAsync("/Settings/SampleData")).ShouldContain("alert alert-info");
+
+        // The page is in Arabic by default: statuses and kinds are words in Arabic, not the English names of the enum values.
+        var orders = WebUtility.HtmlDecode(await client.GetStringAsync("/Purchasing/Orders"));
+        orders.ShouldContain("معتمد");
+        orders.ShouldNotContain(">Approved<");
+        orders.ShouldNotContain(">PartiallyReceived<");
+        var invoices = WebUtility.HtmlDecode(await client.GetStringAsync("/Sales/Invoices"));
+        invoices.ShouldNotContain(">PartiallyPaid<");
+        invoices.ShouldContain("مدفوعة");
     }
 
     [Fact]
