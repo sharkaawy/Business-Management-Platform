@@ -32,6 +32,7 @@ if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Default
 // starts hosted services in registration order and the database has to be ready for all of them.
 builder.Services.AddSingleton(new StartupOptions(dataDirectory));
 builder.Services.AddSingleton<ActivityAutoSetup>();
+builder.Services.AddScoped<SampleDataBuilder>();
 builder.Services.AddHostedService<StartupService>();
 
 builder.AddBmpLogging("standalone");

@@ -214,6 +214,41 @@ public sealed partial class StandaloneHostTests(StandaloneHostFixture fixture) :
     }
 
     [Fact]
+    public async Task Sample_data_gives_the_current_business_at_least_twenty_records_of_every_service()
+    {
+        var client = Client();
+        await PostFormAsync(client, "/Account/Register", new()
+        {
+            ["Input.FullName"] = "Sample Test",
+            ["Input.Email"] = "sample." + Guid.NewGuid().ToString("N")[..6] + "@example.test",
+            ["Input.Password"] = "Passw0rd!Test1",
+        });
+
+        var token = RequestVerificationToken().Match(await client.GetStringAsync("/Settings/SampleData")).Groups[1].Value;
+        var response = await client.PostAsync("/Settings/SampleData", new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token }));
+        var page = await response.Content.ReadAsStringAsync();
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, page);
+        var alerts = string.Join(" | ", Regex.Matches(page, @"role=""alert"">([^<]*)").Select(m => m.Groups[1].Value.Trim()));
+        page.ShouldContain("alert alert-success", customMessage: "alerts: " + alerts); // the page is in Arabic by default
+
+        var counts = Regex.Matches(page, @"<td>([^<]+)</td><td class=""text-end"">(\d+)</td>").ToDictionary(m => m.Groups[1].Value, m => int.Parse(m.Groups[2].Value));
+        Console.WriteLine("SAMPLE COUNTS: " + string.Join(", ", counts.Select(c => $"{c.Key}={c.Value}")));
+        string[] services =
+        [
+            "Categories", "Units", "Branches", "Warehouses", "Products", "Customers", "Suppliers", "Money accounts", "Expense categories", "Income categories",
+            "Purchase orders", "Purchase invoices", "Supplier payments", "Sales invoices", "Customer receipts", "Sales returns", "Credit notes", "Purchase returns",
+            "Expenses", "Income", "Transfers", "Stock adjustments", "Stock counts",
+        ];
+        foreach (var service in services)
+        {
+            counts.GetValueOrDefault(service).ShouldBeGreaterThanOrEqualTo(20, service + " in " + string.Join(", ", counts.Select(c => $"{c.Key}={c.Value}")));
+        }
+
+        // Loading it twice is refused, not doubled.
+        (await client.GetStringAsync("/Settings/SampleData")).ShouldContain("alert alert-info");
+    }
+
+    [Fact]
     public async Task Each_role_of_the_demonstration_company_sees_what_it_may_see_through_the_api()
     {
         var owner = await TokenAsync("owner@alnoor.demo");

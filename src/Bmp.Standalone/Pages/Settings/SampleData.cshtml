@@ -1,0 +1,53 @@
+@page
+@model Bmp.Web.Pages.Settings.SampleDataModel
+@{
+    ViewData["Title"] = L["Sample data"].Value;
+}
+
+<h1>@L["Sample data"]</h1>
+
+@if (!Model.Allowed)
+{
+    <div class="alert alert-warning" role="alert">@L["Sample data is not available on a web host."]</div>
+}
+else if (!Model.CanManage)
+{
+    <div class="alert alert-warning" role="alert">@L["Only a member who manages the settings can load sample data."]</div>
+}
+else
+{
+    @if (Model.Error is not null)
+    {
+        <div class="alert alert-danger" role="alert">@Model.Error</div>
+    }
+
+    @if (Model.Report is { } report)
+    {
+        <div class="alert alert-success" role="alert">@L["The sample data is loaded."]</div>
+        <table class="table table-sm col-md-6" style="max-width: 32rem">
+            <thead><tr><th>@L["Records"]</th><th class="text-end">@L["Added"]</th></tr></thead>
+            <tbody>
+            @foreach (var (kind, count) in report.Added)
+            {
+                <tr><td>@kind</td><td class="text-end">@count</td></tr>
+            }
+            </tbody>
+        </table>
+        @if (report.Skipped > 0)
+        {
+            <p class="text-muted small">@L["Some documents were left as drafts because a rule needs a second person to approve them."]</p>
+        }
+    }
+    else if (Model.AlreadyLoaded)
+    {
+        <div class="alert alert-info" role="alert">@L["The sample data is already in this business."]</div>
+    }
+    else
+    {
+        <p>@L["Fill this business with sample records for every service so you can try the screens and the reports: at least twenty customers, suppliers, products, invoices, payments, purchases, expenses, transfers and more."]</p>
+        <p class="text-muted">@L["It takes about a minute. Use it on a trial or demonstration business, not on one that holds real figures."]</p>
+        <form method="post">
+            <button type="submit" class="btn btn-primary">@L["Load sample data"]</button>
+        </form>
+    }
+}

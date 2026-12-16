@@ -104,6 +104,15 @@ A new Activity normally waits for the Platform Administrator (ACT-3). On a machi
 `Standalone:AutoApproveActivities` (`true`/`false`) overrides the default; in **Hosted** mode it is off, because the sign-up page is open to the internet and approval
 stays with the administrator. An Activity that was created before this setting existed stays pending until it is approved once under Platform.
 
+### Sample data for the business you are working in
+
+Settings, at the bottom: **Load sample data** (`/Settings/SampleData`). It fills the current business with sample records for every service, at least twenty of each:
+categories, units, branches, warehouses, products and services, customers, suppliers, cash and bank accounts, expense and income categories, opening stock, purchase
+orders, supplier invoices and payments, sales invoices and customer receipts, sales and purchase returns, credit notes, expenses and income, transfers, stock adjustments
+and stock counts. It goes through the same handlers as the screens, as the signed-in person, so every rule applies (a document that a rule says a second person must approve
+stays a draft), and it switches the business to the Professional plan so that every service is available. It runs once per business (a second click is refused), takes
+about a minute, and is not offered in Hosted mode. Use it on a trial or demonstration business, not on one that holds real figures.
+
 ### Windows service installer (`installer/bmp.iss`)
 
 For a customer machine the package is wrapped as `BMP-Setup-<version>.exe` (Inno Setup 6.3+, built by the *Windows installer* workflow on a

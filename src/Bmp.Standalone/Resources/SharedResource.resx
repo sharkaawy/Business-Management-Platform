@@ -375,4 +375,16 @@
   <data name="Roles.Owner" xml:space="preserve"><value>Owner</value></data>
   <data name="Roles.Sales" xml:space="preserve"><value>Sales</value></data>
   <data name="Roles.Storekeeper" xml:space="preserve"><value>Storekeeper</value></data>
+  <data name="Sample data" xml:space="preserve"><value>Sample data</value></data>
+  <data name="Load sample data" xml:space="preserve"><value>Load sample data</value></data>
+  <data name="Sample data is not available on a web host." xml:space="preserve"><value>Sample data is not available on a web host.</value></data>
+  <data name="Only a member who manages the settings can load sample data." xml:space="preserve"><value>Only a member who manages the settings can load sample data.</value></data>
+  <data name="The sample data is loaded." xml:space="preserve"><value>The sample data is loaded.</value></data>
+  <data name="The sample data is already in this business." xml:space="preserve"><value>The sample data is already in this business.</value></data>
+  <data name="Records" xml:space="preserve"><value>Records</value></data>
+  <data name="Added" xml:space="preserve"><value>Added</value></data>
+  <data name="Some documents were left as drafts because a rule needs a second person to approve them." xml:space="preserve"><value>Some documents were left as drafts because a rule needs a second person to approve them.</value></data>
+  <data name="Fill this business with sample records for every service so you can try the screens and the reports: at least twenty customers, suppliers, products, invoices, payments, purchases, expenses, transfers and more." xml:space="preserve"><value>Fill this business with sample records for every service so you can try the screens and the reports: at least twenty customers, suppliers, products, invoices, payments, purchases, expenses, transfers and more.</value></data>
+  <data name="It takes about a minute. Use it on a trial or demonstration business, not on one that holds real figures." xml:space="preserve"><value>It takes about a minute. Use it on a trial or demonstration business, not on one that holds real figures.</value></data>
+  <data name="Try the screens with at least twenty records of every kind." xml:space="preserve"><value>Try the screens with at least twenty records of every kind.</value></data>
 </root>

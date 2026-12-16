@@ -1105,4 +1105,16 @@
   <data name="Standard" xml:space="preserve"><value>قياسية</value></data>
   <data name="ZeroRated" xml:space="preserve"><value>نسبة صفرية</value></data>
   <data name="to" xml:space="preserve"><value>إلى</value></data>
+  <data name="Sample data" xml:space="preserve"><value>بيانات تجريبية</value></data>
+  <data name="Load sample data" xml:space="preserve"><value>تحميل بيانات تجريبية</value></data>
+  <data name="Sample data is not available on a web host." xml:space="preserve"><value>البيانات التجريبية غير متاحة على الاستضافة العامة.</value></data>
+  <data name="Only a member who manages the settings can load sample data." xml:space="preserve"><value>تحميل البيانات التجريبية متاح لمن يدير الإعدادات فقط.</value></data>
+  <data name="The sample data is loaded." xml:space="preserve"><value>تم تحميل البيانات التجريبية.</value></data>
+  <data name="The sample data is already in this business." xml:space="preserve"><value>البيانات التجريبية موجودة بالفعل في هذا النشاط.</value></data>
+  <data name="Records" xml:space="preserve"><value>السجلات</value></data>
+  <data name="Added" xml:space="preserve"><value>المضاف</value></data>
+  <data name="Some documents were left as drafts because a rule needs a second person to approve them." xml:space="preserve"><value>بعض المستندات تُركت كمسودات لأن القاعدة تتطلب موافقة شخص ثانٍ عليها.</value></data>
+  <data name="Fill this business with sample records for every service so you can try the screens and the reports: at least twenty customers, suppliers, products, invoices, payments, purchases, expenses, transfers and more." xml:space="preserve"><value>املأ هذا النشاط بسجلات تجريبية لكل خدمة لتجرّب الشاشات والتقارير: عشرون سجلًا على الأقل من العملاء والموردين والمنتجات والفواتير والمدفوعات والمشتريات والمصروفات والتحويلات وغيرها.</value></data>
+  <data name="It takes about a minute. Use it on a trial or demonstration business, not on one that holds real figures." xml:space="preserve"><value>تستغرق نحو دقيقة. استخدمها في نشاط تجريبي أو عرض، وليس في نشاط يحتوي أرقامًا حقيقية.</value></data>
+  <data name="Try the screens with at least twenty records of every kind." xml:space="preserve"><value>جرّب الشاشات بعشرين سجلًا على الأقل من كل نوع.</value></data>
 </root>

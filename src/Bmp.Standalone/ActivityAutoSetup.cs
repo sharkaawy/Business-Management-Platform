@@ -22,6 +22,14 @@ public sealed class ActivityAutoSetup(IServiceProvider services, IConfiguration 
     public Task<Result> ApproveAsync(Guid activityId, CancellationToken cancellationToken = default) =>
         RunAsync<ApproveActivityCommand, Result>(Guid.NewGuid(), new ApproveActivityCommand(activityId), platformAdmin: true, cancellationToken);
 
+    /// <summary>True when sample data may be loaded: on a machine that runs BMP for one business, never on a web host open to the internet.</summary>
+    public bool SampleDataAllowed => !string.Equals(configuration["Standalone:Mode"], "Hosted", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Gives an Activity a plan the way the Platform Administrator would (it already has one, and a sample needs every service).</summary>
+    public Task<Result> ChangePlanAsync(Guid activityId, string planCode, CancellationToken cancellationToken = default) =>
+        RunAsync<Bmp.Application.Subscriptions.ChangePlanCommand, Result>(
+            Guid.NewGuid(), new Bmp.Application.Subscriptions.ChangePlanCommand(activityId, planCode, true), platformAdmin: true, cancellationToken);
+
     /// <summary>The Activity every new account starts with: registered by that person, approved, and made the one they enter at sign-in.</summary>
     public async Task<Result<Guid>> CreateDefaultAsync(Guid userId, string fullName, CancellationToken cancellationToken = default)
     {
