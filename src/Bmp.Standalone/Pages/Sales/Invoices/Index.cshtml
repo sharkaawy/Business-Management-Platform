@@ -34,7 +34,7 @@
     @foreach (var item in Model.Items)
     {
         <tr>
-            <td><a asp-page="Details" asp-route-id="@item.Id">@(item.DisplayNumber ?? "Draft")</a></td>
+            <td><a asp-page="Details" asp-route-id="@item.Id">@(item.DisplayNumber ?? L["Draft"].Value)</a></td>
             <td>@item.CustomerName</td>
             <td>@item.InvoiceDate.ToString("yyyy-MM-dd")</td>
             <td>@item.DueDate.ToString("yyyy-MM-dd")</td>

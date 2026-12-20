@@ -1,4 +1,5 @@
 @using Bmp.Application.Abstractions
+@using Bmp.Application.Authorization
 @using Bmp.Domain.Platform
 @using Microsoft.EntityFrameworkCore
 @inject IPermissionService PermissionService
@@ -11,6 +12,26 @@
     var activityName = inActivity
         ? await Db.Set<Activity>().AsNoTracking().Where(a => a.Id == activityId).Select(a => a.Name).FirstOrDefaultAsync()
         : null;
+    bool Can(string module, string permission) => access?.IsVisible(module, permission) == true;
+    // One tap from anywhere: the create actions this member may use. The target page opens its own "new" form when the address ends in #new.
+    var quickAdd = new List<(string Page, string Icon, string Text, string Tone)>();
+    if (Can(ModuleCodes.Sales, Permissions.Invoices.Create)) { quickAdd.Add(("/Sales/Invoices/Index", "bi-receipt-cutoff", L["New sales invoice"].Value, "q-blue")); }
+    if (Can(ModuleCodes.Purchases, Permissions.PurchaseOrders.Manage)) { quickAdd.Add(("/Purchasing/Orders/Index", "bi-cart-plus", L["New purchase order"].Value, "q-violet")); }
+    if (Can(ModuleCodes.Customers, Permissions.Customers.Manage)) { quickAdd.Add(("/Customers/Index", "bi-person-plus", L["New customer"].Value, "q-teal")); }
+    if (Can(ModuleCodes.Products, Permissions.Products.Manage)) { quickAdd.Add(("/Products/Index", "bi-box-seam", L["New product"].Value, "q-amber")); }
+    if (Can(ModuleCodes.Expenses, Permissions.Expenses.Manage)) { quickAdd.Add(("/Finance/Expenses/Index", "bi-wallet2", L["New expense"].Value, "q-rose")); }
+    // The two middle tabs of the phone bar: the first of these the member may open.
+    (string Page, string Icon, string Text)? Tab(params (bool Ok, string Page, string Icon, string Text)[] options)
+    {
+        foreach (var o in options) { if (o.Ok) { return (o.Page, o.Icon, o.Text); } }
+        return null;
+    }
+    var tabA = Tab(
+        (Can(ModuleCodes.Sales, Permissions.Invoices.View), "/Sales/Invoices/Index", "bi-receipt-cutoff", L["Sales"].Value),
+        (Can(ModuleCodes.Products, Permissions.Products.View), "/Products/Index", "bi-box-seam", L["Products"].Value));
+    var tabB = Tab(
+        (Can(ModuleCodes.Inventory, Permissions.Inventory.View), "/Inventory/OnHand", "bi-boxes", L["Stock"].Value),
+        (Can(ModuleCodes.Customers, Permissions.Customers.View), "/Customers/Index", "bi-people", L["Customers"].Value));
     var pageTitle = ViewData["Title"] as string;
     var ui = System.Globalization.CultureInfo.CurrentUICulture;
     var isRtl = ui.TextInfo.IsRightToLeft;
@@ -53,7 +74,7 @@
         })();
     </script>
 </head>
-<body>
+<body class="@(signedIn ? "has-shell" : "is-public")">
     <a class="skip-link" href="#content">@L["Skip to content"]</a>
 
 @if (signedIn)
@@ -65,7 +86,7 @@
                     <span class="brand-mark">B</span>
                     <span class="brand-name">BMP<small>@L["Business Management"]</small></span>
                 </a>
-                <a class="activity-chip" asp-page="/Activities/Index" title="@L["Switch Activity"]">
+                <a class="activity-chip" asp-page="/Activities/Index" asp-route-choose="true" title="@L["Switch Activity"]">
                     <span class="dot" aria-hidden="true"></span>
                     <span class="flex-grow-1 text-truncate">
                         <span class="name d-block">@(activityName ?? L["No Activity selected"].Value)</span>
@@ -96,6 +117,20 @@
                         <span class="text-secondary mx-2" aria-hidden="true"><i class="bi bi-chevron-right small"></i></span><span class="text-secondary">@pageTitle</span>
                     }
                 </nav>
+                <button class="search-trigger d-none d-md-inline-flex" type="button" data-open-palette aria-label="@L["Find a page"]"><i class="bi bi-search" aria-hidden="true"></i><span>@L["Find a page"]</span><kbd>Ctrl K</kbd></button>
+                <button class="icon-btn d-md-none" type="button" data-open-palette aria-label="@L["Find a page"]"><i class="bi bi-search"></i></button>
+                @if (quickAdd.Count > 0)
+                {
+                    <div class="dropdown d-none d-lg-block">
+                        <button class="btn btn-primary btn-new dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New"]</button>
+                        <ul class="dropdown-menu dropdown-menu-end quick-menu">
+                            @foreach (var q in quickAdd)
+                            {
+                                <li><a class="dropdown-item" href="@Url.Page(q.Page)#new"><span class="q-icon @q.Tone"><i class="bi @q.Icon" aria-hidden="true"></i></span>@q.Text</a></li>
+                            }
+                        </ul>
+                    </div>
+                }
                 <form method="post" asp-page="/Culture" class="d-inline"><input type="hidden" name="culture" value="@otherLanguage" /><input type="hidden" name="returnUrl" value="@returnUrl" /><button class="icon-btn px-2 w-auto fw-semibold small" type="submit" lang="@otherLanguage" title="@L["Switch language"]" aria-label="@L["Switch language"]"><span>@(isRtl ? "English" : "العربية")</span></button></form>
                 <button class="icon-btn" type="button" data-toggle-theme title="@L["Light or dark"]" aria-label="@L["Switch between light and dark"]"><i data-theme-icon class="bi bi-moon-stars"></i></button>
             </header>
@@ -107,6 +142,32 @@
             <footer class="app-footer no-print">@L["BMP · Business Management Platform"]</footer>
         </div>
     </div>
+
+    <nav class="bottom-bar d-lg-none no-print" aria-label="@L["Quick navigation"]">
+        <a class="@(currentPage == "/Index" ? "active" : "")" asp-page="/Index"><i class="bi bi-house-door" aria-hidden="true"></i><span>@L["Home"]</span></a>
+        @if (tabA is { } a) { <a class="@(currentPage.StartsWith(a.Page[..^5], StringComparison.Ordinal) ? "active" : "")" href="@Url.Page(a.Page)"><i class="bi @a.Icon" aria-hidden="true"></i><span>@a.Text</span></a> }
+        @if (quickAdd.Count > 0) { <button type="button" class="bottom-add" data-bs-toggle="offcanvas" data-bs-target="#quickSheet" aria-controls="quickSheet" aria-label="@L["New"]"><i class="bi bi-plus-lg" aria-hidden="true"></i></button> }
+        @if (tabB is { } b) { <a class="@(currentPage.StartsWith(b.Page.Contains("OnHand") ? "/Inventory/" : b.Page[..^5], StringComparison.Ordinal) ? "active" : "")" href="@Url.Page(b.Page)"><i class="bi @b.Icon" aria-hidden="true"></i><span>@b.Text</span></a> }
+        <button type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar"><i class="bi bi-grid" aria-hidden="true"></i><span>@L["Menu"]</span></button>
+    </nav>
+
+    @if (quickAdd.Count > 0)
+    {
+        <div class="offcanvas offcanvas-bottom quick-sheet" tabindex="-1" id="quickSheet" aria-labelledby="quickSheetTitle">
+            <div class="offcanvas-header">
+                <h2 class="offcanvas-title" id="quickSheetTitle">@L["Create new"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="@L["Close"]"></button>
+            </div>
+            <div class="offcanvas-body">
+                <div class="quick-grid">
+                    @foreach (var q in quickAdd)
+                    {
+                        <a href="@Url.Page(q.Page)#new"><span class="q-icon @q.Tone"><i class="bi @q.Icon" aria-hidden="true"></i></span><span>@q.Text</span></a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
 }
 else
 {

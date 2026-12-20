@@ -1,6 +1,7 @@
 @page
 @model IndexModel
 @using Bmp.Application.Authorization
+@inject Bmp.Application.Abstractions.IClock Clock
 @{
     ViewData["Title"] = L["Dashboard"].Value;
 }
@@ -25,6 +26,7 @@ else if (!Model.InActivity)
 else
 {
     <section class="hero mb-4">
+        <span class="hero-date"><i class="bi bi-calendar3" aria-hidden="true"></i> @Clock.UtcNow.ToString("dddd d MMMM yyyy", System.Globalization.CultureInfo.CurrentUICulture)</span>
         <h1>@L["Welcome back, {0}", User.Identity!.Name ?? string.Empty]</h1>
         <p>@L["Here is where things stand."]</p>
     </section>

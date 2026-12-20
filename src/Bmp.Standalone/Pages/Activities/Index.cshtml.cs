@@ -13,14 +13,36 @@ public sealed class IndexModel(IAccountService account) : PageModel
 
     public string? Error { get; private set; }
 
-    public Task OnGetAsync() => LoadAsync();
+    /// <summary>
+    /// Fewer steps: a member who is already inside an Activity goes straight to the dashboard, and a member of exactly one Activity is taken
+    /// into it at once. The list is for choosing, so the "switch Activity" links ask for it (<c>?choose=true</c>).
+    /// </summary>
+    public async Task<IActionResult> OnGetAsync(bool choose = false)
+    {
+        await LoadAsync();
+        if (!choose && CurrentActivityId is not null)
+        {
+            return RedirectToPage("/Index");
+        }
+
+        if (!choose && Activities.Count == 1 && Activities[0].CanEnter)
+        {
+            var result = await account.SwitchActivityAsync(Activities[0].ActivityId, HttpContext.RequestAborted);
+            if (result.IsSuccess)
+            {
+                return RedirectToPage("/Index");
+            }
+        }
+
+        return Page();
+    }
 
     public async Task<IActionResult> OnPostSwitchAsync(Guid id)
     {
         var result = await account.SwitchActivityAsync(id, HttpContext.RequestAborted);
         if (result.IsSuccess)
         {
-            return RedirectToPage();
+            return RedirectToPage("/Index");
         }
 
         Error = result.Error.Message;

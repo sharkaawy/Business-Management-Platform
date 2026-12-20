@@ -47,7 +47,7 @@ public sealed class CreateModel(IHandler<RegisterActivityCommand, Result<Guid>> 
         }
 
         await account.SwitchActivityAsync(result.Value, HttpContext.RequestAborted);
-        return RedirectToPage("Index");
+        return RedirectToPage("Index", new { choose = true });
     }
 
     public sealed class InputModel

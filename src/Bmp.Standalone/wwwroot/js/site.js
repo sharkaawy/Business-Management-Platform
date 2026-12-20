@@ -8,6 +8,15 @@
     set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode: the choice just does not persist */ } },
   };
 
+  // The few words the script writes itself (the pages are translated on the server).
+  const arabic = (root.getAttribute("lang") || "").startsWith("ar");
+  const words = {
+    "Cancel": "إلغاء", "Are you sure?": "هل أنت متأكد؟", "Something went wrong. Please try again.": "حدث خطأ ما. حاول مرة أخرى.",
+    "Network error. Please try again.": "تعذّر الاتصال. حاول مرة أخرى.", "Find a page": "ابحث عن صفحة", "Type to search…": "اكتب للبحث…",
+    "No page matches": "لا توجد صفحة مطابقة", "Show password": "إظهار كلمة المرور", "Hide password": "إخفاء كلمة المرور",
+  };
+  const t = (text) => (arabic && words[text]) || text;
+
   // ----- theme (light, dark). The head script has already applied the saved choice before first paint. The language and direction are chosen on the server (UX-1).
   function applyTheme(theme) {
     root.setAttribute("data-bs-theme", theme);
@@ -43,6 +52,16 @@
   const lookup = new Map();
   Object.entries(pills).forEach(([kind, words]) => words.forEach((w) => lookup.set(w, kind)));
   lookup.set("Approved", "info");
+  // the same words as the server writes them in Arabic
+  const pillsAr = {
+    neutral: ["مسودة", "غير نشط", "ملغي", "ملغاة", "ملغى", "مغلق", "مؤرشف", "قيد الانتظار", "بانتظار الموافقة"],
+    info: ["مُرسل للاعتماد", "قيد التنفيذ", "معتمد", "تجريبي", "مستلم جزئيًا", "صادرة", "مقبول"],
+    warn: ["موقوف", "فترة سماح", "مدفوعة جزئيًا", "متأخر"],
+    ok: ["نشط", "مرحّل", "مرحّلة", "مستلم", "منفّذ", "مدفوعة", "ناجحة", "مكتمل"],
+    bad: ["مرفوض", "منتهي", "فاشلة"],
+  };
+  Object.entries(pillsAr).forEach(([kind, words]) => words.forEach((w) => lookup.set(w, kind)));
+  lookup.set("Overdue", "bad"); lookup.set("متأخر", "bad"); lookup.set("PartiallyPaid", "warn"); lookup.set("Issued", "info");
 
   function pill(el) {
     if (el.dataset.pilled || el.children.length > 0) { return; }
@@ -67,6 +86,25 @@
       table.parentNode.insertBefore(wrap, table);
       wrap.appendChild(table);
     });
+    stackTables();
+    foldMenu();
+    passwordToggles();
+  }
+
+  // A phone shows each row of a plain list as a card. Tables that hold inputs (line editors) or are very wide keep the scrolling frame.
+  function stackTables() {
+    document.querySelectorAll("main table.table").forEach((table) => {
+      if (table.dataset.stacked) { return; }
+      table.dataset.stacked = "1";
+      const heads = [...table.querySelectorAll("thead tr:last-child th")];
+      if (heads.length === 0 || heads.length > 9 || table.classList.contains("no-stack") || table.querySelector("input:not([type=hidden]), select, textarea") ||
+          table.querySelector("th[colspan], td[colspan]")) { return; }
+      const labels = heads.map((h) => h.textContent.trim());
+      table.querySelectorAll("tbody tr").forEach((row) => {
+        [...row.children].forEach((cell, i) => { if (cell.tagName === "TD") { cell.setAttribute("data-label", labels[i] || ""); } });
+      });
+      table.classList.add("is-stacked");
+    });
   }
 
   // ----- guards: no double posts, and a question before anything that cancels or switches something off
@@ -74,7 +112,7 @@
     const form = event.target;
     const submitter = event.submitter;
     if (submitter && submitter.classList.contains("btn-outline-danger") && !submitter.hasAttribute("data-no-confirm")) {
-      if (!window.confirm(submitter.getAttribute("data-confirm") || "Are you sure?")) {
+      if (!window.confirm(submitter.getAttribute("data-confirm") || t("Are you sure?"))) {
         event.preventDefault();
         return;
       }
@@ -136,7 +174,7 @@
     submitters.forEach((b) => { b.disabled = true; });
     try {
       const response = await fetch(form.getAttribute("action") || location.href, { method: "POST", body: new FormData(form), credentials: "same-origin" });
-      if (!response.ok) { showError(form, '<div class="alert alert-danger" role="alert">Something went wrong. Please try again.</div>'); return; }
+      if (!response.ok) { showError(form, '<div class="alert alert-danger" role="alert">' + t("Something went wrong. Please try again.") + '</div>'); return; }
       const doc = new DOMParser().parseFromString(await response.text(), "text/html");
       const failure = response.redirected ? null : doc.querySelector(errorSelector);
       if (failure) {
@@ -149,7 +187,7 @@
       modalEl.addEventListener("hidden.bs.modal", () => refreshMain(doc), { once: true });
       bootstrap.Modal.getInstance(modalEl).hide();
     } catch {
-      showError(form, '<div class="alert alert-danger" role="alert">Network error. Please try again.</div>');
+      showError(form, '<div class="alert alert-danger" role="alert">' + t("Network error. Please try again.") + '</div>');
     } finally {
       submitters.forEach((b) => { b.disabled = false; b.classList.remove("is-busy"); b.removeAttribute("aria-disabled"); });
     }
@@ -175,7 +213,7 @@
     // The save button moves to a footer that stays in view while a long form scrolls.
     const footer = shellEl.querySelector(".modal-footer");
     const cancel = document.createElement("button");
-    cancel.type = "button"; cancel.className = "btn btn-outline-secondary"; cancel.setAttribute("data-bs-dismiss", "modal"); cancel.textContent = "Cancel";
+    cancel.type = "button"; cancel.className = "btn btn-outline-secondary"; cancel.setAttribute("data-bs-dismiss", "modal"); cancel.textContent = t("Cancel");
     footer.replaceChildren(cancel);
     form.querySelectorAll("[type=submit], button:not([type])").forEach((b) => { b.type = "submit"; b.setAttribute("form", "bmpModalForm"); footer.appendChild(b); });
     footer.classList.remove("d-none");
@@ -185,5 +223,100 @@
   if (shellEl) { shellEl.addEventListener("hidden.bs.modal", () => { shellEl.querySelector(".modal-body").replaceChildren(); shellEl.querySelector(".modal-footer").replaceChildren(); }); }
 
 
-  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", () => { enhance(); hoistModals(); }); } else { enhance(); hoistModals(); }
+
+  // ----- menu: each group folds; the group of the open page is always open; the choice is remembered
+  function foldMenu() {
+    const nav = document.querySelector(".side-nav");
+    if (!nav || nav.dataset.folded) { return; }
+    nav.dataset.folded = "1";
+    let saved = {};
+    try { saved = JSON.parse(store.get("bmp-menu") || "{}"); } catch { saved = {}; }
+    let heading = null;
+    [...nav.children].forEach((li) => {
+      if (li.classList.contains("side-heading")) {
+        heading = li; li.members = []; li.setAttribute("role", "button"); li.setAttribute("tabindex", "0");
+      } else if (heading) { heading.members.push(li); }
+    });
+    nav.querySelectorAll(".side-heading").forEach((h) => {
+      const key = h.textContent.trim();
+      const holdsActive = h.members.some((li) => li.querySelector(".side-link.active"));
+      const set = (closed) => { h.classList.toggle("is-closed", closed); h.setAttribute("aria-expanded", String(!closed)); h.members.forEach((li) => li.classList.toggle("is-hidden", closed)); };
+      set(holdsActive ? false : saved[key] === true);
+      const toggle = () => { const closed = !h.classList.contains("is-closed"); set(closed); saved[key] = closed; store.set("bmp-menu", JSON.stringify(saved)); };
+      h.addEventListener("click", toggle);
+      h.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    });
+  }
+
+  // ----- page finder (Ctrl+K, "/" or the search button): every menu entry, filtered as you type
+  let paletteEl = null;
+  function buildPalette() {
+    const entries = [...document.querySelectorAll(".side-nav .side-link")].map((a) => {
+      let group = a.closest("li");
+      while (group && !group.classList.contains("side-heading")) { group = group.previousElementSibling; }
+      return { href: a.getAttribute("href"), text: a.textContent.trim(), icon: a.querySelector("i")?.className || "bi bi-dot", group: group ? group.textContent.trim() : "" };
+    });
+    paletteEl = document.createElement("div");
+    paletteEl.className = "modal fade palette"; paletteEl.tabIndex = -1; paletteEl.setAttribute("aria-hidden", "true");
+    paletteEl.innerHTML = '<div class="modal-dialog"><div class="modal-content"><div class="palette-input"><i class="bi bi-search" aria-hidden="true"></i>' +
+      '<input type="search" role="combobox" aria-expanded="true" aria-controls="paletteList" autocomplete="off" /></div><ul class="palette-list" id="paletteList" role="listbox"></ul></div></div>';
+    document.body.appendChild(paletteEl);
+    const input = paletteEl.querySelector("input"); const list = paletteEl.querySelector("ul");
+    input.placeholder = t("Type to search…"); input.setAttribute("aria-label", t("Find a page"));
+    let on = 0;
+    const draw = () => {
+      const q = input.value.trim().toLowerCase();
+      const hits = entries.filter((e) => !q || e.text.toLowerCase().includes(q) || e.group.toLowerCase().includes(q));
+      on = Math.min(on, Math.max(hits.length - 1, 0));
+      list.replaceChildren(...(hits.length ? hits.map((e, i) => {
+        const li = document.createElement("li"); li.setAttribute("role", "option");
+        const a = document.createElement("a"); a.href = e.href; if (i === on) { a.className = "is-on"; }
+        const ic = document.createElement("i"); ic.className = e.icon; const tx = document.createElement("span"); tx.textContent = e.text;
+        const gr = document.createElement("small"); gr.textContent = e.group; a.append(ic, tx, gr); li.appendChild(a); return li;
+      }) : [Object.assign(document.createElement("li"), { className: "palette-empty", textContent: t("No page matches") })]));
+    };
+    input.addEventListener("input", () => { on = 0; draw(); });
+    input.addEventListener("keydown", (e) => {
+      const links = list.querySelectorAll("a");
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); on = (on + (e.key === "ArrowDown" ? 1 : -1) + links.length) % Math.max(links.length, 1); draw(); }
+      if (e.key === "Enter" && links[on]) { location.assign(links[on].href); }
+    });
+    paletteEl.addEventListener("shown.bs.modal", () => { input.value = ""; on = 0; draw(); input.focus(); });
+  }
+  function openPalette() {
+    if (!document.querySelector(".side-nav")) { return; }
+    if (!paletteEl) { buildPalette(); }
+    bootstrap.Modal.getOrCreateInstance(paletteEl).show();
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-open-palette]")) { openPalette(); } });
+  document.addEventListener("keydown", (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") || document.activeElement?.isContentEditable;
+    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)) { e.preventDefault(); openPalette(); }
+  });
+
+  // ----- "New ..." links end in #new: open the page's create form (its main button) at once
+  function openNewForm() {
+    if (location.hash !== "#new") { return; }
+    const button = document.querySelector("main .page-head [data-bs-toggle=modal], main [data-bs-toggle=modal].btn-primary, main [data-bmp-modal].btn-primary");
+    history.replaceState(null, "", location.pathname + location.search);
+    if (button) { setTimeout(() => button.click(), 150); }
+  }
+
+  // ----- password fields on the public pages get a show/hide button
+  function passwordToggles() {
+    document.querySelectorAll("input[type=password]").forEach((input) => {
+      if (input.dataset.toggle || input.closest(".password-toggle")) { return; }
+      input.dataset.toggle = "1";
+      const wrap = document.createElement("div"); wrap.className = "password-toggle";
+      input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", t("Show password")); b.innerHTML = '<i class="bi bi-eye" aria-hidden="true"></i>';
+      b.addEventListener("click", () => {
+        const show = input.type === "password"; input.type = show ? "text" : "password";
+        b.firstChild.className = show ? "bi bi-eye-slash" : "bi bi-eye"; b.setAttribute("aria-label", t(show ? "Hide password" : "Show password"));
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", () => { enhance(); hoistModals(); openNewForm(); }); } else { enhance(); hoistModals(); openNewForm(); }
 })();

@@ -182,7 +182,7 @@ public sealed partial class StandaloneHostTests(StandaloneHostFixture fixture) :
             ["Input.Password"] = "Passw0rd!Test1",
         });
 
-        var activities = await client.GetStringAsync("/Activities");
+        var activities = await client.GetStringAsync("/Activities?choose=true");
         activities.ShouldContain("My business");
         activities.ShouldContain("Active");
         activities.ShouldNotContain("PendingApproval"); // nobody has to approve it on this machine
@@ -208,9 +208,28 @@ public sealed partial class StandaloneHostTests(StandaloneHostFixture fixture) :
             ["Input.CountryCode"] = "OM",
         });
 
-        var activities = await client.GetStringAsync("/Activities");
+        var activities = await client.GetStringAsync("/Activities?choose=true");
         activities.ShouldContain("Second Branch Trading");
         activities.ShouldNotContain("PendingApproval");
+    }
+
+    [Fact]
+    public async Task A_member_inside_a_business_goes_from_the_Activities_page_straight_to_the_dashboard()
+    {
+        var client = Client();
+        await PostFormAsync(client, "/Account/Register", new()
+        {
+            ["Input.FullName"] = "Shortcut Test",
+            ["Input.Email"] = "shortcut." + Guid.NewGuid().ToString("N")[..6] + "@example.test",
+            ["Input.Password"] = "Passw0rd!Test1",
+        });
+
+        var shortcut = await client.GetAsync("/Activities");
+        shortcut.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        shortcut.Headers.Location!.OriginalString.ShouldBe("/");
+
+        // the "switch Activity" links still show the list
+        (await client.GetAsync("/Activities?choose=true")).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     [Fact]

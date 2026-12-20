@@ -1363,4 +1363,19 @@
   <data name="Opening stock" xml:space="preserve"><value>مخزون افتتاحي</value></data>
   <data name="Customer receipts" xml:space="preserve"><value>سندات قبض العملاء</value></data>
   <data name="Supplier payments" xml:space="preserve"><value>مدفوعات الموردين</value></data>
+  <data name="New" xml:space="preserve"><value>جديد</value></data>
+  <data name="Create new" xml:space="preserve"><value>إنشاء جديد</value></data>
+  <data name="Find a page" xml:space="preserve"><value>ابحث عن صفحة</value></data>
+  <data name="Quick navigation" xml:space="preserve"><value>تنقّل سريع</value></data>
+  <data name="Home" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="Menu" xml:space="preserve"><value>القائمة</value></data>
+  <data name="Products and stock" xml:space="preserve"><value>المنتجات والمخزون</value></data>
+  <data name="Sales and purchasing" xml:space="preserve"><value>المبيعات والمشتريات</value></data>
+  <data name="Payments and reports" xml:space="preserve"><value>المدفوعات والتقارير</value></data>
+  <data name="New here?" xml:space="preserve"><value>مستخدم جديد؟</value></data>
+  <data name="Welcome back. Sign in to continue." xml:space="preserve"><value>أهلًا بعودتك. سجّل الدخول للمتابعة.</value></data>
+  <data name="Already have an account?" xml:space="preserve"><value>لديك حساب بالفعل؟</value></data>
+  <data name="It takes a minute. Your first business is set up for you." xml:space="preserve"><value>تستغرق دقيقة. ونجهّز لك نشاطك الأول تلقائيًا.</value></data>
+  <data name="Owner" xml:space="preserve"><value>مالك</value></data>
+  <data name="Member" xml:space="preserve"><value>عضو</value></data>
 </root>

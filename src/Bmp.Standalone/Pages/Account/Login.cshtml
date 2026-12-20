@@ -4,8 +4,20 @@
     ViewData["Title"] = L["Sign in"].Value;
 }
 
-<h1>@L["Sign in"]</h1>
-<form method="post" class="col-md-5">
+<div class="auth">
+    <aside class="auth-side" aria-hidden="true">
+        <h2>@L["Run the whole business from one place"]</h2>
+        <p>@L["Products, stock, purchasing and sales for your company, in Arabic and English, with every figure traceable."]</p>
+        <ul class="auth-points">
+            <li><i class="bi bi-box-seam"></i> @L["Products and stock"]</li>
+            <li><i class="bi bi-receipt-cutoff"></i> @L["Sales and purchasing"]</li>
+            <li><i class="bi bi-cash-coin"></i> @L["Payments and reports"]</li>
+        </ul>
+    </aside>
+    <div class="auth-main">
+        <h1>@L["Sign in"]</h1>
+        <p class="lead">@L["Welcome back. Sign in to continue."]</p>
+<form method="post" novalidate>
     <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
     @if (Model.Error is not null)
     {
@@ -13,7 +25,7 @@
     }
     <div class="mb-3">
         <label asp-for="Input.Email" class="form-label">@L["Email"]</label>
-        <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" inputmode="email" autofocus />
     </div>
     <div class="mb-3">
         <label asp-for="Input.Password" class="form-label">@L["Password"]</label>
@@ -23,6 +35,8 @@
         <input asp-for="Input.RememberMe" class="form-check-input" />
         <label asp-for="Input.RememberMe" class="form-check-label">@L["Remember me"]</label>
     </div>
-    <button type="submit" class="btn btn-primary">@L["Sign in"]</button>
-    <a class="btn btn-link" asp-page="Register">@L["Create an account"]</a>
+    <button type="submit" class="btn btn-primary w-100 mb-3">@L["Sign in"]</button>
+    <p class="text-center text-secondary mb-0">@L["New here?"] <a asp-page="Register">@L["Create an account"]</a></p>
 </form>
+    </div>
+</div>

@@ -36,7 +36,7 @@
 <nav aria-label="@L["Sections"]">
     <ul class="side-nav">
         <li><a class="@Cls(current == "/Index")" asp-page="/Index" aria-current="@(current == "/Index" ? "page" : null)"><i class="bi bi-grid-1x2"></i> @L["Dashboard"]</a></li>
-        <li><a class="@Cls(Active("/Activities/Index"))" asp-page="/Activities/Index"><i class="bi bi-buildings"></i> @L["Activities"]</a></li>
+        <li><a class="@Cls(Active("/Activities/Index"))" asp-page="/Activities/Index" asp-route-choose="true"><i class="bi bi-buildings"></i> @L["Activities"]</a></li>
 
         @if (catalog || taxes || customers || suppliers)
         {

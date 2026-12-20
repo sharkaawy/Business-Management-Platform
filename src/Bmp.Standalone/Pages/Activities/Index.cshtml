@@ -29,7 +29,7 @@ else
             <tr>
                 <td>@activity.Name</td>
                 <td>@L.Enum(activity.Status)</td>
-                <td>@(activity.IsOwner ? "Owner" : "Member")</td>
+                <td>@(activity.IsOwner ? L["Owner"] : L["Member"])</td>
                 <td>
                     @if (activity.ActivityId == Model.CurrentActivityId)
                     {

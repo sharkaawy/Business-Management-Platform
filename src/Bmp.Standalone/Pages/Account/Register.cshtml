@@ -4,8 +4,20 @@
     ViewData["Title"] = L["Create an account"].Value;
 }
 
-<h1>@L["Create an account"]</h1>
-<form method="post" class="col-md-5">
+<div class="auth">
+    <aside class="auth-side" aria-hidden="true">
+        <h2>@L["Run the whole business from one place"]</h2>
+        <p>@L["Products, stock, purchasing and sales for your company, in Arabic and English, with every figure traceable."]</p>
+        <ul class="auth-points">
+            <li><i class="bi bi-box-seam"></i> @L["Products and stock"]</li>
+            <li><i class="bi bi-receipt-cutoff"></i> @L["Sales and purchasing"]</li>
+            <li><i class="bi bi-cash-coin"></i> @L["Payments and reports"]</li>
+        </ul>
+    </aside>
+    <div class="auth-main">
+        <h1>@L["Create an account"]</h1>
+        <p class="lead">@L["It takes a minute. Your first business is set up for you."]</p>
+<form method="post">
     @if (Model.Errors.Count > 0)
     {
         <div class="alert alert-danger" role="alert">
@@ -30,5 +42,8 @@
         <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
         <div class="form-text">@L["At least 10 characters, with a digit, a lowercase and an uppercase letter."]</div>
     </div>
-    <button type="submit" class="btn btn-primary">@L["Create account"]</button>
+    <button type="submit" class="btn btn-primary w-100 mb-3">@L["Create account"]</button>
+    <p class="text-center text-secondary mb-0">@L["Already have an account?"] <a asp-page="Login">@L["Sign in"]</a></p>
 </form>
+    </div>
+</div>
