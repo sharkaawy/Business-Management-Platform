@@ -18,7 +18,7 @@ namespace Bmp.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .UseCollation("Arabic_100_CI_AI")
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -2284,6 +2284,1183 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                     b.ToTable("PaymentWebhookEvent", "finance");
                 });
 
+            modelBuilder.Entity("Bmp.Domain.Hr.AttendanceRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<TimeOnly?>("CheckIn")
+                        .HasColumnType("time");
+
+                    b.Property<TimeOnly?>("CheckOut")
+                        .HasColumnType("time");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("LateMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("OvertimeMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "Date");
+
+                    b.HasIndex("ActivityId", "EmployeeId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("AttendanceRecord", "hr", t =>
+                        {
+                            t.HasCheckConstraint("CK_AttendanceRecord_Minutes", "[LateMinutes] >= 0 AND [OvertimeMinutes] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.Department", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("Department", "hr");
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.Employee", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("BankAccountNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("BankName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("BasicSalary")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<Guid?>("BranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CivilId")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("DateOfBirth")
+                        .HasColumnType("date");
+
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("EmergencyContactName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("EmergencyContactPhone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("EmployeeNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("EmploymentType")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<decimal?>("EndOfServiceAmount")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("FullNameAr")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Gender")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateOnly>("HireDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("HousingAllowance")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("Iban")
+                        .HasMaxLength(34)
+                        .HasColumnType("nvarchar(34)");
+
+                    b.Property<Guid?>("ManagerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Nationality")
+                        .HasMaxLength(256)
+                        .HasColumnType("char(2)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<decimal>("OtherAllowance")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("PassportNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<Guid?>("PositionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("ProbationEndDate")
+                        .HasColumnType("date");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<bool>("SocialInsuranceApplies")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SocialInsuranceNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<DateOnly?>("TerminationDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("TerminationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("TransportAllowance")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "BranchId");
+
+                    b.HasIndex("ActivityId", "DepartmentId");
+
+                    b.HasIndex("ActivityId", "EmployeeNumber")
+                        .IsUnique();
+
+                    b.HasIndex("ActivityId", "ManagerId");
+
+                    b.HasIndex("ActivityId", "PositionId");
+
+                    b.HasIndex("ActivityId", "Status");
+
+                    b.HasIndex("ActivityId", "UserId")
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
+
+                    b.ToTable("Employee", "hr", t =>
+                        {
+                            t.HasCheckConstraint("CK_Employee_Salary", "[BasicSalary] >= 0 AND [HousingAllowance] >= 0 AND [TransportAllowance] >= 0 AND [OtherAllowance] >= 0");
+
+                            t.HasCheckConstraint("CK_Employee_Termination", "([Status] = 'Terminated' AND [TerminationDate] IS NOT NULL) OR ([Status] = 'Active' AND [TerminationDate] IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.EmployeeDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("ExpiryDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("IssueDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Number")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "EmployeeId");
+
+                    b.HasIndex("ActivityId", "ExpiryDate");
+
+                    b.ToTable("EmployeeDocument", "hr");
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.EmployeeLoan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Balance")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Installment")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("Principal")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("StartMonth")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StartYear")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "EmployeeId", "Status");
+
+                    b.ToTable("EmployeeLoan", "hr", t =>
+                        {
+                            t.HasCheckConstraint("CK_EmployeeLoan_Amounts", "[Principal] > 0 AND [Installment] > 0 AND [Balance] >= 0 AND [Balance] <= [Principal]");
+                        });
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.HrSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("DaysPerMonth")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("EmployeeSocialRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("EmployerSocialRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<int>("LateGraceMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("OvertimeRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<decimal>("ShiftHours")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<TimeOnly>("ShiftStart")
+                        .HasColumnType("time");
+
+                    b.Property<decimal>("SocialInsuranceCap")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("WeekendMask")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId")
+                        .IsUnique();
+
+                    b.ToTable("HrSettings", "hr");
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.JobPosition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("JobPosition", "hr");
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.LeaveBalance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("CarriedOver")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Entitled")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<Guid>("LeaveTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Used")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "LeaveTypeId");
+
+                    b.HasIndex("ActivityId", "EmployeeId", "LeaveTypeId", "Year")
+                        .IsUnique();
+
+                    b.ToTable("LeaveBalance", "hr", t =>
+                        {
+                            t.HasCheckConstraint("CK_LeaveBalance_Used", "[Used] >= 0 AND [Entitled] >= 0 AND [CarriedOver] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.LeaveRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("BalanceTaken")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Days")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<DateTime?>("DecidedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DecisionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("LeaveTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "LeaveTypeId");
+
+                    b.HasIndex("ActivityId", "Status");
+
+                    b.HasIndex("ActivityId", "EmployeeId", "StartDate");
+
+                    b.ToTable("LeaveRequest", "hr", t =>
+                        {
+                            t.HasCheckConstraint("CK_LeaveRequest_Dates", "[EndDate] >= [StartDate]");
+
+                            t.HasCheckConstraint("CK_LeaveRequest_Days", "[Days] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.LeaveType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("CarryOverMax")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<bool>("CountsCalendarDays")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("DaysPerYear")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("LeaveType", "hr");
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.PayrollAdjustment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<Guid?>("AppliedRunId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "EmployeeId");
+
+                    b.HasIndex("ActivityId", "Year", "Month");
+
+                    b.ToTable("PayrollAdjustment", "hr", t =>
+                        {
+                            t.HasCheckConstraint("CK_PayrollAdjustment_Amount", "[Amount] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.PayrollLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Absence")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("AbsentDays")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Additions")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("Basic")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Deductions")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EmployeeName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("EmployeeNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("EntitledDays")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<decimal>("Gross")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("Housing")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("Loan")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("Net")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("Other")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("OtherDeductions")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("Overtime")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<int>("OvertimeMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("SocialEmployee")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("SocialEmployer")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("Transport")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("UnpaidLeaveDays")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "EmployeeId");
+
+                    b.HasIndex("ActivityId", "RunId", "EmployeeId")
+                        .IsUnique();
+
+                    b.ToTable("PayrollLine", "hr", t =>
+                        {
+                            t.HasCheckConstraint("CK_PayrollLine_Net", "[Net] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.PayrollRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ApprovedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("ApprovedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ExpenseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("FinancialAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("PaidAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<decimal>("TotalDeductions")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("TotalEmployerSocial")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("TotalGross")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("TotalNet")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "BranchId");
+
+                    b.HasIndex("ActivityId", "ExpenseId");
+
+                    b.HasIndex("ActivityId", "FinancialAccountId");
+
+                    b.HasIndex("ActivityId", "Year", "Month")
+                        .IsUnique();
+
+                    b.ToTable("PayrollRun", "hr", t =>
+                        {
+                            t.HasCheckConstraint("CK_PayrollRun_Period", "[Month] BETWEEN 1 AND 12 AND [Year] BETWEEN 2000 AND 2100");
+                        });
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.PublicHoliday", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameAr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasAlternateKey("ActivityId", "Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasAlternateKey("ActivityId", "Id"));
+
+                    b.HasIndex("ActivityId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("PublicHoliday", "hr");
+                });
+
             modelBuilder.Entity("Bmp.Domain.Inventory.StockAdjustment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4102,6 +5279,13 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
+                            Code = "HR",
+                            IsCore = false,
+                            NameKey = "Modules.HR",
+                            SortOrder = 650
+                        },
+                        new
+                        {
                             Code = "REPORTS",
                             IsCore = false,
                             NameKey = "Modules.REPORTS",
@@ -4193,6 +5377,11 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         {
                             ModuleCode = "POS",
                             DependsOnModuleCode = "PAYMENTS"
+                        },
+                        new
+                        {
+                            ModuleCode = "HR",
+                            DependsOnModuleCode = "EXPENSES"
                         });
                 });
 
@@ -4739,6 +5928,76 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                             IsSensitive = true,
                             ModuleCode = "ONLINE_PAYMENTS",
                             NameKey = "Permissions.OnlinePayments.Refund"
+                        },
+                        new
+                        {
+                            Code = "Employees.View",
+                            IsSensitive = false,
+                            ModuleCode = "HR",
+                            NameKey = "Permissions.Employees.View"
+                        },
+                        new
+                        {
+                            Code = "Employees.Manage",
+                            IsSensitive = false,
+                            ModuleCode = "HR",
+                            NameKey = "Permissions.Employees.Manage"
+                        },
+                        new
+                        {
+                            Code = "Leaves.View",
+                            IsSensitive = false,
+                            ModuleCode = "HR",
+                            NameKey = "Permissions.Leaves.View"
+                        },
+                        new
+                        {
+                            Code = "Leaves.Manage",
+                            IsSensitive = false,
+                            ModuleCode = "HR",
+                            NameKey = "Permissions.Leaves.Manage"
+                        },
+                        new
+                        {
+                            Code = "Leaves.Approve",
+                            IsSensitive = false,
+                            ModuleCode = "HR",
+                            NameKey = "Permissions.Leaves.Approve"
+                        },
+                        new
+                        {
+                            Code = "Attendance.View",
+                            IsSensitive = false,
+                            ModuleCode = "HR",
+                            NameKey = "Permissions.Attendance.View"
+                        },
+                        new
+                        {
+                            Code = "Attendance.Manage",
+                            IsSensitive = false,
+                            ModuleCode = "HR",
+                            NameKey = "Permissions.Attendance.Manage"
+                        },
+                        new
+                        {
+                            Code = "Payroll.View",
+                            IsSensitive = true,
+                            ModuleCode = "HR",
+                            NameKey = "Permissions.Payroll.View"
+                        },
+                        new
+                        {
+                            Code = "Payroll.Manage",
+                            IsSensitive = true,
+                            ModuleCode = "HR",
+                            NameKey = "Permissions.Payroll.Manage"
+                        },
+                        new
+                        {
+                            Code = "Payroll.Approve",
+                            IsSensitive = true,
+                            ModuleCode = "HR",
+                            NameKey = "Permissions.Payroll.Approve"
                         },
                         new
                         {
@@ -5304,6 +6563,11 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         new
                         {
                             PlanId = new Guid("201cb0dd-23eb-7e62-01e6-713f1135074f"),
+                            ModuleCode = "HR"
+                        },
+                        new
+                        {
+                            PlanId = new Guid("201cb0dd-23eb-7e62-01e6-713f1135074f"),
                             ModuleCode = "SALES_ORDERS"
                         },
                         new
@@ -5508,6 +6772,11 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
+                            PlanId = new Guid("9aa84d8a-eecd-add2-c513-4135216e7a71"),
+                            ModuleCode = "HR"
+                        },
+                        new
+                        {
                             PlanId = new Guid("ccc1771f-ee40-503d-5a6c-505241570b5d"),
                             ModuleCode = "PLATFORM"
                         },
@@ -5588,6 +6857,11 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
+                            PlanId = new Guid("ccc1771f-ee40-503d-5a6c-505241570b5d"),
+                            ModuleCode = "HR"
+                        },
+                        new
+                        {
                             PlanId = new Guid("3cfafa13-3b13-ecac-9e24-cdb8635209e0"),
                             ModuleCode = "PLATFORM"
                         },
@@ -5665,6 +6939,11 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         {
                             PlanId = new Guid("3cfafa13-3b13-ecac-9e24-cdb8635209e0"),
                             ModuleCode = "EXPENSES"
+                        },
+                        new
+                        {
+                            PlanId = new Guid("3cfafa13-3b13-ecac-9e24-cdb8635209e0"),
+                            ModuleCode = "HR"
                         },
                         new
                         {
@@ -5755,6 +7034,11 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         {
                             PlanId = new Guid("8d9220e6-bcf3-c98a-98b7-6a26b4b93491"),
                             ModuleCode = "EXPENSES"
+                        },
+                        new
+                        {
+                            PlanId = new Guid("8d9220e6-bcf3-c98a-98b7-6a26b4b93491"),
+                            ModuleCode = "HR"
                         },
                         new
                         {
@@ -6478,6 +7762,56 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         new
                         {
                             TemplateKey = "Owner",
+                            PermissionCode = "Employees.View"
+                        },
+                        new
+                        {
+                            TemplateKey = "Owner",
+                            PermissionCode = "Employees.Manage"
+                        },
+                        new
+                        {
+                            TemplateKey = "Owner",
+                            PermissionCode = "Leaves.View"
+                        },
+                        new
+                        {
+                            TemplateKey = "Owner",
+                            PermissionCode = "Leaves.Manage"
+                        },
+                        new
+                        {
+                            TemplateKey = "Owner",
+                            PermissionCode = "Leaves.Approve"
+                        },
+                        new
+                        {
+                            TemplateKey = "Owner",
+                            PermissionCode = "Attendance.View"
+                        },
+                        new
+                        {
+                            TemplateKey = "Owner",
+                            PermissionCode = "Attendance.Manage"
+                        },
+                        new
+                        {
+                            TemplateKey = "Owner",
+                            PermissionCode = "Payroll.View"
+                        },
+                        new
+                        {
+                            TemplateKey = "Owner",
+                            PermissionCode = "Payroll.Manage"
+                        },
+                        new
+                        {
+                            TemplateKey = "Owner",
+                            PermissionCode = "Payroll.Approve"
+                        },
+                        new
+                        {
+                            TemplateKey = "Owner",
                             PermissionCode = "Dashboard.View"
                         },
                         new
@@ -6813,6 +8147,41 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         new
                         {
                             TemplateKey = "Manager",
+                            PermissionCode = "Employees.View"
+                        },
+                        new
+                        {
+                            TemplateKey = "Manager",
+                            PermissionCode = "Employees.Manage"
+                        },
+                        new
+                        {
+                            TemplateKey = "Manager",
+                            PermissionCode = "Leaves.View"
+                        },
+                        new
+                        {
+                            TemplateKey = "Manager",
+                            PermissionCode = "Leaves.Manage"
+                        },
+                        new
+                        {
+                            TemplateKey = "Manager",
+                            PermissionCode = "Leaves.Approve"
+                        },
+                        new
+                        {
+                            TemplateKey = "Manager",
+                            PermissionCode = "Attendance.View"
+                        },
+                        new
+                        {
+                            TemplateKey = "Manager",
+                            PermissionCode = "Attendance.Manage"
+                        },
+                        new
+                        {
+                            TemplateKey = "Manager",
                             PermissionCode = "OnlinePayments.View"
                         },
                         new
@@ -7054,6 +8423,26 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         {
                             TemplateKey = "Accountant",
                             PermissionCode = "Income.Manage"
+                        },
+                        new
+                        {
+                            TemplateKey = "Accountant",
+                            PermissionCode = "Employees.View"
+                        },
+                        new
+                        {
+                            TemplateKey = "Accountant",
+                            PermissionCode = "Payroll.View"
+                        },
+                        new
+                        {
+                            TemplateKey = "Accountant",
+                            PermissionCode = "Payroll.Manage"
+                        },
+                        new
+                        {
+                            TemplateKey = "Accountant",
+                            PermissionCode = "Payroll.Approve"
                         },
                         new
                         {
@@ -9610,6 +10999,245 @@ namespace Bmp.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Bmp.Domain.Hr.AttendanceRecord", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Hr.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "EmployeeId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.Department", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.Employee", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Core.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "BranchId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Bmp.Domain.Hr.Department", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "DepartmentId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Bmp.Domain.Hr.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "ManagerId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Bmp.Domain.Hr.JobPosition", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "PositionId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.EmployeeDocument", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Hr.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "EmployeeId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.EmployeeLoan", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Hr.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "EmployeeId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.HrSettings", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.JobPosition", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.LeaveBalance", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Hr.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "EmployeeId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Hr.LeaveType", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "LeaveTypeId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.LeaveRequest", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Hr.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "EmployeeId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Hr.LeaveType", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "LeaveTypeId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.LeaveType", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.PayrollAdjustment", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Hr.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "EmployeeId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.PayrollLine", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Hr.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "EmployeeId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Hr.PayrollRun", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("ActivityId", "RunId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.PayrollRun", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Core.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "BranchId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Bmp.Domain.Finance.Expense", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "ExpenseId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Bmp.Domain.Finance.FinancialAccount", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "FinancialAccountId")
+                        .HasPrincipalKey("ActivityId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.PublicHoliday", b =>
+                {
+                    b.HasOne("Bmp.Domain.Platform.Activity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Bmp.Domain.Inventory.StockAdjustment", b =>
                 {
                     b.HasOne("Bmp.Domain.Platform.Activity", null)
@@ -10721,6 +12349,11 @@ namespace Bmp.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Bmp.Domain.Core.Warehouse", b =>
                 {
                     b.Navigation("Locations");
+                });
+
+            modelBuilder.Entity("Bmp.Domain.Hr.PayrollRun", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("Bmp.Domain.Inventory.StockAdjustment", b =>

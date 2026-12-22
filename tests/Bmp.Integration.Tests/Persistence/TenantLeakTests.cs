@@ -1064,3 +1064,196 @@ public sealed class OnlineRefundLeakTests(DbFixture fixture) : TenantLeakTests<B
         return refund.Id;
     }
 }
+
+internal static class HrLeakSeed
+{
+    public static Bmp.Domain.Hr.EmployeeDetails Details() => new(
+        "Leak Employee", null, Bmp.Domain.Hr.EmployeeGender.Male, null, "OM", null, null, null, null, null, null, null, null, null, null, null,
+        new DateOnly(2025, 1, 1), null, Bmp.Domain.Hr.EmploymentType.FullTime, null, null, null, null, true, null);
+
+    private static string Code() => $"LK{Guid.NewGuid().ToString("N")[..8]}";
+
+    public static async Task<Guid> EmployeeAsync(DbFixture fixture, Guid tenant)
+    {
+        await using var db = fixture.Create(tenant).Db;
+        var employee = Bmp.Domain.Hr.Employee.Create(Code(), Details()).Value;
+        employee.SetSalary(Money.Of(500m), Money.Of(100m), Money.Of(50m), Money.Zero);
+        db.Add(employee);
+        await db.SaveChangesAsync();
+        return employee.Id;
+    }
+
+    public static async Task<Guid> LeaveTypeAsync(DbFixture fixture, Guid tenant)
+    {
+        await using var db = fixture.Create(tenant).Db;
+        var type = Bmp.Domain.Hr.LeaveType.Create(Code(), "Leak", null, Bmp.Domain.Hr.LeaveKind.Annual, 30m, true, false, 0m).Value;
+        db.Add(type);
+        await db.SaveChangesAsync();
+        return type.Id;
+    }
+}
+
+public sealed class DepartmentLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.Department>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var row = Bmp.Domain.Hr.Department.Create($"LK{Guid.NewGuid().ToString("N")[..8]}", "Leak", null).Value;
+        db.Add(row);
+        return Task.FromResult(row.Id);
+    });
+}
+
+public sealed class JobPositionLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.JobPosition>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var row = Bmp.Domain.Hr.JobPosition.Create($"LK{Guid.NewGuid().ToString("N")[..8]}", "Leak", null).Value;
+        db.Add(row);
+        return Task.FromResult(row.Id);
+    });
+}
+
+public sealed class EmployeeLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.Employee>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => HrLeakSeed.EmployeeAsync(Fixture, tenant);
+}
+
+public sealed class EmployeeDocumentLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.EmployeeDocument>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var employee = await HrLeakSeed.EmployeeAsync(Fixture, tenant);
+        return await SaveAsync(tenant, db =>
+        {
+            var row = Bmp.Domain.Hr.EmployeeDocument.Create(employee, Bmp.Domain.Hr.HrDocumentType.Passport, "P1", null, null, null).Value;
+            db.Add(row);
+            return Task.FromResult(row.Id);
+        });
+    }
+}
+
+public sealed class HrSettingsLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.HrSettings>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var row = Bmp.Domain.Hr.HrSettings.Oman();
+        db.Add(row);
+        return Task.FromResult(row.Id);
+    });
+}
+
+public sealed class LeaveTypeLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.LeaveType>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => HrLeakSeed.LeaveTypeAsync(Fixture, tenant);
+}
+
+public sealed class LeaveBalanceLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.LeaveBalance>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var employee = await HrLeakSeed.EmployeeAsync(Fixture, tenant);
+        var type = await HrLeakSeed.LeaveTypeAsync(Fixture, tenant);
+        return await SaveAsync(tenant, db =>
+        {
+            var row = Bmp.Domain.Hr.LeaveBalance.Open(employee, type, 2026, 30m, 0m);
+            db.Add(row);
+            return Task.FromResult(row.Id);
+        });
+    }
+}
+
+public sealed class LeaveRequestLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.LeaveRequest>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var employee = await HrLeakSeed.EmployeeAsync(Fixture, tenant);
+        var type = await HrLeakSeed.LeaveTypeAsync(Fixture, tenant);
+        return await SaveAsync(tenant, db =>
+        {
+            var row = Bmp.Domain.Hr.LeaveRequest.Create(employee, type, new DateOnly(2026, 3, 1), new DateOnly(2026, 3, 2), 2m, null).Value;
+            db.Add(row);
+            return Task.FromResult(row.Id);
+        });
+    }
+}
+
+public sealed class PublicHolidayLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.PublicHoliday>(fixture)
+{
+    protected override Task<Guid> SeedAsync(Guid tenant) => SaveAsync(tenant, db =>
+    {
+        var row = Bmp.Domain.Hr.PublicHoliday.Create(new DateOnly(2026, 11, 18), "Leak", null).Value;
+        db.Add(row);
+        return Task.FromResult(row.Id);
+    });
+}
+
+public sealed class AttendanceRecordLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.AttendanceRecord>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var employee = await HrLeakSeed.EmployeeAsync(Fixture, tenant);
+        return await SaveAsync(tenant, db =>
+        {
+            var row = Bmp.Domain.Hr.AttendanceRecord.Create(employee, new DateOnly(2026, 3, 1), Bmp.Domain.Hr.AttendanceStatus.Present, new TimeOnly(8, 0), new TimeOnly(16, 0), null, Bmp.Domain.Hr.HrSettings.Oman()).Value;
+            db.Add(row);
+            return Task.FromResult(row.Id);
+        });
+    }
+}
+
+public sealed class EmployeeLoanLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.EmployeeLoan>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var employee = await HrLeakSeed.EmployeeAsync(Fixture, tenant);
+        return await SaveAsync(tenant, db =>
+        {
+            var row = Bmp.Domain.Hr.EmployeeLoan.Create(employee, Money.Of(100m), Money.Of(50m), 2026, 3, null).Value;
+            db.Add(row);
+            return Task.FromResult(row.Id);
+        });
+    }
+}
+
+public sealed class PayrollAdjustmentLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.PayrollAdjustment>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant)
+    {
+        var employee = await HrLeakSeed.EmployeeAsync(Fixture, tenant);
+        return await SaveAsync(tenant, db =>
+        {
+            var row = Bmp.Domain.Hr.PayrollAdjustment.Create(employee, 2026, 3, Bmp.Domain.Hr.PayrollAdjustmentKind.Addition, Money.Of(10m), "Leak").Value;
+            db.Add(row);
+            return Task.FromResult(row.Id);
+        });
+    }
+}
+
+internal static class PayrollLeakSeed
+{
+    public static async Task<(Guid Run, Guid Line)> RunAsync(DbFixture fixture, Guid tenant)
+    {
+        var (branch, _, _) = await StockLeakSeed.ParentsAsync(fixture, tenant);
+        var employeeId = await HrLeakSeed.EmployeeAsync(fixture, tenant);
+        await using var db = fixture.Create(tenant).Db;
+        var employee = await db.Set<Bmp.Domain.Hr.Employee>().SingleAsync(e => e.Id == employeeId);
+        var input = new Bmp.Domain.Hr.PayrollInput(
+            Money.Of(500m), Money.Of(100m), Money.Of(50m), Money.Zero, true, 30m, 0m, 0m, 0, Money.Zero, Money.Zero, Money.Zero);
+        var line = Bmp.Domain.Hr.PayrollLine.From(employee, input, Bmp.Domain.Hr.PayrollCalculator.Calculate(input, Bmp.Domain.Hr.HrSettings.Oman()));
+        var run = Bmp.Domain.Hr.PayrollRun.Create(2026, 3, branch).Value;
+        run.SetLines([line]).IsSuccess.ShouldBeTrue();
+        db.Add(run);
+        await db.SaveChangesAsync();
+        return (run.Id, line.Id);
+    }
+}
+
+public sealed class PayrollRunLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.PayrollRun>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant) => (await PayrollLeakSeed.RunAsync(Fixture, tenant)).Run;
+}
+
+public sealed class PayrollLineLeakTests(DbFixture fixture) : TenantLeakTests<Bmp.Domain.Hr.PayrollLine>(fixture)
+{
+    protected override async Task<Guid> SeedAsync(Guid tenant) => (await PayrollLeakSeed.RunAsync(Fixture, tenant)).Line;
+}

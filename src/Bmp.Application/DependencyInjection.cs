@@ -3,6 +3,7 @@ using Bmp.Application.Activities;
 using Bmp.Application.Branches;
 using Bmp.Application.Catalog;
 using Bmp.Application.Finance;
+using Bmp.Application.Hr;
 using Bmp.Application.Inventory;
 using Bmp.Application.Limits;
 using Bmp.Application.Pipeline;
@@ -27,6 +28,8 @@ public static class DependencyInjection
         services.AddScoped<IActivitySeeder, DefaultUnitSeeder>();
         services.AddScoped<IActivitySeeder, DefaultTaxSeeder>();
         services.AddScoped<IActivitySeeder, DefaultSettingsSeeder>();
+        services.AddScoped<IActivitySeeder, DefaultHrSeeder>();
+        services.AddScoped<HrRollout>();
         services.AddScoped<ITaxRateResolver, TaxRateResolver>();
         services.AddScoped<IBranchAccess, BranchAccess>();
         services.AddScoped<SubscriptionJob>();

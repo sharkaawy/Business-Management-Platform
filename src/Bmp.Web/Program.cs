@@ -82,6 +82,10 @@ app.MapRazorPages()
 if (app.Environment.IsDevelopment())
 {
     await app.Services.MigrateAsync();
+
+    // Businesses that existed before the HR module get it (plan, permissions, default leave types).
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<Bmp.Application.Hr.HrRollout>().RunAsync();
 }
 
 await app.Services.SeedPlatformAdminAsync(app.Configuration);

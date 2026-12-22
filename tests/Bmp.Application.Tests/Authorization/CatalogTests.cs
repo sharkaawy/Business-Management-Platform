@@ -13,7 +13,7 @@ public sealed partial class CatalogTests
             .Select(m => (Code: m.Groups["code"].Value, Module: m.Groups["module"].Value, Sensitive: m.Groups["s"].Value == "S"))
             .ToList();
 
-        documented.Count.ShouldBe(81);
+        documented.Count.ShouldBe(91);
         Permissions.All.Select(p => (p.Code, Module: p.ModuleCode, Sensitive: p.IsSensitive))
             .ShouldBe(documented, ignoreOrder: true);
     }
@@ -37,7 +37,7 @@ public sealed partial class CatalogTests
     public void Module_dependencies_are_known_and_acyclic()
     {
         var byCode = ModuleCodes.All.ToDictionary(m => m.Code);
-        byCode.Count.ShouldBe(18);
+        byCode.Count.ShouldBe(19);
 
         foreach (var module in ModuleCodes.All)
         {

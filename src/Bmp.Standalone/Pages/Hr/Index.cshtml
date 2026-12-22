@@ -1,0 +1,64 @@
+@page
+@model Bmp.Web.Pages.Hr.IndexModel
+@using Bmp.Application.Authorization
+@{
+    ViewData["Title"] = L["HR overview"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["HR overview"]</h1>
+    @if (Model.Can(Permissions.Employees.Manage))
+    {
+        <a asp-page="/Hr/Employees/Index" asp-fragment="new" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New employee"]</a>
+    }
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+@if (Model.Data is { } d)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><a class="card stat" asp-page="/Hr/Employees/Index"><span class="icon"><i class="bi bi-people-fill"></i></span><span><span class="value">@d.ActiveEmployees</span><br /><span class="label">@L["Active employees"]</span></span></a></div>
+        <div class="col-6 col-lg-3"><div class="card stat"><span class="icon info"><i class="bi bi-person-plus"></i></span><span><span class="value">@d.NewThisMonth</span><br /><span class="label">@L["Joined this month"]</span></span></div></div>
+        <div class="col-6 col-lg-3"><a class="card stat" asp-page="/Hr/Leave/Index"><span class="icon warn"><i class="bi bi-calendar2-check"></i></span><span><span class="value">@d.PendingLeaveRequests</span><br /><span class="label">@L["Leave requests waiting"]</span></span></a></div>
+        <div class="col-6 col-lg-3"><div class="card stat"><span class="icon @(d.ExpiringDocuments > 0 ? "bad" : "")"><i class="bi bi-file-earmark-text"></i></span><span><span class="value">@d.ExpiringDocuments</span><br /><span class="label">@L["Documents expiring in 60 days"]</span></span></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card h-100"><div class="card-body">
+                <h2 class="h6">@L["Headcount by department"]</h2>
+                @{ var max = Math.Max(1, d.ByDepartment.Select(x => x.Employees).DefaultIfEmpty(0).Max()); }
+                @foreach (var x in d.ByDepartment)
+                {
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small"><span>@L.Name(x.Name, x.NameAr)</span><span>@x.Employees</span></div>
+                        <div class="progress" role="progressbar" aria-label="@L.Name(x.Name, x.NameAr)" aria-valuenow="@x.Employees" aria-valuemin="0" aria-valuemax="@max" style="height:.5rem"><div class="progress-bar" style="width:@(x.Employees * 100 / max)%"></div></div>
+                    </div>
+                }
+                @if (!d.ByDepartment.Any()) { <p class="text-muted mb-0">@L["Nothing here yet."]</p> }
+            </div></div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card mb-3"><div class="card-body">
+                <h2 class="h6">@string.Format(L["On leave today ({0})"].Value, d.OnLeaveToday)</h2>
+                @if (d.OnLeaveNames.Any()) { <p class="mb-0">@string.Join("، ", d.OnLeaveNames)</p> } else { <p class="text-muted mb-0">@L["Nobody is on leave today."]</p> }
+            </div></div>
+            <div class="card"><div class="card-body">
+                <h2 class="h6">@L["Documents that need renewing"]</h2>
+                @if (d.Expiring.Any())
+                {
+                    <ul class="list-unstyled mb-0">
+                    @foreach (var x in d.Expiring)
+                    {
+                        <li class="d-flex justify-content-between border-bottom py-1">
+                            <a asp-page="/Hr/Employees/Details" asp-route-id="@x.EmployeeId" asp-route-tab="documents">@x.EmployeeName</a>
+                            <span>@L.Enum(x.DocumentType) · @x.ExpiryDate?.ToString("yyyy-MM-dd") @if (x.DaysLeft is < 0) { <span class="badge text-bg-danger">@L["Expired"]</span> }</span>
+                        </li>
+                    }
+                    </ul>
+                }
+                else { <p class="text-muted mb-0">@L["Nothing needs renewing."]</p> }
+            </div></div>
+        </div>
+    </div>
+}

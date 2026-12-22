@@ -10,6 +10,7 @@ internal static class Schemas
     public const string Sales = "sales";
     public const string Purchasing = "purchasing";
     public const string Finance = "finance";
+    public const string Hr = "hr";
     public const string Audit = "audit";
     public const string Ops = "ops";
 }

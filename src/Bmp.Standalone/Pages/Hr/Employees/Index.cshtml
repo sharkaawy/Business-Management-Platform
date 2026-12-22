@@ -1,0 +1,77 @@
+@page
+@model Bmp.Web.Pages.Hr.Employees.IndexModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Hr
+@{
+    ViewData["Title"] = L["Employees"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Employees"]</h1>
+    @if (Model.Can(Permissions.Employees.Manage))
+    {
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newEmployeeModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New employee"]</button>
+    }
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="@L["Search by name, number, phone or civil ID"]" /></div>
+    <div class="col-6 col-md-3">
+        <select name="status" class="form-select form-select-sm" aria-label="@L["Status"]">
+            <option value="" selected="@(Model.ShowAll)">@L["All"]</option>
+            @foreach (var s in Enum.GetValues<EmployeeStatus>()) { <option value="@s" selected="@(Model.Status == s)">@L.Enum(s)</option> }
+        </select>
+    </div>
+    <div class="col-6 col-md-3">
+        <select name="departmentId" class="form-select form-select-sm" aria-label="@L["Department"]">
+            <option value="">@L["All departments"]</option>
+            @foreach (var d in Model.Departments) { <option value="@d.Id" selected="@(Model.DepartmentId == d.Id)">@L.Name(d.Name, d.NameAr)</option> }
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button></div>
+</form>
+
+<table class="table table-sm">
+    <thead><tr><th>@L["Number"]</th><th>@L["Name"]</th><th>@L["Department"]</th><th>@L["Position"]</th><th>@L["Phone"]</th><th>@L["Hire date"]</th><th>@L["Status"]</th></tr></thead>
+    <tbody>
+    @foreach (var e in Model.Items)
+    {
+        <tr>
+            <td>@e.Number</td>
+            <td><a asp-page="Details" asp-route-id="@e.Id">@L.Name(e.Name, e.NameAr)</a></td>
+            <td>@L.Name(e.Department ?? "", e.DepartmentAr)</td>
+            <td>@L.Name(e.Position ?? "", e.PositionAr)</td>
+            <td dir="ltr" class="text-md-start">@e.Phone</td>
+            <td>@e.HireDate.ToString("yyyy-MM-dd")</td>
+            <td>@L.Enum(e.Status)</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any())
+{
+    <p class="text-muted">@L["No employees yet."]</p>
+}
+
+@if (Model.Can(Permissions.Employees.Manage))
+{
+    <div class="modal fade" id="newEmployeeModal" tabindex="-1" aria-labelledby="newEmployeeModal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+            <form method="post" asp-page-handler="Create" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="newEmployeeModal-title">@L["New employee"]</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted">@L["The salary is set on the employee's page after saving."]</p>
+                    @await Html.PartialAsync("_EmployeeFields", new Bmp.Web.Pages.Hr.Employees.EmployeeFields(Model.Form, Model.Departments, Model.Positions, Model.Items, Model.Branches, null))
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                    <button type="submit" class="btn btn-primary">@L["Save"]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

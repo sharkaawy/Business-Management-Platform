@@ -1,0 +1,78 @@
+@page
+@model Bmp.Web.Pages.Hr.My.IndexModel
+@using Bmp.Domain.Hr
+@{
+    ViewData["Title"] = L["My HR"].Value;
+    var money = "#,##0.000";
+}
+
+<div class="page-head"><h1>@L["My HR"]</h1></div>
+@await Html.PartialAsync("_Message", Model)
+
+@if (Model.Me is { Linked: false })
+{
+    <div class="alert alert-info"><i class="bi bi-info-circle" aria-hidden="true"></i> <div>@L["Errors.Hr.NotLinked"]</div></div>
+}
+else if (Model.Me is { } me)
+{
+    <p class="text-muted">@me.Number · @L.Name(me.Name ?? "", me.NameAr) @(me.Position is null ? "" : "· ") @L.Name(me.Position ?? "", me.PositionAr) @(me.Department is null ? "" : "· ") @L.Name(me.Department ?? "", me.DepartmentAr)</p>
+
+    <div class="row g-3 mb-4">
+        @foreach (var b in me.Balances)
+        {
+            <div class="col-6 col-lg-3"><div class="card stat"><span class="icon info"><i class="bi bi-calendar2-heart"></i></span><span><span class="value">@b.Remaining</span><br /><span class="label">@L.Name(b.TypeName, b.TypeNameAr)</span></span></div></div>
+        }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <form method="post" asp-page-handler="Request" class="card"><div class="card-body row g-2">
+                <h2 class="h6">@L["Request leave"]</h2>
+                <div class="col-12">
+                    <label class="form-label small">@L["Leave type"]</label>
+                    <select name="LeaveTypeId" class="form-select" required>@foreach (var t in me.LeaveTypes.Where(t => t.IsActive)) { <option value="@t.Id" selected="@(Model.LeaveTypeId == t.Id)">@L.Name(t.Name, t.NameAr)</option> }</select>
+                </div>
+                <div class="col-6"><label class="form-label small">@L["From"]</label><input name="StartDate" type="date" value="@Model.StartDate.ToString("yyyy-MM-dd")" class="form-control" required /></div>
+                <div class="col-6"><label class="form-label small">@L["To"]</label><input name="EndDate" type="date" value="@Model.EndDate.ToString("yyyy-MM-dd")" class="form-control" required /></div>
+                <div class="col-12"><label class="form-label small">@L["Reason"]</label><input name="Reason" value="@Model.Reason" class="form-control" maxlength="500" /></div>
+                <div class="col-12"><button class="btn btn-primary w-100">@L["Send request"]</button></div>
+            </div></form>
+        </div>
+        <div class="col-lg-7">
+            <h2 class="h6">@L["My leave requests"]</h2>
+            <table class="table table-sm">
+                <thead><tr><th>@L["Leave type"]</th><th>@L["From"]</th><th>@L["To"]</th><th class="text-end">@L["Days"]</th><th>@L["Status"]</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Requests)
+                {
+                    <tr>
+                        <td>@L.Name(r.TypeName, r.TypeNameAr)</td><td>@r.StartDate.ToString("yyyy-MM-dd")</td><td>@r.EndDate.ToString("yyyy-MM-dd")</td><td class="text-end">@r.Days</td><td>@L.Enum(r.Status)</td>
+                        <td class="text-end">
+                            @if (r.Status == LeaveRequestStatus.Pending || (r.Status == LeaveRequestStatus.Approved && r.StartDate > Model.Today))
+                            {
+                                <form method="post" asp-page-handler="Cancel"><input type="hidden" name="TargetId" value="@r.Id" /><button class="btn btn-sm btn-outline-danger">@L["Cancel"]</button></form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            @if (!Model.Requests.Any()) { <p class="text-muted">@L["No leave requests yet."]</p> }
+
+            <h2 class="h6 mt-4">@L["My payslips"]</h2>
+            <table class="table table-sm">
+                <thead><tr><th>@L["Month"]</th><th class="text-end">@L["Gross"]</th><th class="text-end">@L["Deductions"]</th><th class="text-end">@L["Net pay"]</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var p in Model.Payslips)
+                {
+                    <tr>
+                        <td>@p.Year-@p.Month.ToString("00")</td><td class="text-end">@p.Gross.ToString(money)</td><td class="text-end">@p.Deductions.ToString(money)</td><td class="text-end fw-semibold">@p.Net.ToString(money)</td>
+                        <td class="text-end"><a asp-page="Payslip" asp-route-runId="@p.RunId"><i class="bi bi-printer" aria-hidden="true"></i> @L["Payslip"]</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            @if (!Model.Payslips.Any()) { <p class="text-muted">@L["No payslips yet."]</p> }
+        </div>
+    </div>
+}

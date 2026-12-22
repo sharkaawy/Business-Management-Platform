@@ -136,6 +136,35 @@
             }
         }
 
+        @if (Model?.HasModule(ModuleCodes.Hr) == true)
+        {
+            <li class="side-heading">@L["Human resources"]</li>
+            @if (Show(ModuleCodes.Hr, Permissions.Employees.View))
+            {
+                <li><a class="@Cls(current == "/Hr/Index")" asp-page="/Hr/Index"><i class="bi bi-people-fill"></i> @L["HR overview"]</a></li>
+                <li><a class="@Cls(Active("/Hr/Employees/Index"))" asp-page="/Hr/Employees/Index"><i class="bi bi-person-vcard"></i> @L["Employees"]</a></li>
+            }
+            @if (Show(ModuleCodes.Hr, Permissions.Leaves.View))
+            {
+                <li><a class="@Cls(Active("/Hr/Leave/Index"))" asp-page="/Hr/Leave/Index"><i class="bi bi-calendar2-week"></i> @L["Leave"]</a></li>
+            }
+            @if (Show(ModuleCodes.Hr, Permissions.Attendance.View))
+            {
+                <li><a class="@Cls(Active("/Hr/Attendance/Index"))" asp-page="/Hr/Attendance/Index"><i class="bi bi-clock-history"></i> @L["Attendance"]</a></li>
+            }
+            @if (Show(ModuleCodes.Hr, Permissions.Payroll.View))
+            {
+                <li><a class="@Cls(Active("/Hr/Payroll/Index"))" asp-page="/Hr/Payroll/Index"><i class="bi bi-cash-stack"></i> @L["Payroll"]</a></li>
+                <li><a class="@Cls(Active("/Hr/Payroll/Extras"))" asp-page="/Hr/Payroll/Extras"><i class="bi bi-piggy-bank"></i> @L["Loans and adjustments"]</a></li>
+            }
+            @if (Show(ModuleCodes.Hr, Permissions.Employees.View))
+            {
+                <li><a class="@Cls(Active("/Hr/Structure/Index"))" asp-page="/Hr/Structure/Index"><i class="bi bi-diagram-3"></i> @L["Departments and positions"]</a></li>
+                <li><a class="@Cls(Active("/Hr/Settings/Index"))" asp-page="/Hr/Settings/Index"><i class="bi bi-sliders"></i> @L["HR settings"]</a></li>
+            }
+            <li><a class="@Cls(Active("/Hr/My/Index", "/Hr/My/Payslip"))" asp-page="/Hr/My/Index"><i class="bi bi-person-badge"></i> @L["My HR"]</a></li>
+        }
+
         @if (branches || warehouses || members || roles || settings || audit)
         {
             <li class="side-heading">@L["Administration"]</li>

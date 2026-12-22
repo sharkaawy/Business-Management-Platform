@@ -190,6 +190,32 @@ public static class Permissions
         public const string Refund = "OnlinePayments.Refund";
     }
 
+    public static class Employees
+    {
+        public const string View = "Employees.View";
+        public const string Manage = "Employees.Manage";
+    }
+
+    public static class Leaves
+    {
+        public const string View = "Leaves.View";
+        public const string Manage = "Leaves.Manage";
+        public const string Approve = "Leaves.Approve";
+    }
+
+    public static class Attendance
+    {
+        public const string View = "Attendance.View";
+        public const string Manage = "Attendance.Manage";
+    }
+
+    public static class Payroll
+    {
+        public const string View = "Payroll.View";
+        public const string Manage = "Payroll.Manage";
+        public const string Approve = "Payroll.Approve";
+    }
+
     public static class Dashboard
     {
         public const string View = "Dashboard.View";
@@ -282,6 +308,16 @@ public static class Permissions
         new(OnlinePayments.Initiate, ModuleCodes.OnlinePayments, false),
         new(OnlinePayments.ManageGateway, ModuleCodes.OnlinePayments, true),
         new(OnlinePayments.Refund, ModuleCodes.OnlinePayments, true),
+        new(Employees.View, ModuleCodes.Hr, false),
+        new(Employees.Manage, ModuleCodes.Hr, false),
+        new(Leaves.View, ModuleCodes.Hr, false),
+        new(Leaves.Manage, ModuleCodes.Hr, false),
+        new(Leaves.Approve, ModuleCodes.Hr, false),
+        new(Attendance.View, ModuleCodes.Hr, false),
+        new(Attendance.Manage, ModuleCodes.Hr, false),
+        new(Payroll.View, ModuleCodes.Hr, true),
+        new(Payroll.Manage, ModuleCodes.Hr, true),
+        new(Payroll.Approve, ModuleCodes.Hr, true),
         new(Dashboard.View, ModuleCodes.Reports, false),
         new(Reports.Sales, ModuleCodes.Reports, false),
         new(Reports.Purchases, ModuleCodes.Reports, false),

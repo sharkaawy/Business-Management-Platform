@@ -316,9 +316,10 @@ body { background: radial-gradient(1100px 420px at 100% -10%, rgba(54, 81, 212, 
 .q-blue { background: rgba(54, 81, 212, .13); color: #2a40b0; }
 .q-violet { background: rgba(124, 77, 255, .14); color: #5b32d6; }
 .q-teal { background: rgba(15, 148, 136, .14); color: #0b7a70; }
+.q-sky { background: rgba(14, 165, 233, .14); color: #0a78b0; }
 .q-amber { background: rgba(217, 119, 6, .15); color: #b45309; }
 .q-rose { background: rgba(225, 29, 72, .12); color: #be123c; }
-[data-bs-theme="dark"] :is(.q-blue, .q-violet, .q-teal, .q-amber, .q-rose) { filter: brightness(1.6) saturate(.9); }
+[data-bs-theme="dark"] :is(.q-blue, .q-violet, .q-teal, .q-amber, .q-rose, .q-sky) { filter: brightness(1.6) saturate(.9); }
 
 /* menu: groups fold, the one that holds the open page stays open */
 .side-heading { cursor: pointer; display: flex; align-items: center; justify-content: space-between; user-select: none; border-radius: .5rem; }

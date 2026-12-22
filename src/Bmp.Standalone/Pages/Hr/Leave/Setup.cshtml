@@ -1,0 +1,94 @@
+@page
+@model Bmp.Web.Pages.Hr.Leave.SetupModel
+@using Bmp.Domain.Hr
+@{
+    ViewData["Title"] = L["Leave types and holidays"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Leave types and holidays"]</h1>
+    <a asp-page="Index" class="btn btn-outline-secondary">@L["Leave"]</a>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<h2 class="h5">@L["Leave types"]</h2>
+<p class="text-muted small">@L["Days per year are given to every employee when the year opens. Leave types that are not tracked (unpaid, one-off) have no balance."]</p>
+<table class="table table-sm">
+    <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th class="text-end">@L["Days per year"]</th><th>@L["Paid"]</th><th>@L["Calendar days"]</th><th class="text-end">@L["Carry over up to"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var t in Model.Types)
+    {
+        <tr>
+            <td>@t.Code</td>
+            @if (Model.CanManage)
+            {
+                <td>
+                    <form method="post" asp-page-handler="EditType" id="t-@t.Id">
+                        <input type="hidden" name="TargetId" value="@t.Id" />
+                        <div class="d-flex gap-1"><input name="Name" value="@t.Name" class="form-control form-control-sm" required maxlength="100" aria-label="@L["Name"]" /><input name="NameAr" value="@t.NameAr" dir="rtl" class="form-control form-control-sm" maxlength="100" aria-label="@L["Arabic name"]" /></div>
+                    </form>
+                </td>
+                <td><input form="t-@t.Id" name="DaysPerYear" type="number" step="0.5" min="0" value="@t.DaysPerYear" class="form-control form-control-sm text-end" style="width:6rem" aria-label="@L["Days per year"]" /></td>
+                <td><input form="t-@t.Id" type="checkbox" name="IsPaid" value="true" class="form-check-input" checked="@t.IsPaid" aria-label="@L["Paid"]" /></td>
+                <td><input form="t-@t.Id" type="checkbox" name="CountsCalendarDays" value="true" class="form-check-input" checked="@t.CountsCalendarDays" aria-label="@L["Calendar days"]" /></td>
+                <td><input form="t-@t.Id" name="CarryOverMax" type="number" step="0.5" min="0" value="@t.CarryOverMax" class="form-control form-control-sm text-end" style="width:6rem" aria-label="@L["Carry over up to"]" /></td>
+                <td class="text-end">
+                    <div class="d-inline-flex gap-1">
+                        <button form="t-@t.Id" class="btn btn-sm btn-outline-primary">@L["Save"]</button>
+                        <form method="post" asp-page-handler="TypeStatus"><input type="hidden" name="TargetId" value="@t.Id" /><input type="hidden" name="Active" value="@((!t.IsActive).ToString().ToLowerInvariant())" /><button class="btn btn-sm @(t.IsActive ? "btn-outline-secondary" : "btn-outline-success")">@(t.IsActive ? L["Switch off"] : L["Switch on"])</button></form>
+                    </div>
+                </td>
+            }
+            else
+            {
+                <td>@L.Name(t.Name, t.NameAr)</td><td class="text-end">@t.DaysPerYear</td><td>@(t.IsPaid ? L["Yes"] : L["No"])</td><td>@(t.CountsCalendarDays ? L["Yes"] : L["No"])</td><td class="text-end">@t.CarryOverMax</td><td>@L[t.IsActive ? "Active" : "Inactive"]</td>
+            }
+        </tr>
+    }
+    </tbody>
+</table>
+@if (Model.CanManage)
+{
+    <form method="post" asp-page-handler="AddType" class="card mb-4"><div class="card-body row g-2">
+        <h3 class="h6">@L["New leave type"]</h3>
+        <div class="col-6 col-md-2"><input name="Code" class="form-control form-control-sm" placeholder="@L["Code"]" required maxlength="20" dir="ltr" /></div>
+        <div class="col-6 col-md-3"><input name="Name" class="form-control form-control-sm" placeholder="@L["Name"]" required maxlength="100" /></div>
+        <div class="col-6 col-md-3"><input name="NameAr" class="form-control form-control-sm" placeholder="@L["Arabic name"]" dir="rtl" maxlength="100" /></div>
+        <div class="col-6 col-md-2">
+            <select name="Kind" class="form-select form-select-sm" aria-label="@L["Kind"]">@foreach (var k in Enum.GetValues<LeaveKind>()) { <option value="@k">@L.Enum(k)</option> }</select>
+        </div>
+        <div class="col-6 col-md-2"><input name="DaysPerYear" type="number" step="0.5" min="0" class="form-control form-control-sm" placeholder="@L["Days per year"]" value="0" /></div>
+        <div class="col-6 col-md-2"><input name="CarryOverMax" type="number" step="0.5" min="0" class="form-control form-control-sm" placeholder="@L["Carry over up to"]" value="0" /></div>
+        <div class="col-6 col-md-2 form-check ms-2"><input type="checkbox" name="IsPaid" value="true" class="form-check-input" id="newPaid" checked /><label class="form-check-label" for="newPaid">@L["Paid"]</label></div>
+        <div class="col-6 col-md-2 form-check"><input type="checkbox" name="CountsCalendarDays" value="true" class="form-check-input" id="newCal" /><label class="form-check-label" for="newCal">@L["Calendar days"]</label></div>
+        <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">@L["Add"]</button></div>
+    </div></form>
+}
+
+<h2 class="h5">@L["Public holidays"]</h2>
+<form method="get" class="d-flex gap-2 mb-2 col-md-3">
+    <input name="year" type="number" min="2000" max="2100" value="@Model.Year" class="form-control form-control-sm" aria-label="@L["Year"]" />
+    <button class="btn btn-sm btn-outline-secondary">@L["Show"]</button>
+</form>
+<table class="table table-sm">
+    <thead><tr><th>@L["Date"]</th><th>@L["Name"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var h in Model.Holidays)
+    {
+        <tr>
+            <td>@h.Date.ToString("yyyy-MM-dd")</td><td>@L.Name(h.Name, h.NameAr)</td>
+            <td class="text-end">@if (Model.CanManage) { <form method="post" asp-page-handler="DeleteHoliday" asp-route-year="@Model.Year"><input type="hidden" name="TargetId" value="@h.Id" /><button class="btn btn-sm btn-outline-danger">@L["Delete"]</button></form> }</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Holidays.Any()) { <p class="text-muted">@L["No holidays for this year."]</p> }
+@if (Model.CanManage)
+{
+    <form method="post" asp-page-handler="AddHoliday" asp-route-year="@Model.Year" class="card"><div class="card-body row g-2">
+        <div class="col-md-3"><input name="HolidayDate" type="date" class="form-control form-control-sm" required aria-label="@L["Date"]" /></div>
+        <div class="col-md-4"><input name="Name" class="form-control form-control-sm" placeholder="@L["Name"]" required maxlength="100" /></div>
+        <div class="col-md-3"><input name="NameAr" class="form-control form-control-sm" placeholder="@L["Arabic name"]" dir="rtl" maxlength="100" /></div>
+        <div class="col-md-2"><button class="btn btn-sm btn-primary w-100">@L["Add"]</button></div>
+    </div></form>
+}

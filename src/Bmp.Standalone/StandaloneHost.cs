@@ -173,6 +173,7 @@ internal sealed class StartupService(IServiceProvider services, IConfiguration c
             try
             {
                 await services.MigrateAsync();
+                await RollOutHrAsync(services, cancellationToken);
                 await services.SeedPlatformAdminAsync(configuration);
                 await DemoData.SeedAsync(services, configuration, options.DataDirectory);
                 StandaloneHost.ClearStartupError(options.DataDirectory);
@@ -206,4 +207,11 @@ internal sealed class StartupService(IServiceProvider services, IConfiguration c
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    /// <summary>Companies that existed before the HR section get its module, permissions and defaults.</summary>
+    private static async Task RollOutHrAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        using var scope = services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<Bmp.Application.Hr.HrRollout>().RunAsync(cancellationToken);
+    }
 }

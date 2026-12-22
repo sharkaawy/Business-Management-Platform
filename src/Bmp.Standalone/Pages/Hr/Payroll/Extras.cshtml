@@ -1,0 +1,80 @@
+@page
+@model Bmp.Web.Pages.Hr.Payroll.ExtrasModel
+@using Bmp.Domain.Hr
+@{
+    ViewData["Title"] = L["Loans and adjustments"].Value;
+    var money = "#,##0.000";
+}
+
+<div class="page-head">
+    <h1>@L["Loans and adjustments"]</h1>
+    <a asp-page="Index" class="btn btn-outline-secondary">@L["Payroll"]</a>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<h2 class="h5">@L["Loans and advances"]</h2>
+<table class="table table-sm">
+    <thead><tr><th>@L["Employee"]</th><th>@L["Reason"]</th><th class="text-end">@L["Amount"]</th><th class="text-end">@L["Instalment"]</th><th class="text-end">@L["Balance"]</th><th>@L["Starts"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var l in Model.Loans)
+    {
+        <tr>
+            <td>@l.EmployeeNumber · @l.EmployeeName</td><td>@l.Reason</td><td class="text-end">@l.Principal.ToString(money)</td><td class="text-end">@l.Installment.ToString(money)</td><td class="text-end">@l.Balance.ToString(money)</td>
+            <td>@l.StartYear-@l.StartMonth.ToString("00")</td><td>@L.Enum(l.Status)</td>
+            <td class="text-end">@if (Model.CanManage && l.Status == LoanStatus.Active) { <form method="post" asp-page-handler="CancelLoan"><input type="hidden" name="TargetId" value="@l.Id" /><button class="btn btn-sm btn-outline-danger">@L["Cancel"]</button></form> }</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Loans.Any()) { <p class="text-muted">@L["No loans."]</p> }
+@if (Model.CanManage)
+{
+    <form method="post" asp-page-handler="AddLoan" class="card mb-4"><div class="card-body row g-2">
+        <h3 class="h6">@L["New loan or advance"]</h3>
+        <div class="col-md-4">
+            <label class="form-label small">@L["Employee"]</label>
+            <select name="EmployeeId" class="form-select form-select-sm" required>@foreach (var e in Model.Employees) { <option value="@e.Id">@e.Number · @L.Name(e.Name, e.NameAr)</option> }</select>
+        </div>
+        <div class="col-6 col-md-2"><label class="form-label small">@L["Amount"]</label><input name="Principal" type="number" step="0.001" min="0" class="form-control form-control-sm" required /></div>
+        <div class="col-6 col-md-2"><label class="form-label small">@L["Monthly instalment"]</label><input name="Installment" type="number" step="0.001" min="0" class="form-control form-control-sm" required /></div>
+        <div class="col-6 col-md-2"><label class="form-label small">@L["Starts in year"]</label><input name="Year" type="number" min="2000" max="2100" value="@Model.Year" class="form-control form-control-sm" required /></div>
+        <div class="col-6 col-md-2"><label class="form-label small">@L["Starts in month"]</label><input name="Month" type="number" min="1" max="12" value="@Model.Month" class="form-control form-control-sm" required /></div>
+        <div class="col-md-10"><label class="form-label small">@L["Reason"]</label><input name="Reason" class="form-control form-control-sm" maxlength="500" /></div>
+        <div class="col-md-2 d-flex align-items-end"><button class="btn btn-sm btn-primary w-100">@L["Add"]</button></div>
+    </div></form>
+}
+
+<h2 class="h5">@L["One-off bonuses and deductions"]</h2>
+<table class="table table-sm">
+    <thead><tr><th>@L["Employee"]</th><th>@L["Month"]</th><th>@L["Kind"]</th><th>@L["Description"]</th><th class="text-end">@L["Amount"]</th><th>@L["Applied"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.Adjustments)
+    {
+        <tr>
+            <td>@a.EmployeeNumber · @a.EmployeeName</td><td>@a.Year-@a.Month.ToString("00")</td><td>@L.Enum(a.Kind)</td><td>@a.Description</td><td class="text-end">@a.Amount.ToString(money)</td>
+            <td>@(a.Applied ? L["Yes"] : L["No"])</td>
+            <td class="text-end">@if (Model.CanManage && !a.Applied) { <form method="post" asp-page-handler="DeleteAdjustment"><input type="hidden" name="TargetId" value="@a.Id" /><button class="btn btn-sm btn-outline-danger">@L["Delete"]</button></form> }</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Adjustments.Any()) { <p class="text-muted">@L["Nothing here yet."]</p> }
+@if (Model.CanManage)
+{
+    <form method="post" asp-page-handler="AddAdjustment" class="card"><div class="card-body row g-2">
+        <h3 class="h6">@L["New bonus or deduction"]</h3>
+        <div class="col-md-4">
+            <label class="form-label small">@L["Employee"]</label>
+            <select name="EmployeeId" class="form-select form-select-sm" required>@foreach (var e in Model.Employees) { <option value="@e.Id">@e.Number · @L.Name(e.Name, e.NameAr)</option> }</select>
+        </div>
+        <div class="col-6 col-md-2"><label class="form-label small">@L["Year"]</label><input name="Year" type="number" min="2000" max="2100" value="@Model.Year" class="form-control form-control-sm" required /></div>
+        <div class="col-6 col-md-2"><label class="form-label small">@L["Month"]</label><input name="Month" type="number" min="1" max="12" value="@Model.Month" class="form-control form-control-sm" required /></div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small">@L["Kind"]</label>
+            <select name="Kind" class="form-select form-select-sm">@foreach (var k in Enum.GetValues<PayrollAdjustmentKind>()) { <option value="@k">@L.Enum(k)</option> }</select>
+        </div>
+        <div class="col-6 col-md-2"><label class="form-label small">@L["Amount"]</label><input name="Amount" type="number" step="0.001" min="0" class="form-control form-control-sm" required /></div>
+        <div class="col-md-10"><label class="form-label small">@L["Description"]</label><input name="Description" class="form-control form-control-sm" maxlength="250" required /></div>
+        <div class="col-md-2 d-flex align-items-end"><button class="btn btn-sm btn-primary w-100">@L["Add"]</button></div>
+    </div></form>
+}

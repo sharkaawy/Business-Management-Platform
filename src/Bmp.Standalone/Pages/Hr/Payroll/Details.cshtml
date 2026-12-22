@@ -1,0 +1,74 @@
+@page "{id:guid}"
+@model Bmp.Web.Pages.Hr.Payroll.DetailsModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Hr
+@{
+    var run = Model.Run!.Run;
+    ViewData["Title"] = $"{L["Payroll"].Value} {run.Year}-{run.Month:00}";
+    var money = "#,##0.000";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="mb-0">@L["Payroll"] @run.Year-@run.Month.ToString("00") <small class="text-muted">@L.Enum(run.Status)</small></h1>
+    </div>
+    <a asp-page="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left-short rtl-flip" aria-hidden="true"></i> @L["Payroll"]</a>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="card stat"><span class="icon info"><i class="bi bi-people"></i></span><span><span class="value">@run.Employees</span><br /><span class="label">@L["Employees"]</span></span></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat"><span class="icon"><i class="bi bi-cash"></i></span><span><span class="value">@run.TotalGross.ToString(money)</span><br /><span class="label">@L["Gross"]</span></span></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat"><span class="icon warn"><i class="bi bi-dash-circle"></i></span><span><span class="value">@run.TotalDeductions.ToString(money)</span><br /><span class="label">@L["Deductions"]</span></span></div></div>
+    <div class="col-6 col-lg-3"><div class="card stat"><span class="icon"><i class="bi bi-wallet2"></i></span><span><span class="value">@run.TotalNet.ToString(money)</span><br /><span class="label">@L["Net pay"]</span></span></div></div>
+</div>
+
+@if (run.Status == PayrollRunStatus.Draft && Model.Can(Permissions.Payroll.Manage))
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <form method="post" asp-page-handler="Rebuild" asp-route-id="@Model.Id"><button class="btn btn-outline-primary"><i class="bi bi-arrow-repeat"></i> @L["Rebuild from current data"]</button></form>
+        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id"><button class="btn btn-outline-danger">@L["Delete draft"]</button></form>
+        @if (Model.Can(Permissions.Payroll.Approve))
+        {
+            <form method="post" asp-page-handler="Approve" asp-route-id="@Model.Id"><button class="btn btn-primary">@L["Approve payroll"]</button></form>
+        }
+    </div>
+}
+else if (run.Status == PayrollRunStatus.Approved && Model.Can(Permissions.Payroll.Approve))
+{
+    <form method="post" asp-page-handler="Pay" asp-route-id="@Model.Id" class="card mb-3"><div class="card-body row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">@L["Paid from"]</label>
+            <select name="FinancialAccountId" class="form-select" required>
+                @foreach (var a in Model.Accounts) { <option value="@a.Id">@L.Name(a.Name, a.NameAr) (@L.Enum(a.AccountType))</option> }
+            </select>
+        </div>
+        <div class="col-md-3"><label class="form-label">@L["Date"]</label><input name="PayDate" type="date" class="form-control" /></div>
+        <div class="col-md-4"><button class="btn btn-primary w-100">@L["Pay and record the expense"]</button></div>
+        <p class="text-muted small mb-0">@L["Records one expense for the net pay in the Salaries and wages category and takes it out of the chosen account."]</p>
+    </div></form>
+}
+else if (run.Status == PayrollRunStatus.Paid && run.ExpenseId is { } expenseId && Model.Can(Permissions.Expenses.View))
+{
+    <p><a asp-page="/Finance/Expenses/Details" asp-route-id="@expenseId"><i class="bi bi-receipt"></i> @L["Open the expense"]</a></p>
+}
+
+<table class="table table-sm">
+    <thead><tr><th>@L["Employee"]</th><th class="text-end">@L["Days"]</th><th class="text-end">@L["Basic"]</th><th class="text-end">@L["Allowances"]</th><th class="text-end">@L["Overtime"]</th><th class="text-end">@L["Gross"]</th><th class="text-end">@L["Deductions"]</th><th class="text-end">@L["Net pay"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var l in Model.Run!.Lines)
+    {
+        <tr>
+            <td>@l.Number · @l.Name</td>
+            <td class="text-end">@l.EntitledDays</td>
+            <td class="text-end">@l.Basic.ToString(money)</td>
+            <td class="text-end">@((l.Housing + l.Transport + l.Other + l.Additions).ToString(money))</td>
+            <td class="text-end">@l.Overtime.ToString(money)</td>
+            <td class="text-end">@l.Gross.ToString(money)</td>
+            <td class="text-end">@l.Deductions.ToString(money)</td>
+            <td class="text-end fw-semibold">@l.Net.ToString(money)</td>
+            <td class="text-end"><a asp-page="Payslip" asp-route-runId="@Model.Id" asp-route-employeeId="@l.EmployeeId"><i class="bi bi-printer" aria-hidden="true"></i> @L["Payslip"]</a></td>
+        </tr>
+    }
+    </tbody>
+</table>

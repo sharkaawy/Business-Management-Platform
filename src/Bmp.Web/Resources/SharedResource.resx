@@ -375,4 +375,55 @@
   <data name="Roles.Owner" xml:space="preserve"><value>Owner</value></data>
   <data name="Roles.Sales" xml:space="preserve"><value>Sales</value></data>
   <data name="Roles.Storekeeper" xml:space="preserve"><value>Storekeeper</value></data>
+  <data name="Errors.Hr.AdjustmentNotFound" xml:space="preserve"><value>The adjustment was not found.</value></data>
+  <data name="Errors.Hr.AlreadyTerminated" xml:space="preserve"><value>The employee has already left.</value></data>
+  <data name="Errors.Hr.AmountInvalid" xml:space="preserve"><value>The amount must be more than zero.</value></data>
+  <data name="Errors.Hr.BalanceInvalid" xml:space="preserve"><value>The balance is not valid. It cannot be less than the days already used.</value></data>
+  <data name="Errors.Hr.BalanceTooLow" xml:space="preserve"><value>The leave balance does not cover these days.</value></data>
+  <data name="Errors.Hr.BirthAfterHire" xml:space="preserve"><value>The date of birth must be before the hire date.</value></data>
+  <data name="Errors.Hr.Changed" xml:space="preserve"><value>This record was changed by someone else. Reload and try again.</value></data>
+  <data name="Errors.Hr.CheckOutBeforeIn" xml:space="preserve"><value>The check-out time must be after the check-in time.</value></data>
+  <data name="Errors.Hr.CodeTaken" xml:space="preserve"><value>Another record already uses this code.</value></data>
+  <data name="Errors.Hr.DaysInvalid" xml:space="preserve"><value>The number of days is not valid.</value></data>
+  <data name="Errors.Hr.DepartmentNotFound" xml:space="preserve"><value>The department was not found.</value></data>
+  <data name="Errors.Hr.DocumentNotFound" xml:space="preserve"><value>The document was not found.</value></data>
+  <data name="Errors.Hr.Duplicate" xml:space="preserve"><value>A record with the same unique value already exists.</value></data>
+  <data name="Errors.Hr.EmailInvalid" xml:space="preserve"><value>The email address is not valid.</value></data>
+  <data name="Errors.Hr.EmployeeNotActive" xml:space="preserve"><value>The employee is no longer working here.</value></data>
+  <data name="Errors.Hr.EmployeeNotFound" xml:space="preserve"><value>The employee was not found.</value></data>
+  <data name="Errors.Hr.ExpiryBeforeIssue" xml:space="preserve"><value>The expiry date must be after the issue date.</value></data>
+  <data name="Errors.Hr.HolidayExists" xml:space="preserve"><value>A holiday is already set on this date.</value></data>
+  <data name="Errors.Hr.HolidayNotFound" xml:space="preserve"><value>The holiday was not found.</value></data>
+  <data name="Errors.Hr.LeaveBeforeHire" xml:space="preserve"><value>The leave cannot start before the hire date.</value></data>
+  <data name="Errors.Hr.LeaveCannotCancel" xml:space="preserve"><value>This request can no longer be cancelled.</value></data>
+  <data name="Errors.Hr.LeaveDatesInvalid" xml:space="preserve"><value>The end date must not be before the start date.</value></data>
+  <data name="Errors.Hr.LeaveNoWorkingDays" xml:space="preserve"><value>The chosen dates have no working days.</value></data>
+  <data name="Errors.Hr.LeaveNotFound" xml:space="preserve"><value>The leave request was not found.</value></data>
+  <data name="Errors.Hr.LeaveNotPending" xml:space="preserve"><value>Only a request that is waiting can be decided.</value></data>
+  <data name="Errors.Hr.LeaveOverlaps" xml:space="preserve"><value>The employee already has leave on these dates.</value></data>
+  <data name="Errors.Hr.LeaveTypeNotFound" xml:space="preserve"><value>The leave type was not found or is switched off.</value></data>
+  <data name="Errors.Hr.LoanCannotCancel" xml:space="preserve"><value>Only a loan that has not been repaid at all can be cancelled.</value></data>
+  <data name="Errors.Hr.LoanInvalid" xml:space="preserve"><value>The loan amount or instalment is not valid.</value></data>
+  <data name="Errors.Hr.LoanNotFound" xml:space="preserve"><value>The loan was not found.</value></data>
+  <data name="Errors.Hr.NotLinked" xml:space="preserve"><value>Your account is not linked to an employee file. Ask HR to link it.</value></data>
+  <data name="Errors.Hr.NotTerminated" xml:space="preserve"><value>The employee has not left.</value></data>
+  <data name="Errors.Hr.OwnManager" xml:space="preserve"><value>An employee cannot be their own manager.</value></data>
+  <data name="Errors.Hr.PeriodClosed" xml:space="preserve"><value>This month's payroll is already approved.</value></data>
+  <data name="Errors.Hr.PeriodInvalid" xml:space="preserve"><value>The year or month is not valid.</value></data>
+  <data name="Errors.Hr.PositionNotFound" xml:space="preserve"><value>The position was not found.</value></data>
+  <data name="Errors.Hr.ProbationBeforeHire" xml:space="preserve"><value>The probation end must not be before the hire date.</value></data>
+  <data name="Errors.Hr.RunEmpty" xml:space="preserve"><value>The payroll has no payslips.</value></data>
+  <data name="Errors.Hr.RunExists" xml:space="preserve"><value>A payroll for this month already exists.</value></data>
+  <data name="Errors.Hr.RunNoEmployees" xml:space="preserve"><value>No employee with a salary was employed in this month.</value></data>
+  <data name="Errors.Hr.RunNotApproved" xml:space="preserve"><value>Only an approved payroll can be paid.</value></data>
+  <data name="Errors.Hr.RunNotDraft" xml:space="preserve"><value>Only a draft payroll can be changed.</value></data>
+  <data name="Errors.Hr.RunNotFound" xml:space="preserve"><value>The payroll was not found.</value></data>
+  <data name="Errors.Hr.RunNothingToPay" xml:space="preserve"><value>The payroll has nothing to pay.</value></data>
+  <data name="Errors.Hr.SalaryInvalid" xml:space="preserve"><value>The basic salary must be above zero and allowances cannot be negative.</value></data>
+  <data name="Errors.Hr.SettingsInvalid" xml:space="preserve"><value>One of the HR settings is out of range.</value></data>
+  <data name="Errors.Hr.TerminationBeforeHire" xml:space="preserve"><value>The leaving date cannot be before the hire date.</value></data>
+  <data name="Errors.Hr.TextTooLong" xml:space="preserve"><value>The text is too long.</value></data>
+  <data name="Errors.Hr.UserAlreadyLinked" xml:space="preserve"><value>This account is already linked to another employee.</value></data>
+  <data name="Errors.Hr.UserNotMember" xml:space="preserve"><value>This account is not a member of the business.</value></data>
+  <data name="Modules.HR" xml:space="preserve"><value>Human resources</value></data>
 </root>

@@ -1,0 +1,72 @@
+@page
+@model Bmp.Web.Pages.Hr.Structure.IndexModel
+@{
+    ViewData["Title"] = L["Departments and positions"].Value;
+}
+
+<div class="page-head"><h1>@L["Departments and positions"]</h1></div>
+@await Html.PartialAsync("_Message", Model)
+
+@functions {
+    // One block for each list: the table, then a form to add a row. A row is edited in place.
+}
+
+<div class="row g-4">
+    @foreach (var section in new[] { "Department", "Position" })
+    {
+        var rows = section == "Department" ? Model.Departments : Model.Positions;
+        <div class="col-lg-6">
+            <h2 class="h5">@(section == "Department" ? L["Departments"] : L["Positions"])</h2>
+            <table class="table table-sm">
+                <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Arabic name"]</th><th class="text-end">@L["Employees"]</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var r in rows)
+                {
+                    <tr>
+                        <td>@r.Code</td>
+                        @if (Model.CanManage)
+                        {
+                            <td colspan="2">
+                                <form method="post" asp-page-handler="Edit@(section)" class="d-flex gap-1" id="f-@r.Id">
+                                    <input type="hidden" name="TargetId" value="@r.Id" />
+                                    <input name="Name" value="@r.Name" class="form-control form-control-sm" maxlength="100" required aria-label="@L["Name"]" />
+                                    <input name="NameAr" value="@r.NameAr" class="form-control form-control-sm" dir="rtl" maxlength="100" aria-label="@L["Arabic name"]" />
+                                    <button class="btn btn-sm btn-outline-primary">@L["Save"]</button>
+                                </form>
+                            </td>
+                        }
+                        else
+                        {
+                            <td>@r.Name</td><td dir="rtl">@r.NameAr</td>
+                        }
+                        <td class="text-end">@r.Employees</td>
+                        <td class="text-end">
+                            @if (Model.CanManage)
+                            {
+                                <form method="post" asp-page-handler="@(section)Status">
+                                    <input type="hidden" name="TargetId" value="@r.Id" /><input type="hidden" name="Active" value="@((!r.IsActive).ToString().ToLowerInvariant())" />
+                                    <button class="btn btn-sm @(r.IsActive ? "btn-outline-secondary" : "btn-outline-success")">@(r.IsActive ? L["Switch off"] : L["Switch on"])</button>
+                                </form>
+                            }
+                            else
+                            {
+                                @L[r.IsActive ? "Active" : "Inactive"]
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            @if (!rows.Any()) { <p class="text-muted">@L["Nothing here yet."]</p> }
+            @if (Model.CanManage)
+            {
+                <form method="post" asp-page-handler="Add@(section)" class="card"><div class="card-body row g-2">
+                    <div class="col-4"><input name="Code" class="form-control form-control-sm" placeholder="@L["Code"]" maxlength="20" required dir="ltr" /></div>
+                    <div class="col-8"><input name="Name" class="form-control form-control-sm" placeholder="@L["Name"]" maxlength="100" required /></div>
+                    <div class="col-8"><input name="NameAr" class="form-control form-control-sm" placeholder="@L["Arabic name"]" maxlength="100" dir="rtl" /></div>
+                    <div class="col-4"><button class="btn btn-sm btn-primary w-100">@L["Add"]</button></div>
+                </div></form>
+            }
+        </div>
+    }
+</div>

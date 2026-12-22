@@ -263,6 +263,12 @@ public sealed partial class StandaloneHostTests(StandaloneHostFixture fixture) :
             counts.GetValueOrDefault(service).ShouldBeGreaterThanOrEqualTo(20, service + " in " + string.Join(", ", counts.Select(c => $"{c.Key}={c.Value}")));
         }
 
+        // Human resources: a staff, leave, a fortnight of attendance and last month's payroll, paid.
+        counts.GetValueOrDefault("الموظفون").ShouldBeGreaterThanOrEqualTo(10);
+        counts.GetValueOrDefault("طلبات الإجازة").ShouldBeGreaterThanOrEqualTo(5);
+        counts.GetValueOrDefault("سجلات الحضور").ShouldBeGreaterThanOrEqualTo(20);
+        counts.GetValueOrDefault("مسيرات الرواتب").ShouldBe(1);
+
         // Loading it twice is refused, not doubled.
         (await client.GetStringAsync("/Settings/SampleData")).ShouldContain("alert alert-info");
 

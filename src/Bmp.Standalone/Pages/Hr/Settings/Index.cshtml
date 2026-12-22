@@ -1,0 +1,37 @@
+@page
+@model Bmp.Web.Pages.Hr.Settings.IndexModel
+@{
+    ViewData["Title"] = L["HR settings"].Value;
+    var s = Model.Current;
+}
+
+<div class="page-head"><h1>@L["HR settings"]</h1></div>
+@await Html.PartialAsync("_Message", Model)
+
+<div class="alert alert-info"><i class="bi bi-info-circle" aria-hidden="true"></i> <div>@L["The defaults follow the Sultanate of Oman (weekend Friday and Saturday, social insurance for Omanis only). They are estimates: check them against the current law and your contracts."]</div></div>
+
+@if (s is not null)
+{
+    <form method="post" class="card"><fieldset class="card-body row g-3" disabled="@(!Model.CanManage)">
+        <div class="col-12">
+            <label class="form-label d-block">@L["Weekend days"]</label>
+            @foreach (var day in HrLists.WeekDays)
+            {
+                var bit = (int)day;
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Weekend" value="@bit" id="wk-@bit" checked="@((s.WeekendMask & (1 << bit)) != 0)" />
+                    <label class="form-check-label" for="wk-@bit">@System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.GetDayName(day)</label>
+                </div>
+            }
+        </div>
+        <div class="col-6 col-md-3"><label class="form-label">@L["Shift starts"]</label><input name="ShiftStart" type="time" value="@s.ShiftStart.ToString("HH:mm")" class="form-control" required /></div>
+        <div class="col-6 col-md-3"><label class="form-label">@L["Shift hours"]</label><input name="ShiftHours" type="number" step="0.25" min="1" max="24" value="@s.ShiftHours" class="form-control" required /></div>
+        <div class="col-6 col-md-3"><label class="form-label">@L["Late grace (minutes)"]</label><input name="LateGraceMinutes" type="number" min="0" max="240" value="@s.LateGraceMinutes" class="form-control" required /></div>
+        <div class="col-6 col-md-3"><label class="form-label">@L["Overtime rate (× hourly pay)"]</label><input name="OvertimeRate" type="number" step="0.05" min="1" max="5" value="@s.OvertimeRate" class="form-control" required /></div>
+        <div class="col-6 col-md-3"><label class="form-label">@L["Days in a pay month"]</label><input name="DaysPerMonth" type="number" min="20" max="31" value="@s.DaysPerMonth" class="form-control" required /></div>
+        <div class="col-6 col-md-3"><label class="form-label">@L["Employee insurance rate (%)"]</label><input name="EmployeeSocialRate" type="number" step="0.01" min="0" max="100" value="@s.EmployeeSocialRate" class="form-control" required /></div>
+        <div class="col-6 col-md-3"><label class="form-label">@L["Employer insurance rate (%)"]</label><input name="EmployerSocialRate" type="number" step="0.01" min="0" max="100" value="@s.EmployerSocialRate" class="form-control" required /></div>
+        <div class="col-6 col-md-3"><label class="form-label">@L["Insurable salary cap (monthly)"]</label><input name="SocialInsuranceCap" type="number" step="0.001" min="0" value="@s.SocialInsuranceCap" class="form-control" required /></div>
+        @if (Model.CanManage) { <div class="col-12"><button class="btn btn-primary">@L["Save"]</button></div> }
+    </fieldset></form>
+}

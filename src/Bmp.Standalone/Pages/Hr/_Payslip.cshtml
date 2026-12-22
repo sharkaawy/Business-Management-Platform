@@ -1,0 +1,53 @@
+@model Bmp.Application.Hr.PayslipView
+@* One payslip, shared by the HR page and the employee's own page. Prints on one sheet. *@
+@{
+    var l = Model.Line;
+    var money = "#,##0.000";
+    string M(decimal v) => v.ToString(money);
+}
+<article class="card payslip">
+    <div class="card-body">
+        <div class="d-flex justify-content-between flex-wrap gap-2 border-bottom pb-2 mb-3">
+            <div>
+                <h2 class="h5 mb-0">@L["Payslip"] · @Model.Run.Year-@Model.Run.Month.ToString("00")</h2>
+                <div class="text-muted">@L.Name(Model.Company, Model.CompanyAr)</div>
+            </div>
+            <div class="text-md-end">
+                <div class="fw-semibold">@l.Name</div>
+                <div class="text-muted small">@l.Number · @L.Name(Model.Position ?? "", Model.PositionAr) @(Model.Department is null ? "" : "· ") @L.Name(Model.Department ?? "", Model.DepartmentAr)</div>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <h3 class="h6">@L["Earnings"]</h3>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        <tr><td>@L["Basic salary"]</td><td class="text-end">@M(l.Basic)</td></tr>
+                        <tr><td>@L["Housing allowance"]</td><td class="text-end">@M(l.Housing)</td></tr>
+                        <tr><td>@L["Transport allowance"]</td><td class="text-end">@M(l.Transport)</td></tr>
+                        <tr><td>@L["Other allowance"]</td><td class="text-end">@M(l.Other)</td></tr>
+                        <tr><td>@L["Overtime"] (@l.OvertimeMinutes @L["min"])</td><td class="text-end">@M(l.Overtime)</td></tr>
+                        <tr><td>@L["Bonuses and additions"]</td><td class="text-end">@M(l.Additions)</td></tr>
+                        <tr class="fw-bold"><td>@L["Gross"]</td><td class="text-end">@M(l.Gross)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h3 class="h6">@L["Deductions"]</h3>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        <tr><td>@L["Absence and unpaid leave"] (@(l.AbsentDays + l.UnpaidLeaveDays) @L["days"])</td><td class="text-end">@M(l.Absence)</td></tr>
+                        <tr><td>@L["Social insurance (employee)"]</td><td class="text-end">@M(l.SocialEmployee)</td></tr>
+                        <tr><td>@L["Loan instalment"]</td><td class="text-end">@M(l.Loan)</td></tr>
+                        <tr><td>@L["Other deductions"]</td><td class="text-end">@M(l.OtherDeductions)</td></tr>
+                        <tr class="fw-bold"><td>@L["Deductions"]</td><td class="text-end">@M(l.Deductions)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center border-top mt-3 pt-3">
+            <div class="text-muted small">@L["Paid days"]: @l.EntitledDays @if (!string.IsNullOrWhiteSpace(Model.Iban)) { <span class="ms-3" dir="ltr">IBAN @Model.Iban</span> }</div>
+            <div class="h4 mb-0">@L["Net pay"]: @M(l.Net) <small class="text-muted">@Model.CurrencyCode</small></div>
+        </div>
+    </div>
+</article>

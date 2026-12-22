@@ -61,6 +61,9 @@
     bad: ["مرفوض", "منتهي", "فاشلة"],
   };
   Object.entries(pillsAr).forEach(([kind, words]) => words.forEach((w) => lookup.set(w, kind)));
+  // human resources
+  ["Terminated", "Left", "Settled"].forEach((w) => lookup.set(w, "neutral")); ["منتهي الخدمة", "مسدّدة"].forEach((w) => lookup.set(w, "neutral"));
+  lookup.set("مدفوع", "ok"); lookup.set("حاضر", "ok"); lookup.set("Present", "ok"); lookup.set("غائب", "bad"); lookup.set("Absent", "bad"); lookup.set("في إجازة", "info"); lookup.set("OnLeave", "info"); lookup.set("On leave", "info");
   lookup.set("Overdue", "bad"); lookup.set("متأخر", "bad"); lookup.set("PartiallyPaid", "warn"); lookup.set("Issued", "info");
 
   function pill(el) {

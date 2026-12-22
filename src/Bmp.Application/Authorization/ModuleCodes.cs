@@ -20,6 +20,7 @@ public static class ModuleCodes
     public const string Expenses = "EXPENSES";
     public const string OnlinePayments = "ONLINE_PAYMENTS";
     public const string Pos = "POS";
+    public const string Hr = "HR";
     public const string Reports = "REPORTS";
 
     public static IReadOnlyList<ModuleDefinition> All { get; } =
@@ -41,6 +42,7 @@ public static class ModuleCodes
         new(Expenses, IsCore: false, SortOrder: 510, DependsOn: [Payments]),
         new(OnlinePayments, IsCore: false, SortOrder: 520, DependsOn: [Payments, Sales]),
         new(Pos, IsCore: false, SortOrder: 600, DependsOn: [Sales, Payments]),
+        new(Hr, IsCore: false, SortOrder: 650, DependsOn: [Expenses]),
         new(Reports, IsCore: false, SortOrder: 700, DependsOn: []),
     ];
 }

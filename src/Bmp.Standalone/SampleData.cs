@@ -4,12 +4,14 @@ using Bmp.Application.Abstractions.Messaging;
 using Bmp.Application.Branches;
 using Bmp.Application.Catalog;
 using Bmp.Application.Finance;
+using Bmp.Application.Hr;
 using Bmp.Application.Inventory;
 using Bmp.Application.Purchasing;
 using Bmp.Application.Sales;
 using Bmp.Domain.Common;
 using Bmp.Domain.Core;
 using Bmp.Domain.Finance;
+using Bmp.Domain.Hr;
 using Bmp.Domain.Inventory;
 
 namespace Bmp.Standalone;
@@ -82,6 +84,7 @@ public sealed class SampleDataBuilder(IServiceProvider services, ActivityAutoSet
         await ReturnsAsync(main.Id, sales, purchases);
         await MoneyAsync(mainBranch.Id, suppliers, customers, cash, bank, vat);
         await StockMovementsAsync(main.Id, extraWarehouses, goods, piece);
+        await HrAsync(mainBranch.Id, cash.Concat(bank).ToList());
 
         return new SampleDataReport(_added.Select(a => (a.Key, a.Value)).ToList(), _skipped);
     }
@@ -502,6 +505,102 @@ public sealed class SampleDataBuilder(IServiceProvider services, ActivityAutoSet
             {
                 Try(await Send<StartCountCommand, Result>(new StartCountCommand(countId)), null);
             }
+        }
+    }
+
+    // ---- human resources ----------------------------------------------------------------------------------------------------------
+
+    private static readonly (string En, string Ar, string Nationality, EmployeeGender Gender, decimal Basic, string Department, string Position)[] Staff =
+    [
+        ("Salim Al Balushi", "سالم البلوشي", "OM", EmployeeGender.Male, 900m, "MGT", "MGR"),
+        ("Aisha Al Harthy", "عائشة الحارثي", "OM", EmployeeGender.Female, 650m, "ACC", "ACCT"),
+        ("Khalid Al Rawahi", "خالد الرواحي", "OM", EmployeeGender.Male, 520m, "SAL", "REP"),
+        ("Fatma Al Saidi", "فاطمة السعيدي", "OM", EmployeeGender.Female, 480m, "SAL", "REP"),
+        ("Mohamed Hassan", "محمد حسن", "EG", EmployeeGender.Male, 700m, "ACC", "ACCT"),
+        ("Rajesh Kumar", "راجيش كومار", "IN", EmployeeGender.Male, 420m, "OPS", "DRV"),
+        ("Sunil Perera", "سونيل بيريرا", "LK", EmployeeGender.Male, 380m, "OPS", "CLK"),
+        ("Maryam Al Kindi", "مريم الكندي", "OM", EmployeeGender.Female, 450m, "SAL", "CLK"),
+        ("Yusuf Al Mamari", "يوسف المعمري", "OM", EmployeeGender.Male, 560m, "OPS", "DRV"),
+        ("Anwar Hossain", "أنور حسين", "BD", EmployeeGender.Male, 350m, "OPS", "CLK"),
+        ("Huda Al Lawati", "هدى اللواتي", "OM", EmployeeGender.Female, 600m, "MGT", "ACCT"),
+        ("Said Al Hinai", "سعيد الهنائي", "OM", EmployeeGender.Male, 500m, "SAL", "REP"),
+    ];
+
+    private async Task HrAsync(Guid branch, IReadOnlyList<Guid> accounts)
+    {
+        var today = Today;
+        var departments = new Dictionary<string, Guid>();
+        foreach (var (code, en, ar) in new[] { ("MGT", "Management", "الإدارة"), ("SAL", "Sales", "المبيعات"), ("ACC", "Accounts", "الحسابات"), ("OPS", "Operations", "العمليات") })
+        {
+            if (Try(await Send<CreateDepartmentCommand, Result<Guid>>(new CreateDepartmentCommand("SMP-" + code, en, ar)), "الأقسام") is { } id)
+            {
+                departments[code] = id;
+            }
+        }
+
+        var positions = new Dictionary<string, Guid>();
+        foreach (var (code, en, ar) in new[] { ("MGR", "Manager", "مدير"), ("ACCT", "Accountant", "محاسب"), ("REP", "Sales representative", "مندوب مبيعات"), ("DRV", "Driver", "سائق"), ("CLK", "Clerk", "كاتب") })
+        {
+            if (Try(await Send<CreatePositionCommand, Result<Guid>>(new CreatePositionCommand("SMP-" + code, en, ar)), "المسميات الوظيفية") is { } id)
+            {
+                positions[code] = id;
+            }
+        }
+
+        // Hired well before last month, so that a full month of pay can be built.
+        var employees = new List<Guid>();
+        for (var i = 0; i < Staff.Length; i++)
+        {
+            var (en, ar, nationality, gender, basic, department, position) = Staff[i];
+            var hire = today.AddMonths(-14 - i % 5).AddDays(i);
+            var details = new EmployeeDetails(
+                en, ar, gender, new DateOnly(1985 + i % 12, 1 + i % 12, 1 + i), nationality, (10000000 + i * 1357).ToString(System.Globalization.CultureInfo.InvariantCulture), null,
+                $"employee{i + 1}@example.test", $"9{(1000000 + i * 4231):0000000}", null, null, null,
+                departments.GetValueOrDefault(department) is var d && d != default ? d : null, positions.GetValueOrDefault(position) is var p && p != default ? p : null, null, branch,
+                hire, null, EmploymentType.FullTime, "Bank Muscat", (4000000 + i * 777).ToString(System.Globalization.CultureInfo.InvariantCulture), null, null, nationality == "OM", null);
+            if (Try(await Send<CreateEmployeeCommand, Result<Guid>>(new CreateEmployeeCommand(details)), "الموظفون") is not { } employee)
+            {
+                continue;
+            }
+
+            employees.Add(employee);
+            Try(await Send<SetEmployeeSalaryCommand, Result>(new SetEmployeeSalaryCommand(employee, basic, decimal.Truncate(basic * 0.2m), 30m, 0m)), null);
+        }
+
+        // Leave: a few approved in the past, one waiting for a decision.
+        var types = Ok(await Send<ListLeaveTypesQuery, Result<IReadOnlyList<LeaveTypeView>>>(new ListLeaveTypesQuery()), "leave types");
+        var annual = types.FirstOrDefault(t => t.Kind == LeaveKind.Annual);
+        var sick = types.FirstOrDefault(t => t.Kind == LeaveKind.Sick);
+        if (annual is not null && sick is not null)
+        {
+            for (var i = 0; i < Math.Min(employees.Count, 6); i++)
+            {
+                var start = today.AddDays(-40 + i * 3);
+                var kind = i % 3 == 2 ? sick : annual;
+                if (Try(await Send<CreateLeaveRequestCommand, Result<Guid>>(new CreateLeaveRequestCommand(employees[i], kind.Id, start, start.AddDays(2), null)), "طلبات الإجازة") is { } request && i < 5)
+                {
+                    Try(await Send<ApproveLeaveRequestCommand, Result>(new ApproveLeaveRequestCommand(request, null)), null);
+                }
+            }
+        }
+
+        // Attendance for the last working days.
+        for (var back = 1; back <= 10; back++)
+        {
+            var entries = employees.Select((e, i) => new AttendanceEntry(e, AttendanceStatus.Present, new TimeOnly(8, i % 4 == 0 ? 25 : 0), new TimeOnly(i % 3 == 0 ? 17 : 16, 0), null)).ToList();
+            if (entries.Count > 0 && Try(await Send<SaveAttendanceDayCommand, Result<int>>(new SaveAttendanceDayCommand(today.AddDays(-back), entries)), null) is > 0)
+            {
+                Add("سجلات الحضور", entries.Count);
+            }
+        }
+
+        // Last month's payroll, approved and paid from the first account.
+        var previous = today.AddMonths(-1);
+        if (employees.Count > 0 && accounts.Count > 0
+            && Try(await Send<CreatePayrollRunCommand, Result<Guid>>(new CreatePayrollRunCommand(previous.Year, previous.Month, branch)), "مسيرات الرواتب") is { } run
+            && Try(await Send<ApprovePayrollRunCommand, Result>(new ApprovePayrollRunCommand(run)), null))
+        {
+            Try(await Send<PayPayrollRunCommand, Result>(new PayPayrollRunCommand(run, accounts[0], today)), null);
         }
     }
 

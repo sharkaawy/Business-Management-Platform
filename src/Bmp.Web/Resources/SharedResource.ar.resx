@@ -1105,4 +1105,55 @@
   <data name="Standard" xml:space="preserve"><value>قياسية</value></data>
   <data name="ZeroRated" xml:space="preserve"><value>نسبة صفرية</value></data>
   <data name="to" xml:space="preserve"><value>إلى</value></data>
+  <data name="Errors.Hr.AdjustmentNotFound" xml:space="preserve"><value>لم يتم العثور على التعديل.</value></data>
+  <data name="Errors.Hr.AlreadyTerminated" xml:space="preserve"><value>الموظف منتهية خدمته بالفعل.</value></data>
+  <data name="Errors.Hr.AmountInvalid" xml:space="preserve"><value>يجب أن يكون المبلغ أكبر من صفر.</value></data>
+  <data name="Errors.Hr.BalanceInvalid" xml:space="preserve"><value>الرصيد غير صالح، ولا يمكن أن يقل عن الأيام المستخدمة.</value></data>
+  <data name="Errors.Hr.BalanceTooLow" xml:space="preserve"><value>رصيد الإجازة لا يكفي لهذه الأيام.</value></data>
+  <data name="Errors.Hr.BirthAfterHire" xml:space="preserve"><value>يجب أن يكون تاريخ الميلاد قبل تاريخ التعيين.</value></data>
+  <data name="Errors.Hr.Changed" xml:space="preserve"><value>تم تعديل هذا السجل من مستخدم آخر. أعد تحميل الصفحة وحاول مرة أخرى.</value></data>
+  <data name="Errors.Hr.CheckOutBeforeIn" xml:space="preserve"><value>يجب أن يكون وقت الانصراف بعد وقت الحضور.</value></data>
+  <data name="Errors.Hr.CodeTaken" xml:space="preserve"><value>يوجد سجل آخر بنفس الرمز.</value></data>
+  <data name="Errors.Hr.DaysInvalid" xml:space="preserve"><value>عدد الأيام غير صالح.</value></data>
+  <data name="Errors.Hr.DepartmentNotFound" xml:space="preserve"><value>لم يتم العثور على القسم.</value></data>
+  <data name="Errors.Hr.DocumentNotFound" xml:space="preserve"><value>لم يتم العثور على المستند.</value></data>
+  <data name="Errors.Hr.Duplicate" xml:space="preserve"><value>يوجد سجل بنفس القيمة الفريدة بالفعل.</value></data>
+  <data name="Errors.Hr.EmailInvalid" xml:space="preserve"><value>البريد الإلكتروني غير صالح.</value></data>
+  <data name="Errors.Hr.EmployeeNotActive" xml:space="preserve"><value>الموظف لم يعد على رأس العمل.</value></data>
+  <data name="Errors.Hr.EmployeeNotFound" xml:space="preserve"><value>لم يتم العثور على الموظف.</value></data>
+  <data name="Errors.Hr.ExpiryBeforeIssue" xml:space="preserve"><value>يجب أن يكون تاريخ الانتهاء بعد تاريخ الإصدار.</value></data>
+  <data name="Errors.Hr.HolidayExists" xml:space="preserve"><value>يوجد إجازة رسمية في هذا التاريخ بالفعل.</value></data>
+  <data name="Errors.Hr.HolidayNotFound" xml:space="preserve"><value>لم يتم العثور على الإجازة الرسمية.</value></data>
+  <data name="Errors.Hr.LeaveBeforeHire" xml:space="preserve"><value>لا يمكن أن تبدأ الإجازة قبل تاريخ التعيين.</value></data>
+  <data name="Errors.Hr.LeaveCannotCancel" xml:space="preserve"><value>لا يمكن إلغاء هذا الطلب الآن.</value></data>
+  <data name="Errors.Hr.LeaveDatesInvalid" xml:space="preserve"><value>يجب ألا يسبق تاريخ النهاية تاريخ البداية.</value></data>
+  <data name="Errors.Hr.LeaveNoWorkingDays" xml:space="preserve"><value>التواريخ المختارة لا تحتوي على أيام عمل.</value></data>
+  <data name="Errors.Hr.LeaveNotFound" xml:space="preserve"><value>لم يتم العثور على طلب الإجازة.</value></data>
+  <data name="Errors.Hr.LeaveNotPending" xml:space="preserve"><value>لا يمكن البت إلا في الطلب المعلّق.</value></data>
+  <data name="Errors.Hr.LeaveOverlaps" xml:space="preserve"><value>لدى الموظف إجازة في هذه التواريخ بالفعل.</value></data>
+  <data name="Errors.Hr.LeaveTypeNotFound" xml:space="preserve"><value>لم يتم العثور على نوع الإجازة أو أنه معطّل.</value></data>
+  <data name="Errors.Hr.LoanCannotCancel" xml:space="preserve"><value>لا يمكن إلغاء إلا السلفة التي لم يُسدَّد منها شيء.</value></data>
+  <data name="Errors.Hr.LoanInvalid" xml:space="preserve"><value>مبلغ السلفة أو القسط غير صالح.</value></data>
+  <data name="Errors.Hr.LoanNotFound" xml:space="preserve"><value>لم يتم العثور على السلفة.</value></data>
+  <data name="Errors.Hr.NotLinked" xml:space="preserve"><value>حسابك غير مرتبط بملف موظف. اطلب من الموارد البشرية ربطه.</value></data>
+  <data name="Errors.Hr.NotTerminated" xml:space="preserve"><value>الموظف لم تنتهِ خدمته.</value></data>
+  <data name="Errors.Hr.OwnManager" xml:space="preserve"><value>لا يمكن أن يكون الموظف مديرًا لنفسه.</value></data>
+  <data name="Errors.Hr.PeriodClosed" xml:space="preserve"><value>تم اعتماد مسير هذا الشهر بالفعل.</value></data>
+  <data name="Errors.Hr.PeriodInvalid" xml:space="preserve"><value>السنة أو الشهر غير صالح.</value></data>
+  <data name="Errors.Hr.PositionNotFound" xml:space="preserve"><value>لم يتم العثور على المسمى الوظيفي.</value></data>
+  <data name="Errors.Hr.ProbationBeforeHire" xml:space="preserve"><value>يجب ألا تسبق نهاية فترة التجربة تاريخ التعيين.</value></data>
+  <data name="Errors.Hr.RunEmpty" xml:space="preserve"><value>المسير لا يحتوي على قسائم رواتب.</value></data>
+  <data name="Errors.Hr.RunExists" xml:space="preserve"><value>يوجد مسير رواتب لهذا الشهر بالفعل.</value></data>
+  <data name="Errors.Hr.RunNoEmployees" xml:space="preserve"><value>لا يوجد موظف براتب محدد كان على رأس العمل في هذا الشهر.</value></data>
+  <data name="Errors.Hr.RunNotApproved" xml:space="preserve"><value>لا يمكن صرف إلا المسير المعتمد.</value></data>
+  <data name="Errors.Hr.RunNotDraft" xml:space="preserve"><value>لا يمكن تعديل إلا المسير المسوّدة.</value></data>
+  <data name="Errors.Hr.RunNotFound" xml:space="preserve"><value>لم يتم العثور على المسير.</value></data>
+  <data name="Errors.Hr.RunNothingToPay" xml:space="preserve"><value>المسير لا يحتوي على مبلغ للصرف.</value></data>
+  <data name="Errors.Hr.SalaryInvalid" xml:space="preserve"><value>يجب أن يكون الراتب الأساسي أكبر من صفر ولا يمكن أن تكون البدلات سالبة.</value></data>
+  <data name="Errors.Hr.SettingsInvalid" xml:space="preserve"><value>إحدى إعدادات الموارد البشرية خارج النطاق المسموح.</value></data>
+  <data name="Errors.Hr.TerminationBeforeHire" xml:space="preserve"><value>لا يمكن أن يسبق تاريخ انتهاء الخدمة تاريخ التعيين.</value></data>
+  <data name="Errors.Hr.TextTooLong" xml:space="preserve"><value>النص طويل جدًا.</value></data>
+  <data name="Errors.Hr.UserAlreadyLinked" xml:space="preserve"><value>هذا الحساب مرتبط بموظف آخر بالفعل.</value></data>
+  <data name="Errors.Hr.UserNotMember" xml:space="preserve"><value>هذا الحساب ليس عضوًا في النشاط.</value></data>
+  <data name="Modules.HR" xml:space="preserve"><value>الموارد البشرية</value></data>
 </root>

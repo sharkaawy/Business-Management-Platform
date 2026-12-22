@@ -1,0 +1,72 @@
+@page
+@model Bmp.Web.Pages.Hr.Payroll.IndexModel
+@using Bmp.Application.Authorization
+@{
+    ViewData["Title"] = L["Payroll"].Value;
+    var money = "#,##0.000";
+}
+
+<div class="page-head">
+    <h1>@L["Payroll"]</h1>
+    <div class="d-flex gap-2">
+        <a asp-page="Extras" class="btn btn-outline-secondary">@L["Loans and adjustments"]</a>
+        @if (Model.Can(Permissions.Payroll.Manage))
+        {
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newRunModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New payroll"]</button>
+        }
+    </div>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<table class="table table-sm">
+    <thead><tr><th>@L["Month"]</th><th class="text-end">@L["Employees"]</th><th class="text-end">@L["Gross"]</th><th class="text-end">@L["Deductions"]</th><th class="text-end">@L["Net pay"]</th><th class="text-end">@L["Employer insurance"]</th><th>@L["Status"]</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Items)
+    {
+        <tr>
+            <td><a asp-page="Details" asp-route-id="@r.Id">@r.Year-@r.Month.ToString("00")</a></td>
+            <td class="text-end">@r.Employees</td>
+            <td class="text-end">@r.TotalGross.ToString(money)</td>
+            <td class="text-end">@r.TotalDeductions.ToString(money)</td>
+            <td class="text-end fw-semibold">@r.TotalNet.ToString(money)</td>
+            <td class="text-end">@r.TotalEmployerSocial.ToString(money)</td>
+            <td>@L.Enum(r.Status)</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any()) { <p class="text-muted">@L["No payroll yet."]</p> }
+
+@if (Model.Can(Permissions.Payroll.Manage))
+{
+    <div class="modal fade" id="newRunModal" tabindex="-1" aria-labelledby="newRunModal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" asp-page-handler="Create" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="newRunModal-title">@L["New payroll"]</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <p class="text-muted mb-0">@L["Builds a draft payslip for every employee who worked in the month: attendance, leave, loans and adjustments are applied. Nothing is paid until it is approved and paid."]</p>
+                    <div class="col-6"><label class="form-label">@L["Year"]</label><input asp-for="Year" type="number" min="2000" max="2100" class="form-control" required /></div>
+                    <div class="col-6">
+                        <label class="form-label">@L["Month"]</label>
+                        <select asp-for="Month" class="form-select">
+                            @for (var m = 1; m <= 12; m++) { <option value="@m" selected="@(Model.Month == m)">@System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.GetMonthName(m)</option> }
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">@L["Branch (where the expense is recorded)"]</label>
+                        <select asp-for="BranchId" class="form-select">
+                            @foreach (var b in Model.Branches) { <option value="@b.Id" selected="@(Model.BranchId == b.Id)">@L.Name(b.Name, b.NameAr)</option> }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                    <button type="submit" class="btn btn-primary">@L["Build payroll"]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

@@ -1,0 +1,14 @@
+@page "{runId:guid}/{employeeId:guid}"
+@model Bmp.Web.Pages.Hr.Payroll.PayslipModel
+@{
+    ViewData["Title"] = L["Payslip"].Value;
+}
+
+<div class="page-head d-print-none">
+    <h1>@L["Payslip"]</h1>
+    <div class="d-flex gap-2">
+        <a asp-page="Details" asp-route-id="@Model.Slip!.Run.Id" class="btn btn-outline-secondary">@L["Payroll"]</a>
+        <button type="button" class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i> @L["Print"]</button>
+    </div>
+</div>
+@await Html.PartialAsync("_Payslip", Model.Slip)

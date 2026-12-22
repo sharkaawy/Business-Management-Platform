@@ -27,6 +27,7 @@
 | `EXPENSES` | Expenses and Income | | `PAYMENTS` | Expenses, income, their categories | `Expenses`, `Income` |
 | `ONLINE_PAYMENTS` | Online Payments | | `PAYMENTS`, `SALES` | Gateway setup (Thawani), payment links, online refunds | `OnlinePayments` |
 | `POS` | Point of Sale | | `SALES`, `PAYMENTS` | POS screen (web and MAUI) | `Pos` |
+| `HR` | Human Resources | | `EXPENSES` | Employees, departments, documents, leave, attendance, payroll, loans, payslips, self service | `Employees`, `Leaves`, `Attendance`, `Payroll` |
 | `REPORTS` | Reports | | — | Dashboards, exports; each report also needs its own data module | `Reports`, `Dashboard` |
 
 **Dependency graph (acyclic, verified by a seed test):**
@@ -81,6 +82,7 @@ Monthly and yearly prices are separate `Plan` rows (`BASIC_M`, `BASIC_Y`, …) s
 | `SUPPLIERS`, `PURCHASES` | ✓ | | ✓ | ✓ |
 | `INVENTORY` | ✓ | | ✓ | ✓ |
 | `EXPENSES` | ✓ | | ✓ | ✓ |
+| `HR` | ✓ | | ✓ | ✓ |
 | `SALES_ORDERS` | ✓ | | | ✓ |
 | `ONLINE_PAYMENTS` | | | | ✓ |
 

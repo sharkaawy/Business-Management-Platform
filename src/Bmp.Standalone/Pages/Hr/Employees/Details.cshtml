@@ -1,0 +1,287 @@
+@page "{id:guid}"
+@model Bmp.Web.Pages.Hr.Employees.DetailsModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Hr
+@{
+    var e = Model.Employee!;
+    ViewData["Title"] = L.Name(e.Details.FullName, e.Details.FullNameAr);
+    var tab = Model.Tab ?? "profile";
+    string Active(string name) => tab == name ? "active" : string.Empty;
+    string Show(string name) => tab == name ? "show active" : string.Empty;
+    var canManage = Model.Can(Permissions.Employees.Manage);
+    var canSalary = Model.Can(Permissions.Payroll.View);
+    var money = "#,##0.000";
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="mb-0">@L.Name(e.Details.FullName, e.Details.FullNameAr) <small class="text-muted">@e.Number</small></h1>
+        <div class="text-muted">@L.Name(e.Position ?? "", e.PositionAr) @(e.Department is null ? "" : "· ") @L.Name(e.Department ?? "", e.DepartmentAr) · @L.Enum(e.Status)</div>
+    </div>
+    <a asp-page="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left-short rtl-flip" aria-hidden="true"></i> @L["Employees"]</a>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<ul class="nav nav-tabs mb-3 flex-nowrap overflow-auto" role="tablist">
+    <li class="nav-item"><button class="nav-link @Active("profile")" data-bs-toggle="tab" data-bs-target="#tab-profile" type="button" role="tab">@L["Profile"]</button></li>
+    <li class="nav-item"><button class="nav-link @Active("job")" data-bs-toggle="tab" data-bs-target="#tab-job" type="button" role="tab">@L["Account and service"]</button></li>
+    <li class="nav-item"><button class="nav-link @Active("documents")" data-bs-toggle="tab" data-bs-target="#tab-documents" type="button" role="tab">@L["Documents"] <span class="badge text-bg-secondary">@Model.Documents.Count</span></button></li>
+    @if (Model.Can(Permissions.Leaves.View))
+    {
+        <li class="nav-item"><button class="nav-link @Active("leave")" data-bs-toggle="tab" data-bs-target="#tab-leave" type="button" role="tab">@L["Leave"]</button></li>
+    }
+    @if (canSalary)
+    {
+        <li class="nav-item"><button class="nav-link @Active("salary")" data-bs-toggle="tab" data-bs-target="#tab-salary" type="button" role="tab">@L["Salary and loans"]</button></li>
+    }
+</ul>
+
+<div class="tab-content">
+    @* ---------- profile ---------- *@
+    <div class="tab-pane fade @Show("profile")" id="tab-profile" role="tabpanel">
+        @if (canManage)
+        {
+            <form method="post" asp-page-handler="Save" asp-route-id="@Model.Id">
+                <div class="card"><div class="card-body">
+                    @await Html.PartialAsync("_EmployeeFields", Model.Fields)
+                </div></div>
+                <div class="mt-3"><button class="btn btn-primary">@L["Save"]</button></div>
+            </form>
+        }
+        else
+        {
+            <div class="card"><div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">@L["Phone"]</dt><dd class="col-sm-9" dir="ltr">@e.Details.Phone</dd>
+                    <dt class="col-sm-3">@L["Email"]</dt><dd class="col-sm-9" dir="ltr">@e.Details.Email</dd>
+                    <dt class="col-sm-3">@L["Hire date"]</dt><dd class="col-sm-9">@e.Details.HireDate.ToString("yyyy-MM-dd")</dd>
+                    <dt class="col-sm-3">@L["Reports to"]</dt><dd class="col-sm-9">@e.Manager</dd>
+                </dl>
+            </div></div>
+        }
+    </div>
+
+    @* ---------- account and service ---------- *@
+    <div class="tab-pane fade @Show("job")" id="tab-job" role="tabpanel">
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="card h-100"><div class="card-body">
+                    <h2 class="h6">@L["Sign-in account"]</h2>
+                    <p class="text-muted small">@L["A linked account lets the employee request leave and see their own payslips under My HR."]</p>
+                    @if (e.UserId is not null)
+                    {
+                        <p class="mb-2"><i class="bi bi-person-check" aria-hidden="true"></i> <span dir="ltr">@e.UserEmail</span></p>
+                    }
+                    @if (canManage)
+                    {
+                        <form method="post" asp-page-handler="Link" asp-route-id="@Model.Id" class="d-flex gap-2">
+                            <select name="UserId" class="form-select form-select-sm" aria-label="@L["Sign-in account"]">
+                                <option value="">@L["Not linked"]</option>
+                                @foreach (var m in Model.Members.Where(m => m.EmployeeId is null || m.EmployeeId == Model.Id))
+                                {
+                                    <option value="@m.UserId" selected="@(e.UserId == m.UserId)">@m.FullName (@m.Email)</option>
+                                }
+                            </select>
+                            <button class="btn btn-sm btn-outline-primary">@L["Save"]</button>
+                        </form>
+                    }
+                </div></div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100"><div class="card-body">
+                    <h2 class="h6">@L["Service"]</h2>
+                    @if (e.Status == EmployeeStatus.Active)
+                    {
+                        <p class="text-muted small">@L["Ending the service stops the payroll from the leaving date and works out the end-of-service gratuity."]</p>
+                        @if (canManage)
+                        {
+                            <form method="post" asp-page-handler="Terminate" asp-route-id="@Model.Id" class="row g-2">
+                                <div class="col-md-5"><label class="form-label small">@L["Leaving date"]</label><input name="EndDate" type="date" class="form-control form-control-sm" value="@Model.Today.ToString("yyyy-MM-dd")" required /></div>
+                                <div class="col-md-7"><label class="form-label small">@L["Reason"]</label><input name="Reason" class="form-control form-control-sm" maxlength="500" /></div>
+                                <div class="col-12"><button class="btn btn-sm btn-outline-danger" data-confirm="@L["End this employee's service?"]">@L["End service"]</button></div>
+                            </form>
+                        }
+                    }
+                    else
+                    {
+                        <dl class="mb-2">
+                            <dt>@L["Leaving date"]</dt><dd>@e.TerminationDate?.ToString("yyyy-MM-dd")</dd>
+                            <dt>@L["Reason"]</dt><dd>@(string.IsNullOrWhiteSpace(e.TerminationReason) ? "–" : e.TerminationReason)</dd>
+                            @if (e.EndOfServiceAmount is { } eosAmount && canSalary)
+                            {
+                                <dt>@L["End-of-service amount"]</dt><dd>@eosAmount.ToString(money)</dd>
+                            }
+                        </dl>
+                        @if (canManage)
+                        {
+                            <form method="post" asp-page-handler="Reinstate" asp-route-id="@Model.Id"><button class="btn btn-sm btn-outline-primary">@L["Reinstate"]</button></form>
+                        }
+                    }
+                </div></div>
+            </div>
+        </div>
+    </div>
+
+    @* ---------- documents ---------- *@
+    <div class="tab-pane fade @Show("documents")" id="tab-documents" role="tabpanel">
+        <table class="table table-sm">
+            <thead><tr><th>@L["Document"]</th><th>@L["Number"]</th><th>@L["Issued"]</th><th>@L["Expires"]</th><th>@L["Notes"]</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var d in Model.Documents)
+            {
+                <tr>
+                    <td>@L.Enum(d.DocumentType)</td>
+                    <td dir="ltr" class="text-start">@d.Number</td>
+                    <td>@d.IssueDate?.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @d.ExpiryDate?.ToString("yyyy-MM-dd")
+                        @if (d.DaysLeft is { } left && left < 0) { <span class="badge text-bg-danger">@L["Expired"]</span> }
+                        else if (d.DaysLeft is { } soon && soon <= 60) { <span class="badge text-bg-warning">@string.Format(L["{0} days left"].Value, soon)</span> }
+                    </td>
+                    <td>@d.Notes</td>
+                    <td class="text-end">
+                        @if (canManage)
+                        {
+                            <form method="post" asp-page-handler="DeleteDocument" asp-route-id="@Model.Id"><input type="hidden" name="TargetId" value="@d.Id" /><button class="btn btn-sm btn-outline-danger">@L["Delete"]</button></form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        @if (!Model.Documents.Any()) { <p class="text-muted">@L["No documents yet."]</p> }
+        @if (canManage)
+        {
+            <form method="post" asp-page-handler="AddDocument" asp-route-id="@Model.Id" class="card"><div class="card-body row g-2">
+                <h2 class="h6">@L["Add a document"]</h2>
+                <div class="col-md-3">
+                    <label class="form-label small">@L["Document"]</label>
+                    <select name="DocumentType" class="form-select form-select-sm">
+                        @foreach (var t in Enum.GetValues<HrDocumentType>()) { <option value="@t">@L.Enum(t)</option> }
+                    </select>
+                </div>
+                <div class="col-md-3"><label class="form-label small">@L["Number"]</label><input name="DocumentNumber" class="form-control form-control-sm" maxlength="60" dir="ltr" /></div>
+                <div class="col-md-3"><label class="form-label small">@L["Issued"]</label><input name="IssueDate" type="date" class="form-control form-control-sm" /></div>
+                <div class="col-md-3"><label class="form-label small">@L["Expires"]</label><input name="ExpiryDate" type="date" class="form-control form-control-sm" /></div>
+                <div class="col-md-9"><label class="form-label small">@L["Notes"]</label><input name="DocumentNotes" class="form-control form-control-sm" maxlength="500" /></div>
+                <div class="col-md-3 d-flex align-items-end"><button class="btn btn-sm btn-primary w-100">@L["Add"]</button></div>
+            </div></form>
+        }
+    </div>
+
+    @* ---------- leave ---------- *@
+    @if (Model.Can(Permissions.Leaves.View))
+    {
+        <div class="tab-pane fade @Show("leave")" id="tab-leave" role="tabpanel">
+            <h2 class="h6">@string.Format(L["Leave balances for {0}"].Value, Model.Year)</h2>
+            <table class="table table-sm">
+                <thead><tr><th>@L["Leave type"]</th><th class="text-end">@L["Entitled"]</th><th class="text-end">@L["Carried over"]</th><th class="text-end">@L["Used"]</th><th class="text-end">@L["Remaining"]</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var b in Model.Balances)
+                {
+                    <tr>
+                        <td>@L.Name(b.TypeName, b.TypeNameAr)</td>
+                        <td class="text-end">@b.Entitled</td>
+                        <td class="text-end">@b.CarriedOver</td>
+                        <td class="text-end">@b.Used</td>
+                        <td class="text-end fw-semibold">@b.Remaining</td>
+                        <td class="text-end">
+                            @if (Model.Can(Permissions.Leaves.Manage))
+                            {
+                                <form method="post" asp-page-handler="Balance" asp-route-id="@Model.Id" class="d-flex gap-1 justify-content-end">
+                                    <input type="hidden" name="TargetId" value="@b.LeaveTypeId" /><input type="hidden" name="BalanceYear" value="@b.Year" />
+                                    <input name="Entitled" type="number" step="0.5" min="0" value="@b.Entitled" class="form-control form-control-sm" style="width:5.5rem" aria-label="@L["Entitled"]" />
+                                    <input name="CarriedOver" type="number" step="0.5" min="0" value="@b.CarriedOver" class="form-control form-control-sm" style="width:5.5rem" aria-label="@L["Carried over"]" />
+                                    <button class="btn btn-sm btn-outline-primary">@L["Save"]</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            <h2 class="h6 mt-4">@L["Leave requests"]</h2>
+            <table class="table table-sm">
+                <thead><tr><th>@L["Leave type"]</th><th>@L["From"]</th><th>@L["To"]</th><th class="text-end">@L["Days"]</th><th>@L["Status"]</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Requests)
+                {
+                    <tr><td>@L.Name(r.TypeName, r.TypeNameAr)</td><td>@r.StartDate.ToString("yyyy-MM-dd")</td><td>@r.EndDate.ToString("yyyy-MM-dd")</td><td class="text-end">@r.Days</td><td>@L.Enum(r.Status)</td></tr>
+                }
+                </tbody>
+            </table>
+            @if (!Model.Requests.Any()) { <p class="text-muted">@L["No leave requests yet."]</p> }
+        </div>
+    }
+
+    @* ---------- salary and loans ---------- *@
+    @if (canSalary)
+    {
+        <div class="tab-pane fade @Show("salary")" id="tab-salary" role="tabpanel">
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <form method="post" asp-page-handler="Salary" asp-route-id="@Model.Id" class="card h-100"><div class="card-body row g-2">
+                        <h2 class="h6">@L["Monthly salary"]</h2>
+                        <div class="col-6"><label class="form-label small">@L["Basic salary"]</label><input name="Basic" type="number" step="0.001" min="0" class="form-control" value="@Model.Salary?.Basic" disabled="@(!Model.Can(Permissions.Payroll.Manage))" /></div>
+                        <div class="col-6"><label class="form-label small">@L["Housing allowance"]</label><input name="Housing" type="number" step="0.001" min="0" class="form-control" value="@Model.Salary?.Housing" disabled="@(!Model.Can(Permissions.Payroll.Manage))" /></div>
+                        <div class="col-6"><label class="form-label small">@L["Transport allowance"]</label><input name="Transport" type="number" step="0.001" min="0" class="form-control" value="@Model.Salary?.Transport" disabled="@(!Model.Can(Permissions.Payroll.Manage))" /></div>
+                        <div class="col-6"><label class="form-label small">@L["Other allowance"]</label><input name="OtherAllowance" type="number" step="0.001" min="0" class="form-control" value="@Model.Salary?.Other" disabled="@(!Model.Can(Permissions.Payroll.Manage))" /></div>
+                        <div class="col-12 d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold">@L["Total"]: @((Model.Salary?.Total ?? 0).ToString(money))</span>
+                            @if (Model.Can(Permissions.Payroll.Manage)) { <button class="btn btn-primary">@L["Save"]</button> }
+                        </div>
+                    </div></form>
+                </div>
+                <div class="col-lg-6">
+                    @if (Model.EndOfService is { } eos)
+                    {
+                        <div class="card h-100"><div class="card-body">
+                            <h2 class="h6">@L["End-of-service estimate"]</h2>
+                            <p class="text-muted small">@string.Format(L["If the service ended on {0}."].Value, eos.EndDate.ToString("yyyy-MM-dd"))</p>
+                            <dl class="row mb-0">
+                                <dt class="col-7">@L["Years of service"]</dt><dd class="col-5 text-end">@eos.YearsOfService.ToString("0.00")</dd>
+                                <dt class="col-7">@L["Gratuity"]</dt><dd class="col-5 text-end">@eos.Gratuity.ToString(money)</dd>
+                                <dt class="col-7">@L["Unused leave (days)"]</dt><dd class="col-5 text-end">@eos.UnusedLeaveDays</dd>
+                                <dt class="col-7">@L["Leave pay"]</dt><dd class="col-5 text-end">@eos.LeavePay.ToString(money)</dd>
+                                <dt class="col-7">@L["Total"]</dt><dd class="col-5 text-end fw-bold">@eos.Total.ToString(money)</dd>
+                            </dl>
+                        </div></div>
+                    }
+                </div>
+            </div>
+
+            <h2 class="h6 mt-4">@L["Loans and advances"]</h2>
+            <table class="table table-sm">
+                <thead><tr><th>@L["Reason"]</th><th class="text-end">@L["Amount"]</th><th class="text-end">@L["Instalment"]</th><th class="text-end">@L["Balance"]</th><th>@L["Starts"]</th><th>@L["Status"]</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var l in Model.Loans)
+                {
+                    <tr>
+                        <td>@l.Reason</td><td class="text-end">@l.Principal.ToString(money)</td><td class="text-end">@l.Installment.ToString(money)</td><td class="text-end">@l.Balance.ToString(money)</td>
+                        <td>@l.StartYear-@l.StartMonth.ToString("00")</td><td>@L.Enum(l.Status)</td>
+                        <td class="text-end">
+                            @if (Model.Can(Permissions.Payroll.Manage) && l.Status == LoanStatus.Active)
+                            {
+                                <form method="post" asp-page-handler="CancelLoan" asp-route-id="@Model.Id"><input type="hidden" name="TargetId" value="@l.Id" /><button class="btn btn-sm btn-outline-danger">@L["Cancel"]</button></form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            @if (!Model.Loans.Any()) { <p class="text-muted">@L["No loans."]</p> }
+            @if (Model.Can(Permissions.Payroll.Manage) && e.Status == EmployeeStatus.Active)
+            {
+                <form method="post" asp-page-handler="AddLoan" asp-route-id="@Model.Id" class="card"><div class="card-body row g-2">
+                    <h2 class="h6">@L["New loan or advance"]</h2>
+                    <div class="col-6 col-md-3"><label class="form-label small">@L["Amount"]</label><input name="LoanPrincipal" type="number" step="0.001" min="0" class="form-control form-control-sm" required /></div>
+                    <div class="col-6 col-md-3"><label class="form-label small">@L["Monthly instalment"]</label><input name="LoanInstallment" type="number" step="0.001" min="0" class="form-control form-control-sm" required /></div>
+                    <div class="col-6 col-md-3"><label class="form-label small">@L["Starts in year"]</label><input name="LoanYear" type="number" min="2000" max="2100" class="form-control form-control-sm" value="@Model.Today.Year" required /></div>
+                    <div class="col-6 col-md-3"><label class="form-label small">@L["Starts in month"]</label><input name="LoanMonth" type="number" min="1" max="12" class="form-control form-control-sm" value="@Model.Today.Month" required /></div>
+                    <div class="col-md-9"><label class="form-label small">@L["Reason"]</label><input name="Reason" class="form-control form-control-sm" maxlength="500" /></div>
+                    <div class="col-md-3 d-flex align-items-end"><button class="btn btn-sm btn-primary w-100">@L["Add"]</button></div>
+                </div></form>
+            }
+        </div>
+    }
+</div>

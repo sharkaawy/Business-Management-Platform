@@ -47,7 +47,7 @@ public static class PlanCatalog
     private static readonly string[] StandardModules =
     [
         .. BasicModules,
-        ModuleCodes.Suppliers, ModuleCodes.Purchases, ModuleCodes.Inventory, ModuleCodes.Expenses,
+        ModuleCodes.Suppliers, ModuleCodes.Purchases, ModuleCodes.Inventory, ModuleCodes.Expenses, ModuleCodes.Hr,
     ];
 
     private static readonly string[] ProModules = [.. StandardModules, ModuleCodes.SalesOrders, ModuleCodes.OnlinePayments];

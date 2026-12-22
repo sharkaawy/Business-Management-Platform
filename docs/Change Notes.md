@@ -412,6 +412,32 @@ Lists done: customers, suppliers, products, sales invoices, sales returns, credi
 **Impact.** `Querying/Paging.cs` (new types), 15 handlers, the API's `Paged` helper and the list routes. No database change. Test project: `Microsoft.EntityFrameworkCore.Sqlite` (tests only).
 
 ---
+## CN-017: Human resources module (new module `HR`; Oman defaults)
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-22 |
+| Status | Proposed (built, awaiting owner approval) |
+| Changes | New module `HR` (depends on `EXPENSES`), 10 permissions (81 to 91), 14 tables in schema `hr`, screens in the single-machine host |
+| Source | Owner request: employees, leave, payroll and attendance, following the Sultanate of Oman, payroll posting an expense, employee self service |
+
+**1. What it adds.** Departments and positions; the employee file (personal, job, bank and insurance data, documents with expiry dates, a link to a sign-in account); leave types, yearly balances with carry-over, public holidays and leave requests with approval; a daily attendance sheet and a monthly summary with late minutes and overtime; salary (basic plus housing, transport and other allowances), loans with monthly instalments, one-off bonuses and deductions; a monthly payroll (draft, approved, paid) with printable payslips; an end-of-service estimate; an HR overview. An employee whose account is linked to the file opens **My HR**: balances, leave requests and own payslips.
+
+**2. Oman defaults** (all editable in HR settings, none is legal advice): weekend Friday and Saturday; 30 days annual leave (15 carried over), sick 70, maternity 98, paternity 7, marriage 3, bereavement 3, Hajj 15; social insurance 7% employee and 11.5% employer on the insurable salary up to 3,000 OMR, for Omanis only; overtime 1.25 times the hourly basic; 30 days to the pay month; gratuity 15 days of basic pay per year for the first three years and 30 days after, plus unused leave.
+
+**3. Money.** Paying a payroll posts **one expense** for the net pay in the category `PAYROLL` ("Salaries and wages") from the chosen cash or bank account, through the normal expense posting (so the cash book and reports see it). The employer's insurance share is kept in the run totals; it is not part of that expense.
+
+**4. Permissions.** `Employees.View/Manage`, `Leaves.View/Manage/Approve`, `Attendance.View/Manage`, `Payroll.View/Manage/Approve` (the three `Payroll.*` are sensitive). Manager: employees, leave and attendance. Accountant: payroll. Owner: all. Self service needs only a sign-in account linked to an employee. No system role was added.
+
+**5. Existing businesses.** At start-up `HrRollout` switches the module on for businesses whose plan includes it (Standard, Professional, Trial), grants the permissions to the system roles once, and adds the default leave types and settings. New businesses get the same from the plan seed and the activity seeder.
+
+**6. Not in this change.** No API routes (screens only), no web-host pages, no payroll file for the bank, no tax on salary (Oman has none), no shift roster.
+
+**Tests.** `HrTests` (pay calculation, social insurance cap, loans, gratuity, leave days, attendance, payroll states); tenant-leak tests for the 14 new tables; a screens flow that hires, approves leave, marks attendance, builds, approves and pays a payroll, opens the payslip and the employee's own page; the sample data now fills HR.
+
+**Impact.** New: `Domain/Hr`, `Application/Hr`, `HumanResources` migration, `Standalone/Pages/Hr`. Changed: module and permission catalogues, plan catalogue, system roles, resources (English and Arabic), `docs/Modules.md`, `docs/Permissions.md`.
+
+---
 ## Approvals recorded without a change note
 
 These were decided while documents were still drafts, before freezing, so no change note is needed. They are listed for traceability.

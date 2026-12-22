@@ -1,0 +1,37 @@
+@page
+@model Bmp.Web.Pages.Hr.Attendance.MonthModel
+@{
+    ViewData["Title"] = L["Monthly summary"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Monthly summary"]</h1>
+    <a asp-page="Index" class="btn btn-outline-secondary">@L["Attendance"]</a>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="get" class="d-flex gap-2 mb-3 col-md-5">
+    <input name="year" type="number" min="2000" max="2100" value="@Model.Year" class="form-control form-control-sm" aria-label="@L["Year"]" />
+    <select name="month" class="form-select form-select-sm" aria-label="@L["Month"]">
+        @for (var m = 1; m <= 12; m++) { <option value="@m" selected="@(Model.Month == m)">@System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.GetMonthName(m)</option> }
+    </select>
+    <button class="btn btn-sm btn-outline-secondary">@L["Show"]</button>
+</form>
+
+<table class="table table-sm">
+    <thead><tr><th>@L["Employee"]</th><th class="text-end">@L["Present days"]</th><th class="text-end">@L["Absent days"]</th><th class="text-end">@L["Leave days"]</th><th class="text-end">@L["Late (min)"]</th><th class="text-end">@L["Overtime (min)"]</th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Rows)
+    {
+        <tr>
+            <td>@r.Number · @L.Name(r.Name, r.NameAr)</td>
+            <td class="text-end">@r.PresentDays</td>
+            <td class="text-end">@r.AbsentDays</td>
+            <td class="text-end">@r.LeaveDays</td>
+            <td class="text-end">@r.LateMinutes</td>
+            <td class="text-end">@r.OvertimeMinutes</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Rows.Any()) { <p class="text-muted">@L["No attendance for this month."]</p> }

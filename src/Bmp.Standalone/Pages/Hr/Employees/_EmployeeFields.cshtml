@@ -1,0 +1,77 @@
+@model Bmp.Web.Pages.Hr.Employees.EmployeeFields
+@using Bmp.Domain.Hr
+@* One form for adding and for editing an employee. The fields post as Form.*; the page that holds it binds them. *@
+<fieldset class="row g-3">
+    <legend class="h6 text-muted mb-0">@L["Personal details"]</legend>
+    <div class="col-md-6"><label class="form-label">@L["Full name"]</label><input asp-for="Form.FullName" class="form-control" required maxlength="150" /></div>
+    <div class="col-md-6"><label class="form-label">@L["Arabic name"]</label><input asp-for="Form.FullNameAr" class="form-control" dir="rtl" maxlength="150" /></div>
+    <div class="col-md-3">
+        <label class="form-label">@L["Gender"]</label>
+        <select asp-for="Form.Gender" class="form-select">
+            @foreach (var g in Enum.GetValues<EmployeeGender>()) { <option value="@g" selected="@(Model.Form.Gender == g)">@L.Enum(g)</option> }
+        </select>
+    </div>
+    <div class="col-md-3"><label class="form-label">@L["Date of birth"]</label><input asp-for="Form.DateOfBirth" type="date" class="form-control" /></div>
+    <div class="col-md-3">
+        <label class="form-label">@L["Nationality"]</label>
+        <select asp-for="Form.Nationality" class="form-select">
+            <option value="">&ndash;</option>
+            @foreach (var n in HrLists.Nationalities) { <option value="@n.Code" selected="@(Model.Form.Nationality == n.Code)">@L.Name(n.English, n.Arabic)</option> }
+        </select>
+    </div>
+    <div class="col-md-3"><label class="form-label">@L["Civil ID"]</label><input asp-for="Form.CivilId" class="form-control" maxlength="30" /></div>
+    <div class="col-md-3"><label class="form-label">@L["Passport number"]</label><input asp-for="Form.PassportNumber" class="form-control" maxlength="30" /></div>
+    <div class="col-md-3"><label class="form-label">@L["Phone"]</label><input asp-for="Form.Phone" class="form-control" maxlength="30" inputmode="tel" /></div>
+    <div class="col-md-6"><label class="form-label">@L["Email"]</label><input asp-for="Form.Email" class="form-control" maxlength="150" inputmode="email" /></div>
+    <div class="col-12"><label class="form-label">@L["Address"]</label><input asp-for="Form.Address" class="form-control" maxlength="250" /></div>
+    <div class="col-md-6"><label class="form-label">@L["Emergency contact"]</label><input asp-for="Form.EmergencyContactName" class="form-control" maxlength="100" /></div>
+    <div class="col-md-6"><label class="form-label">@L["Emergency phone"]</label><input asp-for="Form.EmergencyContactPhone" class="form-control" maxlength="30" inputmode="tel" /></div>
+
+    <legend class="h6 text-muted mt-3 mb-0">@L["Job"]</legend>
+    <div class="col-md-3"><label class="form-label">@L["Hire date"]</label><input asp-for="Form.HireDate" type="date" class="form-control" required /></div>
+    <div class="col-md-3"><label class="form-label">@L["Probation ends"]</label><input asp-for="Form.ProbationEndDate" type="date" class="form-control" /></div>
+    <div class="col-md-3">
+        <label class="form-label">@L["Employment type"]</label>
+        <select asp-for="Form.EmploymentType" class="form-select">
+            @foreach (var t in Enum.GetValues<EmploymentType>()) { <option value="@t" selected="@(Model.Form.EmploymentType == t)">@L.Enum(t)</option> }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">@L["Branch"]</label>
+        <select asp-for="Form.BranchId" class="form-select">
+            <option value="">&ndash;</option>
+            @foreach (var b in Model.Branches) { <option value="@b.Id" selected="@(Model.Form.BranchId == b.Id)">@L.Name(b.Name, b.NameAr)</option> }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">@L["Department"]</label>
+        <select asp-for="Form.DepartmentId" class="form-select">
+            <option value="">&ndash;</option>
+            @foreach (var d in Model.Departments.Where(d => d.IsActive || d.Id == Model.Form.DepartmentId)) { <option value="@d.Id" selected="@(Model.Form.DepartmentId == d.Id)">@L.Name(d.Name, d.NameAr)</option> }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">@L["Position"]</label>
+        <select asp-for="Form.PositionId" class="form-select">
+            <option value="">&ndash;</option>
+            @foreach (var p in Model.Positions.Where(p => p.IsActive || p.Id == Model.Form.PositionId)) { <option value="@p.Id" selected="@(Model.Form.PositionId == p.Id)">@L.Name(p.Name, p.NameAr)</option> }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">@L["Reports to"]</label>
+        <select asp-for="Form.ManagerId" class="form-select">
+            <option value="">&ndash;</option>
+            @foreach (var m in Model.Employees.Where(m => m.Id != Model.SelfId && (m.Status == EmployeeStatus.Active || m.Id == Model.Form.ManagerId))) { <option value="@m.Id" selected="@(Model.Form.ManagerId == m.Id)">@m.Number &middot; @L.Name(m.Name, m.NameAr)</option> }
+        </select>
+    </div>
+
+    <legend class="h6 text-muted mt-3 mb-0">@L["Bank and insurance"]</legend>
+    <div class="col-md-4"><label class="form-label">@L["Bank"]</label><input asp-for="Form.BankName" class="form-control" maxlength="100" /></div>
+    <div class="col-md-4"><label class="form-label">@L["Account number"]</label><input asp-for="Form.BankAccountNumber" class="form-control" maxlength="50" /></div>
+    <div class="col-md-4"><label class="form-label">IBAN</label><input asp-for="Form.Iban" class="form-control" maxlength="34" dir="ltr" /></div>
+    <div class="col-md-4"><label class="form-label">@L["Social insurance number"]</label><input asp-for="Form.SocialInsuranceNumber" class="form-control" maxlength="30" /></div>
+    <div class="col-md-8 d-flex align-items-end">
+        <div class="form-check"><input asp-for="Form.SocialInsuranceApplies" class="form-check-input" /><label class="form-check-label" asp-for="Form.SocialInsuranceApplies">@L["Social insurance is deducted (Omanis)"]</label></div>
+    </div>
+    <div class="col-12"><label class="form-label">@L["Notes"]</label><textarea asp-for="Form.Notes" class="form-control" rows="2" maxlength="1000"></textarea></div>
+</fieldset>

@@ -32,6 +32,13 @@ public static class LocalizerExtensions
         }
     }
 
+    /// <summary>A record's name in the language of the page: the Arabic name on an Arabic page when there is one, the English name otherwise.</summary>
+    public static string Name(this IStringLocalizer localizer, string name, string? nameAr)
+    {
+        ArgumentNullException.ThrowIfNull(localizer);
+        return System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" && !string.IsNullOrWhiteSpace(nameAr) ? nameAr : name;
+    }
+
     private static string Words(string name)
     {
         var text = new StringBuilder(name.Length + 4);

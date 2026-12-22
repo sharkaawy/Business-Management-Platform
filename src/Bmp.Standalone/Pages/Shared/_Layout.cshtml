@@ -20,6 +20,9 @@
     if (Can(ModuleCodes.Customers, Permissions.Customers.Manage)) { quickAdd.Add(("/Customers/Index", "bi-person-plus", L["New customer"].Value, "q-teal")); }
     if (Can(ModuleCodes.Products, Permissions.Products.Manage)) { quickAdd.Add(("/Products/Index", "bi-box-seam", L["New product"].Value, "q-amber")); }
     if (Can(ModuleCodes.Expenses, Permissions.Expenses.Manage)) { quickAdd.Add(("/Finance/Expenses/Index", "bi-wallet2", L["New expense"].Value, "q-rose")); }
+    if (Can(ModuleCodes.Hr, Permissions.Employees.Manage)) { quickAdd.Add(("/Hr/Employees/Index", "bi-person-vcard", L["New employee"].Value, "q-sky")); }
+    if (Can(ModuleCodes.Hr, Permissions.Leaves.Manage)) { quickAdd.Add(("/Hr/Leave/Index", "bi-calendar2-plus", L["New leave request"].Value, "q-teal")); }
+    else if (access?.HasModule(ModuleCodes.Hr) == true) { quickAdd.Add(("/Hr/My/Index", "bi-calendar2-plus", L["Request leave"].Value, "q-teal")); }
     // The two middle tabs of the phone bar: the first of these the member may open.
     (string Page, string Icon, string Text)? Tab(params (bool Ok, string Page, string Icon, string Text)[] options)
     {

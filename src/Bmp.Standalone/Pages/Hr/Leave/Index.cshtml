@@ -1,0 +1,97 @@
+@page
+@model Bmp.Web.Pages.Hr.Leave.IndexModel
+@using Bmp.Application.Authorization
+@using Bmp.Domain.Hr
+@{
+    ViewData["Title"] = L["Leave"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Leave"]</h1>
+    <div class="d-flex gap-2">
+        <a asp-page="Setup" class="btn btn-outline-secondary">@L["Leave types and holidays"]</a>
+        @if (Model.Can(Permissions.Leaves.Manage))
+        {
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newLeaveModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New leave request"]</button>
+        }
+    </div>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="get" class="d-flex gap-2 mb-3 col-md-4">
+    <select name="status" class="form-select form-select-sm" aria-label="@L["Status"]">
+        <option value="" selected="@Model.ShowAll">@L["All"]</option>
+        @foreach (var s in Enum.GetValues<LeaveRequestStatus>()) { <option value="@s" selected="@(Model.Status == s)">@L.Enum(s)</option> }
+    </select>
+    <button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button>
+</form>
+
+<table class="table table-sm">
+    <thead><tr><th>@L["Employee"]</th><th>@L["Leave type"]</th><th>@L["From"]</th><th>@L["To"]</th><th class="text-end">@L["Days"]</th><th>@L["Reason"]</th><th>@L["Status"]</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Items)
+    {
+        <tr>
+            <td><a asp-page="/Hr/Employees/Details" asp-route-id="@r.EmployeeId" asp-route-tab="leave">@L.Name(r.EmployeeName, r.EmployeeNameAr)</a></td>
+            <td>@L.Name(r.TypeName, r.TypeNameAr)</td>
+            <td>@r.StartDate.ToString("yyyy-MM-dd")</td>
+            <td>@r.EndDate.ToString("yyyy-MM-dd")</td>
+            <td class="text-end">@r.Days</td>
+            <td>@r.Reason @if (!string.IsNullOrWhiteSpace(r.DecisionNote)) { <div class="small text-muted">@r.DecisionNote</div> }</td>
+            <td>@L.Enum(r.Status)</td>
+            <td class="text-end">
+                @if (r.Status == LeaveRequestStatus.Pending && Model.Can(Permissions.Leaves.Approve))
+                {
+                    <form method="post" class="d-inline-flex gap-1">
+                        <input type="hidden" name="TargetId" value="@r.Id" />
+                        <input name="Note" class="form-control form-control-sm" style="width:9rem" placeholder="@L["Note (optional)"]" maxlength="500" aria-label="@L["Note (optional)"]" />
+                        <button class="btn btn-sm btn-primary" asp-page-handler="Approve">@L["Approve"]</button>
+                        <button class="btn btn-sm btn-outline-danger" data-no-confirm asp-page-handler="Reject">@L["Reject"]</button>
+                    </form>
+                }
+                else if ((r.Status == LeaveRequestStatus.Pending || (r.Status == LeaveRequestStatus.Approved && r.StartDate > Model.Today)) && Model.Can(Permissions.Leaves.Manage))
+                {
+                    <form method="post" asp-page-handler="Cancel"><input type="hidden" name="TargetId" value="@r.Id" /><button class="btn btn-sm btn-outline-danger">@L["Cancel"]</button></form>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Items.Any()) { <p class="text-muted">@L["No leave requests yet."]</p> }
+
+@if (Model.Can(Permissions.Leaves.Manage))
+{
+    <div class="modal fade" id="newLeaveModal" tabindex="-1" aria-labelledby="newLeaveModal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" asp-page-handler="Create" class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="newLeaveModal-title">@L["New leave request"]</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Close"]"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <p class="text-muted mb-0">@L["Saved as waiting for approval. Weekends and public holidays are not counted."]</p>
+                    <div class="col-12">
+                        <label class="form-label">@L["Employee"]</label>
+                        <select asp-for="EmployeeId" class="form-select" required>
+                            @foreach (var e in Model.Employees) { <option value="@e.Id">@e.Number · @L.Name(e.Name, e.NameAr)</option> }
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">@L["Leave type"]</label>
+                        <select asp-for="LeaveTypeId" class="form-select" required>
+                            @foreach (var t in Model.Types) { <option value="@t.Id">@L.Name(t.Name, t.NameAr)</option> }
+                        </select>
+                    </div>
+                    <div class="col-6"><label class="form-label">@L["From"]</label><input asp-for="StartDate" type="date" class="form-control" required /></div>
+                    <div class="col-6"><label class="form-label">@L["To"]</label><input asp-for="EndDate" type="date" class="form-control" required /></div>
+                    <div class="col-12"><label class="form-label">@L["Reason"]</label><input asp-for="Reason" class="form-control" maxlength="500" /></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Cancel"]</button>
+                    <button type="submit" class="btn btn-primary">@L["Save"]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

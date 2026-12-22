@@ -1378,4 +1378,293 @@
   <data name="It takes a minute. Your first business is set up for you." xml:space="preserve"><value>تستغرق دقيقة. ونجهّز لك نشاطك الأول تلقائيًا.</value></data>
   <data name="Owner" xml:space="preserve"><value>مالك</value></data>
   <data name="Member" xml:space="preserve"><value>عضو</value></data>
+  <data name="Errors.Hr.AdjustmentNotFound" xml:space="preserve"><value>لم يتم العثور على التعديل.</value></data>
+  <data name="Errors.Hr.AlreadyTerminated" xml:space="preserve"><value>الموظف منتهية خدمته بالفعل.</value></data>
+  <data name="Errors.Hr.AmountInvalid" xml:space="preserve"><value>يجب أن يكون المبلغ أكبر من صفر.</value></data>
+  <data name="Errors.Hr.BalanceInvalid" xml:space="preserve"><value>الرصيد غير صالح، ولا يمكن أن يقل عن الأيام المستخدمة.</value></data>
+  <data name="Errors.Hr.BalanceTooLow" xml:space="preserve"><value>رصيد الإجازة لا يكفي لهذه الأيام.</value></data>
+  <data name="Errors.Hr.BirthAfterHire" xml:space="preserve"><value>يجب أن يكون تاريخ الميلاد قبل تاريخ التعيين.</value></data>
+  <data name="Errors.Hr.Changed" xml:space="preserve"><value>تم تعديل هذا السجل من مستخدم آخر. أعد تحميل الصفحة وحاول مرة أخرى.</value></data>
+  <data name="Errors.Hr.CheckOutBeforeIn" xml:space="preserve"><value>يجب أن يكون وقت الانصراف بعد وقت الحضور.</value></data>
+  <data name="Errors.Hr.CodeTaken" xml:space="preserve"><value>يوجد سجل آخر بنفس الرمز.</value></data>
+  <data name="Errors.Hr.DaysInvalid" xml:space="preserve"><value>عدد الأيام غير صالح.</value></data>
+  <data name="Errors.Hr.DepartmentNotFound" xml:space="preserve"><value>لم يتم العثور على القسم.</value></data>
+  <data name="Errors.Hr.DocumentNotFound" xml:space="preserve"><value>لم يتم العثور على المستند.</value></data>
+  <data name="Errors.Hr.Duplicate" xml:space="preserve"><value>يوجد سجل بنفس القيمة الفريدة بالفعل.</value></data>
+  <data name="Errors.Hr.EmailInvalid" xml:space="preserve"><value>البريد الإلكتروني غير صالح.</value></data>
+  <data name="Errors.Hr.EmployeeNotActive" xml:space="preserve"><value>الموظف لم يعد على رأس العمل.</value></data>
+  <data name="Errors.Hr.EmployeeNotFound" xml:space="preserve"><value>لم يتم العثور على الموظف.</value></data>
+  <data name="Errors.Hr.ExpiryBeforeIssue" xml:space="preserve"><value>يجب أن يكون تاريخ الانتهاء بعد تاريخ الإصدار.</value></data>
+  <data name="Errors.Hr.HolidayExists" xml:space="preserve"><value>يوجد إجازة رسمية في هذا التاريخ بالفعل.</value></data>
+  <data name="Errors.Hr.HolidayNotFound" xml:space="preserve"><value>لم يتم العثور على الإجازة الرسمية.</value></data>
+  <data name="Errors.Hr.LeaveBeforeHire" xml:space="preserve"><value>لا يمكن أن تبدأ الإجازة قبل تاريخ التعيين.</value></data>
+  <data name="Errors.Hr.LeaveCannotCancel" xml:space="preserve"><value>لا يمكن إلغاء هذا الطلب الآن.</value></data>
+  <data name="Errors.Hr.LeaveDatesInvalid" xml:space="preserve"><value>يجب ألا يسبق تاريخ النهاية تاريخ البداية.</value></data>
+  <data name="Errors.Hr.LeaveNoWorkingDays" xml:space="preserve"><value>التواريخ المختارة لا تحتوي على أيام عمل.</value></data>
+  <data name="Errors.Hr.LeaveNotFound" xml:space="preserve"><value>لم يتم العثور على طلب الإجازة.</value></data>
+  <data name="Errors.Hr.LeaveNotPending" xml:space="preserve"><value>لا يمكن البت إلا في الطلب المعلّق.</value></data>
+  <data name="Errors.Hr.LeaveOverlaps" xml:space="preserve"><value>لدى الموظف إجازة في هذه التواريخ بالفعل.</value></data>
+  <data name="Errors.Hr.LeaveTypeNotFound" xml:space="preserve"><value>لم يتم العثور على نوع الإجازة أو أنه معطّل.</value></data>
+  <data name="Errors.Hr.LoanCannotCancel" xml:space="preserve"><value>لا يمكن إلغاء إلا السلفة التي لم يُسدَّد منها شيء.</value></data>
+  <data name="Errors.Hr.LoanInvalid" xml:space="preserve"><value>مبلغ السلفة أو القسط غير صالح.</value></data>
+  <data name="Errors.Hr.LoanNotFound" xml:space="preserve"><value>لم يتم العثور على السلفة.</value></data>
+  <data name="Errors.Hr.NotLinked" xml:space="preserve"><value>حسابك غير مرتبط بملف موظف. اطلب من الموارد البشرية ربطه.</value></data>
+  <data name="Errors.Hr.NotTerminated" xml:space="preserve"><value>الموظف لم تنتهِ خدمته.</value></data>
+  <data name="Errors.Hr.OwnManager" xml:space="preserve"><value>لا يمكن أن يكون الموظف مديرًا لنفسه.</value></data>
+  <data name="Errors.Hr.PeriodClosed" xml:space="preserve"><value>تم اعتماد مسير هذا الشهر بالفعل.</value></data>
+  <data name="Errors.Hr.PeriodInvalid" xml:space="preserve"><value>السنة أو الشهر غير صالح.</value></data>
+  <data name="Errors.Hr.PositionNotFound" xml:space="preserve"><value>لم يتم العثور على المسمى الوظيفي.</value></data>
+  <data name="Errors.Hr.ProbationBeforeHire" xml:space="preserve"><value>يجب ألا تسبق نهاية فترة التجربة تاريخ التعيين.</value></data>
+  <data name="Errors.Hr.RunEmpty" xml:space="preserve"><value>المسير لا يحتوي على قسائم رواتب.</value></data>
+  <data name="Errors.Hr.RunExists" xml:space="preserve"><value>يوجد مسير رواتب لهذا الشهر بالفعل.</value></data>
+  <data name="Errors.Hr.RunNoEmployees" xml:space="preserve"><value>لا يوجد موظف براتب محدد كان على رأس العمل في هذا الشهر.</value></data>
+  <data name="Errors.Hr.RunNotApproved" xml:space="preserve"><value>لا يمكن صرف إلا المسير المعتمد.</value></data>
+  <data name="Errors.Hr.RunNotDraft" xml:space="preserve"><value>لا يمكن تعديل إلا المسير المسوّدة.</value></data>
+  <data name="Errors.Hr.RunNotFound" xml:space="preserve"><value>لم يتم العثور على المسير.</value></data>
+  <data name="Errors.Hr.RunNothingToPay" xml:space="preserve"><value>المسير لا يحتوي على مبلغ للصرف.</value></data>
+  <data name="Errors.Hr.SalaryInvalid" xml:space="preserve"><value>يجب أن يكون الراتب الأساسي أكبر من صفر ولا يمكن أن تكون البدلات سالبة.</value></data>
+  <data name="Errors.Hr.SettingsInvalid" xml:space="preserve"><value>إحدى إعدادات الموارد البشرية خارج النطاق المسموح.</value></data>
+  <data name="Errors.Hr.TerminationBeforeHire" xml:space="preserve"><value>لا يمكن أن يسبق تاريخ انتهاء الخدمة تاريخ التعيين.</value></data>
+  <data name="Errors.Hr.TextTooLong" xml:space="preserve"><value>النص طويل جدًا.</value></data>
+  <data name="Errors.Hr.UserAlreadyLinked" xml:space="preserve"><value>هذا الحساب مرتبط بموظف آخر بالفعل.</value></data>
+  <data name="Errors.Hr.UserNotMember" xml:space="preserve"><value>هذا الحساب ليس عضوًا في النشاط.</value></data>
+  <data name="Modules.HR" xml:space="preserve"><value>الموارد البشرية</value></data>
+  <data name="Enum.LeaveKind.Annual" xml:space="preserve"><value>سنوية</value></data>
+  <data name="Enum.LeaveKind.Sick" xml:space="preserve"><value>مرضية</value></data>
+  <data name="Enum.LeaveKind.Unpaid" xml:space="preserve"><value>بدون راتب</value></data>
+  <data name="Enum.LeaveKind.Maternity" xml:space="preserve"><value>وضع</value></data>
+  <data name="Enum.LeaveKind.Paternity" xml:space="preserve"><value>أبوة</value></data>
+  <data name="Enum.LeaveKind.Marriage" xml:space="preserve"><value>زواج</value></data>
+  <data name="Enum.LeaveKind.Bereavement" xml:space="preserve"><value>وفاة</value></data>
+  <data name="Enum.LeaveKind.Hajj" xml:space="preserve"><value>حج</value></data>
+  <data name="Enum.LeaveKind.Other" xml:space="preserve"><value>أخرى</value></data>
+  <data name="Enum.LeaveRequestStatus.Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Enum.LeaveRequestStatus.Approved" xml:space="preserve"><value>معتمد</value></data>
+  <data name="Enum.LeaveRequestStatus.Rejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Enum.LeaveRequestStatus.Cancelled" xml:space="preserve"><value>ملغي</value></data>
+  <data name="Enum.LoanStatus.Active" xml:space="preserve"><value>نشطة</value></data>
+  <data name="Enum.LoanStatus.Settled" xml:space="preserve"><value>مسدّدة</value></data>
+  <data name="Enum.LoanStatus.Cancelled" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="Enum.PayrollAdjustmentKind.Addition" xml:space="preserve"><value>إضافة</value></data>
+  <data name="Enum.PayrollAdjustmentKind.Deduction" xml:space="preserve"><value>خصم</value></data>
+  <data name="Enum.PayrollRunStatus.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Enum.PayrollRunStatus.Approved" xml:space="preserve"><value>معتمد</value></data>
+  <data name="Enum.PayrollRunStatus.Paid" xml:space="preserve"><value>مدفوع</value></data>
+  <data name="Enum.EmployeeGender.Male" xml:space="preserve"><value>ذكر</value></data>
+  <data name="Enum.EmployeeGender.Female" xml:space="preserve"><value>أنثى</value></data>
+  <data name="Enum.EmploymentType.FullTime" xml:space="preserve"><value>دوام كامل</value></data>
+  <data name="Enum.EmploymentType.PartTime" xml:space="preserve"><value>دوام جزئي</value></data>
+  <data name="Enum.EmploymentType.Contract" xml:space="preserve"><value>عقد</value></data>
+  <data name="Enum.EmploymentType.Temporary" xml:space="preserve"><value>مؤقت</value></data>
+  <data name="Enum.EmployeeStatus.Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Enum.EmployeeStatus.Terminated" xml:space="preserve"><value>منتهي الخدمة</value></data>
+  <data name="Enum.HrDocumentType.Passport" xml:space="preserve"><value>جواز سفر</value></data>
+  <data name="Enum.HrDocumentType.CivilId" xml:space="preserve"><value>بطاقة مدنية</value></data>
+  <data name="Enum.HrDocumentType.Residency" xml:space="preserve"><value>إقامة</value></data>
+  <data name="Enum.HrDocumentType.LabourCard" xml:space="preserve"><value>بطاقة عمل</value></data>
+  <data name="Enum.HrDocumentType.DrivingLicence" xml:space="preserve"><value>رخصة قيادة</value></data>
+  <data name="Enum.HrDocumentType.Contract" xml:space="preserve"><value>عقد عمل</value></data>
+  <data name="Enum.HrDocumentType.Certificate" xml:space="preserve"><value>شهادة</value></data>
+  <data name="Enum.HrDocumentType.Medical" xml:space="preserve"><value>تقرير طبي</value></data>
+  <data name="Enum.HrDocumentType.Other" xml:space="preserve"><value>أخرى</value></data>
+  <data name="Enum.AttendanceStatus.Present" xml:space="preserve"><value>حاضر</value></data>
+  <data name="Enum.AttendanceStatus.Absent" xml:space="preserve"><value>غائب</value></data>
+  <data name="Enum.AttendanceStatus.OnLeave" xml:space="preserve"><value>في إجازة</value></data>
+  <data name="A linked account lets the employee request leave and see their own payslips under My HR." xml:space="preserve"><value>الحساب المرتبط يتيح للموظف طلب إجازته ورؤية قسائم راتبه من صفحة «شؤوني».</value></data>
+  <data name="Absence and unpaid leave" xml:space="preserve"><value>الغياب والإجازة بدون راتب</value></data>
+  <data name="Absent days" xml:space="preserve"><value>أيام الغياب</value></data>
+  <data name="Account and service" xml:space="preserve"><value>الحساب والخدمة</value></data>
+  <data name="Active employees" xml:space="preserve"><value>الموظفون على رأس العمل</value></data>
+  <data name="Add a document" xml:space="preserve"><value>إضافة مستند</value></data>
+  <data name="Adjustment deleted." xml:space="preserve"><value>تم حذف التعديل.</value></data>
+  <data name="All departments" xml:space="preserve"><value>كل الأقسام</value></data>
+  <data name="Allowances" xml:space="preserve"><value>البدلات</value></data>
+  <data name="Applied" xml:space="preserve"><value>مُطبَّق</value></data>
+  <data name="Approve payroll" xml:space="preserve"><value>اعتماد المسير</value></data>
+  <data name="Attendance" xml:space="preserve"><value>الحضور والانصراف</value></data>
+  <data name="Attendance saved." xml:space="preserve"><value>تم حفظ الحضور.</value></data>
+  <data name="Bank and insurance" xml:space="preserve"><value>البنك والتأمينات</value></data>
+  <data name="Basic" xml:space="preserve"><value>الأساسي</value></data>
+  <data name="Basic salary" xml:space="preserve"><value>الراتب الأساسي</value></data>
+  <data name="Bonuses and additions" xml:space="preserve"><value>المكافآت والإضافات</value></data>
+  <data name="Branch (where the expense is recorded)" xml:space="preserve"><value>الفرع (الذي يُسجَّل عليه المصروف)</value></data>
+  <data name="Build payroll" xml:space="preserve"><value>إنشاء المسير</value></data>
+  <data name="Builds a draft payslip for every employee who worked in the month: attendance, leave, loans and adjustments are applied. Nothing is paid until it is approved and paid." xml:space="preserve"><value>ينشئ قسيمة مسودة لكل موظف عمل في الشهر مع تطبيق الحضور والإجازات والسلف والتعديلات. لا يُصرف شيء قبل الاعتماد والصرف.</value></data>
+  <data name="Calendar days" xml:space="preserve"><value>أيام تقويمية</value></data>
+  <data name="Carried over" xml:space="preserve"><value>مُرحَّل</value></data>
+  <data name="Carry over up to" xml:space="preserve"><value>الترحيل حتى</value></data>
+  <data name="Check in" xml:space="preserve"><value>الحضور</value></data>
+  <data name="Check out" xml:space="preserve"><value>الانصراف</value></data>
+  <data name="Civil ID" xml:space="preserve"><value>الرقم المدني</value></data>
+  <data name="Date of birth" xml:space="preserve"><value>تاريخ الميلاد</value></data>
+  <data name="Days" xml:space="preserve"><value>الأيام</value></data>
+  <data name="Days in a pay month" xml:space="preserve"><value>أيام الشهر في الراتب</value></data>
+  <data name="Days per year" xml:space="preserve"><value>أيام السنة</value></data>
+  <data name="Days per year are given to every employee when the year opens. Leave types that are not tracked (unpaid, one-off) have no balance." xml:space="preserve"><value>تُمنح أيام السنة لكل موظف عند بدء السنة. أنواع الإجازة غير المتتبَّعة (بدون راتب أو لمرة واحدة) ليس لها رصيد.</value></data>
+  <data name="Deductions" xml:space="preserve"><value>الاستقطاعات</value></data>
+  <data name="Department" xml:space="preserve"><value>القسم</value></data>
+  <data name="Department saved." xml:space="preserve"><value>تم حفظ القسم.</value></data>
+  <data name="Departments" xml:space="preserve"><value>الأقسام</value></data>
+  <data name="Departments and positions" xml:space="preserve"><value>الأقسام والمسميات الوظيفية</value></data>
+  <data name="Document" xml:space="preserve"><value>المستند</value></data>
+  <data name="Document deleted." xml:space="preserve"><value>تم حذف المستند.</value></data>
+  <data name="Document saved." xml:space="preserve"><value>تم حفظ المستند.</value></data>
+  <data name="Documents expiring in 60 days" xml:space="preserve"><value>مستندات تنتهي خلال 60 يومًا</value></data>
+  <data name="Documents that need renewing" xml:space="preserve"><value>مستندات تحتاج تجديدًا</value></data>
+  <data name="Earnings" xml:space="preserve"><value>الاستحقاقات</value></data>
+  <data name="Emergency contact" xml:space="preserve"><value>جهة اتصال الطوارئ</value></data>
+  <data name="Emergency phone" xml:space="preserve"><value>هاتف الطوارئ</value></data>
+  <data name="Employee" xml:space="preserve"><value>الموظف</value></data>
+  <data name="Employee insurance rate (%)" xml:space="preserve"><value>نسبة تأمين الموظف (%)</value></data>
+  <data name="Employee saved." xml:space="preserve"><value>تم حفظ بيانات الموظف.</value></data>
+  <data name="Employees" xml:space="preserve"><value>الموظفون</value></data>
+  <data name="Employer insurance" xml:space="preserve"><value>تأمين صاحب العمل</value></data>
+  <data name="Employer insurance rate (%)" xml:space="preserve"><value>نسبة تأمين صاحب العمل (%)</value></data>
+  <data name="Employment type" xml:space="preserve"><value>نوع التوظيف</value></data>
+  <data name="End service" xml:space="preserve"><value>إنهاء الخدمة</value></data>
+  <data name="End this employee's service?" xml:space="preserve"><value>هل تريد إنهاء خدمة هذا الموظف؟</value></data>
+  <data name="End-of-service amount" xml:space="preserve"><value>مستحقات نهاية الخدمة</value></data>
+  <data name="End-of-service estimate" xml:space="preserve"><value>تقدير نهاية الخدمة</value></data>
+  <data name="Ending the service stops the payroll from the leaving date and works out the end-of-service gratuity." xml:space="preserve"><value>إنهاء الخدمة يوقف الراتب من تاريخ المغادرة ويحسب مكافأة نهاية الخدمة.</value></data>
+  <data name="Entitled" xml:space="preserve"><value>المستحق</value></data>
+  <data name="Expired" xml:space="preserve"><value>منتهي</value></data>
+  <data name="Gender" xml:space="preserve"><value>النوع</value></data>
+  <data name="Gratuity" xml:space="preserve"><value>مكافأة نهاية الخدمة</value></data>
+  <data name="Gross" xml:space="preserve"><value>الإجمالي</value></data>
+  <data name="HR overview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="HR settings" xml:space="preserve"><value>إعدادات الموارد البشرية</value></data>
+  <data name="Headcount by department" xml:space="preserve"><value>عدد الموظفين حسب القسم</value></data>
+  <data name="Hire date" xml:space="preserve"><value>تاريخ التعيين</value></data>
+  <data name="Holiday deleted." xml:space="preserve"><value>تم حذف الإجازة الرسمية.</value></data>
+  <data name="Holiday saved." xml:space="preserve"><value>تم حفظ الإجازة الرسمية.</value></data>
+  <data name="Housing allowance" xml:space="preserve"><value>بدل السكن</value></data>
+  <data name="Human resources" xml:space="preserve"><value>الموارد البشرية</value></data>
+  <data name="If the service ended on {0}." xml:space="preserve"><value>إذا انتهت الخدمة في {0}.</value></data>
+  <data name="Instalment" xml:space="preserve"><value>القسط</value></data>
+  <data name="Insurable salary cap (monthly)" xml:space="preserve"><value>الحد الأقصى للراتب الخاضع للتأمين (شهريًا)</value></data>
+  <data name="Issued" xml:space="preserve"><value>الإصدار</value></data>
+  <data name="Job" xml:space="preserve"><value>الوظيفة</value></data>
+  <data name="Joined this month" xml:space="preserve"><value>انضموا هذا الشهر</value></data>
+  <data name="Late (min)" xml:space="preserve"><value>التأخير (دقيقة)</value></data>
+  <data name="Late grace (minutes)" xml:space="preserve"><value>فترة السماح للتأخير (دقيقة)</value></data>
+  <data name="Leave" xml:space="preserve"><value>الإجازات</value></data>
+  <data name="Leave approved." xml:space="preserve"><value>تم اعتماد الإجازة.</value></data>
+  <data name="Leave balance saved." xml:space="preserve"><value>تم حفظ رصيد الإجازة.</value></data>
+  <data name="Leave balances for {0}" xml:space="preserve"><value>أرصدة الإجازات لسنة {0}</value></data>
+  <data name="Leave cancelled." xml:space="preserve"><value>تم إلغاء الإجازة.</value></data>
+  <data name="Leave days" xml:space="preserve"><value>أيام الإجازة</value></data>
+  <data name="Leave pay" xml:space="preserve"><value>بدل الإجازة</value></data>
+  <data name="Leave rejected." xml:space="preserve"><value>تم رفض الإجازة.</value></data>
+  <data name="Leave requests" xml:space="preserve"><value>طلبات الإجازة</value></data>
+  <data name="Leave requests waiting" xml:space="preserve"><value>طلبات إجازة بانتظار القرار</value></data>
+  <data name="Leave type" xml:space="preserve"><value>نوع الإجازة</value></data>
+  <data name="Leave type saved." xml:space="preserve"><value>تم حفظ نوع الإجازة.</value></data>
+  <data name="Leave types" xml:space="preserve"><value>أنواع الإجازات</value></data>
+  <data name="Leave types and holidays" xml:space="preserve"><value>أنواع الإجازات والعطلات</value></data>
+  <data name="Leaving date" xml:space="preserve"><value>تاريخ المغادرة</value></data>
+  <data name="Loan cancelled." xml:space="preserve"><value>تم إلغاء السلفة.</value></data>
+  <data name="Loan instalment" xml:space="preserve"><value>قسط السلفة</value></data>
+  <data name="Loan saved." xml:space="preserve"><value>تم حفظ السلفة.</value></data>
+  <data name="Loans and adjustments" xml:space="preserve"><value>السلف والتعديلات</value></data>
+  <data name="Loans and advances" xml:space="preserve"><value>السلف والقروض</value></data>
+  <data name="Mark the rest present" xml:space="preserve"><value>تعيين الباقي حاضرين</value></data>
+  <data name="Month" xml:space="preserve"><value>الشهر</value></data>
+  <data name="Monthly instalment" xml:space="preserve"><value>القسط الشهري</value></data>
+  <data name="Monthly salary" xml:space="preserve"><value>الراتب الشهري</value></data>
+  <data name="Monthly summary" xml:space="preserve"><value>الملخص الشهري</value></data>
+  <data name="My HR" xml:space="preserve"><value>شؤوني</value></data>
+  <data name="My leave requests" xml:space="preserve"><value>طلبات إجازتي</value></data>
+  <data name="My payslips" xml:space="preserve"><value>قسائم راتبي</value></data>
+  <data name="Nationality" xml:space="preserve"><value>الجنسية</value></data>
+  <data name="Net pay" xml:space="preserve"><value>صافي الراتب</value></data>
+  <data name="New bonus or deduction" xml:space="preserve"><value>مكافأة أو خصم جديد</value></data>
+  <data name="New employee" xml:space="preserve"><value>موظف جديد</value></data>
+  <data name="New leave request" xml:space="preserve"><value>طلب إجازة جديد</value></data>
+  <data name="New leave type" xml:space="preserve"><value>نوع إجازة جديد</value></data>
+  <data name="New loan or advance" xml:space="preserve"><value>سلفة أو قرض جديد</value></data>
+  <data name="New payroll" xml:space="preserve"><value>مسير رواتب جديد</value></data>
+  <data name="Next day" xml:space="preserve"><value>اليوم التالي</value></data>
+  <data name="No" xml:space="preserve"><value>لا</value></data>
+  <data name="No attendance for this month." xml:space="preserve"><value>لا يوجد حضور مسجَّل لهذا الشهر.</value></data>
+  <data name="No documents yet." xml:space="preserve"><value>لا توجد مستندات بعد.</value></data>
+  <data name="No employees yet." xml:space="preserve"><value>لا يوجد موظفون بعد.</value></data>
+  <data name="No holidays for this year." xml:space="preserve"><value>لا توجد عطلات رسمية لهذه السنة.</value></data>
+  <data name="No leave requests yet." xml:space="preserve"><value>لا توجد طلبات إجازة بعد.</value></data>
+  <data name="No loans." xml:space="preserve"><value>لا توجد سلف.</value></data>
+  <data name="No payroll yet." xml:space="preserve"><value>لا توجد مسيرات رواتب بعد.</value></data>
+  <data name="No payslips yet." xml:space="preserve"><value>لا توجد قسائم راتب بعد.</value></data>
+  <data name="Nobody is on leave today." xml:space="preserve"><value>لا أحد في إجازة اليوم.</value></data>
+  <data name="Not linked" xml:space="preserve"><value>غير مرتبط</value></data>
+  <data name="Note (optional)" xml:space="preserve"><value>ملاحظة (اختياري)</value></data>
+  <data name="Nothing here yet." xml:space="preserve"><value>لا يوجد شيء هنا بعد.</value></data>
+  <data name="Nothing needs renewing." xml:space="preserve"><value>لا شيء يحتاج تجديدًا.</value></data>
+  <data name="On approved leave" xml:space="preserve"><value>في إجازة معتمدة</value></data>
+  <data name="On leave today ({0})" xml:space="preserve"><value>في إجازة اليوم ({0})</value></data>
+  <data name="One-off bonuses and deductions" xml:space="preserve"><value>المكافآت والخصومات لمرة واحدة</value></data>
+  <data name="Open the expense" xml:space="preserve"><value>فتح المصروف</value></data>
+  <data name="Other allowance" xml:space="preserve"><value>بدلات أخرى</value></data>
+  <data name="Other deductions" xml:space="preserve"><value>استقطاعات أخرى</value></data>
+  <data name="Overtime" xml:space="preserve"><value>العمل الإضافي</value></data>
+  <data name="Overtime (min)" xml:space="preserve"><value>الإضافي (دقيقة)</value></data>
+  <data name="Overtime rate (× hourly pay)" xml:space="preserve"><value>معدل الإضافي (× أجر الساعة)</value></data>
+  <data name="Paid days" xml:space="preserve"><value>الأيام المدفوعة</value></data>
+  <data name="Passport number" xml:space="preserve"><value>رقم جواز السفر</value></data>
+  <data name="Pay and record the expense" xml:space="preserve"><value>صرف الرواتب وتسجيل المصروف</value></data>
+  <data name="Payroll" xml:space="preserve"><value>الرواتب</value></data>
+  <data name="Payroll approved." xml:space="preserve"><value>تم اعتماد المسير.</value></data>
+  <data name="Payroll paid and the expense was recorded." xml:space="preserve"><value>تم صرف المسير وتسجيل المصروف.</value></data>
+  <data name="Payroll rebuilt." xml:space="preserve"><value>تمت إعادة بناء المسير.</value></data>
+  <data name="Payslip" xml:space="preserve"><value>قسيمة الراتب</value></data>
+  <data name="Personal details" xml:space="preserve"><value>البيانات الشخصية</value></data>
+  <data name="Position" xml:space="preserve"><value>المسمى الوظيفي</value></data>
+  <data name="Position saved." xml:space="preserve"><value>تم حفظ المسمى الوظيفي.</value></data>
+  <data name="Positions" xml:space="preserve"><value>المسميات الوظيفية</value></data>
+  <data name="Present days" xml:space="preserve"><value>أيام الحضور</value></data>
+  <data name="Previous day" xml:space="preserve"><value>اليوم السابق</value></data>
+  <data name="Print" xml:space="preserve"><value>طباعة</value></data>
+  <data name="Probation ends" xml:space="preserve"><value>نهاية فترة التجربة</value></data>
+  <data name="Profile" xml:space="preserve"><value>الملف الشخصي</value></data>
+  <data name="Public holiday" xml:space="preserve"><value>إجازة رسمية</value></data>
+  <data name="Public holidays" xml:space="preserve"><value>الإجازات الرسمية</value></data>
+  <data name="Rebuild from current data" xml:space="preserve"><value>إعادة البناء من البيانات الحالية</value></data>
+  <data name="Records one expense for the net pay in the Salaries and wages category and takes it out of the chosen account." xml:space="preserve"><value>يسجّل مصروفًا واحدًا بصافي الرواتب في تصنيف «الرواتب والأجور» ويخصمه من الحساب المختار.</value></data>
+  <data name="Reinstate" xml:space="preserve"><value>إعادة إلى الخدمة</value></data>
+  <data name="Remaining" xml:space="preserve"><value>المتبقي</value></data>
+  <data name="Reports to" xml:space="preserve"><value>يتبع</value></data>
+  <data name="Request leave" xml:space="preserve"><value>طلب إجازة</value></data>
+  <data name="Salary and loans" xml:space="preserve"><value>الراتب والسلف</value></data>
+  <data name="Salary saved." xml:space="preserve"><value>تم حفظ الراتب.</value></data>
+  <data name="Save attendance" xml:space="preserve"><value>حفظ الحضور</value></data>
+  <data name="Saved as waiting for approval. Weekends and public holidays are not counted." xml:space="preserve"><value>يُحفظ بانتظار الاعتماد. لا تُحتسب عطلة نهاية الأسبوع ولا الإجازات الرسمية.</value></data>
+  <data name="Search by name, number, phone or civil ID" xml:space="preserve"><value>ابحث بالاسم أو الرقم أو الهاتف أو الرقم المدني</value></data>
+  <data name="Send request" xml:space="preserve"><value>إرسال الطلب</value></data>
+  <data name="Service" xml:space="preserve"><value>الخدمة</value></data>
+  <data name="Shift hours" xml:space="preserve"><value>ساعات الدوام</value></data>
+  <data name="Shift starts" xml:space="preserve"><value>بداية الدوام</value></data>
+  <data name="Sign-in account" xml:space="preserve"><value>حساب الدخول</value></data>
+  <data name="Social insurance (employee)" xml:space="preserve"><value>التأمينات الاجتماعية (الموظف)</value></data>
+  <data name="Social insurance is deducted (Omanis)" xml:space="preserve"><value>تُخصم التأمينات الاجتماعية (للعُمانيين)</value></data>
+  <data name="Social insurance number" xml:space="preserve"><value>رقم التأمينات الاجتماعية</value></data>
+  <data name="Starts" xml:space="preserve"><value>البداية</value></data>
+  <data name="Starts in month" xml:space="preserve"><value>يبدأ في الشهر</value></data>
+  <data name="Starts in year" xml:space="preserve"><value>يبدأ في السنة</value></data>
+  <data name="Switch off" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Switch on" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="The defaults follow the Sultanate of Oman (weekend Friday and Saturday, social insurance for Omanis only). They are estimates: check them against the current law and your contracts." xml:space="preserve"><value>القيم الافتراضية وفق سلطنة عُمان (عطلة الجمعة والسبت، والتأمينات الاجتماعية للعُمانيين فقط). هي تقديرات: راجعها مع القانون الساري وعقودك.</value></data>
+  <data name="The employee is back on the active list." xml:space="preserve"><value>عاد الموظف إلى قائمة العاملين.</value></data>
+  <data name="The employee's service was ended." xml:space="preserve"><value>تم إنهاء خدمة الموظف.</value></data>
+  <data name="The salary is set on the employee's page after saving." xml:space="preserve"><value>يُحدَّد الراتب من صفحة الموظف بعد الحفظ.</value></data>
+  <data name="The sign-in account was linked." xml:space="preserve"><value>تم ربط حساب الدخول.</value></data>
+  <data name="The sign-in account was unlinked." xml:space="preserve"><value>تم فك ربط حساب الدخول.</value></data>
+  <data name="This day is a weekend." xml:space="preserve"><value>هذا اليوم عطلة نهاية الأسبوع.</value></data>
+  <data name="Transport allowance" xml:space="preserve"><value>بدل المواصلات</value></data>
+  <data name="Unused leave (days)" xml:space="preserve"><value>إجازة غير مستخدمة (أيام)</value></data>
+  <data name="Used" xml:space="preserve"><value>المستخدم</value></data>
+  <data name="Weekend days" xml:space="preserve"><value>أيام عطلة نهاية الأسبوع</value></data>
+  <data name="Year" xml:space="preserve"><value>السنة</value></data>
+  <data name="Years of service" xml:space="preserve"><value>سنوات الخدمة</value></data>
+  <data name="Yes" xml:space="preserve"><value>نعم</value></data>
+  <data name="Your leave request was sent for approval." xml:space="preserve"><value>تم إرسال طلب إجازتك للاعتماد.</value></data>
+  <data name="days" xml:space="preserve"><value>أيام</value></data>
+  <data name="min" xml:space="preserve"><value>د</value></data>
 </root>

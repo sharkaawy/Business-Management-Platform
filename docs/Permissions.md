@@ -126,6 +126,21 @@
 | `OnlinePayments.ManageGateway` | ONLINE_PAYMENTS | S | Configure gateway credentials (OPY-1) |
 | `OnlinePayments.Refund` | ONLINE_PAYMENTS | S | Refund through the provider (OPY-8) |
 
+### Human resources
+
+| Code | Module | S | Description |
+|---|---|---|---|
+| `Employees.View` | HR | | View employees, departments, positions, documents, HR settings |
+| `Employees.Manage` | HR | | Create/edit employees, documents, departments, positions; terminate; link a sign-in account |
+| `Leaves.View` | HR | | View leave requests, balances, leave types, holidays |
+| `Leaves.Manage` | HR | | Leave types, holidays, balances; enter or cancel a request for an employee |
+| `Leaves.Approve` | HR | | Approve or reject leave requests |
+| `Attendance.View` | HR | | View daily and monthly attendance |
+| `Attendance.Manage` | HR | | Record attendance |
+| `Payroll.View` | HR | S | View salaries, loans, payroll runs, payslips, end of service |
+| `Payroll.Manage` | HR | S | Set salaries and HR payroll settings, loans, adjustments; build and delete draft payroll runs |
+| `Payroll.Approve` | HR | S | Approve a payroll run and pay it (posts the expense) |
+
 ### Reports
 
 | Code | Module | S | Description |
@@ -138,7 +153,7 @@
 | `Reports.Tax` | REPORTS | S | Tax reports (TAX-10) |
 | `Reports.Export` | REPORTS | | Export reports to Excel/PDF |
 
-**Total:** 81 permissions. A seed test asserts that every code here exists in the Application layer's `[RequiresPermission]` attributes and vice versa.
+**Total:** 91 permissions. A seed test asserts that every code here exists in the Application layer's `[RequiresPermission]` attributes and vice versa.
 
 ---
 
@@ -222,6 +237,16 @@
 | `OnlinePayments.Initiate` | ✓ | ✓ | ✓ | ✓ | |
 | `OnlinePayments.ManageGateway` | | | | | |
 | `OnlinePayments.Refund` | | ✓ | | | |
+| `Employees.View` | ✓ | ✓ | | | |
+| `Employees.Manage` | ✓ | | | | |
+| `Leaves.View` | ✓ | | | | |
+| `Leaves.Manage` | ✓ | | | | |
+| `Leaves.Approve` | ✓ | | | | |
+| `Attendance.View` | ✓ | | | | |
+| `Attendance.Manage` | ✓ | | | | |
+| `Payroll.View` | | ✓ | | | |
+| `Payroll.Manage` | | ✓ | | | |
+| `Payroll.Approve` | | ✓ | | | |
 | `Dashboard.View` | ✓ | ✓ | ✓ | | ✓ |
 | `Reports.Sales` | ✓ | ✓ | ✓ | | |
 | `Reports.Purchases` | ✓ | ✓ | | | |

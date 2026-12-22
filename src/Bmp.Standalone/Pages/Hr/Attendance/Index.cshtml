@@ -1,0 +1,81 @@
+@page
+@model Bmp.Web.Pages.Hr.Attendance.IndexModel
+@using Bmp.Domain.Hr
+@{
+    ViewData["Title"] = L["Attendance"].Value;
+    var date = Model.Date ?? default;
+}
+
+<div class="page-head">
+    <h1>@L["Attendance"]</h1>
+    <a asp-page="Month" class="btn btn-outline-secondary"><i class="bi bi-calendar3" aria-hidden="true"></i> @L["Monthly summary"]</a>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+<form method="get" class="d-flex gap-2 mb-3 col-md-4 align-items-center">
+    <a class="btn btn-sm btn-outline-secondary" asp-route-date="@date.AddDays(-1).ToString("yyyy-MM-dd")" aria-label="@L["Previous day"]"><i class="bi bi-chevron-left rtl-flip"></i></a>
+    <input name="date" type="date" value="@date.ToString("yyyy-MM-dd")" class="form-control form-control-sm" aria-label="@L["Date"]" onchange="this.form.submit()" />
+    <a class="btn btn-sm btn-outline-secondary" asp-route-date="@date.AddDays(1).ToString("yyyy-MM-dd")" aria-label="@L["Next day"]"><i class="bi bi-chevron-right rtl-flip"></i></a>
+</form>
+
+@if (Model.Day is { } day)
+{
+    @if (day.IsWeekend) { <div class="alert alert-info"><i class="bi bi-info-circle"></i> <div>@L["This day is a weekend."]</div></div> }
+    @if (day.HolidayName is not null) { <div class="alert alert-info"><i class="bi bi-info-circle"></i> <div>@L["Public holiday"]: @L.Name(day.HolidayName, day.HolidayNameAr)</div></div> }
+
+    <form method="post" asp-route-date="@date.ToString("yyyy-MM-dd")">
+        <table class="table table-sm align-middle">
+            <thead><tr><th>@L["Employee"]</th><th>@L["Status"]</th><th>@L["Check in"]</th><th>@L["Check out"]</th><th class="text-end">@L["Late (min)"]</th><th class="text-end">@L["Overtime (min)"]</th><th>@L["Notes"]</th></tr></thead>
+            <tbody>
+            @for (var i = 0; i < day.Rows.Count; i++)
+            {
+                var r = day.Rows[i];
+                <tr>
+                    <td><input type="hidden" name="Ids" value="@r.EmployeeId" />@r.Number · @L.Name(r.Name, r.NameAr)</td>
+                    <td>
+                        @if (r.OnApprovedLeave)
+                        {
+                            <input type="hidden" name="Statuses" value="" />
+                            @L["On approved leave"]
+                        }
+                        else if (Model.CanManage)
+                        {
+                            <select name="Statuses" class="form-select form-select-sm" aria-label="@L["Status"]">
+                                <option value="">&ndash;</option>
+                                @foreach (var s in new[] { AttendanceStatus.Present, AttendanceStatus.Absent }) { <option value="@s" selected="@(r.Status == s)">@L.Enum(s)</option> }
+                            </select>
+                        }
+                        else
+                        {
+                            <input type="hidden" name="Statuses" value="" />
+                            @(r.Status is null ? "–" : L.Enum(r.Status))
+                        }
+                    </td>
+                    <td>
+                        @if (Model.CanManage && !r.OnApprovedLeave) { <input name="CheckIns" type="time" value="@r.CheckIn?.ToString("HH:mm")" class="form-control form-control-sm" aria-label="@L["Check in"]" /> }
+                        else { <input type="hidden" name="CheckIns" value="" />@r.CheckIn?.ToString("HH:mm") }
+                    </td>
+                    <td>
+                        @if (Model.CanManage && !r.OnApprovedLeave) { <input name="CheckOuts" type="time" value="@r.CheckOut?.ToString("HH:mm")" class="form-control form-control-sm" aria-label="@L["Check out"]" /> }
+                        else { <input type="hidden" name="CheckOuts" value="" />@r.CheckOut?.ToString("HH:mm") }
+                    </td>
+                    <td class="text-end">@(r.LateMinutes > 0 ? r.LateMinutes : "")</td>
+                    <td class="text-end">@(r.OvertimeMinutes > 0 ? r.OvertimeMinutes : "")</td>
+                    <td>
+                        @if (Model.CanManage && !r.OnApprovedLeave) { <input name="Notes" value="@r.Notes" class="form-control form-control-sm" maxlength="250" aria-label="@L["Notes"]" /> }
+                        else { <input type="hidden" name="Notes" value="" />@r.Notes }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        @if (!day.Rows.Any()) { <p class="text-muted">@L["No employees yet."]</p> }
+        else if (Model.CanManage)
+        {
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary">@L["Save attendance"]</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="document.querySelectorAll('select[name=Statuses]').forEach(function (s) { if (!s.value) { s.value = 'Present'; } })">@L["Mark the rest present"]</button>
+            </div>
+        }
+    </form>
+}
