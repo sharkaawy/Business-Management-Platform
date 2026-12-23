@@ -26,7 +26,7 @@
                         <tr><td>@L["Housing allowance"]</td><td class="text-end">@M(l.Housing)</td></tr>
                         <tr><td>@L["Transport allowance"]</td><td class="text-end">@M(l.Transport)</td></tr>
                         <tr><td>@L["Other allowance"]</td><td class="text-end">@M(l.Other)</td></tr>
-                        <tr><td>@L["Overtime"] (@l.OvertimeMinutes @L["min"])</td><td class="text-end">@M(l.Overtime)</td></tr>
+                        <tr><td>@L["Overtime"] (@l.OvertimeMinutes @L["Minutes (short)"])</td><td class="text-end">@M(l.Overtime)</td></tr>
                         <tr><td>@L["Bonuses and additions"]</td><td class="text-end">@M(l.Additions)</td></tr>
                         <tr class="fw-bold"><td>@L["Gross"]</td><td class="text-end">@M(l.Gross)</td></tr>
                     </tbody>
@@ -36,7 +36,7 @@
                 <h3 class="h6">@L["Deductions"]</h3>
                 <table class="table table-sm mb-0">
                     <tbody>
-                        <tr><td>@L["Absence and unpaid leave"] (@(l.AbsentDays + l.UnpaidLeaveDays) @L["days"])</td><td class="text-end">@M(l.Absence)</td></tr>
+                        <tr><td>@L["Absence and unpaid leave"] (@(l.AbsentDays + l.UnpaidLeaveDays) @L["Days"])</td><td class="text-end">@M(l.Absence)</td></tr>
                         <tr><td>@L["Social insurance (employee)"]</td><td class="text-end">@M(l.SocialEmployee)</td></tr>
                         <tr><td>@L["Loan instalment"]</td><td class="text-end">@M(l.Loan)</td></tr>
                         <tr><td>@L["Other deductions"]</td><td class="text-end">@M(l.OtherDeductions)</td></tr>

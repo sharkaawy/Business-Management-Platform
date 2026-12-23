@@ -1665,6 +1665,5 @@
   <data name="Years of service" xml:space="preserve"><value>سنوات الخدمة</value></data>
   <data name="Yes" xml:space="preserve"><value>نعم</value></data>
   <data name="Your leave request was sent for approval." xml:space="preserve"><value>تم إرسال طلب إجازتك للاعتماد.</value></data>
-  <data name="days" xml:space="preserve"><value>أيام</value></data>
-  <data name="min" xml:space="preserve"><value>د</value></data>
+  <data name="Minutes (short)" xml:space="preserve"><value>د</value></data>
 </root>
