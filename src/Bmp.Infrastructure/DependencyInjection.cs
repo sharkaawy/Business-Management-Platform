@@ -52,6 +52,14 @@ public static class DependencyInjection
         services.AddSingleton<IAttachmentStore>(new FileAttachmentStore(configuration["Storage:AttachmentsRoot"]));
 
         services.AddMemoryCache();
+        services.AddSingleton<IBackupService>(sp => new Backup.DatabaseBackupService(
+            connectionString,
+            configuration["Backup:Directory"] is { Length: > 0 } backups ? backups : Path.Combine(AppContext.BaseDirectory, "App_Data", "backups"),
+            configuration["Storage:AttachmentsRoot"] is { Length: > 0 } files ? files : Path.Combine(AppContext.BaseDirectory, "App_Data", "attachments"),
+            int.TryParse(configuration["Backup:KeepDaily"], out var keep) && keep > 0 ? keep : 14,
+            sp.GetRequiredService<IClock>(),
+            sp.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>(),
+            sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Backup.DatabaseBackupService>>()));
         services.AddScoped<IPermissionService, PermissionService>();
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
         services.AddScoped<IAuthorizationHandler, PermissionHandler>();

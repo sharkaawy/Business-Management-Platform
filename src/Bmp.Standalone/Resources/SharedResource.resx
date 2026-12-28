@@ -440,4 +440,11 @@
   <data name="Modules.HR" xml:space="preserve"><value>Human resources</value></data>
   <data name="Errors.Hr.ImportEmpty" xml:space="preserve"><value>The file is empty: there is no line to import.</value></data>
   <data name="Errors.Hr.ImportTooLong" xml:space="preserve"><value>The file is longer than allowed (5000 lines).</value></data>
+  <data name="Errors.Backup.NotFound" xml:space="preserve"><value>That backup was not found.</value></data>
+  <data name="Errors.Backup.NoFile" xml:space="preserve"><value>Choose a backup file first.</value></data>
+  <data name="Errors.Backup.NotABackup" xml:space="preserve"><value>This file is not a backup made by this program, or it is damaged.</value></data>
+  <data name="Errors.Backup.OtherVersion" xml:space="preserve"><value>This backup is from a different version of the program. Restore it into the same version it was made with.</value></data>
+  <data name="Errors.Backup.UnsupportedColumn" xml:space="preserve"><value>The database has a kind of data the backup does not support.</value></data>
+  <data name="Errors.Backup.RestoreFailed" xml:space="preserve"><value>The restore failed and nothing was changed. The details are in the log.</value></data>
+  <data name="Errors.Backup.NotConfirmed" xml:space="preserve"><value>Tick the box to confirm that the current data is replaced.</value></data>
 </root>

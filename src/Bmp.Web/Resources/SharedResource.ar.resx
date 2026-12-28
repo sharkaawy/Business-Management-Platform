@@ -1157,4 +1157,11 @@
   <data name="Modules.HR" xml:space="preserve"><value>الموارد البشرية</value></data>
   <data name="Errors.Hr.ImportEmpty" xml:space="preserve"><value>الملف فارغ ولا يحتوي على أي سطر للاستيراد.</value></data>
   <data name="Errors.Hr.ImportTooLong" xml:space="preserve"><value>الملف أطول من الحد المسموح (5000 سطر).</value></data>
+  <data name="Errors.Backup.NotFound" xml:space="preserve"><value>لم يتم العثور على هذه النسخة الاحتياطية.</value></data>
+  <data name="Errors.Backup.NoFile" xml:space="preserve"><value>اختر ملف نسخة احتياطية أولًا.</value></data>
+  <data name="Errors.Backup.NotABackup" xml:space="preserve"><value>هذا الملف ليس نسخة احتياطية من هذا البرنامج، أو أنه تالف.</value></data>
+  <data name="Errors.Backup.OtherVersion" xml:space="preserve"><value>هذه النسخة من إصدار آخر للبرنامج. استعدها في نفس الإصدار الذي أُخذت منه.</value></data>
+  <data name="Errors.Backup.UnsupportedColumn" xml:space="preserve"><value>في قاعدة البيانات نوع من البيانات لا تدعمه النسخة الاحتياطية.</value></data>
+  <data name="Errors.Backup.RestoreFailed" xml:space="preserve"><value>فشلت الاستعادة ولم يتغير شيء. التفاصيل في سجل التشغيل.</value></data>
+  <data name="Errors.Backup.NotConfirmed" xml:space="preserve"><value>علّم المربع لتأكيد أن البيانات الحالية ستُستبدل.</value></data>
 </root>

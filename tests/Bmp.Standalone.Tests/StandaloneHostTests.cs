@@ -17,7 +17,7 @@ namespace Bmp.Standalone.Tests;
 public class StandaloneHostFixture : IAsyncLifetime
 {
     private static readonly string[] Variables =
-        ["ConnectionStrings__DefaultConnection", "Standalone__DataDirectory", "Standalone__OpenBrowser", "Standalone__SeedDemoData", "Standalone__Mode"];
+        ["ConnectionStrings__DefaultConnection", "Standalone__DataDirectory", "Standalone__OpenBrowser", "Standalone__SeedDemoData", "Standalone__Mode", "Backup__Daily"];
 
     private readonly Dictionary<string, string?> _saved = [];
     private string _database = string.Empty;
@@ -47,6 +47,7 @@ public class StandaloneHostFixture : IAsyncLifetime
         Environment.SetEnvironmentVariable("Standalone__DataDirectory", DataDirectory);
         Environment.SetEnvironmentVariable("Standalone__OpenBrowser", "false");
         Environment.SetEnvironmentVariable("Standalone__SeedDemoData", "true");
+        Environment.SetEnvironmentVariable("Backup__Daily", "false"); // the tests make their own backups
         Environment.SetEnvironmentVariable("Standalone__Mode", Mode.Length == 0 ? null : Mode);
 
         Factory = new WebApplicationFactory<Program>();

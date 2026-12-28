@@ -146,6 +146,18 @@ service, the program and the firewall rule and keeps `%ProgramData%\BMP` (delete
 The workflow installs the setup silently on the runner, then checks the service (running, delayed start, restart-on-failure), the files, the Start-menu
 shortcut, the firewall rule, `/health/ready`, the login page, an upgrade that keeps the settings, and the uninstall.
 
+## Backups inside the program (platform admin)
+
+**Platform → Backups** makes a zip of every table and every attached file, keeps it in `<data folder>\backups` (`App_Data\backups` when hosted), lets the
+platform admin download, delete and **restore** it, and a worker makes one daily copy (the last 14 are kept; `Backup:Daily=false` turns it off,
+`Backup:KeepDaily` and `Backup:Directory` change it). It reads and writes through the program's own database login, so it works on a shared host where
+SQL Server's own `BACKUP DATABASE` writes on a disk nobody can reach.
+
+Restoring needs the same program version as the backup, makes a copy of the current data first (`...-before-restore.zip`), replaces every row in one
+transaction (the append-only triggers and the foreign keys are off only inside it and checked again before it commits, so a damaged file changes nothing)
+and puts the files back. Do it when nobody is working. The copies sit on the same disk as the data: download one now and then and keep it somewhere else.
+`web.config` lets the restore page take an upload of up to 1 GB; a host that locks that setting needs the file copied into the backups folder and restored from the list.
+
 ## Tests
 
 `tests/Bmp.Standalone.Tests` starts the real host on a throw-away database (`BMP_TEST_SQL` or the local default instance) and checks that the

@@ -121,6 +121,11 @@
       }
     }
 
+    if (form.hasAttribute("data-confirm") && !window.confirm(form.getAttribute("data-confirm"))) {
+      event.preventDefault();
+      return;
+    }
+
     if (form.method && form.method.toLowerCase() === "post") {
       // after the browser has collected the form, so the pressed button's value and formaction still travel
       setTimeout(() => form.querySelectorAll("button:not([type=button]), input[type=submit]").forEach((b) => {

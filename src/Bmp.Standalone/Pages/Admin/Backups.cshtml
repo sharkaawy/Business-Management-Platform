@@ -1,0 +1,105 @@
+@page
+@using Bmp.Web.Pages.Admin
+@model BackupsModel
+@{
+    ViewData["Title"] = L["Backups"].Value;
+}
+
+<div class="page-head">
+    <div>
+        <h1>@L["Backups"]</h1>
+        <p class="text-muted mb-0">@L["A backup holds every company's data and attached files in one file."]</p>
+    </div>
+    <form method="post" asp-page-handler="Create">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-database-add"></i> @L["Back up now"]</button>
+    </form>
+</div>
+
+@if (Model.Message is not null)
+{
+    <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="@(Model.Failed ? "alert" : "status")">
+        <i class="bi @(Model.Failed ? "bi-exclamation-octagon" : "bi-check-circle")" aria-hidden="true"></i>
+        <div>@L[Model.Message]</div>
+    </div>
+}
+
+@if (Model.Restored is { } done)
+{
+    <div class="alert alert-info" role="status">
+        @L["{0} tables, {1} rows and {2} files were restored. Sign in again if the page asks you to. A copy of the data as it was just before is kept as {3}.", done.Tables, done.Rows, done.Attachments, done.SafetyBackup]
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        @if (Model.Backups.Count == 0)
+        {
+            <p class="text-muted mb-0">@L["There are no backups yet."]</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>@L["File"]</th><th>@L["Kind"]</th><th>@L["Made (UTC)"]</th><th class="text-end">@L["Size"]</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var backup in Model.Backups)
+                    {
+                        <tr>
+                            <td dir="ltr" class="text-start">@backup.Name</td>
+                            <td>@L[backup.Kind switch { "daily" => "Daily", "before-restore" => "Before a restore", _ => "Manual" }]</td>
+                            <td dir="ltr" class="text-start">@backup.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="text-end" dir="ltr">@BackupsModel.Size(backup.SizeBytes)</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary" asp-page-handler="Download" asp-route-name="@backup.Name"><i class="bi bi-download"></i> @L["Download"]</a>
+                                <form method="post" asp-page-handler="Restore" asp-route-name="@backup.Name" class="d-inline" data-confirm="@L["Replace all current data with this backup?"]">
+                                    <input type="hidden" name="Confirm" value="true" />
+                                    <button class="btn btn-sm btn-outline-warning" type="submit"><i class="bi bi-arrow-counterclockwise"></i> @L["Restore"]</button>
+                                </form>
+                                <form method="post" asp-page-handler="Delete" asp-route-name="@backup.Name" class="d-inline" data-confirm="@L["Delete this backup?"]">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">@L["Restore from a file"]</h2>
+                <p class="text-muted">@L["Use a backup downloaded earlier, possibly from another machine running the same version."]</p>
+                <form method="post" asp-page-handler="RestoreUpload" enctype="multipart/form-data" data-confirm="@L["Replace all current data with this file?"]">
+                    <div class="mb-3">
+                        <input class="form-control" type="file" name="Upload" accept=".zip" required />
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="confirm" name="Confirm" value="true" />
+                        <label class="form-check-label" for="confirm">@L["I understand that everything now in the system is replaced by the file's data."]</label>
+                    </div>
+                    <button class="btn btn-warning" type="submit"><i class="bi bi-upload"></i> @L["Restore"]</button>
+                </form>
+                <p class="small text-muted mt-3 mb-0">@L["A web host may refuse large uploads. Then copy the file into the backups folder on the server and restore it from the list above."]</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">@L["How it works"]</h2>
+                <ul class="small ps-3 mb-0">
+                    <li>@L["A backup is made every day and the last 14 are kept."]</li>
+                    <li>@L["Copies are kept on the server's own disk: download one now and then and keep it elsewhere."]</li>
+                    <li>@L["Before every restore a copy of the current data is made first."]</li>
+                    <li>@L["A backup can only be restored into the same version of the program."]</li>
+                    <li>@L["Do a restore when nobody is working."]</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

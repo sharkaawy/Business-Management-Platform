@@ -57,7 +57,9 @@ public sealed class UiFixture : IAsyncLifetime
 
     public string BaseUrl { get; private set; } = string.Empty;
 
-    public string Password => JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(_data, "machine-secrets.json")))!["Demo:Password"];
+    public string Password => Secret("Demo:Password");
+
+    public string Secret(string key) => JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(_data, "machine-secrets.json")))![key];
 
     public async Task InitializeAsync()
     {
@@ -83,6 +85,7 @@ public sealed class UiFixture : IAsyncLifetime
         start.Environment["Standalone__DataDirectory"] = _data;
         start.Environment["Standalone__OpenBrowser"] = "false";
         start.Environment["Standalone__SeedDemoData"] = "true";
+        start.Environment["Backup__Daily"] = "false";
         start.Environment["Kestrel__Endpoints__Http__Url"] = BaseUrl;
         start.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
         _host = Process.Start(start)!;
@@ -125,7 +128,7 @@ public sealed class UiFixture : IAsyncLifetime
     }
 
     /// <summary>A fresh browser context (own cookies) signed in as the member, in Arabic, on a desktop or a phone screen.</summary>
-    public async Task<IPage> SignedInAsync(string email, bool phone = false)
+    public async Task<IPage> SignedInAsync(string email, bool phone = false, string? password = null)
     {
         var context = await _browser!.NewContextAsync(new BrowserNewContextOptions
         {
@@ -138,7 +141,7 @@ public sealed class UiFixture : IAsyncLifetime
         page.SetDefaultTimeout(20000);
         await page.GotoAsync(BaseUrl + "/Account/Login");
         await page.FillAsync("#Input_Email", email);
-        await page.FillAsync("#Input_Password", Password);
+        await page.FillAsync("#Input_Password", password ?? Password);
         await Task.WhenAll(page.WaitForURLAsync(u => !u.Contains("/Account/Login", StringComparison.Ordinal)), page.ClickAsync("form button[type=submit].btn-primary"));
         return page;
     }

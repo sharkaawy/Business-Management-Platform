@@ -1726,4 +1726,38 @@
   <data name="The same employee and date appear twice" xml:space="preserve"><value>الموظف والتاريخ نفسهما مكرران</value></data>
   <data name="Errors.Hr.ImportEmpty" xml:space="preserve"><value>الملف فارغ ولا يحتوي على أي سطر للاستيراد.</value></data>
   <data name="Errors.Hr.ImportTooLong" xml:space="preserve"><value>الملف أطول من الحد المسموح (5000 سطر).</value></data>
+  <data name="Backups" xml:space="preserve"><value>النسخ الاحتياطي</value></data>
+  <data name="A backup holds every company's data and attached files in one file." xml:space="preserve"><value>النسخة الاحتياطية تحوي بيانات كل الشركات والملفات المرفقة في ملف واحد.</value></data>
+  <data name="Back up now" xml:space="preserve"><value>خذ نسخة الآن</value></data>
+  <data name="Backup created." xml:space="preserve"><value>تم إنشاء النسخة الاحتياطية.</value></data>
+  <data name="Backup deleted." xml:space="preserve"><value>تم حذف النسخة.</value></data>
+  <data name="The data was restored from the backup." xml:space="preserve"><value>تمت استعادة البيانات من النسخة الاحتياطية.</value></data>
+  <data name="{0} tables, {1} rows and {2} files were restored. Sign in again if the page asks you to. A copy of the data as it was just before is kept as {3}." xml:space="preserve"><value>تمت استعادة {0} جدولًا و{1} سجلًا و{2} ملفًا. سجّل الدخول من جديد إذا طلبت الصفحة ذلك. وقد حُفظت نسخة من البيانات كما كانت قبل ذلك باسم {3}.</value></data>
+  <data name="There are no backups yet." xml:space="preserve"><value>لا توجد نسخ احتياطية بعد.</value></data>
+  <data name="Made (UTC)" xml:space="preserve"><value>وقت الإنشاء (UTC)</value></data>
+  <data name="Daily" xml:space="preserve"><value>يومية</value></data>
+  <data name="Before a restore" xml:space="preserve"><value>قبل استعادة</value></data>
+  <data name="Manual" xml:space="preserve"><value>يدوية</value></data>
+  <data name="Download" xml:space="preserve"><value>تنزيل</value></data>
+  <data name="Restore" xml:space="preserve"><value>استعادة</value></data>
+  <data name="Replace all current data with this backup?" xml:space="preserve"><value>استبدال كل البيانات الحالية بهذه النسخة؟</value></data>
+  <data name="Delete this backup?" xml:space="preserve"><value>حذف هذه النسخة؟</value></data>
+  <data name="Restore from a file" xml:space="preserve"><value>استعادة من ملف</value></data>
+  <data name="Use a backup downloaded earlier, possibly from another machine running the same version." xml:space="preserve"><value>استخدم نسخة نزّلتها من قبل، ولو من جهاز آخر يعمل بنفس الإصدار.</value></data>
+  <data name="Replace all current data with this file?" xml:space="preserve"><value>استبدال كل البيانات الحالية ببيانات هذا الملف؟</value></data>
+  <data name="I understand that everything now in the system is replaced by the file's data." xml:space="preserve"><value>أعلم أن كل ما في النظام الآن سيُستبدل ببيانات الملف.</value></data>
+  <data name="A web host may refuse large uploads. Then copy the file into the backups folder on the server and restore it from the list above." xml:space="preserve"><value>قد ترفض الاستضافة رفع الملفات الكبيرة. عندها انسخ الملف إلى مجلد النسخ الاحتياطية على الخادم واستعده من القائمة أعلاه.</value></data>
+  <data name="How it works" xml:space="preserve"><value>كيف تعمل</value></data>
+  <data name="A backup is made every day and the last 14 are kept." xml:space="preserve"><value>تؤخذ نسخة كل يوم وتُحفظ آخر 14 نسخة.</value></data>
+  <data name="Copies are kept on the server's own disk: download one now and then and keep it elsewhere." xml:space="preserve"><value>تُحفظ النسخ على قرص الخادم نفسه: نزّل نسخة من وقت لآخر واحتفظ بها في مكان آخر.</value></data>
+  <data name="Before every restore a copy of the current data is made first." xml:space="preserve"><value>قبل كل استعادة تُؤخذ أولًا نسخة من البيانات الحالية.</value></data>
+  <data name="A backup can only be restored into the same version of the program." xml:space="preserve"><value>لا تُستعاد النسخة إلا في نفس إصدار البرنامج.</value></data>
+  <data name="Do a restore when nobody is working." xml:space="preserve"><value>أجرِ الاستعادة عندما لا يكون أحد يعمل.</value></data>
+  <data name="Errors.Backup.NotFound" xml:space="preserve"><value>لم يتم العثور على هذه النسخة الاحتياطية.</value></data>
+  <data name="Errors.Backup.NoFile" xml:space="preserve"><value>اختر ملف نسخة احتياطية أولًا.</value></data>
+  <data name="Errors.Backup.NotABackup" xml:space="preserve"><value>هذا الملف ليس نسخة احتياطية من هذا البرنامج، أو أنه تالف.</value></data>
+  <data name="Errors.Backup.OtherVersion" xml:space="preserve"><value>هذه النسخة من إصدار آخر للبرنامج. استعدها في نفس الإصدار الذي أُخذت منه.</value></data>
+  <data name="Errors.Backup.UnsupportedColumn" xml:space="preserve"><value>في قاعدة البيانات نوع من البيانات لا تدعمه النسخة الاحتياطية.</value></data>
+  <data name="Errors.Backup.RestoreFailed" xml:space="preserve"><value>فشلت الاستعادة ولم يتغير شيء. التفاصيل في سجل التشغيل.</value></data>
+  <data name="Errors.Backup.NotConfirmed" xml:space="preserve"><value>علّم المربع لتأكيد أن البيانات الحالية ستُستبدل.</value></data>
 </root>

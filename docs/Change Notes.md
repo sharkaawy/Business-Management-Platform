@@ -461,6 +461,29 @@ Lists done: customers, suppliers, products, sales invoices, sales returns, credi
 **Impact.** New: `Application/Hr/HrExports.cs`, `AttendanceImport.cs`, pages `Hr/Attendance/Import`, `Hr/Employees/Expiring`. Changed: payroll page, layout, resources.
 
 ---
+## CN-019: Backups and restore inside the program
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-28 |
+| Status | Proposed (built, awaiting owner approval) |
+| Changes | A platform-admin page to back up, download, delete and restore the whole platform; a daily backup; browser tests of the shell; no schema change, no new permission |
+| Source | Owner request: backup and restore |
+
+**1. What a backup is.** One zip: every table (a line of JSON per row, read inside one snapshot when the database allows it) and every attached file. It is made through the program's own database login, so it works on a shared web host where SQL Server's `BACKUP DATABASE` cannot be used. It holds every company's data, so only the **platform admin** (`PlatformAdminOnly` handlers and the `/Admin` policy) can see the page; the Activity's own members never can.
+
+**2. Restore.** Same program version only (the last migration and the table list are compared). A "before restore" copy is made first. Inside one transaction the append-only triggers and foreign keys are switched off, every row is replaced, then triggers are on again and `WITH CHECK CHECK CONSTRAINT` re-validates the data: a damaged file changes nothing. Files are written back and caches cleared. Created, deleted and restored are audited (the restore entry is written after the restore, into the data that stands).
+
+**3. Daily copy.** A worker in the Standalone host makes one backup a day and keeps the last 14 (`Backup:Daily`, `Backup:KeepDaily`, `Backup:Directory`). Copies are on the same disk as the data, which the page says: a download kept elsewhere is the real protection.
+
+**4. Not covered.** A backup does not move across program versions; `machine-secrets.json` (the signing keys of the API tokens) is not in it; scheduled copies to another place are not built.
+
+**5. Browser tests (CN-018 follow-up).** `tests/Bmp.Ui.Tests` drives Chromium against the real host: the header icons, the side menu of the open group, the group picker, the page finder, the phone menus, no sideways scroll, a cashier's limited menu, a sweep for untranslated Arabic labels, and the backup page. CI installs Chromium and fails when it is missing.
+
+**Tests.** The screens flow makes a backup, downloads it, changes data and a file, refuses a backup of another version, refuses an unconfirmed restore, restores, then checks the data and file are back, foreign keys are trusted, triggers are enabled, the audit log is append-only again and the company can still work.
+
+**Impact.** New: `Application/Admin/BackupManagement.cs`, `Application/Abstractions/BackupAbstractions.cs`, `Infrastructure/Backup`, `Standalone/Jobs/BackupWorker.cs`, page `Admin/Backups`. Changed: `web.config`, sidebar, `site.js` (a form may carry `data-confirm`), resources.
+
 ## Approvals recorded without a change note
 
 These were decided while documents were still drafts, before freezing, so no change note is needed. They are listed for traceability.

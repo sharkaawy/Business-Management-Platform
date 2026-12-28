@@ -100,6 +100,7 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddHostedService<Bmp.Jobs.OnlinePaymentWorker>();
 builder.Services.AddHostedService<Bmp.Jobs.ApiHousekeepingWorker>();
+builder.Services.AddHostedService<Bmp.Jobs.BackupWorker>();
 
 var app = builder.Build();
 

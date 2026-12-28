@@ -41,6 +41,7 @@ internal static class StandaloneBootstrap
             ["Standalone:Https"] = "false", // TLS is the web host's job when hosted; set true only for Kestrel with its own certificate
             ["Logging:File:Path"] = Path.Combine(dataDirectory, "logs"),
             ["Storage:AttachmentsRoot"] = Path.Combine(dataDirectory, "attachments"),
+            ["Backup:Directory"] = Path.Combine(dataDirectory, "backups"),
         };
         foreach (var (key, value) in secrets)
         {
