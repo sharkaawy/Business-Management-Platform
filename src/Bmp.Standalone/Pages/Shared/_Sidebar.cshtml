@@ -13,6 +13,12 @@
 
     bool Show(string module, string permission) => Model?.IsVisible(module, permission) == true;
 
+    // The layout asks for one group of the menu (the section that holds the open page) or "*", the whole menu, which the page finder reads.
+    var group = ViewData["NavGroup"] as string ?? "*";
+    var all = group == "*";
+    bool In(string key) => all || group == key;
+    var head = all ? "side-heading" : "side-title";
+
     var catalog = Show(ModuleCodes.Products, Permissions.Products.View);
     var taxes = Show(ModuleCodes.Taxes, Permissions.Taxes.View);
     var customers = Show(ModuleCodes.Customers, Permissions.Customers.View);
@@ -33,14 +39,17 @@
     private static string Cls(bool active) => active ? "side-link active" : "side-link";
 }
 
-<nav aria-label="@L["Sections"]">
-    <ul class="side-nav">
-        <li><a class="@Cls(current == "/Index")" asp-page="/Index" aria-current="@(current == "/Index" ? "page" : null)"><i class="bi bi-grid-1x2"></i> @L["Dashboard"]</a></li>
-        <li><a class="@Cls(Active("/Activities/Index"))" asp-page="/Activities/Index" asp-route-choose="true"><i class="bi bi-buildings"></i> @L["Activities"]</a></li>
-
-        @if (catalog || taxes || customers || suppliers)
+<nav aria-label="@L["Sections"]" hidden="@all">
+    <ul class="@(all ? "page-index-list" : "side-nav")">
+        @if (all)
         {
-            <li class="side-heading">@L["Catalog"]</li>
+            <li><a class="@Cls(current == "/Index")" asp-page="/Index" aria-current="@(current == "/Index" ? "page" : null)"><i class="bi bi-grid-1x2"></i> @L["Dashboard"]</a></li>
+            <li><a class="@Cls(Active("/Activities/Index"))" asp-page="/Activities/Index" asp-route-choose="true"><i class="bi bi-buildings"></i> @L["Activities"]</a></li>
+        }
+
+        @if (In("catalog") && (catalog || taxes || customers || suppliers))
+        {
+            <li class="@head">@L["Catalog"]</li>
             @if (catalog)
             {
                 <li><a class="@Cls(Active("/Products/Index"))" asp-page="/Products/Index"><i class="bi bi-box-seam"></i> @L["Products"]</a></li>
@@ -61,9 +70,9 @@
             }
         }
 
-        @if (stock)
+        @if (In("inventory") && stock)
         {
-            <li class="side-heading">@L["Inventory"]</li>
+            <li class="@head">@L["Inventory"]</li>
             <li><a class="@Cls(Active("/Inventory/OnHand", "/Inventory/Ledger"))" asp-page="/Inventory/OnHand"><i class="bi bi-boxes"></i> @L["Stock on hand"]</a></li>
             <li><a class="@Cls(Active("/Inventory/Adjustments/Index"))" asp-page="/Inventory/Adjustments/Index"><i class="bi bi-sliders"></i> @L["Adjustments"]</a></li>
             <li><a class="@Cls(Active("/Inventory/Transfers/Index"))" asp-page="/Inventory/Transfers/Index"><i class="bi bi-arrow-left-right"></i> @L["Transfers"]</a></li>
@@ -79,9 +88,9 @@
             }
         }
 
-        @if (orders || Show(ModuleCodes.Purchases, Permissions.PurchaseInvoices.View))
+        @if (In("purchasing") && (orders || Show(ModuleCodes.Purchases, Permissions.PurchaseInvoices.View)))
         {
-            <li class="side-heading">@L["Purchasing"]</li>
+            <li class="@head">@L["Purchasing"]</li>
             @if (orders)
             {
                 <li><a class="@Cls(Active("/Purchasing/Orders/Index"))" asp-page="/Purchasing/Orders/Index"><i class="bi bi-cart-check"></i> @L["Purchase orders"]</a></li>
@@ -93,9 +102,9 @@
             }
         }
 
-        @if (Show(ModuleCodes.Sales, Permissions.Invoices.View))
+        @if (In("sales") && Show(ModuleCodes.Sales, Permissions.Invoices.View))
         {
-            <li class="side-heading">@L["Sales"]</li>
+            <li class="@head">@L["Sales"]</li>
             <li><a class="@Cls(Active("/Sales/Invoices/Index"))" asp-page="/Sales/Invoices/Index"><i class="bi bi-receipt-cutoff"></i> @L["Sales invoices"]</a></li>
             <li><a class="@Cls(Active("/Sales/Returns/Index"))" asp-page="/Sales/Returns/Index"><i class="bi bi-arrow-return-right"></i> @L["Sales returns"]</a></li>
             @if (Show(ModuleCodes.Sales, Permissions.CreditNotes.View))
@@ -104,9 +113,9 @@
             }
         }
 
-        @if (Show(ModuleCodes.Payments, Permissions.Payments.View))
+        @if (In("finance") && Show(ModuleCodes.Payments, Permissions.Payments.View))
         {
-            <li class="side-heading">@L["Finance"]</li>
+            <li class="@head">@L["Finance"]</li>
             <li><a class="@Cls(Active("/Finance/Payments/Index"))" asp-page="/Finance/Payments/Index"><i class="bi bi-cash-coin"></i> @L["Payments"]</a></li>
             @if (Show(ModuleCodes.Payments, Permissions.Accounts.View))
             {
@@ -136,9 +145,9 @@
             }
         }
 
-        @if (Model?.HasModule(ModuleCodes.Hr) == true)
+        @if (In("hr") && Model?.HasModule(ModuleCodes.Hr) == true)
         {
-            <li class="side-heading">@L["Human resources"]</li>
+            <li class="@head">@L["Human resources"]</li>
             @if (Show(ModuleCodes.Hr, Permissions.Employees.View))
             {
                 <li><a class="@Cls(current == "/Hr/Index")" asp-page="/Hr/Index"><i class="bi bi-people-fill"></i> @L["HR overview"]</a></li>
@@ -165,9 +174,9 @@
             <li><a class="@Cls(Active("/Hr/My/Index", "/Hr/My/Payslip"))" asp-page="/Hr/My/Index"><i class="bi bi-person-badge"></i> @L["My HR"]</a></li>
         }
 
-        @if (branches || warehouses || members || roles || settings || audit)
+        @if (In("admin") && (branches || warehouses || members || roles || settings || audit))
         {
-            <li class="side-heading">@L["Administration"]</li>
+            <li class="@head">@L["Administration"]</li>
             @if (branches)
             {
                 <li><a class="@Cls(Active("/Branches/Index"))" asp-page="/Branches/Index"><i class="bi bi-shop"></i> @L["Branches"]</a></li>
@@ -194,9 +203,9 @@
             }
         }
 
-        @if (User.IsInRole("PlatformAdmin"))
+        @if (In("platform") && User.IsInRole("PlatformAdmin"))
         {
-            <li class="side-heading">@L["Platform"]</li>
+            <li class="@head">@L["Platform"]</li>
             <li><a class="@Cls(Active("/Admin/Index"))" asp-page="/Admin/Index"><i class="bi bi-shield-lock"></i> @L["Platform Admin"]</a></li>
         }
     </ul>

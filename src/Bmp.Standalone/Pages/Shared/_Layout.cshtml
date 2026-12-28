@@ -53,6 +53,51 @@
         "Admin" => L["Platform"].Value,
         _ => null,
     };
+
+    // The main groups of the menu: an icon each beside the logo. The open page picks the group whose links the side menu shows.
+    bool Seen(string module, string permission) => access?.IsVisible(module, permission) == true;
+    var groups = new List<(string Key, string Icon, string Label, string Tone, string? Page)>();
+    string? catalogPage = Seen(ModuleCodes.Products, Permissions.Products.View) ? "/Products/Index"
+        : Seen(ModuleCodes.Taxes, Permissions.Taxes.View) ? "/Catalog/Taxes"
+        : Seen(ModuleCodes.Customers, Permissions.Customers.View) ? "/Customers/Index"
+        : Seen(ModuleCodes.Suppliers, Permissions.Suppliers.View) ? "/Suppliers/Index" : null;
+    string? purchasingPage = Seen(ModuleCodes.Purchases, Permissions.PurchaseOrders.View) ? "/Purchasing/Orders/Index"
+        : Seen(ModuleCodes.Purchases, Permissions.PurchaseInvoices.View) ? "/Purchasing/Invoices/Index" : null;
+    string? hrPage = access?.HasModule(ModuleCodes.Hr) != true ? null
+        : Seen(ModuleCodes.Hr, Permissions.Employees.View) ? "/Hr/Index"
+        : Seen(ModuleCodes.Hr, Permissions.Leaves.View) ? "/Hr/Leave/Index"
+        : Seen(ModuleCodes.Hr, Permissions.Attendance.View) ? "/Hr/Attendance/Index"
+        : Seen(ModuleCodes.Hr, Permissions.Payroll.View) ? "/Hr/Payroll/Index" : "/Hr/My/Index";
+    string? adminPage = Seen(ModuleCodes.Branches, Permissions.Branches.View) ? "/Branches/Index"
+        : Seen(ModuleCodes.Branches, Permissions.Warehouses.View) ? "/Warehouses/Index"
+        : Seen(ModuleCodes.Users, Permissions.Users.View) ? "/Users/Index"
+        : Seen(ModuleCodes.Users, Permissions.Roles.View) ? "/Roles/Index"
+        : Seen(ModuleCodes.Settings, Permissions.Settings.View) ? "/Settings/Index"
+        : Seen(ModuleCodes.Audit, Permissions.Audit.View) ? "/Audit/Index" : null;
+    if (catalogPage is not null) { groups.Add(("catalog", "bi-box-seam", L["Catalog"].Value, "q-amber", catalogPage)); }
+    if (Seen(ModuleCodes.Inventory, Permissions.Inventory.View)) { groups.Add(("inventory", "bi-boxes", L["Inventory"].Value, "q-teal", "/Inventory/OnHand")); }
+    if (purchasingPage is not null) { groups.Add(("purchasing", "bi-cart-check", L["Purchasing"].Value, "q-violet", purchasingPage)); }
+    if (Seen(ModuleCodes.Sales, Permissions.Invoices.View)) { groups.Add(("sales", "bi-receipt-cutoff", L["Sales"].Value, "q-blue", "/Sales/Invoices/Index")); }
+    if (Seen(ModuleCodes.Payments, Permissions.Payments.View)) { groups.Add(("finance", "bi-cash-coin", L["Finance"].Value, "q-rose", "/Finance/Payments/Index")); }
+    if (hrPage is not null) { groups.Add(("hr", "bi-people-fill", L["Human resources"].Value, "q-sky", hrPage)); }
+    if (adminPage is not null) { groups.Add(("admin", "bi-gear", L["Administration"].Value, "q-blue", adminPage)); }
+    if (User.IsInRole("PlatformAdmin")) { groups.Add(("platform", "bi-shield-lock", L["Platform"].Value, "q-violet", "/Admin/Index")); }
+    var pageGroup = currentPage.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() switch
+    {
+        "Products" or "Catalog" or "Customers" or "Suppliers" => "catalog",
+        "Inventory" => "inventory",
+        "Purchasing" => "purchasing",
+        "Sales" => "sales",
+        "Finance" => "finance",
+        "Hr" => "hr",
+        "Branches" or "Warehouses" or "Users" or "Roles" or "Settings" or "Audit" => "admin",
+        "Admin" => "platform",
+        _ => null,
+    };
+    // The dashboard (and pages that belong to no group) have no side menu: the whole width is the page.
+    var navGroup = pageGroup is not null && groups.Any(g => g.Key == pageGroup) ? pageGroup : null;
+    var onDashboard = currentPage == "/Index";
+    ViewData["NavGroup"] = navGroup;
 }
 <!DOCTYPE html>
 <html lang="@ui.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-bs-theme="light">
@@ -83,76 +128,118 @@
 @if (signedIn)
 {
     <div class="app">
-        <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="@L["Main navigation"]">
-            <div class="offcanvas-body">
-                <a class="brand" asp-page="/Index">
-                    <span class="brand-mark">B</span>
-                    <span class="brand-name">BMP<small>@L["Business Management"]</small></span>
-                </a>
-                <a class="activity-chip" asp-page="/Activities/Index" asp-route-choose="true" title="@L["Switch Activity"]">
-                    <span class="dot" aria-hidden="true"></span>
-                    <span class="flex-grow-1 text-truncate">
-                        <span class="name d-block">@(activityName ?? L["No Activity selected"].Value)</span>
-                        <span class="hint">@(inActivity ? L["Switch Activity"].Value : L["Choose an Activity"].Value)</span>
-                    </span>
-                    <i class="bi bi-chevron-expand" aria-hidden="true"></i>
-                </a>
-                <partial name="_Sidebar" model="access" />
-                <div class="side-footer">
-                    <span class="avatar" aria-hidden="true">@initials</span>
-                    <span class="who">
-                        <strong>@displayName</strong>
-                        <a asp-page="/Account/Logout"><i class="bi bi-box-arrow-right"></i> @L["Sign out"]</a>
-                    </span>
-                </div>
-            </div>
-        </aside>
-
-        <div class="app-main">
-            <header class="app-topbar no-print">
+        <header class="app-topbar no-print">
+            @if (navGroup is not null)
+            {
                 <button class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="@L["Open menu"]">
                     <i class="bi bi-list fs-5"></i>
                 </button>
-                <nav class="flex-grow-1 text-truncate" aria-label="@L["Breadcrumb"]">
-                    <h2 class="topbar-title d-inline">@(section ?? pageTitle)</h2>
-                    @if (section is not null && !string.IsNullOrWhiteSpace(pageTitle))
-                    {
-                        <span class="text-secondary mx-2" aria-hidden="true"><i class="bi bi-chevron-right small"></i></span><span class="text-secondary">@pageTitle</span>
-                    }
-                </nav>
-                <button class="search-trigger d-none d-md-inline-flex" type="button" data-open-palette aria-label="@L["Find a page"]"><i class="bi bi-search" aria-hidden="true"></i><span>@L["Find a page"]</span><kbd>Ctrl K</kbd></button>
-                <button class="icon-btn d-md-none" type="button" data-open-palette aria-label="@L["Find a page"]"><i class="bi bi-search"></i></button>
-                @if (quickAdd.Count > 0)
+            }
+            <a class="brand" asp-page="/Index" title="@L["Dashboard"]">
+                <span class="brand-mark">B</span>
+                <span class="brand-name d-none d-xl-block">BMP<small>@L["Business Management"]</small></span>
+            </a>
+            <nav class="nav-groups d-none d-lg-flex" aria-label="@L["Main sections"]">
+                <a class="nav-group @(onDashboard ? "active" : "")" asp-page="/Index" title="@L["Dashboard"]" aria-label="@L["Dashboard"]" aria-current="@(onDashboard ? "page" : null)"><i class="bi bi-grid-1x2" aria-hidden="true"></i></a>
+                @foreach (var g in groups)
                 {
-                    <div class="dropdown d-none d-lg-block">
-                        <button class="btn btn-primary btn-new dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New"]</button>
-                        <ul class="dropdown-menu dropdown-menu-end quick-menu">
-                            @foreach (var q in quickAdd)
-                            {
-                                <li><a class="dropdown-item" href="@Url.Page(q.Page)#new"><span class="q-icon @q.Tone"><i class="bi @q.Icon" aria-hidden="true"></i></span>@q.Text</a></li>
-                            }
-                        </ul>
-                    </div>
+                    <a class="nav-group @(navGroup == g.Key ? "active" : "")" href="@Url.Page(g.Page)" title="@g.Label" aria-label="@g.Label" aria-current="@(navGroup == g.Key ? "page" : null)"><i class="bi @g.Icon" aria-hidden="true"></i></a>
                 }
-                <form method="post" asp-page="/Culture" class="d-inline"><input type="hidden" name="culture" value="@otherLanguage" /><input type="hidden" name="returnUrl" value="@returnUrl" /><button class="icon-btn px-2 w-auto fw-semibold small" type="submit" lang="@otherLanguage" title="@L["Switch language"]" aria-label="@L["Switch language"]"><span>@(isRtl ? "English" : "العربية")</span></button></form>
-                <button class="icon-btn" type="button" data-toggle-theme title="@L["Light or dark"]" aria-label="@L["Switch between light and dark"]"><i data-theme-icon class="bi bi-moon-stars"></i></button>
-            </header>
+            </nav>
+            <nav class="flex-grow-1 text-truncate topbar-crumb d-none d-sm-block" aria-label="@L["Breadcrumb"]">
+                <h2 class="topbar-title d-inline">@(section ?? pageTitle)</h2>
+                @if (section is not null && !string.IsNullOrWhiteSpace(pageTitle))
+                {
+                    <span class="text-secondary mx-2" aria-hidden="true"><i class="bi bi-chevron-right small rtl-flip"></i></span><span class="text-secondary">@pageTitle</span>
+                }
+            </nav>
+            <button class="search-trigger d-none d-md-inline-flex" type="button" data-open-palette aria-label="@L["Find a page"]"><i class="bi bi-search" aria-hidden="true"></i><span>@L["Find a page"]</span><kbd>Ctrl K</kbd></button>
+            <button class="icon-btn d-md-none ms-auto ms-sm-0" type="button" data-open-palette aria-label="@L["Find a page"]"><i class="bi bi-search"></i></button>
+            <div class="dropdown d-none d-lg-block">
+                <button class="icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="@L["Main sections"]" aria-label="@L["Main sections"]"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></button>
+                <ul class="dropdown-menu dropdown-menu-end quick-menu">
+                    <li><a class="dropdown-item @(onDashboard ? "active" : "")" asp-page="/Index"><span class="q-icon q-blue"><i class="bi bi-grid-1x2" aria-hidden="true"></i></span>@L["Dashboard"]</a></li>
+                    @foreach (var g in groups)
+                    {
+                        <li><a class="dropdown-item @(navGroup == g.Key ? "active" : "")" href="@Url.Page(g.Page)"><span class="q-icon @g.Tone"><i class="bi @g.Icon" aria-hidden="true"></i></span>@g.Label</a></li>
+                    }
+                </ul>
+            </div>
+            @if (quickAdd.Count > 0)
+            {
+                <div class="dropdown d-none d-lg-block">
+                    <button class="btn btn-primary btn-new dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i> @L["New"]</button>
+                    <ul class="dropdown-menu dropdown-menu-end quick-menu">
+                        @foreach (var q in quickAdd)
+                        {
+                            <li><a class="dropdown-item" href="@Url.Page(q.Page)#new"><span class="q-icon @q.Tone"><i class="bi @q.Icon" aria-hidden="true"></i></span>@q.Text</a></li>
+                        }
+                    </ul>
+                </div>
+            }
+            <form method="post" asp-page="/Culture" class="d-inline"><input type="hidden" name="culture" value="@otherLanguage" /><input type="hidden" name="returnUrl" value="@returnUrl" /><button class="icon-btn px-2 w-auto fw-semibold small" type="submit" lang="@otherLanguage" title="@L["Switch language"]" aria-label="@L["Switch language"]"><span>@(isRtl ? "English" : "العربية")</span></button></form>
+            <button class="icon-btn" type="button" data-toggle-theme title="@L["Light or dark"]" aria-label="@L["Switch between light and dark"]"><i data-theme-icon class="bi bi-moon-stars"></i></button>
+            <div class="dropdown">
+                <button class="avatar-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="@displayName" aria-label="@L["Account"]"><span class="avatar" aria-hidden="true">@initials</span></button>
+                <ul class="dropdown-menu dropdown-menu-end user-menu">
+                    <li class="px-3 py-2"><strong class="d-block text-truncate">@displayName</strong><small class="text-secondary d-block text-truncate">@(activityName ?? L["No Activity selected"].Value)</small></li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li><a class="dropdown-item" asp-page="/Activities/Index" asp-route-choose="true"><i class="bi bi-buildings" aria-hidden="true"></i> @(inActivity ? L["Switch Activity"].Value : L["Choose an Activity"].Value)</a></li>
+                    <li><a class="dropdown-item" asp-page="/Account/Logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> @L["Sign out"]</a></li>
+                </ul>
+            </div>
+        </header>
 
-            <main id="content" class="app-content" role="main">
-                @RenderBody()
-            </main>
+        <div class="app-body">
+            @if (navGroup is not null)
+            {
+                <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="@L["Main navigation"]">
+                    <div class="offcanvas-header d-lg-none">
+                        <strong>@(groups.First(g => g.Key == navGroup).Label)</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="@L["Close"]"></button>
+                    </div>
+                    <div class="offcanvas-body">
+                        <partial name="_Sidebar" model="access" />
+                    </div>
+                </aside>
+            }
 
-            <footer class="app-footer no-print">@L["BMP · Business Management Platform"]</footer>
+            <div class="app-main">
+                <main id="content" class="app-content" role="main">
+                    @RenderBody()
+                </main>
+
+                <footer class="app-footer no-print">@L["BMP · Business Management Platform"]</footer>
+            </div>
         </div>
     </div>
+
+    @* Every page of the menu, for the page finder (Ctrl+K): the side menu itself shows one group only. *@
+    @await Html.PartialAsync("_Sidebar", access, new ViewDataDictionary(ViewData) { ["NavGroup"] = "*" })
 
     <nav class="bottom-bar d-lg-none no-print" aria-label="@L["Quick navigation"]">
         <a class="@(currentPage == "/Index" ? "active" : "")" asp-page="/Index"><i class="bi bi-house-door" aria-hidden="true"></i><span>@L["Home"]</span></a>
         @if (tabA is { } a) { <a class="@(currentPage.StartsWith(a.Page[..^5], StringComparison.Ordinal) ? "active" : "")" href="@Url.Page(a.Page)"><i class="bi @a.Icon" aria-hidden="true"></i><span>@a.Text</span></a> }
         @if (quickAdd.Count > 0) { <button type="button" class="bottom-add" data-bs-toggle="offcanvas" data-bs-target="#quickSheet" aria-controls="quickSheet" aria-label="@L["New"]"><i class="bi bi-plus-lg" aria-hidden="true"></i></button> }
         @if (tabB is { } b) { <a class="@(currentPage.StartsWith(b.Page.Contains("OnHand") ? "/Inventory/" : b.Page[..^5], StringComparison.Ordinal) ? "active" : "")" href="@Url.Page(b.Page)"><i class="bi @b.Icon" aria-hidden="true"></i><span>@b.Text</span></a> }
-        <button type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar"><i class="bi bi-grid" aria-hidden="true"></i><span>@L["Menu"]</span></button>
+        <button type="button" data-bs-toggle="offcanvas" data-bs-target="#groupSheet" aria-controls="groupSheet"><i class="bi bi-grid" aria-hidden="true"></i><span>@L["Menu"]</span></button>
     </nav>
+
+    <div class="offcanvas offcanvas-bottom quick-sheet" tabindex="-1" id="groupSheet" aria-labelledby="groupSheetTitle">
+        <div class="offcanvas-header">
+            <h2 class="offcanvas-title" id="groupSheetTitle">@L["Main sections"]</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="@L["Close"]"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="quick-grid">
+                <a href="@Url.Page("/Index")"><span class="q-icon q-blue"><i class="bi bi-grid-1x2" aria-hidden="true"></i></span><span>@L["Dashboard"]</span></a>
+                @foreach (var g in groups)
+                {
+                    <a href="@Url.Page(g.Page)"><span class="q-icon @g.Tone"><i class="bi @g.Icon" aria-hidden="true"></i></span><span>@g.Label</span></a>
+                }
+            </div>
+        </div>
+    </div>
 
     @if (quickAdd.Count > 0)
     {

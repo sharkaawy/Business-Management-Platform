@@ -254,7 +254,7 @@
   // ----- page finder (Ctrl+K, "/" or the search button): every menu entry, filtered as you type
   let paletteEl = null;
   function buildPalette() {
-    const entries = [...document.querySelectorAll(".side-nav .side-link")].map((a) => {
+    const entries = [...document.querySelectorAll(".page-index-list .side-link")].map((a) => {
       let group = a.closest("li");
       while (group && !group.classList.contains("side-heading")) { group = group.previousElementSibling; }
       return { href: a.getAttribute("href"), text: a.textContent.trim(), icon: a.querySelector("i")?.className || "bi bi-dot", group: group ? group.textContent.trim() : "" };
@@ -287,7 +287,7 @@
     paletteEl.addEventListener("shown.bs.modal", () => { input.value = ""; on = 0; draw(); input.focus(); });
   }
   function openPalette() {
-    if (!document.querySelector(".side-nav")) { return; }
+    if (!document.querySelector(".page-index-list")) { return; }
     if (!paletteEl) { buildPalette(); }
     bootstrap.Modal.getOrCreateInstance(paletteEl).show();
   }

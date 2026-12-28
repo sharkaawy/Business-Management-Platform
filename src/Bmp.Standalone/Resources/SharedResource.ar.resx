@@ -1666,4 +1666,5 @@
   <data name="Yes" xml:space="preserve"><value>نعم</value></data>
   <data name="Your leave request was sent for approval." xml:space="preserve"><value>تم إرسال طلب إجازتك للاعتماد.</value></data>
   <data name="Minutes (short)" xml:space="preserve"><value>د</value></data>
+  <data name="Main sections" xml:space="preserve"><value>الأقسام الرئيسية</value></data>
 </root>
