@@ -39,7 +39,16 @@ public sealed class CreateBackupHandler(IBackupService backups, IAuditWriter aud
 {
     public async Task<Result<BackupInfo>> HandleAsync(CreateBackupCommand request, CancellationToken cancellationToken = default)
     {
-        var info = await backups.CreateAsync("manual", cancellationToken);
+        BackupInfo info;
+        try
+        {
+            info = await backups.CreateAsync("manual", cancellationToken);
+        }
+        catch (BackupException ex)
+        {
+            return Error.Validation("BKP-5", ex.Key);
+        }
+
         audit.Record("Backup.Created", "Backup", info.Name, newValues: new { info.SizeBytes });
         await db.SaveChangesAsync(cancellationToken);
         return info;

@@ -56,7 +56,7 @@
                                     <button class="btn btn-sm btn-outline-warning" type="submit"><i class="bi bi-arrow-counterclockwise"></i> @L["Restore"]</button>
                                 </form>
                                 <form method="post" asp-page-handler="Delete" asp-route-name="@backup.Name" class="d-inline" data-confirm="@L["Delete this backup?"]">
-                                    <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" data-no-confirm><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>
                         </tr>
@@ -98,6 +98,7 @@
                     <li>@L["Before every restore a copy of the current data is made first."]</li>
                     <li>@L["A backup can only be restored into the same version of the program."]</li>
                     <li>@L["Do a restore when nobody is working."]</li>
+                    <li>@L["Attached files that are not in the backup are left where they are."]</li>
                 </ul>
             </div>
         </div>

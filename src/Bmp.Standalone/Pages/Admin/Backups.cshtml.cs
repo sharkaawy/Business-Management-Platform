@@ -8,8 +8,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace Bmp.Web.Pages.Admin;
 
 /// <summary>Platform admin only (the folder's policy and the handlers both check). A backup holds every company's data, so it is never offered to a company's own members.</summary>
-[DisableRequestSizeLimit]
-[RequestFormLimits(MultipartBodyLengthLimit = long.MaxValue)]
+[RequestSizeLimit(1_073_741_824)] // 1 GB, as web.config allows for this page
+[RequestFormLimits(MultipartBodyLengthLimit = 1_073_741_824)]
 public sealed class BackupsModel(
     IHandler<ListBackupsQuery, Result<IReadOnlyList<BackupInfo>>> list,
     IHandler<CreateBackupCommand, Result<BackupInfo>> create,

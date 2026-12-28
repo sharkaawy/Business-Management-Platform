@@ -447,4 +447,5 @@
   <data name="Errors.Backup.UnsupportedColumn" xml:space="preserve"><value>The database has a kind of data the backup does not support.</value></data>
   <data name="Errors.Backup.RestoreFailed" xml:space="preserve"><value>The restore failed and nothing was changed. The details are in the log.</value></data>
   <data name="Errors.Backup.NotConfirmed" xml:space="preserve"><value>Tick the box to confirm that the current data is replaced.</value></data>
+  <data name="Errors.Backup.FilesFailed" xml:space="preserve"><value>The data was restored, but some attached files could not be written. The data as it was before is kept in the "before-restore" backup.</value></data>
 </root>

@@ -1760,4 +1760,6 @@
   <data name="Errors.Backup.UnsupportedColumn" xml:space="preserve"><value>في قاعدة البيانات نوع من البيانات لا تدعمه النسخة الاحتياطية.</value></data>
   <data name="Errors.Backup.RestoreFailed" xml:space="preserve"><value>فشلت الاستعادة ولم يتغير شيء. التفاصيل في سجل التشغيل.</value></data>
   <data name="Errors.Backup.NotConfirmed" xml:space="preserve"><value>علّم المربع لتأكيد أن البيانات الحالية ستُستبدل.</value></data>
+  <data name="Errors.Backup.FilesFailed" xml:space="preserve"><value>تمت استعادة البيانات لكن تعذّرت كتابة بعض الملفات المرفقة. البيانات كما كانت قبل ذلك محفوظة في نسخة «قبل الاستعادة».</value></data>
+  <data name="Attached files that are not in the backup are left where they are." xml:space="preserve"><value>الملفات المرفقة غير الموجودة في النسخة تبقى كما هي.</value></data>
 </root>
