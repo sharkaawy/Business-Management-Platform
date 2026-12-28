@@ -4,6 +4,7 @@
 @using Microsoft.EntityFrameworkCore
 @inject IPermissionService PermissionService
 @inject IAppDbContext Db
+@inject IClock Clock
 @{
     var signedIn = User.Identity?.IsAuthenticated == true;
     var activityClaim = signedIn ? User.FindFirst(BmpClaims.ActivityId)?.Value : null;
@@ -56,7 +57,7 @@
 
     // The main groups of the menu: an icon each beside the logo. The open page picks the group whose links the side menu shows.
     bool Seen(string module, string permission) => access?.IsVisible(module, permission) == true;
-    var groups = new List<(string Key, string Icon, string Label, string Tone, string? Page)>();
+    var groups = new List<(string Key, string Icon, string Label, string Tone, string? Page, int Badge)>();
     string? catalogPage = Seen(ModuleCodes.Products, Permissions.Products.View) ? "/Products/Index"
         : Seen(ModuleCodes.Taxes, Permissions.Taxes.View) ? "/Catalog/Taxes"
         : Seen(ModuleCodes.Customers, Permissions.Customers.View) ? "/Customers/Index"
@@ -74,14 +75,23 @@
         : Seen(ModuleCodes.Users, Permissions.Roles.View) ? "/Roles/Index"
         : Seen(ModuleCodes.Settings, Permissions.Settings.View) ? "/Settings/Index"
         : Seen(ModuleCodes.Audit, Permissions.Audit.View) ? "/Audit/Index" : null;
-    if (catalogPage is not null) { groups.Add(("catalog", "bi-box-seam", L["Catalog"].Value, "q-amber", catalogPage)); }
-    if (Seen(ModuleCodes.Inventory, Permissions.Inventory.View)) { groups.Add(("inventory", "bi-boxes", L["Inventory"].Value, "q-teal", "/Inventory/OnHand")); }
-    if (purchasingPage is not null) { groups.Add(("purchasing", "bi-cart-check", L["Purchasing"].Value, "q-violet", purchasingPage)); }
-    if (Seen(ModuleCodes.Sales, Permissions.Invoices.View)) { groups.Add(("sales", "bi-receipt-cutoff", L["Sales"].Value, "q-blue", "/Sales/Invoices/Index")); }
-    if (Seen(ModuleCodes.Payments, Permissions.Payments.View)) { groups.Add(("finance", "bi-cash-coin", L["Finance"].Value, "q-rose", "/Finance/Payments/Index")); }
-    if (hrPage is not null) { groups.Add(("hr", "bi-people-fill", L["Human resources"].Value, "q-sky", hrPage)); }
-    if (adminPage is not null) { groups.Add(("admin", "bi-gear", L["Administration"].Value, "q-blue", adminPage)); }
-    if (User.IsInRole("PlatformAdmin")) { groups.Add(("platform", "bi-shield-lock", L["Platform"].Value, "q-violet", "/Admin/Index")); }
+    // A number on the HR icon: employee documents (residence, labour card, passport ...) that have expired or expire within 30 days.
+    var hrAlerts = 0;
+    if (hrPage is not null && Seen(ModuleCodes.Hr, Permissions.Employees.View))
+    {
+        var soon = DateOnly.FromDateTime(Clock.UtcNow.UtcDateTime).AddDays(30);
+        hrAlerts = await Db.Set<Bmp.Domain.Hr.EmployeeDocument>().AsNoTracking()
+            .CountAsync(d => d.ExpiryDate != null && d.ExpiryDate <= soon && Db.Set<Bmp.Domain.Hr.Employee>().Any(e => e.Id == d.EmployeeId && e.Status == Bmp.Domain.Hr.EmployeeStatus.Active));
+    }
+
+    if (catalogPage is not null) { groups.Add(("catalog", "bi-box-seam", L["Catalog"].Value, "q-amber", catalogPage, 0)); }
+    if (Seen(ModuleCodes.Inventory, Permissions.Inventory.View)) { groups.Add(("inventory", "bi-boxes", L["Inventory"].Value, "q-teal", "/Inventory/OnHand", 0)); }
+    if (purchasingPage is not null) { groups.Add(("purchasing", "bi-cart-check", L["Purchasing"].Value, "q-violet", purchasingPage, 0)); }
+    if (Seen(ModuleCodes.Sales, Permissions.Invoices.View)) { groups.Add(("sales", "bi-receipt-cutoff", L["Sales"].Value, "q-blue", "/Sales/Invoices/Index", 0)); }
+    if (Seen(ModuleCodes.Payments, Permissions.Payments.View)) { groups.Add(("finance", "bi-cash-coin", L["Finance"].Value, "q-rose", "/Finance/Payments/Index", 0)); }
+    if (hrPage is not null) { groups.Add(("hr", "bi-people-fill", L["Human resources"].Value, "q-sky", hrPage, hrAlerts)); }
+    if (adminPage is not null) { groups.Add(("admin", "bi-gear", L["Administration"].Value, "q-blue", adminPage, 0)); }
+    if (User.IsInRole("PlatformAdmin")) { groups.Add(("platform", "bi-shield-lock", L["Platform"].Value, "q-violet", "/Admin/Index", 0)); }
     var pageGroup = currentPage.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() switch
     {
         "Products" or "Catalog" or "Customers" or "Suppliers" => "catalog",
@@ -143,7 +153,7 @@
                 <a class="nav-group @(onDashboard ? "active" : "")" asp-page="/Index" title="@L["Dashboard"]" aria-label="@L["Dashboard"]" aria-current="@(onDashboard ? "page" : null)"><i class="bi bi-grid-1x2" aria-hidden="true"></i></a>
                 @foreach (var g in groups)
                 {
-                    <a class="nav-group @(navGroup == g.Key ? "active" : "")" href="@Url.Page(g.Page)" title="@g.Label" aria-label="@g.Label" aria-current="@(navGroup == g.Key ? "page" : null)"><i class="bi @g.Icon" aria-hidden="true"></i></a>
+                    <a class="nav-group @(navGroup == g.Key ? "active" : "")" href="@Url.Page(g.Page)" title="@g.Label" aria-label="@g.Label" aria-current="@(navGroup == g.Key ? "page" : null)"><i class="bi @g.Icon" aria-hidden="true"></i>@if (g.Badge > 0) { <span class="nav-badge" title="@L["Documents expiring soon"]">@g.Badge</span> }</a>
                 }
             </nav>
             <nav class="flex-grow-1 text-truncate topbar-crumb d-none d-sm-block" aria-label="@L["Breadcrumb"]">
@@ -161,7 +171,7 @@
                     <li><a class="dropdown-item @(onDashboard ? "active" : "")" asp-page="/Index"><span class="q-icon q-blue"><i class="bi bi-grid-1x2" aria-hidden="true"></i></span>@L["Dashboard"]</a></li>
                     @foreach (var g in groups)
                     {
-                        <li><a class="dropdown-item @(navGroup == g.Key ? "active" : "")" href="@Url.Page(g.Page)"><span class="q-icon @g.Tone"><i class="bi @g.Icon" aria-hidden="true"></i></span>@g.Label</a></li>
+                        <li><a class="dropdown-item @(navGroup == g.Key ? "active" : "")" href="@Url.Page(g.Page)"><span class="q-icon @g.Tone"><i class="bi @g.Icon" aria-hidden="true"></i></span>@g.Label@if (g.Badge > 0) { <span class="badge text-bg-danger ms-auto">@g.Badge</span> }</a></li>
                     }
                 </ul>
             </div>

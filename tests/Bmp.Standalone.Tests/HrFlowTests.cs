@@ -116,6 +116,10 @@ public sealed partial class StandaloneHostTests
         var runPage = await client.GetStringAsync(run);
         runPage.ShouldContain(name);
 
+        // a draft has no bank file: the page comes back with a message, not a file
+        var draftFile = await client.GetAsync(run + "?handler=Export&kind=BankTransfer");
+        draftFile.Content.Headers.ContentType!.MediaType.ShouldBe("text/html");
+
         var approve = await PostAsync(client, run, run + "?handler=Approve", []);
         approve.StatusCode.ShouldBe(HttpStatusCode.OK, await approve.Content.ReadAsStringAsync());
         var approvedPage = await client.GetStringAsync(run);
@@ -145,6 +149,37 @@ public sealed partial class StandaloneHostTests
         });
         myLeave.StatusCode.ShouldBe(HttpStatusCode.OK, await myLeave.Content.ReadAsStringAsync());
         (await client.GetStringAsync("/Hr/My")).ShouldContain("2027-03-07");
+
+        // the files for the bank and the insurance fund come from the approved run
+        var bank = await client.GetAsync(run + "?handler=Export&kind=BankTransfer");
+        bank.StatusCode.ShouldBe(HttpStatusCode.OK);
+        bank.Content.Headers.ContentType!.MediaType.ShouldBe("text/csv");
+        var csv = await bank.Content.ReadAsStringAsync();
+        csv.ShouldContain(name);
+        csv.ShouldContain("OMR");
+        csv.ShouldContain("2025-02");
+        foreach (var kind in new[] { "Pasi", "Register" })
+        {
+            var sheetFile = await client.GetAsync(run + "?handler=Export&kind=" + kind);
+            sheetFile.Content.Headers.ContentType!.MediaType.ShouldBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            (await sheetFile.Content.ReadAsByteArrayAsync()).Take(2).ShouldBe("PK"u8.ToArray());
+        }
+
+        // attendance from a file: a wrong line saves nothing, a good file is written
+        var number = Regex.Match(page, "EMP-[0-9]+").Value;
+        var wrong = await PostAsync(client, "/Hr/Attendance/Import", "/Hr/Attendance/Import", new() { ["Csv"] = "NOPE-1,2025-02-10,08:00,16:00" });
+        wrong.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var wrongHtml = await wrong.Content.ReadAsStringAsync();
+        wrongHtml.ShouldContain("NOPE-1");
+        wrongHtml.ShouldContain("alert-danger");
+        var imported = await PostAsync(client, "/Hr/Attendance/Import", "/Hr/Attendance/Import", new() { ["Csv"] = $"employee,date,in,out\r\n{number},2025-02-10,08:00,16:30\r\n{number},2025-02-11,,,Absent" });
+        imported.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var importedHtml = await imported.Content.ReadAsStringAsync();
+        importedHtml.ShouldContain("alert-success");
+        (await client.GetStringAsync("/Hr/Attendance?date=2025-02-11")).ShouldContain(name);
+
+        // the documents that expire soon have a page
+        (await client.GetAsync("/Hr/Employees/Expiring")).StatusCode.ShouldBe(HttpStatusCode.OK);
 
         // the payslip prints
         var slip = await client.GetAsync($"/Hr/Payroll/Payslip/{run.Split('/').Last()}/{employeeId}");

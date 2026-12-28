@@ -471,3 +471,4 @@ body { background: radial-gradient(1100px 420px at 100% -10%, rgba(54, 81, 212, 
 [dir="rtl"] .rtl-flip { transform: scaleX(-1); }
 @media (max-width: 575.98px) { .app-topbar { gap: .4rem; } }
 @media (max-width: 991.98px) { .app-sidebar .side-title { display: none; } }
+.nav-badge { position: absolute; top: -.2rem; inset-inline-end: -.2rem; min-width: 1.1rem; height: 1.1rem; padding: 0 .25rem; border-radius: 999px; background: #dc2626; color: #fff; font-size: .62rem; font-weight: 700; line-height: 1.1rem; text-align: center; }

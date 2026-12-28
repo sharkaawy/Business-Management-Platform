@@ -437,6 +437,29 @@ Lists done: customers, suppliers, products, sales invoices, sales returns, credi
 
 **Impact.** New: `Domain/Hr`, `Application/Hr`, `HumanResources` migration, `Standalone/Pages/Hr`. Changed: module and permission catalogues, plan catalogue, system roles, resources (English and Arabic), `docs/Modules.md`, `docs/Permissions.md`.
 
+## CN-018: HR files for the bank and the insurance fund, attendance import, document alerts
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-28 |
+| Status | Proposed (built, awaiting owner approval) |
+| Changes | Three payroll files, an attendance file import, a page and a header alert for expiring documents; no new permission, no schema change |
+| Source | Owner request: improvements for the Oman HR section |
+
+**1. Payroll files.** From an approved or paid run (never a draft) the payroll page offers: the **salary transfer list** (CSV: employee number, civil ID, name, bank, account or IBAN, amount, OMR, period), the **social insurance (PASI) statement** (Excel: insurable salary capped at the setting, the employee and employer shares, totals) and the **payroll register** (Excel). They need `Payroll.View`, are audited (`Payroll.Exported`) and use a general layout: a bank that asks for its own layout needs the file reshaped. An employee without bank details shows `MISSING` in the account column.
+
+**2. Attendance import.** `Attendance.Manage` may send a CSV (employee number, date, check in, check out, optional status). The whole file is checked first; one wrong line saves nothing and each problem is listed with its line number. A day that already has attendance is replaced.
+
+**3. Expiring documents.** A page lists the documents that expired or expire within 30, 60, 90 or 180 days; the HR icon in the header carries the number of those within 30 days (for members who may see employees).
+
+**4. Already there.** Overtime is paid in the payroll from the attendance minutes, and unused leave is carried over (up to each type's maximum) when a new year's balance is first opened. Monthly accrual of annual leave is **not** built: it needs a policy decision (when the entitlement starts and whether a request may use days not yet earned).
+
+**5. Technical.** Included collections now load as split queries by default and the cleanup jobs order before they page (these were the two warnings in the log). Every release carries `BMP-Standalone-<version>-win-x64.zip` beside the installer.
+
+**Tests.** The screens flow now exports the three files (a draft is refused), imports a wrong and a good attendance file and opens the expiring page.
+
+**Impact.** New: `Application/Hr/HrExports.cs`, `AttendanceImport.cs`, pages `Hr/Attendance/Import`, `Hr/Employees/Expiring`. Changed: payroll page, layout, resources.
+
 ---
 ## Approvals recorded without a change note
 

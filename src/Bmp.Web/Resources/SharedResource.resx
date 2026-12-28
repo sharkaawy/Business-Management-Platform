@@ -426,4 +426,6 @@
   <data name="Errors.Hr.UserAlreadyLinked" xml:space="preserve"><value>This account is already linked to another employee.</value></data>
   <data name="Errors.Hr.UserNotMember" xml:space="preserve"><value>This account is not a member of the business.</value></data>
   <data name="Modules.HR" xml:space="preserve"><value>Human resources</value></data>
+  <data name="Errors.Hr.ImportEmpty" xml:space="preserve"><value>The file is empty: there is no line to import.</value></data>
+  <data name="Errors.Hr.ImportTooLong" xml:space="preserve"><value>The file is longer than allowed (5000 lines).</value></data>
 </root>

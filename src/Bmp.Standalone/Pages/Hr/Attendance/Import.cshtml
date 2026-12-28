@@ -1,0 +1,64 @@
+@page
+@model Bmp.Web.Pages.Hr.Attendance.ImportModel
+@{
+    ViewData["Title"] = L["Import attendance"].Value;
+}
+
+<div class="page-head">
+    <h1>@L["Import attendance"]</h1>
+    <a asp-page="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left-short rtl-flip" aria-hidden="true"></i> @L["Attendance"]</a>
+</div>
+@await Html.PartialAsync("_Message", Model)
+
+@if (Model.Outcome is { Issues.Count: 0 } done)
+{
+    <p class="text-muted">@L["{0} attendance records saved for {1} days.", done.Saved, done.Days]</p>
+}
+
+@if (Model.Outcome is { Issues.Count: > 0 } outcome)
+{
+    <div class="card mb-3">
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>@L["Line"]</th><th>@L["Employee number"]</th><th>@L["Problem"]</th></tr></thead>
+                <tbody>
+                @foreach (var issue in outcome.Issues)
+                {
+                    <tr><td>@issue.Line</td><td dir="ltr">@issue.EmployeeNumber</td><td>@L[issue.Reason]</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <form method="post" enctype="multipart/form-data" class="card card-body">
+            <div class="mb-3">
+                <label class="form-label" for="file">@L["File (CSV)"]</label>
+                <input id="file" type="file" name="Upload" accept=".csv,.txt,text/csv" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="csv">@L["Or paste the lines here"]</label>
+                <textarea id="csv" name="Csv" rows="8" class="form-control" dir="ltr" placeholder="E-001,2026-03-15,08:05,16:30">@Model.Csv</textarea>
+            </div>
+            <button class="btn btn-primary align-self-start"><i class="bi bi-upload" aria-hidden="true"></i> @L["Import"]</button>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <div class="card card-body">
+            <h2 class="h6">@L["File layout"]</h2>
+            <p class="small mb-2">@L["One line per employee and day, separated by commas, semicolons or tabs:"]</p>
+            <pre class="small mb-2" dir="ltr">employee no, date, check in, check out, status
+E-001, 2026-03-15, 08:05, 16:30
+E-002, 2026-03-15, , , Absent</pre>
+            <ul class="small mb-0 ps-3">
+                <li>@L["The date is written 2026-03-15 and the times 08:30."]</li>
+                <li>@L["The status is Present, Absent or OnLeave. With times and no status the day is Present."]</li>
+                <li>@L["A day that already has attendance is replaced by the file."]</li>
+                <li>@L["The first line may be a heading. The whole file is checked first and nothing is saved when a line is wrong."]</li>
+            </ul>
+        </div>
+    </div>
+</div>

@@ -2,6 +2,7 @@
 @model Bmp.Web.Pages.Hr.Payroll.DetailsModel
 @using Bmp.Application.Authorization
 @using Bmp.Domain.Hr
+@using Bmp.Application.Hr
 @{
     var run = Model.Run!.Run;
     ViewData["Title"] = $"{L["Payroll"].Value} {run.Year}-{run.Month:00}";
@@ -22,6 +23,15 @@
     <div class="col-6 col-lg-3"><div class="card stat"><span class="icon warn"><i class="bi bi-dash-circle"></i></span><span><span class="value">@run.TotalDeductions.ToString(money)</span><br /><span class="label">@L["Deductions"]</span></span></div></div>
     <div class="col-6 col-lg-3"><div class="card stat"><span class="icon"><i class="bi bi-wallet2"></i></span><span><span class="value">@run.TotalNet.ToString(money)</span><br /><span class="label">@L["Net pay"]</span></span></div></div>
 </div>
+
+@if (run.Status != PayrollRunStatus.Draft)
+{
+    <div class="d-flex flex-wrap gap-2 mb-3 no-print">
+        <a class="btn btn-outline-secondary" asp-page-handler="Export" asp-route-id="@Model.Id" asp-route-kind="@PayrollFile.BankTransfer"><i class="bi bi-bank" aria-hidden="true"></i> @L["Bank transfer file"]</a>
+        <a class="btn btn-outline-secondary" asp-page-handler="Export" asp-route-id="@Model.Id" asp-route-kind="@PayrollFile.Pasi"><i class="bi bi-shield-check" aria-hidden="true"></i> @L["Social insurance (PASI) file"]</a>
+        <a class="btn btn-outline-secondary" asp-page-handler="Export" asp-route-id="@Model.Id" asp-route-kind="@PayrollFile.Register"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> @L["Payroll register (Excel)"]</a>
+    </div>
+}
 
 @if (run.Status == PayrollRunStatus.Draft && Model.Can(Permissions.Payroll.Manage))
 {

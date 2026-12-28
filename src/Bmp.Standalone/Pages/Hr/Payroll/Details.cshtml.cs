@@ -14,7 +14,8 @@ public sealed class DetailsModel(
     IHandler<DeletePayrollRunCommand, Result> delete,
     IHandler<ApprovePayrollRunCommand, Result> approve,
     IHandler<PayPayrollRunCommand, Result> pay,
-    IHandler<ListFinancialAccountsQuery, Result<IReadOnlyList<FinancialAccountSummary>>> listAccounts) : BmpPageModel(permissions)
+    IHandler<ListFinancialAccountsQuery, Result<IReadOnlyList<FinancialAccountSummary>>> listAccounts,
+    IHandler<ExportPayrollFileQuery, Result<Bmp.Application.Reports.ReportFile>> export) : BmpPageModel(permissions)
 {
     public PayrollRunView? Run { get; private set; }
 
@@ -31,6 +32,21 @@ public sealed class DetailsModel(
 
     public async Task<IActionResult> OnGetAsync()
     {
+        await LoadAsync();
+        return Run is null ? NotFound() : Page();
+    }
+
+    /// <summary>The bank transfer list, the PASI statement or the register of an approved run, as a file.</summary>
+    public async Task<IActionResult> OnGetExportAsync(PayrollFile kind)
+    {
+        await LoadAccessAsync();
+        var result = await export.HandleAsync(new ExportPayrollFileQuery(Id, kind), Ct);
+        if (result.IsSuccess)
+        {
+            return File(result.Value.Content, result.Value.ContentType, result.Value.FileName);
+        }
+
+        Show(result, string.Empty);
         await LoadAsync();
         return Run is null ? NotFound() : Page();
     }

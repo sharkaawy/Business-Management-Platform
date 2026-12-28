@@ -8,7 +8,13 @@
 
 <div class="page-head">
     <h1>@L["Attendance"]</h1>
-    <a asp-page="Month" class="btn btn-outline-secondary"><i class="bi bi-calendar3" aria-hidden="true"></i> @L["Monthly summary"]</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-page="Month" class="btn btn-outline-secondary"><i class="bi bi-calendar3" aria-hidden="true"></i> @L["Monthly summary"]</a>
+        @if (Model.Can(Bmp.Application.Authorization.Permissions.Attendance.Manage))
+        {
+            <a asp-page="Import" class="btn btn-outline-secondary"><i class="bi bi-upload" aria-hidden="true"></i> @L["Import attendance"]</a>
+        }
+    </div>
 </div>
 @await Html.PartialAsync("_Message", Model)
 

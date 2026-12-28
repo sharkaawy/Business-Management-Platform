@@ -151,7 +151,8 @@
             @if (Show(ModuleCodes.Hr, Permissions.Employees.View))
             {
                 <li><a class="@Cls(current == "/Hr/Index")" asp-page="/Hr/Index"><i class="bi bi-people-fill"></i> @L["HR overview"]</a></li>
-                <li><a class="@Cls(Active("/Hr/Employees/Index"))" asp-page="/Hr/Employees/Index"><i class="bi bi-person-vcard"></i> @L["Employees"]</a></li>
+                <li><a class="@Cls(Active("/Hr/Employees/Index") && current != "/Hr/Employees/Expiring")" asp-page="/Hr/Employees/Index"><i class="bi bi-person-vcard"></i> @L["Employees"]</a></li>
+                <li><a class="@Cls(current == "/Hr/Employees/Expiring")" asp-page="/Hr/Employees/Expiring"><i class="bi bi-hourglass-split"></i> @L["Documents expiring soon"]</a></li>
             }
             @if (Show(ModuleCodes.Hr, Permissions.Leaves.View))
             {

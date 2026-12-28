@@ -1692,4 +1692,38 @@
   <data name="An issued invoice cannot be changed; unpaid ones can be cancelled, others are corrected with a return." xml:space="preserve"><value>الفاتورة الصادرة لا تُعدَّل؛ غير المدفوعة يمكن إلغاؤها وغيرها تُصحَّح بمرتجع.</value></data>
   <data name="Amount (without tax)" xml:space="preserve"><value>المبلغ (بدون ضريبة)</value></data>
   <data name="Amount (with tax)" xml:space="preserve"><value>المبلغ (شامل الضريبة)</value></data>
+  <data name="Bank transfer file" xml:space="preserve"><value>ملف تحويل الرواتب (البنك)</value></data>
+  <data name="Social insurance (PASI) file" xml:space="preserve"><value>ملف التأمينات الاجتماعية (PASI)</value></data>
+  <data name="Payroll register (Excel)" xml:space="preserve"><value>كشف الرواتب (Excel)</value></data>
+  <data name="Import attendance" xml:space="preserve"><value>استيراد الحضور</value></data>
+  <data name="Line" xml:space="preserve"><value>السطر</value></data>
+  <data name="Employee number" xml:space="preserve"><value>رقم الموظف</value></data>
+  <data name="Problem" xml:space="preserve"><value>المشكلة</value></data>
+  <data name="File (CSV)" xml:space="preserve"><value>ملف (CSV)</value></data>
+  <data name="Or paste the lines here" xml:space="preserve"><value>أو الصق الأسطر هنا</value></data>
+  <data name="Import" xml:space="preserve"><value>استيراد</value></data>
+  <data name="File layout" xml:space="preserve"><value>شكل الملف</value></data>
+  <data name="One line per employee and day, separated by commas, semicolons or tabs:" xml:space="preserve"><value>سطر لكل موظف ولكل يوم، تفصل بينها فواصل أو فواصل منقوطة أو tab:</value></data>
+  <data name="The date is written 2026-03-15 and the times 08:30." xml:space="preserve"><value>يُكتب التاريخ هكذا ⁦2026-03-15⁩ والأوقات هكذا ⁦08:30⁩.</value></data>
+  <data name="The status is Present, Absent or OnLeave. With times and no status the day is Present." xml:space="preserve"><value>الحالة: Present أو Absent أو OnLeave. وإذا وُجدت أوقات بلا حالة يُعدّ اليوم حضورًا.</value></data>
+  <data name="A day that already has attendance is replaced by the file." xml:space="preserve"><value>اليوم الذي له حضور مسجَّل يُستبدل بما في الملف.</value></data>
+  <data name="The first line may be a heading. The whole file is checked first and nothing is saved when a line is wrong." xml:space="preserve"><value>يجوز أن يكون السطر الأول عنوانًا. يُفحص الملف كله أولًا ولا يُحفظ شيء إذا كان فيه سطر خاطئ.</value></data>
+  <data name="The file is too large (2 MB at most)." xml:space="preserve"><value>الملف كبير جدًا (2 ميجابايت كحد أقصى).</value></data>
+  <data name="Nothing was saved. Fix the lines below and send the file again." xml:space="preserve"><value>لم يُحفظ شيء. صحّح الأسطر أدناه وأرسل الملف من جديد.</value></data>
+  <data name="Attendance imported." xml:space="preserve"><value>تم استيراد الحضور.</value></data>
+  <data name="{0} attendance records saved for {1} days." xml:space="preserve"><value>تم حفظ {0} سجل حضور لعدد {1} يومًا.</value></data>
+  <data name="Documents expiring soon" xml:space="preserve"><value>مستندات تنتهي قريبًا</value></data>
+  <data name="Expiring within" xml:space="preserve"><value>تنتهي خلال</value></data>
+  <data name="Nothing expires in this period." xml:space="preserve"><value>لا شيء ينتهي في هذه الفترة.</value></data>
+  <data name="Time left" xml:space="preserve"><value>المدة المتبقية</value></data>
+  <data name="Needs at least the employee number and the date" xml:space="preserve"><value>يلزم رقم الموظف والتاريخ على الأقل</value></data>
+  <data name="The date must look like 2026-03-15" xml:space="preserve"><value>يجب أن يكون التاريخ بهذا الشكل ⁦2026-03-15⁩</value></data>
+  <data name="A time must look like 08:30" xml:space="preserve"><value>يجب أن يكون الوقت بهذا الشكل ⁦08:30⁩</value></data>
+  <data name="The status must be Present, Absent or OnLeave" xml:space="preserve"><value>الحالة يجب أن تكون Present أو Absent أو OnLeave</value></data>
+  <data name="Give the check times or a status" xml:space="preserve"><value>اكتب وقتي الحضور والانصراف أو الحالة</value></data>
+  <data name="No employee has this number" xml:space="preserve"><value>لا يوجد موظف بهذا الرقم</value></data>
+  <data name="The employee was not employed on this date" xml:space="preserve"><value>الموظف لم يكن على رأس العمل في هذا التاريخ</value></data>
+  <data name="The same employee and date appear twice" xml:space="preserve"><value>الموظف والتاريخ نفسهما مكرران</value></data>
+  <data name="Errors.Hr.ImportEmpty" xml:space="preserve"><value>الملف فارغ ولا يحتوي على أي سطر للاستيراد.</value></data>
+  <data name="Errors.Hr.ImportTooLong" xml:space="preserve"><value>الملف أطول من الحد المسموح (5000 سطر).</value></data>
 </root>
