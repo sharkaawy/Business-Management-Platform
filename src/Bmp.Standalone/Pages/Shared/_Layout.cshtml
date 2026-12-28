@@ -166,7 +166,7 @@
             <button class="search-trigger d-none d-md-inline-flex" type="button" data-open-palette aria-label="@L["Find a page"]"><i class="bi bi-search" aria-hidden="true"></i><span>@L["Find a page"]</span><kbd>Ctrl K</kbd></button>
             <button class="icon-btn d-md-none ms-auto ms-sm-0" type="button" data-open-palette aria-label="@L["Find a page"]"><i class="bi bi-search"></i></button>
             <div class="dropdown d-none d-lg-block">
-                <button class="icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="@L["Main sections"]" aria-label="@L["Main sections"]"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></button>
+                <button class="icon-btn" type="button" data-group-picker data-bs-toggle="dropdown" aria-expanded="false" title="@L["Main sections"]" aria-label="@L["Main sections"]"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></button>
                 <ul class="dropdown-menu dropdown-menu-end quick-menu">
                     <li><a class="dropdown-item @(onDashboard ? "active" : "")" asp-page="/Index"><span class="q-icon q-blue"><i class="bi bi-grid-1x2" aria-hidden="true"></i></span>@L["Dashboard"]</a></li>
                     @foreach (var g in groups)

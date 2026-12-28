@@ -21,6 +21,7 @@ jobs:
           --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Ci-Only-Pa55w0rd!' -Q 'SELECT 1'"
           --health-interval 10s --health-timeout 5s --health-retries 12
     env:
+      BMP_UI_REQUIRED: '1'
       BMP_TEST_SQL: Server=localhost,1433;User Id=sa;Password=Ci-Only-Pa55w0rd!;Encrypt=False;TrustServerCertificate=True
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +30,9 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
+      # The browser tests (tests/Bmp.Ui.Tests) drive a real Chromium; here a missing browser is a failure, not a skip.
+      - name: Chromium for the browser tests
+        run: pwsh tests/Bmp.Ui.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
       - run: dotnet test --no-build -c Release --logger trx --results-directory TestResults
       - uses: actions/upload-artifact@v4
         if: always()

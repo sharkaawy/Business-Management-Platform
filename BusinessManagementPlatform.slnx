@@ -16,5 +16,6 @@
     <Project Path="tests/Bmp.Domain.Tests/Bmp.Domain.Tests.csproj" />
     <Project Path="tests/Bmp.Integration.Tests/Bmp.Integration.Tests.csproj" />
     <Project Path="tests/Bmp.Standalone.Tests/Bmp.Standalone.Tests.csproj" />
+    <Project Path="tests/Bmp.Ui.Tests/Bmp.Ui.Tests.csproj" />
   </Folder>
 </Solution>

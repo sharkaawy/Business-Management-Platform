@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Built first, then started as its own process on a free port (a browser cannot talk to the in-memory test server). -->
+    <ProjectReference Include="../../src/Bmp.Standalone/Bmp.Standalone.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The Arabic resource file is read by the translation check. -->
+    <None Include="../../src/Bmp.Standalone/Resources/SharedResource.ar.resx" Link="Resources/SharedResource.ar.resx" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
