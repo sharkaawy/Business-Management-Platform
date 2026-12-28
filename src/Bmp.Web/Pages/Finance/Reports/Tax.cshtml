@@ -45,7 +45,7 @@
 @if (Model.Report is { } r)
 {
     <p class="text-muted">
-        <bdi>@r.From.ToString("yyyy-MM-dd")</bdi> @L["to"] <bdi>@r.To.ToString("yyyy-MM-dd")</bdi>. @L["Issued and posted documents only; cancelled and voided ones, and drafts, are left out."]
+        <bdi>@r.From.ToString("yyyy-MM-dd")</bdi> @L["To"] <bdi>@r.To.ToString("yyyy-MM-dd")</bdi>. @L["Issued and posted documents only; cancelled and voided ones, and drafts, are left out."]
         @L["Output tax covers sales invoices and income; input tax covers purchase invoices and expenses."]
     </p>
 

@@ -1104,7 +1104,6 @@
   <data name="Refundable" xml:space="preserve"><value>مستردّ</value></data>
   <data name="Standard" xml:space="preserve"><value>قياسية</value></data>
   <data name="ZeroRated" xml:space="preserve"><value>نسبة صفرية</value></data>
-  <data name="to" xml:space="preserve"><value>إلى</value></data>
   <data name="Errors.Hr.AdjustmentNotFound" xml:space="preserve"><value>لم يتم العثور على التعديل.</value></data>
   <data name="Errors.Hr.AlreadyTerminated" xml:space="preserve"><value>الموظف منتهية خدمته بالفعل.</value></data>
   <data name="Errors.Hr.AmountInvalid" xml:space="preserve"><value>يجب أن يكون المبلغ أكبر من صفر.</value></data>

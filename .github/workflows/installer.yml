@@ -2,7 +2,8 @@ name: Windows installer
 
 # Builds BMP-Setup-<version>.exe (Inno Setup) from the single-machine host and checks it the way a client would use it:
 # install silently, the Windows service runs, the Start menu icon and settings exist, the site answers (when the runner has a SQL Server),
-# upgrade keeps the settings, uninstall removes the service and keeps the data. Tag v1.2.3 also attaches the installer to a release.
+# upgrade keeps the settings, uninstall removes the service and keeps the data. Tag v1.2.3 also attaches the installer to a release,
+# together with BMP-Standalone-<version>-win-x64.zip: the same program as a folder to upload to a web host (Plesk, IIS, runasp.net).
 
 on:
   push:
@@ -37,6 +38,21 @@ jobs:
 
       - name: Publish (self-contained, win-x64)
         run: dotnet publish src/Bmp.Standalone -c Release -r win-x64 --self-contained true -p:Version=${{ steps.version.outputs.version }} -o artifacts/standalone/publish
+
+      - name: Hosting package (the folder for Plesk / IIS / runasp.net, zipped)
+        run: |
+          $v = '${{ steps.version.outputs.version }}'
+          $name = "BMP-Standalone-$v-win-x64"
+          $out = "artifacts\hosting\$name"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item artifacts\standalone\publish\* $out -Recurse -Force
+          # Nothing from a build machine travels with the package: the host keeps its own settings and data.
+          Get-ChildItem $out -Include 'bmp.settings.json', 'machine-secrets.json' -Recurse -File | Remove-Item -Force
+          Get-ChildItem $out -Recurse -Filter '*.pdb' | Remove-Item -Force
+          foreach ($f in 'web.config', 'HOSTING-PLESK.txt', 'Bmp.Standalone.exe') { if (-not (Test-Path (Join-Path $out $f))) { throw "Missing in the hosting package: $f" } }
+          "BMP Standalone $v`r`nBuilt $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm')) UTC" | Set-Content (Join-Path $out 'VERSION.txt') -Encoding utf8
+          Compress-Archive -Path "$out\*" -DestinationPath "artifacts\hosting\$name.zip" -Force
+          Get-ChildItem artifacts\hosting\*.zip | Format-Table Name, Length
 
       - name: Inno Setup
         run: |
@@ -187,13 +203,13 @@ jobs:
 
       - name: Attach to the release
         if: startsWith(github.ref, 'refs/tags/v')
-        run: gh release create "$env:GITHUB_REF_NAME" (Get-ChildItem artifacts\installer\BMP-Setup-*.exe).FullName --title "BMP $env:GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$env:GITHUB_REF_NAME" (Get-ChildItem artifacts\installer\BMP-Setup-*.exe).FullName (Get-ChildItem artifacts\hosting\BMP-Standalone-*.zip).FullName --title "BMP $env:GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
 
       # A draft release (visible to people with write access only) keeps the setup downloadable even when the artifact quota of the account is spent.
       - name: Keep the setup as a draft release
         if: github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/tags/v')
-        run: gh release create "installer-ci-$env:GITHUB_RUN_NUMBER" (Get-ChildItem artifacts\installer\BMP-Setup-*.exe).FullName --draft --prerelease --target $env:GITHUB_SHA --title "Installer build $env:GITHUB_RUN_NUMBER ($env:GITHUB_REF_NAME)" --notes "Built from $env:GITHUB_SHA. Test build, not a release."
+        run: gh release create "installer-ci-$env:GITHUB_RUN_NUMBER" (Get-ChildItem artifacts\installer\BMP-Setup-*.exe).FullName (Get-ChildItem artifacts\hosting\BMP-Standalone-*.zip).FullName --draft --prerelease --target $env:GITHUB_SHA --title "Installer build $env:GITHUB_RUN_NUMBER ($env:GITHUB_REF_NAME)" --notes "Built from $env:GITHUB_SHA. Test build, not a release."
         env:
           GH_TOKEN: ${{ github.token }}

@@ -91,6 +91,8 @@ public static class DependencyInjection
     internal static void ConfigureSqlServer(SqlServerDbContextOptionsBuilder sql)
     {
         sql.EnableRetryOnFailure();
+        // Several included collections load in separate small queries, not one cartesian join (Product: units and prices; documents: lines).
+        sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
         sql.MigrationsHistoryTable("__EFMigrationsHistory", Schemas.Ops);
     }
 }

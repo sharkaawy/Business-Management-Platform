@@ -82,6 +82,9 @@ Behind a proxy that is not IIS in process (nginx, a reverse proxy), set `Forward
 
 ### Hosting under Plesk (Windows)
 
+Every release (tag `v*`) carries two files: `BMP-Setup-<version>.exe` (the Windows installer) and `BMP-Standalone-<version>-win-x64.zip` (this package, the one to upload to the web host).
+The zip holds neither `bmp.settings.json` nor `App_Data`, so uploading it over a running site keeps the settings and the data; upload every file, not a part.
+
 `web.config` (in the project and in the package) hosts the program under IIS in process with its own runtime (`Bmp.Standalone.exe`, self-contained);
 it needs only the ASP.NET Core Module V2 on the server. The step by step for the person who has the server is `HOSTING-PLESK.txt` inside the package
 (Arabic and English): domain and HTTPS, the SQL Server database and its rights, upload, `bmp.settings.json`, application pool, first start, accounts,

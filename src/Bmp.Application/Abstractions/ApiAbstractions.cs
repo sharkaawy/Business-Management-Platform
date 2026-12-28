@@ -122,7 +122,7 @@ public sealed class IdempotencyCleanupJob(IAppDbContext db, ITenantContext tenan
         }
 
         var cutoff = clock.UtcNow.UtcDateTime - Retention;
-        var old = await db.Set<IdempotencyRecord>().Where(r => r.CreatedAtUtc < cutoff).Take(1000).ToListAsync(cancellationToken);
+        var old = await db.Set<IdempotencyRecord>().Where(r => r.CreatedAtUtc < cutoff).OrderBy(r => r.CreatedAtUtc).Take(1000).ToListAsync(cancellationToken);
         db.Set<IdempotencyRecord>().RemoveRange(old);
         await db.SaveChangesAsync(cancellationToken);
         return old.Count;
@@ -142,7 +142,7 @@ public sealed class RefreshTokenCleanupJob(IAppDbContext db, ITenantContext tena
         }
 
         var cutoff = clock.UtcNow.UtcDateTime - Retention;
-        var old = await db.Set<RefreshToken>().Where(t => t.ExpiresAtUtc < cutoff || (t.RevokedAtUtc != null && t.RevokedAtUtc < cutoff)).Take(1000).ToListAsync(cancellationToken);
+        var old = await db.Set<RefreshToken>().Where(t => t.ExpiresAtUtc < cutoff || (t.RevokedAtUtc != null && t.RevokedAtUtc < cutoff)).OrderBy(t => t.ExpiresAtUtc).Take(1000).ToListAsync(cancellationToken);
         db.Set<RefreshToken>().RemoveRange(old);
         await db.SaveChangesAsync(cancellationToken);
         return old.Count;
