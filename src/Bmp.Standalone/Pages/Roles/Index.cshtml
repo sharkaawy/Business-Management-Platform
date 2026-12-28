@@ -22,17 +22,17 @@
     {
         <tr>
             <td><a asp-page="Edit" asp-route-id="@role.Id">@role.Name</a> @if (role.NameAr is not null) { <span dir="rtl" class="text-muted">@role.NameAr</span> }</td>
-            <td>@(role.IsSystemRole ? "System" : "Custom")</td>
+            <td>@(role.IsSystemRole ? L["System"] : L["Custom"])</td>
             <td>@role.PermissionCount</td>
             <td>@role.ActiveMembers</td>
-            <td>@(role.MaxDiscountPercent is null ? "Unlimited" : $"{role.MaxDiscountPercent}%")</td>
+            <td>@(role.MaxDiscountPercent is null ? L["Unlimited"].Value : $"{role.MaxDiscountPercent}%")</td>
             <td>@L.Enum(role.Status)</td>
             <td>
                 @if (Model.CanManage && role.SystemRoleKey != "Owner")
                 {
                     <form method="post" asp-page-handler="@(role.Status == Bmp.Domain.Platform.RoleStatus.Active ? "Deactivate" : "Activate")">
                         <input type="hidden" name="id" value="@role.Id" />
-                        <button class="btn btn-sm btn-outline-secondary">@(role.Status == Bmp.Domain.Platform.RoleStatus.Active ? "Deactivate" : "Activate")</button>
+                        <button class="btn btn-sm btn-outline-secondary">@(role.Status == Bmp.Domain.Platform.RoleStatus.Active ? L["Deactivate"] : L["Activate"])</button>
                     </form>
                 }
             </td>

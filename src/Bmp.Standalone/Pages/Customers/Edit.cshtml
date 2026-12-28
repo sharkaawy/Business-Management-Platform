@@ -6,7 +6,7 @@
     var c = Model.Customer!;
 }
 
-<p><a asp-page="Index">&larr; Customers</a></p>
+<p><a asp-page="Index">&larr; @L["Customers"]</a></p>
 <h1>@c.Code, @c.Name</h1>
 @await Html.PartialAsync("_Message", Model)
 

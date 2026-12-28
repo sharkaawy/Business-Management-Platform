@@ -1,14 +1,14 @@
 @page
 @model Bmp.Web.Pages.Finance.Categories.IndexModel
 @{
-    var title = Model.IsIncome ? "Income categories" : "Expense categories";
+    var title = Model.IsIncome ? L["Income categories"].Value : L["Expense categories"].Value;
     ViewData["Title"] = title;
 }
 
 <div class="page-head">
     <h1>@title</h1>
     <div class="d-flex gap-2">
-        <a asp-page="/Finance/Categories/Index" asp-route-kind="@(Model.IsIncome ? "expense" : "income")" class="btn btn-outline-secondary">@(Model.IsIncome ? "Expense categories" : "Income categories")</a>
+        <a asp-page="/Finance/Categories/Index" asp-route-kind="@(Model.IsIncome ? "expense" : "income")" class="btn btn-outline-secondary">@(Model.IsIncome ? L["Expense categories"] : L["Income categories"])</a>
         <a asp-page="/Finance/@(Model.IsIncome ? "Income" : "Expenses")/Index" class="btn btn-outline-secondary">@L["Back"]</a>
     </div>
 </div>
@@ -24,12 +24,12 @@
             <td>@c.Code</td>
             <td>@c.Name</td>
             <td>@c.NameAr</td>
-            <td>@(c.IsActive ? "Active" : "Inactive")</td>
+            <td>@(c.IsActive ? L["Active"] : L["Inactive"])</td>
             <td class="text-end">
                 @if (Model.CanManage)
                 {
                     <form method="post" asp-page-handler="Status" asp-route-kind="@Model.Kind" asp-route-id="@c.Id" asp-route-active="@(!c.IsActive)">
-                        <button class="btn btn-sm btn-outline-secondary">@(c.IsActive ? "Deactivate" : "Activate")</button>
+                        <button class="btn btn-sm btn-outline-secondary">@(c.IsActive ? L["Deactivate"] : L["Activate"])</button>
                     </form>
                 }
             </td>

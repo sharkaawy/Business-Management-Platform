@@ -42,7 +42,7 @@
 
 @if (Model.Can(Bmp.Application.Authorization.Permissions.PurchaseInvoices.Manage))
 {
-    <h2>@(Model.FromOrderNumber is null ? "New purchase invoice" : $"Receive order {Model.FromOrderNumber}")</h2>
+    <h2>@(Model.FromOrderNumber is null ? L["New purchase invoice"].Value : L["Receive order {0}", Model.FromOrderNumber].Value)</h2>
     <p class="text-muted">
         @L["Enter the supplier's invoice as a draft. Posting it numbers it, fixes the tax, and puts the stock lines into the warehouse at their cost after discount and tax. Leave the tax on \"product default\" to use the product's own."]
     </p>

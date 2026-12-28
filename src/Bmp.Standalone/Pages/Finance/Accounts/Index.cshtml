@@ -28,7 +28,7 @@
             <td>@a.BankName @a.AccountNumber</td>
             <td class="text-end">@a.OpeningBalance.ToString("0.000")</td>
             <td class="text-end">@a.CurrentBalance.ToString("0.000")</td>
-            <td>@(a.IsActive ? "Active" : "Inactive")</td>
+            <td>@(a.IsActive ? L["Active"] : L["Inactive"])</td>
         </tr>
     }
     </tbody>

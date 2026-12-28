@@ -1,10 +1,10 @@
 @page "{id:guid?}"
 @model Bmp.Web.Pages.Roles.EditModel
 @{
-    ViewData["Title"] = Model.IsNew ? "New role" : "Edit role";
+    ViewData["Title"] = Model.IsNew ? L["New role"].Value : L["Edit role"].Value;
 }
 
-<p><a asp-page="Index">&larr; Roles</a></p>
+<p><a asp-page="Index">&larr; @L["Roles"]</a></p>
 <h1>@ViewData["Title"]</h1>
 @if (Model.Error is not null)
 {

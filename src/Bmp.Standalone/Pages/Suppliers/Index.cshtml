@@ -30,7 +30,7 @@
             <td>@supplier.Name <a asp-page="Edit" asp-route-id="@supplier.Id">@L["Edit"]</a> <a asp-page="/Attachments/Index" asp-route-ownerType="Supplier" asp-route-ownerId="@supplier.Id">@L["Files"]</a></td>
             <td>@supplier.Phone</td>
             <td>@supplier.TaxNumber</td>
-            <td>@(supplier.PaymentTermDays is null ? "Default" : $"{supplier.PaymentTermDays} days")</td>
+            <td>@(supplier.PaymentTermDays is null ? L["Default"].Value : L["{0} days", supplier.PaymentTermDays].Value)</td>
             <td>@L.Enum(supplier.Status)</td>
             <td>
                 @if (Model.CanManage)
@@ -38,7 +38,7 @@
                     <form method="post" asp-page-handler="Status">
                         <input type="hidden" name="id" value="@supplier.Id" />
                         <input type="hidden" name="active" value="@((supplier.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
-                        <button class="btn btn-sm btn-link">@(supplier.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                        <button class="btn btn-sm btn-link">@(supplier.Status == RecordStatus.Active ? L["Deactivate"] : L["Activate"])</button>
                     </form>
                 }
             </td>

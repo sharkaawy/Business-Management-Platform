@@ -36,7 +36,7 @@
             <td>@member.FullName @(member.IsPrimaryOwner ? L["(primary owner)"].Value : member.IsOwner ? L["(owner)"].Value : "")</td>
             <td>@member.Email</td>
             <td>@string.Join(", ", member.Roles)</td>
-            <td>@(member.BranchScope == BranchScope.All ? "All" : string.Join(", ", member.Branches))</td>
+            <td>@(member.BranchScope == BranchScope.All ? L["All"].Value : string.Join(", ", member.Branches))</td>
             <td>@L.Enum(member.Status)</td>
             <td>
                 @if (Model.CanManage)
@@ -79,7 +79,7 @@
                         <form method="post" asp-page-handler="@(member.Status == MembershipStatus.Active ? "Deactivate" : "Reactivate")">
                             <input type="hidden" name="membershipId" value="@member.MembershipId" />
                             <button class="btn btn-sm @(member.Status == MembershipStatus.Active ? "btn-outline-danger" : "btn-outline-success")">
-                                @(member.Status == MembershipStatus.Active ? "Deactivate" : "Reactivate")
+                                @(member.Status == MembershipStatus.Active ? L["Deactivate"] : L["Reactivate"])
                             </button>
                         </form>
                     </details>

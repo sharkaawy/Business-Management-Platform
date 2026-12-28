@@ -7,7 +7,7 @@
     var canManage = Model.Can(Bmp.Application.Authorization.Permissions.Products.Manage);
 }
 
-<p><a asp-page="Index">&larr; Products</a></p>
+<p><a asp-page="Index">&larr; @L["Products"]</a></p>
 <h1>@p.Name <small class="text-muted">@L.Enum(p.Status)</small></h1>
 @await Html.PartialAsync("_Message", Model)
 

@@ -9,7 +9,7 @@
     var draft = i.Status == SalesInvoiceStatus.Draft;
 }
 
-<p><a asp-page="Index">&larr; Sales invoices</a></p>
+<p><a asp-page="Index">&larr; @L["Sales invoices"]</a></p>
 <h1>@(i.DisplayNumber ?? L["Draft invoice"].Value) <small class="text-muted">@(i.IsOverdue ? L["Overdue"].Value : L.Enum(i.Status))</small></h1>
 @await Html.PartialAsync("_Message", Model)
 
@@ -59,7 +59,7 @@
                 <tr><td>@L["Credited"]</td><td class="text-end">@i.CreditedAmount.ToString("0.000")</td></tr>
                 <tr class="fw-bold"><td>@L["Balance"]</td><td class="text-end">@i.Balance.ToString("0.000")</td></tr>
             </table>
-            <p class="text-muted small">@(i.PricesIncludeTax ? L["Prices entered include tax."].Value : L["Prices entered exclude tax."].Value) An issued invoice cannot be changed; unpaid ones can be cancelled, others are corrected with a return.</p>
+            <p class="text-muted small">@(i.PricesIncludeTax ? L["Prices entered include tax."].Value : L["Prices entered exclude tax."].Value) @L["An issued invoice cannot be changed; unpaid ones can be cancelled, others are corrected with a return."]</p>
         </div>
     </div>
 
@@ -115,7 +115,7 @@
                     }
                 </select>
             </div>
-            <div class="col-md-2"><input asp-for="AdjustAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="Amount (@(i.PricesIncludeTax ? "with" : "without") tax)" /></div>
+            <div class="col-md-2"><input asp-for="AdjustAmount" type="number" step="0.001" min="0" class="form-control form-control-sm" placeholder="@(i.PricesIncludeTax ? L["Amount (with tax)"].Value : L["Amount (without tax)"].Value)" /></div>
             <div class="col-md-5"><input asp-for="AdjustReason" class="form-control form-control-sm" placeholder="@L["Reason (required)"]" /></div>
             <div class="col-md-2"><button class="btn btn-sm btn-outline-secondary">@L["Issue credit note"]</button></div>
         </form>

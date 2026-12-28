@@ -4,7 +4,7 @@
     ViewData["Title"] = L["Files"].Value;
 }
 
-<h1>@L["Files"] <small class="text-muted">@Model.OwnerType</small></h1>
+<h1>@L["Files"] <small class="text-muted">@L.Enum(Model.OwnerType)</small></h1>
 @if (Model.Message is not null)
 {
     <div class="alert @(Model.Failed ? "alert-danger" : "alert-success")" role="alert">@L[Model.Message ?? string.Empty] @foreach (var d in Model.Details) { <div>@L[d]</div> }</div>

@@ -9,7 +9,7 @@
     var posted = i.Status == PurchaseInvoiceStatus.Posted;
 }
 
-<p><a asp-page="Index">&larr; Purchase invoices</a></p>
+<p><a asp-page="Index">&larr; @L["Purchase invoices"]</a></p>
 <h1>@(i.DisplayNumber ?? L["Draft invoice"].Value) <small class="text-muted">@L.Enum(i.Status)</small></h1>
 @await Html.PartialAsync("_Message", Model)
 
@@ -58,7 +58,7 @@
                 <tr><td>@L["Paid"]</td><td class="text-end">@i.PaidAmount.ToString("0.000")</td></tr>
                 <tr class="fw-bold"><td>@L["Balance"]</td><td class="text-end">@i.Balance.ToString("0.000")</td></tr>
             </table>
-            <p class="text-muted small">@(i.PricesIncludeTax ? L["Prices entered include tax."].Value : L["Prices entered exclude tax."].Value) A posted invoice cannot be changed; corrections are made with a purchase return.</p>
+            <p class="text-muted small">@(i.PricesIncludeTax ? L["Prices entered include tax."].Value : L["Prices entered exclude tax."].Value) @L["A posted invoice cannot be changed; corrections are made with a purchase return."]</p>
         </div>
     </div>
 }

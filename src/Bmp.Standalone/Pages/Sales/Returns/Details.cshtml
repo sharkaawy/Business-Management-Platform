@@ -8,7 +8,7 @@
     var posted = r.Status == SalesReturnStatus.Posted;
 }
 
-<p><a asp-page="Index">&larr; Sales returns</a></p>
+<p><a asp-page="Index">&larr; @L["Sales returns"]</a></p>
 <h1>@r.Number <small class="text-muted">@L.Enum(r.Status)</small></h1>
 @await Html.PartialAsync("_Message", Model)
 
@@ -28,7 +28,7 @@
             <td>@line.LineNo</td>
             <td>@line.Description</td>
             <td class="text-end">@line.Quantity.ToString("0.###")</td>
-            <td>@(line.Restock ? "Back on the shelf" : "Damaged, not restocked")</td>
+            <td>@(line.Restock ? L["Back on the shelf"].Value : L["Damaged, not restocked"].Value)</td>
             @if (posted)
             {
                 <td>@line.TaxType @(line.TaxRate is null ? "" : $"{line.TaxRate:0.####}%")</td>

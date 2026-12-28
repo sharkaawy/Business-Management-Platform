@@ -8,7 +8,7 @@
     var t = Model.Transfer!;
 }
 
-<p><a asp-page="Index">&larr; Transfers</a></p>
+<p><a asp-page="Index">&larr; @L["Transfers"]</a></p>
 <h1>@t.Number <small class="text-muted">@L.Enum(t.Status)</small></h1>
 @await Html.PartialAsync("_Message", Model)
 

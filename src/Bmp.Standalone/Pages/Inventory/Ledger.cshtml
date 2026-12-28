@@ -4,7 +4,7 @@
     ViewData["Title"] = L["Stock ledger"].Value;
 }
 
-<p><a asp-page="OnHand">&larr; Stock on hand</a></p>
+<p><a asp-page="OnHand">&larr; @L["Stock on hand"]</a></p>
 <h1>@L["Stock ledger"]</h1>
 @await Html.PartialAsync("_Message", Model)
 
@@ -28,7 +28,7 @@
         {
             <tr>
                 <td>@row.DocumentDate.ToString("yyyy-MM-dd")</td>
-                <td>@row.Type@(row.IsReversal ? " (reversal)" : "")</td>
+                <td>@L.Enum(row.Type)@(row.IsReversal ? " (" + L["reversal"].Value + ")" : "")</td>
                 <td>@L.Enum(row.ReferenceType)</td>
                 <td class="text-end">@row.Quantity.ToString("+0.###;-0.###")</td>
                 <td class="text-end">@row.BalanceBefore.ToString("0.###")</td>
@@ -46,7 +46,7 @@
     <div class="d-flex gap-3">
         @if (Model.Skip > 0)
         {
-            <a asp-page="Ledger" asp-route-warehouseId="@Model.WarehouseId" asp-route-productId="@Model.ProductId" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")" asp-route-skip="@Math.Max(0, Model.Skip - Bmp.Web.Pages.Inventory.LedgerModel.PageSize)">&larr; Newer</a>
+            <a asp-page="Ledger" asp-route-warehouseId="@Model.WarehouseId" asp-route-productId="@Model.ProductId" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")" asp-route-skip="@Math.Max(0, Model.Skip - Bmp.Web.Pages.Inventory.LedgerModel.PageSize)">&larr; @L["Newer"]</a>
         }
         @if (Model.Skip + Bmp.Web.Pages.Inventory.LedgerModel.PageSize < ledger.Total)
         {

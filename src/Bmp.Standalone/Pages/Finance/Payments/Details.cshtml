@@ -16,8 +16,8 @@
 <div class="row">
     <div class="col-md-6">
         <table class="table table-sm">
-            <tr><td>@L["Type"]</td><td>@(p.PaymentType == PaymentType.Receipt ? "Receipt" : "Payment out")</td></tr>
-            <tr><td>@(p.PartyType == PaymentPartyType.Customer ? "Customer" : "Supplier")</td><td>@p.PartyName</td></tr>
+            <tr><td>@L["Type"]</td><td>@(p.PaymentType == PaymentType.Receipt ? L["Receipt"] : L["Payment out"])</td></tr>
+            <tr><td>@(p.PartyType == PaymentPartyType.Customer ? L["Customer"] : L["Supplier"])</td><td>@p.PartyName</td></tr>
             <tr><td>@L["Method"]</td><td>@L.Enum(p.MethodKind)</td></tr>
             <tr><td>@L["Status"]</td><td>@L.Enum(p.Status)</td></tr>
             <tr><td>@L["Date"]</td><td>@p.PaymentDate.ToString("yyyy-MM-dd")</td></tr>

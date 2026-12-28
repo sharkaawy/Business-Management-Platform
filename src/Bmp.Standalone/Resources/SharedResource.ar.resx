@@ -1104,7 +1104,6 @@
   <data name="Refundable" xml:space="preserve"><value>مستردّ</value></data>
   <data name="Standard" xml:space="preserve"><value>قياسية</value></data>
   <data name="ZeroRated" xml:space="preserve"><value>نسبة صفرية</value></data>
-  <data name="to" xml:space="preserve"><value>إلى</value></data>
   <data name="Sample data" xml:space="preserve"><value>بيانات تجريبية</value></data>
   <data name="Load sample data" xml:space="preserve"><value>تحميل بيانات تجريبية</value></data>
   <data name="Sample data is not available on a web host." xml:space="preserve"><value>البيانات التجريبية غير متاحة على الاستضافة العامة.</value></data>
@@ -1667,4 +1666,30 @@
   <data name="Your leave request was sent for approval." xml:space="preserve"><value>تم إرسال طلب إجازتك للاعتماد.</value></data>
   <data name="Minutes (short)" xml:space="preserve"><value>د</value></data>
   <data name="Main sections" xml:space="preserve"><value>الأقسام الرئيسية</value></data>
+  <data name="Inactive" xml:space="preserve"><value>غير نشط</value></data>
+  <data name="Disable" xml:space="preserve"><value>تعطيل</value></data>
+  <data name="Enable" xml:space="preserve"><value>تمكين</value></data>
+  <data name="System" xml:space="preserve"><value>نظام</value></data>
+  <data name="Custom" xml:space="preserve"><value>مخصص</value></data>
+  <data name="Edit role" xml:space="preserve"><value>تعديل الدور</value></data>
+  <data name="tracked" xml:space="preserve"><value>مُتتبَّع المخزون</value></data>
+  <data name="Switched off" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Payables ageing" xml:space="preserve"><value>أعمار الذمم الدائنة</value></data>
+  <data name="Receivables ageing" xml:space="preserve"><value>أعمار الذمم المدينة</value></data>
+  <data name="Default" xml:space="preserve"><value>الافتراضي</value></data>
+  <data name="{0} days" xml:space="preserve"><value>{0} يومًا</value></data>
+  <data name="No limit" xml:space="preserve"><value>بلا حد</value></data>
+  <data name="Unlimited" xml:space="preserve"><value>غير محدود</value></data>
+  <data name="follows the platform catalogue" xml:space="preserve"><value>تتبع كتالوج المنصة</value></data>
+  <data name="New purchase invoice" xml:space="preserve"><value>فاتورة شراء جديدة</value></data>
+  <data name="Receive order {0}" xml:space="preserve"><value>استلام الأمر {0}</value></data>
+  <data name="Back on the shelf" xml:space="preserve"><value>أُعيد إلى الرف</value></data>
+  <data name="Damaged, not restocked" xml:space="preserve"><value>تالف، لم يُعد إلى المخزون</value></data>
+  <data name="Unit cost (per unit shown)" xml:space="preserve"><value>تكلفة الوحدة (للوحدة المعروضة)</value></data>
+  <data name="Quantity (+/−)" xml:space="preserve"><value>الكمية (+/−)</value></data>
+  <data name="reversal" xml:space="preserve"><value>عكس</value></data>
+  <data name="A posted invoice cannot be changed; corrections are made with a purchase return." xml:space="preserve"><value>الفاتورة المرحَّلة لا تُعدَّل؛ تُصحَّح بمرتجع شراء.</value></data>
+  <data name="An issued invoice cannot be changed; unpaid ones can be cancelled, others are corrected with a return." xml:space="preserve"><value>الفاتورة الصادرة لا تُعدَّل؛ غير المدفوعة يمكن إلغاؤها وغيرها تُصحَّح بمرتجع.</value></data>
+  <data name="Amount (without tax)" xml:space="preserve"><value>المبلغ (بدون ضريبة)</value></data>
+  <data name="Amount (with tax)" xml:space="preserve"><value>المبلغ (شامل الضريبة)</value></data>
 </root>

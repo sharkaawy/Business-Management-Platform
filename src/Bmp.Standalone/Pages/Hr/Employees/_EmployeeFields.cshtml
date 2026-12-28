@@ -68,7 +68,7 @@
     <legend class="h6 text-muted mt-3 mb-0">@L["Bank and insurance"]</legend>
     <div class="col-md-4"><label class="form-label">@L["Bank"]</label><input asp-for="Form.BankName" class="form-control" maxlength="100" /></div>
     <div class="col-md-4"><label class="form-label">@L["Account number"]</label><input asp-for="Form.BankAccountNumber" class="form-control" maxlength="50" /></div>
-    <div class="col-md-4"><label class="form-label">IBAN</label><input asp-for="Form.Iban" class="form-control" maxlength="34" dir="ltr" /></div>
+    <div class="col-md-4"><label class="form-label">@L["IBAN"]</label><input asp-for="Form.Iban" class="form-control" maxlength="34" dir="ltr" /></div>
     <div class="col-md-4"><label class="form-label">@L["Social insurance number"]</label><input asp-for="Form.SocialInsuranceNumber" class="form-control" maxlength="30" /></div>
     <div class="col-md-8 d-flex align-items-end">
         <div class="form-check"><input asp-for="Form.SocialInsuranceApplies" class="form-check-input" /><label class="form-check-label" asp-for="Form.SocialInsuranceApplies">@L["Social insurance is deducted (Omanis)"]</label></div>

@@ -2,7 +2,7 @@
 @* Rows named Lines[i].Option / Quantity / Cost; the page model binds them as List<LineForm> Lines. *@
 <table class="table table-sm align-middle">
     <thead>
-        <tr><th style="width:45%">@L["Product"]</th><th>@Model.QuantityLabel</th>@if (Model.ShowCost) { <th>@Model.CostLabel</th> }<th>@L["Notes"]</th></tr>
+        <tr><th style="width:45%">@L["Product"]</th><th>@L[Model.QuantityLabel]</th>@if (Model.ShowCost) { <th>@L[Model.CostLabel]</th> }<th>@L["Notes"]</th></tr>
     </thead>
     <tbody>
     @for (var i = 0; i < Model.Rows.Count; i++)

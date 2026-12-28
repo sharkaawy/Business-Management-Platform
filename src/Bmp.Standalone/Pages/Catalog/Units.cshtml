@@ -25,7 +25,7 @@
             <td>@unit.Code</td>
             <td>@unit.Name</td>
             <td>@unit.NameAr</td>
-            <td>@(unit.AllowsFraction ? "Yes" : "No")</td>
+            <td>@(unit.AllowsFraction ? L["Yes"] : L["No"])</td>
             <td>@L.Enum(unit.Status)</td>
             <td>
                 @if (Model.CanManage)
@@ -33,7 +33,7 @@
                     <form method="post" asp-page-handler="Status">
                         <input type="hidden" name="id" value="@unit.Id" />
                         <input type="hidden" name="active" value="@((unit.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
-                        <button class="btn btn-sm btn-link">@(unit.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                        <button class="btn btn-sm btn-link">@(unit.Status == RecordStatus.Active ? L["Deactivate"] : L["Activate"])</button>
                     </form>
                 }
             </td>

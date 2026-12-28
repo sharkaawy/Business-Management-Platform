@@ -1,7 +1,7 @@
 @page
 @model Bmp.Web.Pages.Finance.Reports.AgeingModel
 @{
-    var title = Model.IsPayables ? "Payables ageing" : "Receivables ageing";
+    var title = Model.IsPayables ? L["Payables ageing"].Value : L["Receivables ageing"].Value;
     ViewData["Title"] = title;
 }
 
@@ -12,7 +12,7 @@
         {
             <a class="btn btn-outline-secondary" asp-page-handler="Export" asp-route-kind="@Model.Kind"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> @L["Excel"]</a>
         }
-        <a asp-page="Ageing" asp-route-kind="@(Model.IsPayables ? "receivables" : "payables")" class="btn btn-outline-secondary">@(Model.IsPayables ? "Receivables ageing" : "Payables ageing")</a>
+        <a asp-page="Ageing" asp-route-kind="@(Model.IsPayables ? "receivables" : "payables")" class="btn btn-outline-secondary">@(Model.IsPayables ? L["Receivables ageing"] : L["Payables ageing"])</a>
     </div>
 </div>
 @await Html.PartialAsync("_Message", Model)
@@ -23,7 +23,7 @@
     <table class="table table-sm">
         <thead>
             <tr>
-                <th>@(Model.IsPayables ? "Supplier" : "Customer")</th><th class="text-end">@L["Invoices"]</th><th class="text-end">@L["Not due"]</th><th class="text-end">1&ndash;30</th>
+                <th>@(Model.IsPayables ? L["Supplier"] : L["Customer"])</th><th class="text-end">@L["Invoices"]</th><th class="text-end">@L["Not due"]</th><th class="text-end">1&ndash;30</th>
                 <th class="text-end">31&ndash;60</th><th class="text-end">61&ndash;90</th><th class="text-end">@L["Over 90"]</th><th class="text-end">@L["Total"]</th>
             </tr>
         </thead>

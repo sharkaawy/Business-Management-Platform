@@ -216,7 +216,7 @@ else if (view.StatusReason is not null || view.ExportWindowEndsAtUtc is not null
                     {
                         <tr>
                             <td class="fw-semibold">@module.Code</td>
-                            <td>@(module.IsEnabled ? "Active" : "Inactive")</td>
+                            <td>@(module.IsEnabled ? L["Active"] : L["Inactive"])</td>
                             <td class="text-body-secondary">@module.Source</td>
                             <td class="text-body-secondary small">@module.Reason</td>
                             @if (live)
@@ -230,7 +230,7 @@ else if (view.StatusReason is not null || view.ExportWindowEndsAtUtc is not null
                                     {
                                         <button type="button" class="btn btn-sm @(module.IsEnabled ? "btn-outline-secondary" : "btn-outline-primary")"
                                                 data-bs-toggle="modal" data-bs-target="#moduleModal"
-                                                data-module="@module.Code" data-action="@(module.IsEnabled ? "disable" : "enable")">@(module.IsEnabled ? "Disable" : "Enable")</button>
+                                                data-module="@module.Code" data-action="@(module.IsEnabled ? "disable" : "enable")">@(module.IsEnabled ? L["Disable"] : L["Enable"])</button>
                                     }
                                 </td>
                             }

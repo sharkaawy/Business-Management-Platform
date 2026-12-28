@@ -17,7 +17,7 @@
 @if (Model.Settings is { Configured: true } s)
 {
     <p>
-        @L["Status:"] <strong>@(s.Active ? "Active" : "Switched off")</strong> &middot;
+        @L["Status:"] <strong>@(s.Active ? L["Active"] : L["Switched off"])</strong> &middot;
         Secret key: <strong>@(s.HasSecretKey ? "saved" : "missing")</strong> &middot;
         Webhook secret: <strong>@(s.HasWebhookSecret ? "saved" : "missing")</strong>
     </p>

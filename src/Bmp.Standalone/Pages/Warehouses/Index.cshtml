@@ -20,7 +20,7 @@
 {
     <div class="card mb-3">
         <div class="card-body">
-            <h5 class="card-title">@warehouse.Code, @warehouse.Name <small class="text-muted">@warehouse.BranchName, @warehouse.Status</small></h5>
+            <h5 class="card-title">@warehouse.Code, @warehouse.Name <small class="text-muted">@warehouse.BranchName، @L.Enum(warehouse.Status)</small></h5>
             <p class="mb-2">@L["Negative stock"]: @(warehouse.AllowNegativeStock is null ? L["inherits the Activity setting"].Value : warehouse.AllowNegativeStock.Value ? L["allowed"].Value : L["not allowed"].Value)</p>
             <ul>
                 @foreach (var location in warehouse.Locations)
@@ -33,7 +33,7 @@
                                 <input type="hidden" name="warehouseId" value="@warehouse.Id" />
                                 <input type="hidden" name="locationId" value="@location.Id" />
                                 <input type="hidden" name="active" value="@((location.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
-                                <button class="btn btn-sm btn-link">@(location.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                                <button class="btn btn-sm btn-link">@(location.Status == RecordStatus.Active ? L["Deactivate"] : L["Activate"])</button>
                             </form>
                         }
                     </li>
@@ -65,7 +65,7 @@
                 </div>
                 <form method="post" asp-page-handler="@(warehouse.Status == RecordStatus.Active ? "Deactivate" : "Activate")">
                     <input type="hidden" name="id" value="@warehouse.Id" />
-                    <button class="btn btn-sm @(warehouse.Status == RecordStatus.Active ? "btn-outline-danger" : "btn-outline-success")">@(warehouse.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                    <button class="btn btn-sm @(warehouse.Status == RecordStatus.Active ? "btn-outline-danger" : "btn-outline-success")">@(warehouse.Status == RecordStatus.Active ? L["Deactivate"] : L["Activate"])</button>
                 </form>
             }
         </div>

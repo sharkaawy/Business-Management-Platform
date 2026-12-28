@@ -5,7 +5,7 @@
     var s = Model.Supplier!;
 }
 
-<p><a asp-page="Index">&larr; Suppliers</a></p>
+<p><a asp-page="Index">&larr; @L["Suppliers"]</a></p>
 <h1>@s.Code, @s.Name</h1>
 @await Html.PartialAsync("_Message", Model)
 

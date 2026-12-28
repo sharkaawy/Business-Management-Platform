@@ -30,8 +30,8 @@
             <td>@customer.Name <a asp-page="Edit" asp-route-id="@customer.Id">@L["Edit"]</a> <a asp-page="/Attachments/Index" asp-route-ownerType="Customer" asp-route-ownerId="@customer.Id">@L["Files"]</a></td>
             <td>@L.Enum(customer.CustomerType)</td>
             <td>@customer.Phone</td>
-            <td>@(customer.CreditLimit is null ? "No limit" : $"{customer.CreditLimit:0.000}")</td>
-            <td>@(customer.PaymentTermDays is null ? "Default" : $"{customer.PaymentTermDays} days")</td>
+            <td>@(customer.CreditLimit is null ? L["No limit"].Value : $"{customer.CreditLimit:0.000}")</td>
+            <td>@(customer.PaymentTermDays is null ? L["Default"].Value : L["{0} days", customer.PaymentTermDays].Value)</td>
             <td>@L.Enum(customer.Status)</td>
             <td>
                 @if (Model.CanManage)
@@ -39,7 +39,7 @@
                     <form method="post" asp-page-handler="Status">
                         <input type="hidden" name="id" value="@customer.Id" />
                         <input type="hidden" name="active" value="@((customer.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
-                        <button class="btn btn-sm btn-link">@(customer.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                        <button class="btn btn-sm btn-link">@(customer.Status == RecordStatus.Active ? L["Deactivate"] : L["Activate"])</button>
                     </form>
                 }
             </td>

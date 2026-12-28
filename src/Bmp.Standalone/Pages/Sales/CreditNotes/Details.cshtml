@@ -6,7 +6,7 @@
     var n = Model.Note!;
 }
 
-<p><a asp-page="Index">&larr; Credit notes</a></p>
+<p><a asp-page="Index">&larr; @L["Credit notes"]</a></p>
 <h1>@n.DisplayNumber <small class="text-muted">@(n.Kind == CreditNoteKind.Return ? L["Return"].Value : L["Price adjustment"].Value)</small></h1>
 @await Html.PartialAsync("_Message", Model)
 

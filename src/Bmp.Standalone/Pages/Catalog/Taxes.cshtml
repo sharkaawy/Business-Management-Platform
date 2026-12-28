@@ -21,7 +21,7 @@
 {
     <div class="card mb-3">
         <div class="card-body">
-            <h5 class="card-title">@tax.Code, @tax.Name <small class="text-muted">@tax.TaxType, @tax.Status@(tax.IsLinked ? ", follows the platform catalogue" : ", custom")</small></h5>
+            <h5 class="card-title">@tax.Code, @tax.Name <small class="text-muted">@L.Enum(tax.TaxType)، @L.Enum(tax.Status)@("، " + (tax.IsLinked ? L["follows the platform catalogue"].Value : L["Custom"].Value))</small></h5>
             <p class="mb-2">@L["Rate today:"] @(tax.CurrentRate is null ? L["none"].Value : $"{tax.CurrentRate:0.####}%")</p>
             <ul>
                 @foreach (var rate in tax.Rates)
@@ -59,7 +59,7 @@
                 <form method="post" asp-page-handler="Status">
                     <input type="hidden" name="id" value="@tax.Id" />
                     <input type="hidden" name="active" value="@((tax.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
-                    <button class="btn btn-sm @(tax.Status == RecordStatus.Active ? "btn-outline-danger" : "btn-outline-success")">@(tax.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                    <button class="btn btn-sm @(tax.Status == RecordStatus.Active ? "btn-outline-danger" : "btn-outline-success")">@(tax.Status == RecordStatus.Active ? L["Deactivate"] : L["Activate"])</button>
                 </form>
             }
         </div>
@@ -121,7 +121,7 @@
                     <form method="post" asp-page-handler="ReasonStatus">
                         <input type="hidden" name="id" value="@reason.Id" />
                         <input type="hidden" name="active" value="@((reason.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
-                        <button class="btn btn-sm btn-link">@(reason.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                        <button class="btn btn-sm btn-link">@(reason.Status == RecordStatus.Active ? L["Deactivate"] : L["Activate"])</button>
                     </form>
                 }
             </td>

@@ -31,7 +31,7 @@
                     <form method="post" asp-page-handler="Status" class="d-inline">
                         <input type="hidden" name="id" value="@category.Id" />
                         <input type="hidden" name="active" value="@((category.Status != RecordStatus.Active).ToString().ToLowerInvariant())" />
-                        <button class="btn btn-sm btn-link">@(category.Status == RecordStatus.Active ? "Deactivate" : "Activate")</button>
+                        <button class="btn btn-sm btn-link">@(category.Status == RecordStatus.Active ? L["Deactivate"] : L["Activate"])</button>
                     </form>
                     <form method="post" asp-page-handler="Move" class="d-inline-flex gap-1">
                         <input type="hidden" name="id" value="@category.Id" />
